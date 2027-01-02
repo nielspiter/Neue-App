@@ -193,13 +193,12 @@ struct ValueView: View {
     private func historyRow(_ points: [Valuation.MonthValue], scope: String, isTall: Bool) -> some View {
         VStack(spacing: 0) {
             KWHairline()
-            if points.count >= ChangeLine.least, let first = points.first, let last = points.last {
-                let before = ValueChange.amount(first.value), now = ValueChange.amount(last.value)
-                let title = T("change.history") + (scope.isEmpty ? "" : " " + scope) + ", " + TN("history.a11y", points.count)
+            if points.count >= ChangeLine.least {
+                let title: String = T("change.history") + (scope.isEmpty ? "" : " " + scope) + ", " + TN("history.a11y", points.count)
                 NavigationLink(value: CardStep.value(.history)) { HistoryRow(points: points, scope: scope, isTall: isTall) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("change.a11y", title, before, now, ValueChange.signed(ValueChange.cents(last.value - first.value))))
+                    .accessibilityLabel([title, ChangeLine.spoken(points)].filter { !$0.isEmpty }.joined(separator: ", "))
                     .accessibilityAddTraits(.isButton)
             } else {
                 NavigationLink(value: CardStep.value(.history)) { ValueRow(title: T("change.history"), detail: T("change.history.line"), value: "") }
@@ -373,7 +372,7 @@ private struct ValueRow: View {
 private struct HistoryRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let points: [Valuation.MonthValue]
-    /// Die Linie endet sonst ohne Erklärung bei einem anderen Betrag als die Sammlung oben.
+    /// Für wie viele Stücke die Linie gilt, gut lesbar und nicht grau: Sie zeigt nicht die ganze Sammlung.
     let scope: String
     /// Auf kleinen iPhones etwas niedriger, damit sie ganz über der Menüleiste steht.
     let isTall: Bool
@@ -387,7 +386,7 @@ private struct HistoryRow: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 if !scope.isEmpty, !isLarge {
-                    Text(scope).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                    Text(scope).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: 0)

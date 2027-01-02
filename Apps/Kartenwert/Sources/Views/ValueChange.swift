@@ -89,7 +89,7 @@ enum ValueChange {
         included < summary.pieceCount ? T("change.scope", included, summary.pieceCount) : ""
     }
 
-    /// „für diese 6 Stück“ beim Preisverlauf: Die Linie endet darum unter der Summe. Steht darüber keine Veränderung, nennt es beide Zahlen.
+    /// „für diese 6 Stück“ beim Preisverlauf: Die Linie gilt nur für sie. Steht darüber keine Veränderung, nennt es beide Zahlen.
     static func lineScope(included: Int, summary: Valuation.Summary, hasTitle: Bool) -> String {
         guard hasTitle, included < summary.pieceCount else { return scope(included: included, summary: summary) }
         return TN("change.these", included)
@@ -420,8 +420,9 @@ struct ChangeRow: View {
 
 // MARK: - Preisverlauf
 
-/// Die kleine Linie in der Zeile „Preisverlauf“: dieselben Monatswerte und dieselbe Achse wie auf der Seite dahinter. Anfang und Ende
-/// stehen mit Betrag und Monat neben der Linie auf der Höhe ihres Punkts; so braucht sie keine Zeile für sich.
+/// Die kleine Linie in der Zeile „Preisverlauf“: dieselben Monatswerte und dieselbe Achse wie auf der Seite dahinter. Am Anfang
+/// steht der Monat, am Ende die Veränderung mit ihrem Monat. Die Summe dieser Stücke steht hier nicht: Neben der Summe der Sammlung
+/// wirkte sie wie ein Widerspruch. Sie steht dahinter, zusammengerechnet mit den Stücken ohne Verlauf.
 struct ChangeLine: View {
     /// Mit zwei Monaten wäre sie nur ein Strich: Dann bleibt es bei der Textzeile.
     static let least = 3
@@ -435,9 +436,21 @@ struct ChangeLine: View {
 
     private var big: CGFloat { isLarge ? 22 : min(KWStyle.scaled(15, .subheadline), 20) }
     private var small: CGFloat { isLarge ? 18 : min(KWStyle.scaled(13, .footnote), 17) }
-    private var labelHeight: CGFloat { (big + small) * 1.22 }
+    private func labelHeight(_ amount: String) -> CGFloat { (amount.isEmpty ? small : big + small) * 1.22 }
 
-    /// Lage der Punkte in einem Feld ohne Ränder für Betrag und Monat.
+    /// „+17 €“ am Ende der Linie. Leer, wenn sich nichts geändert hat.
+    static func change(_ points: [Valuation.MonthValue]) -> String {
+        let total: Double = points.count > 1 ? ValueChange.cents((points.last?.value ?? 0) - (points.first?.value ?? 0)) : 0
+        return total == 0 ? "" : ValueChange.signed(total)
+    }
+
+    /// Was VoiceOver nach der Überschrift sagt: „+17 € seit August 2026“, ohne Veränderung nichts.
+    static func spoken(_ points: [Valuation.MonthValue]) -> String {
+        let text: String = change(points)
+        return text.isEmpty ? "" : T("change.since", text, ValueChange.since(points.first?.date ?? .now))
+    }
+
+    /// Lage der Punkte in einem Feld ohne Ränder für die Beschriftung.
     static func spots(_ points: [Valuation.MonthValue], width: CGFloat, height: CGFloat) -> [CGPoint] {
         let side: CGFloat = HistoryLine.inset - inset
         let wide = HistoryLine.spots(points, width: width + 2 * side, height: height)
@@ -453,8 +466,9 @@ struct ChangeLine: View {
     var body: some View {
         GeometryReader { proxy in
             let most: CGFloat = proxy.size.width * 0.3
-            let left: CGFloat = min(labelWidth(points.first, .regular), most)
-            let right: CGFloat = min(labelWidth(points.last, .semibold), most)
+            let change: String = Self.change(points)
+            let left: CGFloat = min(labelWidth("", points.first), most)
+            let right: CGFloat = min(labelWidth(change, points.last), most)
             let room: CGFloat = max(proxy.size.width - left - right - 2 * Self.gap, 1)
             let spots = Self.spots(points, width: room, height: height)
             if let first = spots.first, let last = spots.last, spots.count > 1 {
@@ -462,12 +476,12 @@ struct ChangeLine: View {
                     line(spots, from: first, to: last)
                         .frame(width: room, height: height)
                         .offset(x: left + Self.gap)
-                    label(points.first, isLast: false)
+                    label("", points.first, isLast: false)
                         .frame(width: left, alignment: .leading)
-                        .position(x: left / 2, y: Self.middle(first.y, label: labelHeight, height: height))
-                    label(points.last, isLast: true)
+                        .position(x: left / 2, y: Self.middle(first.y, label: labelHeight(""), height: height))
+                    label(change, points.last, isLast: true)
                         .frame(width: right, alignment: .trailing)
-                        .position(x: proxy.size.width - right / 2, y: Self.middle(last.y, label: labelHeight, height: height))
+                        .position(x: proxy.size.width - right / 2, y: Self.middle(last.y, label: labelHeight(change), height: height))
                 }
             }
         }
@@ -496,11 +510,13 @@ struct ChangeLine: View {
         }
     }
 
-    private func label(_ point: Valuation.MonthValue?, isLast: Bool) -> some View {
+    private func label(_ amount: String, _ point: Valuation.MonthValue?, isLast: Bool) -> some View {
         VStack(alignment: isLast ? .trailing : .leading, spacing: 0) {
-            Text(ValueChange.amount(point?.value ?? 0))
-                .font(.system(size: big, weight: isLast ? .semibold : .regular)).monospacedDigit()
-                .foregroundStyle(isLast ? KWStyle.fg : KWStyle.mute)
+            if !amount.isEmpty {
+                Text(amount)
+                    .font(.system(size: big, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(KWStyle.fg)
+            }
             Text(ValueHistoryChart.monthShort(point?.date ?? .now))
                 .font(.system(size: small)).foregroundStyle(KWStyle.mute)
         }
@@ -508,11 +524,11 @@ struct ChangeLine: View {
         .minimumScaleFactor(0.6)
     }
 
-    /// Gemessene Breite von Betrag und Monat mit 6 % Luft.
-    private func labelWidth(_ point: Valuation.MonthValue?, _ weight: UIFont.Weight) -> CGFloat {
-        let amount = ValueChange.amount(point?.value ?? 0) as NSString
+    /// Gemessene Breite von Veränderung und Monat mit 6 % Luft.
+    private func labelWidth(_ text: String, _ point: Valuation.MonthValue?) -> CGFloat {
+        let amount = text as NSString
         let month = ValueHistoryChart.monthShort(point?.date ?? .now) as NSString
-        let amountWidth: CGFloat = amount.size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: big, weight: weight)]).width
+        let amountWidth: CGFloat = amount.size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: big, weight: .semibold)]).width
         let monthWidth: CGFloat = month.size(withAttributes: [.font: UIFont.systemFont(ofSize: small)]).width
         return (max(amountWidth, monthWidth) * 1.06).rounded(.up)
     }

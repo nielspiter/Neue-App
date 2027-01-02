@@ -109,6 +109,23 @@ final class ValueChangeTests: XCTestCase {
         XCTAssertEqual(text.filter { $0 == "€" }.count, 1, text)
     }
 
+    /// Die kleine Linie nennt nur die Veränderung, keine zweite Summe neben der großen; sie ist dieselbe wie in der Überschrift.
+    func testSmallLineNamesTheChangeAndNoSecondSum() {
+        let cards = [card("A", from: 86, to: 96), card("B", from: 19, to: 21, count: 2)]
+        let points = ValueChange.points(cards), plan = ValueChange.plan(cards)
+        let text = ChangeLine.change(points), spoken = ChangeLine.spoken(points)
+        XCTAssertEqual(text, ValueChange.signed(plan.total))
+        XCTAssertTrue(text.contains("14"), text)
+        XCTAssertTrue(spoken.contains(text), spoken)
+        for sum in [points.first?.value ?? 0, points.last?.value ?? 0] {
+            XCTAssertFalse(text.contains(ValueChange.amount(sum)), text)
+            XCTAssertFalse(spoken.contains(ValueChange.amount(sum)), spoken)
+        }
+        XCTAssertTrue(ChangeLine.change(ValueChange.points([card("C", from: 50, to: 42)])).hasPrefix("−"))
+        XCTAssertEqual(ChangeLine.change(ValueChange.points([card("D", from: 20, to: 20)])), "")
+        XCTAssertEqual(ChangeLine.spoken([]), "")
+    }
+
     /// Gilt der Verlauf nicht für alle, stehen bei der Veränderung beide Stückzahlen und bei der Linie, dass sie nur diese Stücke zeigt.
     func testScopeExplainsWhyTheLineEndsLower() {
         let steady = [card("A", from: 86, to: 96), card("B", from: 19, to: 21, count: 2)]
