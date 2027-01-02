@@ -1,16 +1,58 @@
 [
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
+  "app": "MedizinWissen",
+  "zweig": "claude/pruef2-medizinwissen",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,l-fr-1-am-tisch-neu-fr,k2-am-tisch-klein-neu-pl,07-am-tisch-neu-groesste-schrift"
+  "namen": "start-frage-neu,start-aufgedeckt-neu,start-halb-neu,start-nichts-faellig-neu,start-leer-neu,start-frage-neu-dunkel,start-aufgedeckt-neu-pl"
  },
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
   "fotos": true,
   "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-viele,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-zwei-fragen,19-foto-neu-pl,19-foto-neu-dunkel,19-foto-neu-schon-da-groesste-schrift"
+  "namen": "02-karte-16-uhr-neu,02-karte-viele-sitze-neu,55-karte-kein-sitz-passt-vorhersage-neu,55-karte-kein-sitz-passt-neu,02-karte-dunkel-neu,55-karte-kein-sitz-passt-pl-neu"
+ },
+ {
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-woche-neu,25n-woche-vier-frei-neu,20n-woche-leer-neu,08n-woche-dunkel-neu,111n-woche-pl-neu,91n-woche-fr-neu"
+ },
+ {
+  "app": "Farbsaison",
+  "zweig": "claude/pruef2-farbsaison",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-typ-neu,02n-typ-neu-ohne-teile,04n-typ-mehrheit-neu,08n-typ-dunkel-neu,09n-typ-pl-neu,09n-typ-mehrheit-pl-neu"
+ },
+ {
+  "app": "Wortlaut",
+  "zweig": "claude/pruef2-wortlaut",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "05-zusammenfassung-neu,05-zusammenfassung-neu-langes-zitat,05-zusammenfassung-neu-alles-erledigt,05-zusammenfassung-neu-dunkel,05-zusammenfassung-neu-pl"
+ },
+ {
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu,3n-ergebnis-neu-nur-spur,3n-ergebnis-neu-mia,8n-dunkel-kein-treffer-neu,9n-pl-kein-treffer-neu"
+ },
+ {
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,02n-start-neu-gross,02n-start-neu-dunkel,02n-start-neu-polnisch,02n-start-neu-nur-videos,02n-start-zwei-bereiche"
+ },
+ {
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "3n-start-neu,3n-start-neu-abgelaufen,3n-start-neu-voll,3n-start-neu-alles-haelt,3n-start-neu-pl,8n-start-neu-dunkel"
  }
 ]
