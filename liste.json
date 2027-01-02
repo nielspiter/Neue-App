@@ -1,44 +1,30 @@
 [
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,02n-heute-neu-immer-unsicher,02n-heute-neu-fr-deutlich-lichter"
+  "namen": "3n-start-neu,3n-start-neu-abgelaufen,3n-start-neu-alles-haelt,3n-start-neu-voll,3n-start-neu-fuenf-heute,8n-start-neu-dunkel"
  },
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
   "fotos": true,
   "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-fotos,19-foto-neu-schon-da,klein-19-foto-neu-schon-da-pl"
+  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,pl2cn-garage-stopp-neu-polnisch"
  },
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Briefklar",
+  "zweig": "claude/pruef2-briefklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-konjunktion-neu,02-heute-ohne-winkel-neu,02-heute-neu,02-heute-konjunktion-neu-dunkel,02-heute-ohne-winkel-neu-pl"
+  "namen": "02n-start-neu,29n-sicher-vorbei-start-neu,15n-sicher-vorbei-start-neu-pl,08n-start-neu-dunkel"
  },
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,k2-am-tisch-klein-neu-pl"
- },
- {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-passt-dunkel,04n-ergebnis-neu-passt-pl,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-viele-zutaten,04n-ergebnis-neu"
- },
- {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-pl,02n-heute-neu-nicht-dran,08n-heute-dunkel-neu-nach-foto"
+  "namen": "n01-pult-neu,n18-pult-neu-sechs,n24-pult-neu-neun"
  }
 ]
