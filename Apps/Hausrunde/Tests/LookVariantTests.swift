@@ -155,50 +155,51 @@ final class LookVariantTests: XCTestCase {
                 let from = Int(part * Double(round.count - 1))
                 let moved: [GeoPoint] = Array(round[from...]) + Array(round.dropFirst().prefix(from))
                 for reversed in [false, true] {
-                    let made = DuelPicture.make(shape: moved, size: size, showsLast: true, left: 90, reversed: reversed, words: words)
+                    let made = DuelPicture.make(shape: moved, size: size, showsLast: true, reversed: reversed, words: words)
                     let field = CGRect(origin: .zero, size: size).insetBy(dx: -0.5, dy: -0.5)
                     XCTAssertTrue(made.best.allSatisfy { field.contains($0) } && made.last.allSatisfy { field.contains($0) })
-                    XCTAssertTrue(made.rest.isEmpty, "90 m sind auf der Runde nicht zu sehen")
                     guard let box = made.words else { continue }
                     XCTAssertTrue(field.contains(box))
                     XCTAssertGreaterThanOrEqual(RouteRace.gap(box, made.best), 8.9)
                 }
             }
-            let usual = DuelPicture.make(shape: round, size: size, showsLast: true, left: 90, reversed: false, words: words)
+            let usual = DuelPicture.make(shape: round, size: size, showsLast: true, reversed: false, words: words)
             XCTAssertNotNil(usual.words, "die Zahl steht in der Runde")
             XCTAssertGreaterThanOrEqual(usual.bigSize, 42)
         }
     }
 
-    func testFarBehindIsShownOnTheLoop() throws {
-        let made = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: true, left: 1_700, reversed: false, words: words)
-        XCTAssertGreaterThan(made.rest.count, 10)
-        XCTAssertEqual(made.last.last, made.rest.first)
-        let share: CGFloat = DuelPicture.length(made.rest) / (DuelPicture.length(made.rest) + DuelPicture.length(made.last))
-        XCTAssertEqual(share, 1_700 / 7_400, accuracy: 0.05)
-        let best = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: false, left: nil, reversed: false, words: words)
-        XCTAssertTrue(best.last.isEmpty && best.rest.isEmpty)
+    /// Stehen die Balken mit Namen darunter, bleibt auf der Runde nur die Bestzeit; ein zweiter Ring nur, wo der Satz ihn erklärt.
+    func testLoopShowsOnlyWhatIsExplained() {
+        var duel = RouteDuel(state: .behind, big: "+12:05", small: "", isSlower: true)
+        XCTAssertTrue(duel.ringShowsLast)
+        duel.left = 1_700
+        XCTAssertFalse(duel.ringShowsLast)
+        XCTAssertTrue(duel.withoutMeters.ringShowsLast)
+        XCTAssertFalse(RouteDuel(state: .best, big: "39:31", small: "").ringShowsLast)
+        let round = shape(7400, 0.22, 1)
+        let alone = DuelPicture.make(shape: round, size: places[1], showsLast: false, reversed: false, words: words)
+        let both = DuelPicture.make(shape: round, size: places[1], showsLast: true, reversed: false, words: words)
+        XCTAssertTrue(alone.last.isEmpty)
+        XCTAssertEqual(alone.best, both.best, "die Runde bleibt gleich groß")
     }
 
     /// Hin und auf demselben Weg zurück, von A nach B, und Wörter, die nirgends hineinpassen.
     func testLinesWithoutRoomInside() {
         let out: [GeoPoint] = (0...80).map { meters(Double($0) * 25, 20 * sin(Double($0) / 9)) }
         for line in [out + out.dropLast().reversed(), out] {
-            for left in [nil, 60, 900] as [Double?] {
-                let made = DuelPicture.make(shape: line, size: places[1], showsLast: true, left: left, reversed: false, words: words)
-                XCTAssertGreaterThan(made.best.count, 1)
-                XCTAssertGreaterThan(made.last.count, 1)
-                XCTAssertNil(made.words, "in einer Linie ist kein Platz")
-                XCTAssertGreaterThan(made.bigSize, 30)
-                XCTAssertTrue(made.last.allSatisfy { $0.y <= places[1].height - DuelPicture.line + 0.5 }, "die Zeile darunter bleibt frei")
-                XCTAssertTrue(made.rest.isEmpty)
-            }
+            let made = DuelPicture.make(shape: line, size: places[1], showsLast: true, reversed: false, words: words)
+            XCTAssertGreaterThan(made.best.count, 1)
+            XCTAssertGreaterThan(made.last.count, 1)
+            XCTAssertNil(made.words, "in einer Linie ist kein Platz")
+            XCTAssertGreaterThan(made.bigSize, 30)
+            XCTAssertTrue(made.last.allSatisfy { $0.y <= places[1].height - DuelPicture.line + 0.5 }, "die Zeile darunter bleibt frei")
         }
-        let wide = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: true, left: 90, reversed: false,
+        let wide = DuelPicture.make(shape: shape(7400, 0.22, 1), size: places[1], showsLast: true, reversed: false,
                                     words: DuelPicture.Words(big: 200, small: 600))
         XCTAssertNil(wide.words)
         XCTAssertLessThanOrEqual(200 * wide.bigSize / 56 + 10 + 600 * wide.smallSize / 17, places[1].width + 10)
-        XCTAssertTrue(DuelPicture.make(shape: [], size: places[0], showsLast: true, left: nil, reversed: false, words: nil).best.isEmpty)
+        XCTAssertTrue(DuelPicture.make(shape: [], size: places[0], showsLast: true, reversed: false, words: nil).best.isEmpty)
     }
 
     func testGoalTextOfTheWeek() {

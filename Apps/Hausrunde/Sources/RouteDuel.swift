@@ -39,6 +39,8 @@ struct RouteDuel: Equatable {
     var gain: TimeInterval?
 
     var showsLast: Bool { state == .behind }
+    /// Ein zweiter Ring um die Runde nur, wenn der Satz darunter ihn erklärt. Gibt es Balken, stehen dort beide mit Namen.
+    var ringShowsLast: Bool { showsLast && left == nil }
 
     @MainActor static func of(_ route: HomeRoute, runs: [Activity], best: Activity?) -> RouteDuel {
         let last: Activity? = runs.first
@@ -190,10 +192,8 @@ struct DuelPicture: Equatable, Sendable {
 
     var size: CGSize
     var best: [CGPoint] = []
-    /// Ring des letzten Laufs, beginnt am Start; leer ohne Vergleich.
+    /// Ring des letzten Laufs, beginnt am Start; leer ohne Vergleich und wenn die beschrifteten Balken ihn zeigen.
     var last: [CGPoint] = []
-    /// Weit zurück: das Stück, das noch fehlte. Dann endet `last` dort.
-    var rest: [CGPoint] = []
     /// Platz der Wörter; nil: Sie stehen in einer Zeile unter dem Bild.
     var words: CGRect?
     var bigSize: CGFloat = 0
@@ -204,14 +204,14 @@ struct DuelPicture: Equatable, Sendable {
     private static let inset: CGFloat = 12
     private static let round: CGFloat = 45
 
-    static func make(shape: [GeoPoint], size: CGSize, showsLast: Bool, left: Double?, reversed: Bool, words: Words?) -> DuelPicture {
+    static func make(shape: [GeoPoint], size: CGSize, showsLast: Bool, reversed: Bool, words: Words?) -> DuelPicture {
         guard shape.count > 1, size.width > 100, size.height > 60 else { return DuelPicture(size: size) }
-        var out = drawn(shape, size, height: size.height, showsLast: showsLast, left: left, reversed: reversed)
+        var out = drawn(shape, size, height: size.height, showsLast: showsLast, reversed: reversed)
         guard let words else { return out }
         out.findRoom(words)
         if out.words == nil {
             let scale: CGFloat = max(1, words.scale)
-            out = drawn(shape, size, height: size.height - line * scale, showsLast: showsLast, left: left, reversed: reversed)
+            out = drawn(shape, size, height: size.height - line * scale, showsLast: showsLast, reversed: reversed)
             let wide: CGFloat = words.big * 44 / 56 + 10 + words.small
             let fit: CGFloat = min(scale, size.width / max(wide, 1))
             out.bigSize = 44 * fit
@@ -220,7 +220,7 @@ struct DuelPicture: Equatable, Sendable {
         return out
     }
 
-    private static func drawn(_ shape: [GeoPoint], _ size: CGSize, height: CGFloat, showsLast: Bool, left: Double?, reversed: Bool) -> DuelPicture {
+    private static func drawn(_ shape: [GeoPoint], _ size: CGSize, height: CGFloat, showsLast: Bool, reversed: Bool) -> DuelPicture {
         var out = DuelPicture(size: size)
         let isRing = shape[0].distance(to: shape[shape.count - 1]) <= RouteMatcher.endpointTolerance
         guard let place = RouteGlyph.projector(shape, in: CGSize(width: size.width, height: height), inset: inset) else { return out }
@@ -236,24 +236,7 @@ struct DuelPicture: Equatable, Sendable {
         guard showsLast else { return out }
         let outer = grid.ring(radius: 9.5, round: level)
         out.last = RingPicture.started(outer.count > 2 ? outer : line, on: line, reversed: false)
-        guard let left, isRing else { return out }
-        // Nur ein Stück, das auf der Runde gut zu sehen ist, fehlt auch im Ring. Ein kurzes zeigen allein die Balken darunter.
-        let share: Double = left / max(RouteMath.length(shape), 1)
-        if CGFloat(share) * length(line) >= 40 { out.cut(line: line, share: share) }
         return out
-    }
-
-    /// Der Ring endet dort, wo der letzte Lauf war; der Rest ist `rest`. Bei hin und zurück hat der Ring keine eigene Stelle dafür, dann bleibt er ganz.
-    private mutating func cut(line: [CGPoint], share: Double) {
-        let around: CGFloat = Self.length(best)
-        guard PointBox.area(best) > 0.01 * around * around else { return }
-        let dots = RingPicture.evenly(last, every: 2)
-        guard dots.count > 10, let first = dots.first else { return }
-        let here = Self.point(on: line, at: Self.length(line) * CGFloat(1 - min(share, 1)))
-        let i = RingPicture.closest(to: here, on: dots)
-        guard i > 1, i < dots.count - 2 else { return }
-        last = Array(dots[...i])
-        rest = Array(dots[i...]) + [first]
     }
 
     // MARK: Wörter
@@ -307,26 +290,5 @@ struct DuelPicture: Equatable, Sendable {
             }
         }
         return best?.box
-    }
-
-    // MARK: Hilfen
-
-    static func length(_ line: [CGPoint]) -> CGFloat {
-        var sum: CGFloat = 0
-        for (a, b) in zip(line, line.dropFirst()) { sum += hypot(b.x - a.x, b.y - a.y) }
-        return sum
-    }
-
-    static func point(on line: [CGPoint], at wanted: CGFloat) -> CGPoint {
-        var passed: CGFloat = 0
-        for (a, b) in zip(line, line.dropFirst()) {
-            let long: CGFloat = hypot(b.x - a.x, b.y - a.y)
-            if long > 0, passed + long >= wanted {
-                let f: CGFloat = max(0, wanted - passed) / long
-                return CGPoint(x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f)
-            }
-            passed += long
-        }
-        return line.last ?? .zero
     }
 }

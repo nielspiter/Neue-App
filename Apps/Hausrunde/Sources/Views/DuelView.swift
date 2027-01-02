@@ -74,9 +74,10 @@ struct RouteDuelView: View {
     private var picture: some View {
         GeometryReader { geo in
             let size = geo.size, words = measured
-            let showsLast = duel.showsLast, left = duel.left, reversed = duel.reversed
+            // Mit den Balken darunter bleibt auf der Runde nur die Bestzeit: Den Abstand zeigen die Balken, und dort steht, was welche Linie ist.
+            let showsLast = duel.ringShowsLast, reversed = duel.reversed
             MadeLoader(key: key(size, words), input: { route.shape }, make: { shape in
-                DuelPicture.make(shape: shape, size: size, showsLast: showsLast, left: left, reversed: reversed, words: words)
+                DuelPicture.make(shape: shape, size: size, showsLast: showsLast, reversed: reversed, words: words)
             }, content: { made in
                 DuelDrawing(picture: made, duel: duel, hasWords: words != nil, grow: grow)
             })
@@ -85,12 +86,11 @@ struct RouteDuelView: View {
 
     private func key(_ size: CGSize, _ words: DuelPicture.Words?) -> String {
         let text: String = words.map { "\(Int($0.big)) \(Int($0.small)) \($0.scale)" } ?? "-"
-        let meters: String = duel.left.map { "\(Int($0)) \(duel.reversed)" } ?? "-"
-        return "duel \(RingPlan.id(of: route)) \(Int(size.width))x\(Int(size.height)) \(duel.showsLast) \(meters) \(text)"
+        return "duel \(RingPlan.id(of: route)) \(Int(size.width))x\(Int(size.height)) \(duel.ringShowsLast) \(duel.reversed) \(text)"
     }
 }
 
-/// Die ganze Runde als zwei Balken, im Augenblick, als die Bestzeit im Ziel war: grün die Bestzeit, darunter in der Farbe seines Rings der letzte Lauf
+/// Die ganze Runde als zwei Balken, im Augenblick, als die Bestzeit im Ziel war: grün die Bestzeit, darunter der letzte Lauf
 /// und rot gepunktet, was ihm noch fehlte. Beide Balken sind im Maßstab der Runde; ihr Name steht in ihnen, darum braucht es keinen Satz zu den Farben.
 private struct LapBars: View {
     let meters: String
@@ -216,22 +216,16 @@ private struct DuelDrawing: View, Animatable {
     private func rings(_ ctx: GraphicsContext) {
         guard picture.best.count > 1 else { return }
         if picture.last.count > 1 {
-            let isWhole = picture.rest.isEmpty
-            if !isWhole, grow >= 1 {
-                ctx.stroke(line(picture.rest), with: .color(S.behind), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round, dash: [0.5, 8]))
-            }
-            let own = grown(line(picture.last, closes: isWhole), true)
-            ctx.stroke(own, with: .color(S.ink), style: StrokeStyle(lineWidth: 5, lineCap: isWhole ? .round : .butt, lineJoin: .round))
+            ctx.stroke(grown(line(picture.last, closes: true), true), with: .color(S.ink), style: RingDrawing.round(5))
         }
         let green = line(picture.best, closes: true)
         if duel.state == .open {
             ctx.stroke(green, with: .color(S.dash), style: RingDrawing.round(5))
             return
         }
-        let shown = grown(green, duel.state == .best)
+        let shown = grown(green, duel.state == .best || duel.left != nil)
         ctx.stroke(shown, with: .color(S.flagEdge), style: RingDrawing.round(8))
         ctx.stroke(shown, with: .color(S.flag), style: RingDrawing.round(7))
-        if !picture.rest.isEmpty, grow >= 1, let tip = picture.last.last { ctx.dot(tip, radius: 7, color: S.ink) }
     }
 
     private func write(_ ctx: GraphicsContext) {

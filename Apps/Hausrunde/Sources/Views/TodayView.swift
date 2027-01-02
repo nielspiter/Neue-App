@@ -31,7 +31,7 @@ struct TodayView: View {
                 // Überall derselbe Abstand (mit der Luft der Zeilen rund 24 pt): Auf dem kleinen iPhone ist der Anfang ohne Rollen zu sehen.
                 // Solange eine Frage offen ist, steht nur sie da: Die anderen Runden kommen nach der Antwort zurück und stehen unter „Runden“.
                 if !asks {
-                    if isNew, isLow, !large { othersRow.padding(.top, 14) } else { others.padding(.top, large ? 28 : (isNew ? 18 : 12)) }
+                    if isNew, isLow, !large { othersRow.padding(.top, 18) } else { others.padding(.top, large ? 28 : (isNew ? 18 : 12)) }
                 }
             }
             .padding(.horizontal, 16)
@@ -78,7 +78,7 @@ struct TodayView: View {
 
     private var weekTop: CGFloat {
         if large { return isLow ? 28 : 44 }
-        if isNew { return isLow ? 14 : 24 }
+        if isNew { return isLow ? 22 : 24 }
         return isLow ? 20 : 22
     }
 
@@ -202,7 +202,7 @@ struct TodayView: View {
                 ForEach(Sport.allCases.filter { $0 != mainRoute.sport }) { other in
                     Button { onStart(other, nil) } label: { otherSport(other) }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(T("today.start.a11y", other.title))
+                        .accessibilityLabel(isBold ? T("today.start.\(other.rawValue)") : T("today.start.a11y", other.title))
                 }
             }
         }
@@ -213,6 +213,14 @@ struct TodayView: View {
         Group {
             if large {
                 Text(other.title).font(S.fixed(26, medium: true))
+            } else if isNew {
+                // „Fahrt starten“ statt „Rad“: Es ist ein Start, kein Umschalter. Lange Wörter stehen ohne Zeichen.
+                let title = T("today.start.\(other.rawValue)")
+                ViewThatFits(in: .horizontal) {
+                    Label(title, systemImage: other.symbol).fixedSize()
+                    Text(title)
+                }
+                .font(S.text(16, weight: .medium))
             } else {
                 Label(other.title, systemImage: other.symbol).font(S.text(16, weight: .medium))
             }
@@ -421,13 +429,18 @@ struct TodayView: View {
     private var week: some View {
         let band = Library.weekBand(activities, weekOf: today)
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        // Neue Gestaltung: „Wochenziel geschafft“ ist selbst die Überschrift statt einer Zeile mehr.
+        let isDone = isBold && band.missing < 0.05
         return VStack(alignment: .leading, spacing: 0) {
             layout {
-                Text(T("today.week")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
+                Text(isDone ? Self.goalText(band, today: today) : T("today.week")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                    .lineLimit(isDone ? 1 : nil).minimumScaleFactor(isDone ? 0.7 : 1)
+                    .accessibilityAddTraits(.isHeader)
                 if !large { Spacer(minLength: 0) }
                 Text("\(Units.distance(band.total * Units.unitMeters)) / \(Units.distance(band.goalKm * Units.unitMeters)) \(Units.distanceUnit)")
                     .font(S.num(20, bold: false)).foregroundStyle(S.ink)
                     .monospacedDigit().hrLine(20, 24)
+                    .layoutPriority(isDone ? 1 : 0)
             }
             GeometryReader { geo in
                 Capsule().fill(S.track)
@@ -440,8 +453,8 @@ struct TodayView: View {
             .accessibilityElement()
             .accessibilityLabel(T("week.a11y", Units.distance(band.total * Units.unitMeters), Units.distanceUnit,
                                   Units.distance(band.goalKm * Units.unitMeters)))
-            // Neue Gestaltung: Was noch fehlt, steht unter „Verlauf“; hier nur, wenn es geschafft ist.
-            if !isNew || band.missing < 0.05 {
+            // Neue Gestaltung: Was noch fehlt, steht unter „Verlauf“; hier nur, wenn es geschafft ist (sehr große Schrift: als eigene Zeile).
+            if !isNew || (large && band.missing < 0.05) {
                 Text(Self.goalText(band, today: today)).font(S.text(15)).foregroundStyle(S.sub)
             }
         }
@@ -521,7 +534,7 @@ struct TodayView: View {
             }
             .monospacedDigit()
             .padding(.vertical, large ? 16 : 0)
-            .frame(maxWidth: .infinity, minHeight: isShort ? 50 : 60, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: isShort ? 46 : 60, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
