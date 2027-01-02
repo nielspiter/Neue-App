@@ -679,3 +679,11 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Lehren: Große einfache Zeichnungen neben kurzen Prüfschritten verlieren gegen eine schlichte Liste. Eine Warnung in Textfarbe geht unter, die rote Überschrift gewinnt. Ein Flächenbild mit Namen gewinnt klar gegen ein Diagramm mit Nummern und Legende. Ein Schild braucht das Wort „Fehlt“, sonst ist es unklar.
 - Testversionen: 27 Apps heute angestoßen, der Rest folgt nach seinem Test.
 - Entwürfe r85 (drei Prüfer, alle 3:0 gegen die heutige Seite am Gerät): Habgut Rückfrage „zweimal dieselbe Sache?“ 7,8:5,2 (ganze Seite nur die Frage, zwei große Fotos), Habgut Liste 7,3:6,5 (Vorschaubild statt Nummer, Summe im Knopf), Pulsbuch Verlauf 7,5:6,6 (großes Wochenbild mit Ziellinien, Werte darunter). Achtung: Balken im Pulsbuch-Verlauf hatten am 31.12. am Gerät zweimal verloren; diesmal am Gerät noch einmal blind prüfen, bevor es gilt.
+
+## Nachtrag 2.1.2027, 12:40 Uhr Wien
+- Entwürfe r86 bis r89 (je drei blinde Prüfer gegen die heutige Seite am Gerät), alle 3:0 gewonnen: Menüwahl 7,3:6,8, Aspekta 7,4:6,7, Margino 7,0:6,6 (knapp), Rondaro 7,3:6,3, Finmetra 7,6:6,1, Leichtraum 7,4:6,3, Lächelcheck 7,5:6,7. Verloren 0:3: Folenda (ein großer Brief oben quetscht die Ablage unten; die heutige Seite bleibt).
+- Gemeinsamer Nenner der Sieger: EIN Foto randlos bis unter die Uhr, darunter eine Aussage oder Frage groß, ein Knopf, Schutzhinweis klein. Ausgeblichene Fotos wirken wie ein Ladefehler. Nebenbild neben dem Hauptbild weglassen.
+- Achtung beim Vergleich: beide Fassungen müssen denselben Zustand zeigen. Finmetra verlor r87, weil „Schonzeit“ gegen „keine Schonzeit“ stand.
+- Alle neun sind eingebaut und gegengelesen, Runden 152 bis 156. Uhrfarbe auf Fotos: `ClockTone.swift`/`StatusBarTone.swift` (Technik aus Lichtprobe), am Gerätefoto prüfen.
+- Gegenlesen fand zwei echte Fehler vor dem Test: Warnungen, die das Fahren einschränken, rutschten bei Rondaro unter die Schadensliste; Schließen-Knopf bei Finmetra hing hinter `ignoresSafeArea`.
+- Ohne Fehler getestet und übernommen: Zeilenweise 187, BibelGlaube 167, Haarbild 190, Handfest 316, Rasenrat 154, Fundwert 225, Blattkunde 121, Wohnidee 174, Monatsrest 216, Kartenwert 249, Grünteller 129.
