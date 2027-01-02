@@ -191,8 +191,6 @@
 "quiz.finish" = "Concludi";
 "quiz.flag" = "Salva domanda";
 "quiz.minutesLeft" = "ancora %ld\U00A0min di prova";
-"quiz.more" = "Spiegazione con fonte";
-"quiz.more.plain" = "Spiegazione";
 "quiz.next" = "Avanti";
 "quiz.quit.msg" = "Le tue risposte fin qui restano salvate.";
 "quiz.quit.title" = "Terminare il giro?";
@@ -204,6 +202,7 @@
 "quiz.several" = "Più risposte possibili, %ld\U00A0punti";
 "quiz.state.missed" = "Non scelta";
 "quiz.state.right" = "Giusto";
+"quiz.state.rightPick" = "Scelta giusta";
 "quiz.state.wrong" = "Scelta sbagliata";
 "quiz.submit.msg" = "Hai risposto a tutte le %ld\U00A0domande. Dopo non potrai più cambiare nulla.";
 "quiz.submit.title" = "Consegnare l’esame?";

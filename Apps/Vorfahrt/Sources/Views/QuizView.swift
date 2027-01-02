@@ -33,7 +33,7 @@ struct QuestionBody: View {
                     answers.padding(.top, 2)
                 }
             }
-            .padding(.horizontal, 24).padding(.top, hasFigure ? 16 : revealed ? 6 : 10)
+            .padding(.horizontal, 24).padding(.top, hasFigure ? 16 : revealed ? 4 : 10)
         }
     }
 
@@ -64,27 +64,46 @@ struct QuestionBody: View {
     static func kept(_ q: Question) -> String { q.scene == nil ? q.text : QuizView.parts(q.text).question }
 
     private var verdict: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(Self.kept(question)).font(AppFont.text(16, weight: .semibold)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .accessibilityLabel(question.text)
-                .padding(.bottom, 4)
-            outcomeTitle(Self.verdict(question, selected: selected, number: Self.parse(number)), size: 24)
+        VStack(alignment: .leading, spacing: 6) {
+            keptQuestion
+            verdictBand(Self.verdict(question, selected: selected, number: Self.parse(number)), tip: Self.tip(question))
         }
     }
 
-    /// „Nicht ganz.“ mit demselben Zeichen und derselben Farbe wie an den Antworten.
-    private func outcomeTitle(_ result: Verdict, size: CGFloat) -> some View {
-        let state: AnswerRow.Outcome = Self.outcome(result)
-        let word: String = T("quiz.\(result.rawValue)")
-        let sign = Text(Image(systemName: AnswerBox.badge(state)).symbolRenderingMode(.monochrome)).font(.system(size: size * 0.8, weight: .semibold))
-        return (sign + Text(" " + word).font(AppFont.head(size, relativeTo: .title2)))
-            .foregroundStyle(AnswerBox.color(state))
+    /// Nach dem Prüfen so groß wie davor: Die Frage bleibt das Größte im Text, Urteil und Antworten ordnen sich unter.
+    private var keptQuestion: some View {
+        Text(Self.kept(question)).font(AppFont.head(19, relativeTo: .title3)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityLabel(word)
-            .accessibilityAddTraits(.isHeader)
+            .accessibilityLabel(question.text)
+    }
+
+    /// Der erste Satz der Erklärung steht gleich beim Urteil, nicht erst unter allen Antworten. Unter einem Bild fehlt dafür der Platz:
+    /// Dort öffnet ihn „Regel dazu“.
+    static func tip(_ q: Question) -> String? {
+        guard q.scene == nil, q.sign == nil else { return nil }
+        let tip: String = QuizView.split(q.explanation).tip
+        return tip.isEmpty ? nil : tip
+    }
+
+    /// Ruhiges Band: dasselbe Kästchen wie an den Antworten, das Urteil und, wo Platz ist, der Grund. Farbe tragen nur Zeichen und Wort.
+    private func verdictBand(_ result: Verdict, tip: String?) -> some View {
+        let state: AnswerRow.Outcome = Self.outcome(result)
+        return HStack(alignment: .top, spacing: typeSize.isAccessibilitySize ? 12 : 14) {
+            AnswerBox(outcome: state, chosen: true).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("quiz.\(result.rawValue)")).font(AppFont.head(18, relativeTo: .title3)).foregroundStyle(AnswerBox.color(state))
+                    .accessibilityAddTraits(.isHeader)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                if let tip { Text(tip).font(AppFont.text(15)).foregroundStyle(Palette.ink) }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 1)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 7)
+        .background { RoundedRectangle(cornerRadius: Radius.card).fill(Palette.card).padding(.horizontal, -12) }
     }
 
     static func outcome(_ result: Verdict) -> AnswerRow.Outcome {
@@ -101,16 +120,14 @@ struct QuestionBody: View {
     /// darunter die Kreuzung mit Nummern und Namen.
     private func solved(_ scene: JunctionScene) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(Self.kept(question)).font(AppFont.text(16, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .accessibilityLabel(question.text)
-                outcomeTitle(Self.verdict(question, selected: selected, number: nil), size: 22)
+            VStack(alignment: .leading, spacing: 6) {
+                keptQuestion
+                verdictBand(Self.verdict(question, selected: selected, number: nil), tip: nil)
                 // Bei großer Schrift darf jedes Wort allein umbrechen, sonst wäre der letzte Teil breiter als die Seite.
                 Text(typeSize >= .xxLarge ? JunctionView.orderText(scene, sign: question.sign) : JunctionView.heading(scene, sign: question.sign))
                     .font(AppFont.head(25)).tracking(-0.3)
                     .foregroundStyle(Palette.ink)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 2)
             }
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -158,7 +175,7 @@ struct QuestionBody: View {
         return (mainReason(q, selected: selected) == i) != toggled.contains(i)
     }
 
-    /// Gleiche Reihenfolge wie in der Frage. Haarlinien nur zwischen ruhigen Zeilen, die farbigen Blöcke trennen sich selbst.
+    /// Gleiche Reihenfolge wie in der Frage. Haarlinien nur zwischen nicht gewählten Zeilen, die getönten Blöcke trennen sich selbst.
     private var solvedAnswers: some View {
         let outcomes: [AnswerRow.Outcome] = question.answers.enumerated().map {
             AnswerRow.outcome(chosen: selected.contains($0.offset), correct: $0.element.correct)
@@ -166,7 +183,7 @@ struct QuestionBody: View {
         return VStack(spacing: 0) {
             ForEach(Array(outcomes.enumerated()), id: \.offset) { i, outcome in
                 if i > 0 {
-                    if SolvedRow.stands(outcome) || SolvedRow.stands(outcomes[i - 1]) {
+                    if SolvedRow.tints(outcome) || SolvedRow.tints(outcomes[i - 1]) {
                         Color.clear.frame(height: 6)
                     } else {
                         StopLine()
@@ -343,8 +360,8 @@ struct AnswerRow: View {
     }
 }
 
-/// Eine Antwort in der Auflösung. Nur Falsches und Übersehenes trägt Farbe: Wort, Antwort und Begründung stehen als ein Block auf
-/// getöntem Grund. Alles andere ist eine ruhige Zeile; ihre Begründung öffnet ein Tipp (Pfeil rechts).
+/// Eine Antwort in der Auflösung. Richtig gewählt, übersehen und falsch gewählt haben je eigenes Zeichen, Wort und getönten Grund; nicht
+/// gewählte falsche Antworten bleiben eine ruhige Zeile. Bei Richtigem und nicht Gewähltem öffnet ein Tipp die Begründung (Pfeil rechts).
 struct SolvedRow: View {
     let title: String
     let outcome: AnswerRow.Outcome
@@ -357,22 +374,30 @@ struct SolvedRow: View {
     var short = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Steht als farbiger Block da.
+    /// Die Begründung steht immer offen da.
     static func stands(_ outcome: AnswerRow.Outcome) -> Bool { outcome == .missed || outcome == .wrong }
 
+    /// Getönter Block mit Wort: alles außer nicht gewählten falschen Antworten.
+    static func tints(_ outcome: AnswerRow.Outcome) -> Bool { outcome != .neutral }
+
+    /// Hier zählt, was angekreuzt wurde: „Richtig gewählt“. Beim Nachlesen (`AnswerRow`) heißt es nur „Richtig“.
+    static func word(_ outcome: AnswerRow.Outcome) -> String? {
+        outcome == .right ? T("quiz.state.rightPick") : AnswerRow.word(outcome)
+    }
+
     static func spoken(_ title: String, outcome: AnswerRow.Outcome, why: String?) -> String {
-        let parts: [String?] = [title, AnswerRow.word(outcome), why]
+        let parts: [String?] = [title, word(outcome), why]
         return parts.compactMap { $0 }.joined(separator: ". ")
     }
 
-    private var loud: Bool { Self.stands(outcome) }
+    private var loud: Bool { Self.tints(outcome) }
     private var color: Color { AnswerBox.color(outcome) }
-    private var word: String { AnswerRow.word(outcome) ?? "" }
+    private var word: String { Self.word(outcome) ?? "" }
     private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         HStack(alignment: .top, spacing: big ? 12 : 14) {
-            AnswerBox(outcome: outcome, chosen: outcome == .right || outcome == .wrong, quiet: true)
+            AnswerBox(outcome: outcome, chosen: outcome == .right || outcome == .wrong)
             VStack(alignment: .leading, spacing: 1) {
                 if short { shortLines } else { lines }
             }
@@ -382,7 +407,7 @@ struct SolvedRow: View {
             Spacer(minLength: 0)
             if folds { Chevron(symbol: open ? "chevron.up" : "chevron.down").frame(height: 26) }
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .frame(minHeight: folds ? 44 : nil)
         .background { if loud { tint } }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -396,26 +421,29 @@ struct SolvedRow: View {
 
     @ViewBuilder private var lines: some View {
         if loud {
-            Text(word).font(AppFont.text(15, weight: .semibold)).foregroundStyle(color)
+            Text(word).font(AppFont.text(14, weight: .semibold)).foregroundStyle(color)
         }
         Text(big ? Hyphens.soft(title, language: ContentLang.current) : title)
-            .font(AppFont.text(17, weight: loud ? .semibold : .regular))
+            .font(AppFont.text(16, weight: loud ? .semibold : .regular))
             .foregroundStyle(outcome == .neutral ? Palette.reading : Palette.ink)
         if open, let why { reason(why) }
     }
 
+    /// Richtiges braucht nur eine Zeile: „Grau: Richtig gewählt. Kommt von rechts.“
     @ViewBuilder private var shortLines: some View {
-        let name = Text(title + ": ").font(AppFont.text(17, weight: .semibold)).foregroundColor(Palette.ink)
-        if loud {
-            name + Text(word).font(AppFont.text(17, weight: .semibold)).foregroundColor(color)
-            if let why { reason(why) }
+        let name: Text = Text(title + ": ").font(AppFont.text(16, weight: .semibold)).foregroundColor(Palette.ink)
+        let state: Text = Text(word).font(AppFont.text(16, weight: .semibold)).foregroundColor(color)
+        if outcome == .right, let why {
+            let because: Text = Text(". " + why).font(AppFont.text(15)).foregroundColor(Palette.ink)
+            name + state + because
         } else {
-            name + Text(why ?? word).font(AppFont.text(16)).foregroundColor(Palette.ink)
+            name + state
+            if let why { reason(why) }
         }
     }
 
     private func reason(_ why: String) -> some View {
-        Text(why).font(AppFont.text(16)).foregroundStyle(Palette.ink)
+        Text(why).font(AppFont.text(15)).foregroundStyle(Palette.ink)
     }
 }
 
@@ -423,8 +451,6 @@ struct SolvedRow: View {
 struct AnswerBox: View {
     let outcome: AnswerRow.Outcome?
     let chosen: Bool
-    /// Auflösung: Richtiges bekommt nur einen Haken in Tinte, damit Falsches und Übersehenes auffällt.
-    var quiet = false
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 26
 
     var body: some View {
@@ -446,12 +472,12 @@ struct AnswerBox: View {
 
     private var symbolColor: Color {
         if outcome == .missed { return Palette.warn }
-        return quiet && outcome == .right ? Palette.ink : Palette.onAccent
+        return Palette.onAccent
     }
 
     private var fill: Color? {
         switch outcome {
-        case .right: quiet ? nil : Palette.ok
+        case .right: Palette.ok
         case .wrong: Palette.bad
         case .missed, .neutral: nil
         case nil: chosen ? Palette.accent : nil
@@ -467,16 +493,6 @@ struct AnswerBox: View {
         }
     }
 
-    /// Dasselbe Kästchen als Zeichen im Text.
-    static func badge(_ outcome: AnswerRow.Outcome) -> String {
-        switch outcome {
-        case .right: "checkmark.square.fill"
-        case .missed: "exclamationmark.square"
-        case .wrong: "xmark.square.fill"
-        case .neutral: "square"
-        }
-    }
-
     /// Jeder Zustand hat sein eigenes Zeichen.
     static func symbol(_ outcome: AnswerRow.Outcome?, chosen: Bool) -> String? {
         switch outcome {
@@ -489,17 +505,17 @@ struct AnswerBox: View {
     }
 }
 
-/// Kopf einer Frage: Schließen, Straßenbalken mit „8 von 15“ darunter, rechts eine Aktion (Vorlesehilfen lesen „Frage 8 von 15“ und das
-/// Thema). In der Prüfung stehen Nummer und Restzeit in einer eigenen Zeile.
+/// Kopf einer Frage: oben Schließen, „8 von 15“ und rechts die Aktionen, darunter über die ganze Breite die Straße als Balken,
+/// in der Prüfung darunter die Restzeit. Vorlesehilfen lesen „Frage 8 von 15“ und das Thema.
 struct QuestionHeader<Trailing: View>: View {
     let index: Int
     let total: Int
     /// Für Vorlesehilfen, z. B. das Thema.
     var spoken = ""
-    /// Zeile unter dem Balken, nur in der Prüfung (Restzeit).
+    /// Zeile unter der Straße, nur in der Prüfung (Restzeit).
     var detail: String?
     var detailColor = Palette.muted
-    /// Schon beantwortete Fragen (gelbe Markierungen).
+    /// Schon beantwortete Fragen (gelber Teil der Straße).
     let done: Int
     let closeLabel: String
     let onClose: () -> Void
@@ -507,45 +523,31 @@ struct QuestionHeader<Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             HStack(spacing: 10) {
                 IconButton(symbol: "xmark", label: closeLabel, action: onClose)
-                road
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("exam.question", index + 1, total) + (spoken.isEmpty ? "" : ", " + spoken))
+                counter
+                Spacer(minLength: 0)
                 trailing()
             }
-            if let detail { line(detail) }
+            RoadStrip(total: total, done: done).accessibilityHidden(true)
+            if let detail {
+                Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            }
         }
-        .padding(.horizontal, 24).padding(.top, 2).padding(.bottom, detail == nil && !typeSize.isAccessibilitySize ? 8 : 12)
+        .padding(.horizontal, 24).padding(.bottom, typeSize.isAccessibilitySize ? 12 : 4)
         // Bei sehr großer Schrift rollt die Seite fast immer: klare Kante statt angeschnittener Zeile im Nichts.
         .overlay(alignment: .bottom) { if typeSize.isAccessibilitySize { StopLine() } }
     }
 
-    /// Ohne eigene Zeile steht die Zahl gleich unter der Straße; beides zusammen ist so hoch wie die Knöpfe daneben.
-    private var road: some View {
-        VStack(spacing: 0) {
-            RoadStrip(total: total, done: done, tall: detail == nil ? RoadStrip.slim : RoadStrip.height)
-            if detail == nil {
-                Text(T("quiz.count", index + 1, total)).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            }
-        }
-    }
-
-    private func line(_ detail: String) -> some View {
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return layout {
-            Text(T("quiz.count", index + 1, total)).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
-                .accessibilityHidden(true)
-            if !big { Spacer(minLength: 0) }
-            Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    private var counter: some View {
+        Text(T("quiz.count", index + 1, total)).font(AppFont.text(17, weight: .semibold)).foregroundStyle(Palette.ink)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .accessibilityLabel(T("exam.question", index + 1, total) + (spoken.isEmpty ? "" : ", " + spoken))
     }
 }
 
@@ -593,7 +595,7 @@ struct QuizView: View {
                             QuestionBody(question: q, selected: $selected, number: $numberText, revealed: checked, focus: $typing)
                             if checked {
                                 // Unter einem Bild ist kein Platz mehr: Dort steht die Regel hinter einem Knopf, statt halb am Fuß zu hängen.
-                                Explanation(question: q, showsNumber: !isRight(q), folds: hasFigure(q), onEnd: { noteRule(end: $0) }) {
+                                Explanation(question: q, showsNumber: !isRight(q), folds: hasFigure(q), tipAbove: QuestionBody.tip(q) != nil, onEnd: { noteRule(end: $0) }) {
                                     Task {
                                         try? await Task.sleep(nanoseconds: 60_000_000)
                                         withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("rule", anchor: .bottom) }
@@ -615,7 +617,7 @@ struct QuizView: View {
                                 .onChange(of: height) { _, new in noteRule(page: new) }
                         }
                     }
-                    .overlay(alignment: .bottom) { if checked, ruleBelow { ruleHint(q, proxy) } }
+                    .overlay(alignment: .bottom) { if checked, ruleBelow { ruleHint(proxy) } }
                     .scrollDismissesKeyboard(.interactively)
                     .id(q.id)
                     .onChange(of: checked) { _, on in
@@ -640,13 +642,13 @@ struct QuizView: View {
         }
     }
 
-    /// „Erklärung mit Quelle ↓“ am unteren Rand, solange sie noch nicht zu sehen ist. Ein Tipp führt hin.
-    private func ruleHint(_ q: Question, _ proxy: ScrollViewProxy) -> some View {
+    /// „Regel dazu ↓“ am unteren Rand, solange sie unter einem Bild noch nicht zu sehen ist. Ein Tipp führt hin.
+    private func ruleHint(_ proxy: ScrollViewProxy) -> some View {
         Button {
             withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("rule", anchor: .bottom) }
         } label: {
             HStack(spacing: 8) {
-                Text(T(hasFigure(q) ? "quiz.rule" : RuleSight.title(q))).font(AppFont.bodyBold).foregroundStyle(Palette.ink)
+                Text(T("quiz.rule")).font(AppFont.bodyBold).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
                 Chevron(symbol: "chevron.down")
@@ -766,12 +768,6 @@ final class RuleSight {
     var end: CGFloat = 0
     var page: CGFloat = 0
 
-    /// Nicht jede Erklärung hat eine Fundstelle (Faustformeln, Technik): „mit Quelle“ steht nur da, wo es stimmt.
-    static func title(_ q: Question) -> String {
-        let hasSource: Bool = q.explanation.contains("§") || q.explanation.contains("FeV") || q.explanation.contains("StVO")
-        return hasSource ? "quiz.more" : "quiz.more.plain"
-    }
-
     /// Der erste Satz der Erklärung (oder der Knopf dazu) ist noch nicht ganz zu sehen.
     static func isBelow(end: CGFloat, page: CGFloat) -> Bool {
         guard end > 0, page > 0 else { return false }
@@ -786,6 +782,8 @@ struct Explanation: View {
     var showsNumber = false
     /// Regel erst nach Antippen zeigen.
     var folds = false
+    /// Der erste Satz steht schon beim Urteil (`QuestionBody.tip`): Hier folgt nur der Rest.
+    var tipAbove = false
     /// Untere Kante des ersten Satzes oder des Knopfs dazu, im sichtbaren Ausschnitt.
     var onEnd: (CGFloat) -> Void = { _ in }
     var onOpen: () -> Void = {}
@@ -803,14 +801,18 @@ struct Explanation: View {
                 // Der Rand der Zeile darf angeschnitten sein, ihr Text nicht.
                 ruleLink.background { endProbe.padding(.bottom, 12) }
             } else {
-                Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, folds ? 10 : 0)
-                    .background { endProbe }
+                if !tipAbove {
+                    Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, folds ? 10 : 0)
+                        .background { endProbe }
+                }
                 if !parts.rest.isEmpty { Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.ink) }
                 readLink
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // Steht der Satz schon oben, darf ein Messwert der vorigen Frage keinen Hinweis am Fuß zeigen.
+        .onAppear { if tipAbove { onEnd(0) } }
         .sheet(isPresented: $reading) { TopicReader(topic: question.topic) }
     }
 
@@ -829,7 +831,7 @@ struct Explanation: View {
     /// Erst nach dem Prüfen: Vorher stünde hier oft schon die Antwort, und der Lernstand wäre zu gut.
     private var readLink: some View {
         RuleRow(title: T("quiz.read"), symbol: "book", arrow: "chevron.right") { reading = true }
-            .padding(.top, 2)
+            .padding(.top, tipAbove ? 0 : 2)
             .accessibilityHint(T(question.topic.titleKey))
     }
 }
@@ -851,7 +853,7 @@ struct RuleRow: View {
                 Chevron(symbol: arrow)
             }
             .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 48)
+            .frame(maxWidth: .infinity, minHeight: 46)
             .background { RoundedRectangle(cornerRadius: Radius.card).fill(Palette.card).padding(.horizontal, -12) }
             .contentShape(Rectangle())
         }

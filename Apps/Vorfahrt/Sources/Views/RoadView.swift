@@ -320,34 +320,56 @@ enum CarArt {
     }
 }
 
-/// Schmaler, gerader Straßenbalken im Kopf der Fragerunde und der Prüfung: eine Markierung je Frage. Die Markierungen liegen im
-/// oberen Teil, das Auto fährt darunter auf seiner eigenen Spur und berührt weder sie noch den Rand.
+/// Die Straße als Fortschrittsbalken im Kopf der Fragerunde und der Prüfung, über die ganze Breite: Der gefahrene Teil ist ein durchgehender
+/// gelber Streifen, dann kommt das Auto, davor liegt je offener Frage ein weißer Strich. Nichts liegt unter dem Auto.
 struct RoadStrip: View {
     let total: Int
     let done: Int
-    var tall: CGFloat = RoadStrip.height
 
-    /// Niedriger, wenn darunter noch „8 von 15“ steht.
-    static let slim: CGFloat = 26
-    /// Alle Höhen für einen 34 pt hohen Balken.
-    static let height: CGFloat = 34
-    static let markY: CGFloat = 10
-    static let carY: CGFloat = 22.5
-    static let carScale: CGFloat = 0.43
+    static let height: CGFloat = 26
+    static let carScale: CGFloat = 0.66
+    /// Abstand zum runden Ende und um das Auto.
+    static let pad: CGFloat = 12
+    static let gap: CGFloat = 4
+    static var carLength: CGFloat { 54 * carScale }
+
+    struct Plan: Equatable {
+        /// Gelber Streifen von `pad` bis hier.
+        let passed: CGFloat
+        /// Mitte des Autos.
+        let car: CGFloat
+        /// Linke Kante des ersten weißen Strichs, Teilung und Zahl der Striche.
+        let ahead: CGFloat
+        let step: CGFloat
+        let open: Int
+    }
+
+    static func plan(total: Int, done: Int, width: CGFloat) -> Plan {
+        let count: Int = max(1, total)
+        let driven: Int = min(max(0, done), count)
+        let free: CGFloat = max(0, width - 2 * pad - carLength - 2 * gap)
+        let step: CGFloat = free / CGFloat(count)
+        let passed: CGFloat = pad + step * CGFloat(driven)
+        return Plan(passed: passed, car: passed + gap + carLength / 2, ahead: passed + 2 * gap + carLength, step: step, open: count - driven)
+    }
 
     var body: some View {
         Canvas { ctx, size in
-            let k = size.height / Self.height, count = max(1, total), pad: CGFloat = 18
-            ctx.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: size.height / 2), with: Asphalt.shading)
-            let step = (size.width - 2 * pad) / CGFloat(count)
-            for i in 0..<count {
-                let mark = CGRect(x: pad + step * (CGFloat(i) + 0.18), y: Self.markY * k - 1.5, width: step * 0.64, height: 3)
-                ctx.fill(Path(roundedRect: mark, cornerRadius: 1), with: .color(i < done ? Palette.marker : .white))
+            let plan = Self.plan(total: total, done: done, width: size.width)
+            let middle: CGFloat = size.height / 2
+            ctx.fill(Path(roundedRect: CGRect(origin: .zero, size: size), cornerRadius: middle), with: Asphalt.shading)
+            if plan.passed > Self.pad {
+                let bar = CGRect(x: Self.pad, y: middle - 4, width: plan.passed - Self.pad, height: 8)
+                ctx.fill(Path(roundedRect: bar, cornerRadius: 4), with: .color(Palette.marker))
             }
-            let x = pad + step * CGFloat(min(max(0, done), count)) + (done == 0 ? 4 : 0)
-            CarArt.draw(ctx, at: CGPoint(x: x, y: Self.carY * k), angle: 0, scale: k * Self.carScale)
+            for i in 0..<plan.open {
+                let x: CGFloat = plan.ahead + plan.step * (CGFloat(i) + 0.15)
+                let mark = CGRect(x: x, y: middle - 1.5, width: plan.step * 0.7, height: 3)
+                ctx.fill(Path(roundedRect: mark, cornerRadius: 1), with: .color(.white))
+            }
+            CarArt.draw(ctx, at: CGPoint(x: plan.car, y: middle), angle: 0, scale: Self.carScale)
         }
-        .frame(maxWidth: .infinity).frame(height: tall)
+        .frame(maxWidth: .infinity).frame(height: Self.height)
     }
 }
 

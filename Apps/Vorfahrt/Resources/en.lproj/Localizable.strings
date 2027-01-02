@@ -191,8 +191,6 @@
 "quiz.finish" = "Finish";
 "quiz.flag" = "Save question";
 "quiz.minutesLeft" = "%ld\U00A0min practice time left";
-"quiz.more" = "Explanation with source";
-"quiz.more.plain" = "Explanation";
 "quiz.next" = "Next";
 "quiz.quit.msg" = "Your answers so far stay saved.";
 "quiz.quit.title" = "End this round?";
@@ -204,6 +202,7 @@
 "quiz.several" = "More than one answer possible, %ld\U00A0points";
 "quiz.state.missed" = "Missed";
 "quiz.state.right" = "Correct";
+"quiz.state.rightPick" = "Correctly chosen";
 "quiz.state.wrong" = "Wrongly chosen";
 "quiz.submit.msg" = "All %ld\U00A0questions are answered. You can’t change anything afterwards.";
 "quiz.submit.title" = "Submit the exam?";

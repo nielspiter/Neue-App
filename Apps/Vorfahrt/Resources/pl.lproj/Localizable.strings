@@ -191,8 +191,6 @@
 "quiz.finish" = "Zakończ";
 "quiz.flag" = "Zapisz pytanie";
 "quiz.minutesLeft" = "jeszcze %ld\U00A0min ćwiczenia";
-"quiz.more" = "Wyjaśnienie ze źródłem";
-"quiz.more.plain" = "Wyjaśnienie";
 "quiz.next" = "Dalej";
 "quiz.quit.msg" = "Twoje dotychczasowe odpowiedzi zostają zapisane.";
 "quiz.quit.title" = "Zakończyć rundę?";
@@ -204,6 +202,7 @@
 "quiz.several" = "Możliwa więcej niż jedna odpowiedź, %ld\U00A0pkt";
 "quiz.state.missed" = "Pominięta";
 "quiz.state.right" = "Dobrze";
+"quiz.state.rightPick" = "Dobrze wybrane";
 "quiz.state.wrong" = "Błędnie wybrane";
 "quiz.submit.msg" = "Odpowiedziano na wszystkie %ld\U00A0pytań. Potem nic już nie zmienisz.";
 "quiz.submit.title" = "Oddać egzamin?";

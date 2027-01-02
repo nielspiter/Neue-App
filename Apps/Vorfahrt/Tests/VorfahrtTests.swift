@@ -884,14 +884,13 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(RuleSight.isBelow(end: 520, page: 514), "angeschnitten zählt als verdeckt")
         XCTAssertFalse(RuleSight.isBelow(end: 480, page: 514))
         XCTAssertFalse(RuleSight.isBelow(end: 0, page: 514), "noch nicht gemessen")
-        XCTAssertTrue(bank("de").contains { RuleSight.title($0) == "quiz.more.plain" }, "Faustformeln haben keine Fundstelle")
     }
 
     /// Auf dem iPhone SE in zwei Zeilen: jede Begründung der Handy-Frage.
     func testPhoneReasonsFitTwoLines() throws {
-        let regular = try XCTUnwrap(UIFont(name: "NataSans-Regular", size: 16))
+        let regular = try XCTUnwrap(UIFont(name: "NataSans-Regular", size: 15))
         let q = try XCTUnwrap(bank("de").first { $0.id == "v08" })
-        XCTAssertEqual(RuleSight.title(q), "quiz.more")
+        XCTAssertTrue(q.explanation.contains("§"))
         for answer in q.answers {
             let text: String = answer.why ?? ""
             let width: CGFloat = (text as NSString).size(withAttributes: [.font: regular]).width
@@ -1123,25 +1122,71 @@ final class VorfahrtTests: XCTestCase {
         }
     }
 
-    /// Das kleine Auto (mit Spiegeln 32,6 hoch) hat Abstand zu Mittelstrichen und Rand.
-    @MainActor func testSmallCarsKeepClear() {
-        let strip = 16.3 * RoadStrip.carScale
-        XCTAssertGreaterThan(RoadStrip.carY - strip, RoadStrip.markY + 1.5 + 2)
-        XCTAssertLessThan(RoadStrip.carY + strip, RoadStrip.height - 3)
-        // Niedriger Balken über „8 von 15“: Alles schrumpft mit, nur die Markierungen bleiben 3 pt dick.
-        let k: CGFloat = RoadStrip.slim / RoadStrip.height
-        XCTAssertGreaterThan((RoadStrip.carY - strip) * k, RoadStrip.markY * k + 1.5 + 2)
-        XCTAssertLessThan((RoadStrip.carY + strip) * k, RoadStrip.slim - 3)
+    /// Das Auto im Balken (mit Spiegeln 32,6 hoch) ist gut zu sehen und bleibt ganz auf der Straße.
+    @MainActor func testStripCarFitsTheRoad() {
+        let high: CGFloat = 32.6 * RoadStrip.carScale
+        XCTAssertLessThan(high, RoadStrip.height - 3)
+        XCTAssertGreaterThan(RoadStrip.carLength, 34)
     }
 
-    /// „15 von 15“ passt in jeder Sprache unter den Balken des iPhone SE (375 minus Ränder, zwei runde Knöpfe, Sprachschalter, Abstände).
-    @MainActor func testCountFitsUnderTheRoad() throws {
-        let font = try XCTUnwrap(UIFont(name: "NataSans-SemiBold", size: 15))
+    /// Gelber Streifen, Auto und weiße Striche liegen hintereinander, ohne sich zu berühren, von der ersten bis zur letzten Frage.
+    @MainActor func testStripShowsTheProgress() {
+        for width in [CGFloat(327), 345, 392] {
+            for total in [1, 10, 15, 20, 30] {
+                var last: CGFloat = 0
+                for done in 0...total {
+                    let plan = RoadStrip.plan(total: total, done: done, width: width)
+                    XCTAssertEqual(plan.open, total - done)
+                    XCTAssertGreaterThan(plan.car, last, "jede Antwort bringt das Auto weiter")
+                    last = plan.car
+                    XCTAssertGreaterThan(plan.car - RoadStrip.carLength / 2, plan.passed)
+                    XCTAssertLessThan(plan.car + RoadStrip.carLength / 2, plan.ahead)
+                    let end: CGFloat = plan.ahead + plan.step * CGFloat(plan.open)
+                    XCTAssertEqual(end, width - RoadStrip.pad, accuracy: 0.01)
+                }
+            }
+        }
+        // Ohne Breite und mit unsinnigen Zahlen: kein Absturz, kein Rückwärts.
+        XCTAssertEqual(RoadStrip.plan(total: 0, done: 5, width: 0).open, 0)
+        XCTAssertEqual(RoadStrip.plan(total: 15, done: -3, width: 327).passed, RoadStrip.pad)
+    }
+
+    /// „30 von 30“ passt in jeder Sprache neben die Knöpfe des iPhone SE (375 minus Ränder, zwei runde Knöpfe, Sprachschalter, Abstände).
+    @MainActor func testCountFitsBesideTheButtons() throws {
+        let font = try XCTUnwrap(UIFont(name: "NataSans-SemiBold", size: 17))
         let room: CGFloat = 375 - 48 - 2 * 44 - 76 - 3 * 10
         inEveryLanguage { code in
-            let text: String = T("quiz.count", 15, 15)
+            let text: String = T("quiz.count", 30, 30)
             let width: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
             XCTAssertLessThan(width, room, code)
+        }
+    }
+
+    /// Der Grund steht beim Urteil, wo kein Bild ist; unter einem Bild bleibt er hinter „Regel dazu“.
+    @MainActor func testTheReasonStandsWithTheVerdict() {
+        for lang in ["de", "en"] {
+            for q in bank(lang) {
+                if q.scene == nil, q.sign == nil {
+                    XCTAssertEqual(QuestionBody.tip(q), QuizView.split(q.explanation).tip, q.id)
+                } else {
+                    XCTAssertNil(QuestionBody.tip(q), q.id)
+                }
+            }
+        }
+    }
+
+    /// „Richtig gewählt“, „Übersehen“, „Falsch gewählt“: in jeder Sprache drei Wörter; nur nicht gewählte falsche Antworten bleiben ohne.
+    @MainActor func testEveryChosenAnswerIsNamed() {
+        let states: [AnswerRow.Outcome] = [.right, .missed, .wrong]
+        XCTAssertTrue(states.allSatisfy { SolvedRow.tints($0) })
+        XCTAssertFalse(SolvedRow.tints(.neutral))
+        XCTAssertNil(SolvedRow.word(.neutral))
+        XCTAssertFalse(SolvedRow.stands(.right), "Richtiges lässt sich auf- und zuklappen")
+        inEveryLanguage { code in
+            let words: [String] = states.compactMap { SolvedRow.word($0) }
+            XCTAssertEqual(Set(words).count, 3, code)
+            XCTAssertFalse(words.contains("quiz.state.rightPick"), code)
+            if code == "de" { XCTAssertEqual(words, ["Richtig gewählt", "Übersehen", "Falsch gewählt"]) }
         }
     }
 
@@ -1526,7 +1571,6 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertNil(AnswerBox.symbol(.neutral, chosen: false))
         XCTAssertNil(AnswerBox.symbol(nil, chosen: false))
         let states: [AnswerRow.Outcome] = [.right, .missed, .wrong]
-        XCTAssertEqual(Set(states.map { AnswerBox.badge($0) }).count, 3)
         XCTAssertEqual(Set(states.map { AnswerBox.color($0) }).count, 3)
         XCTAssertNil(AnswerRow.word(.neutral))
         inEveryLanguage { code in
