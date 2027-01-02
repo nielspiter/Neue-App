@@ -1,1 +1,9 @@
-[{"app":"Laechelcheck","zweig":"claude/pruef2-laechelcheck","fotos":true,"tests":"ja","namen":"02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-gross,08n-heute-dunkel-neu-nach-foto,02n-heute-neu-licht-taeuscht,02n-heute-neu,11n-erster-tag-neu"}]
+[
+ {
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-heute-konjunktion-neu,02-heute-neu,02-heute-opposition-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu-dunkel,02-heute-konjunktion-neu-pl"
+ }
+]
