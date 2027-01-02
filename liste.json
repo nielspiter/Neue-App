@@ -1,16 +1,30 @@
 [
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
+  "app": "Rotstift",
+  "zweig": "claude/pruef2-rotstift",
   "fotos": true,
   "tests": "ja",
-  "namen": "00-leer-am-tisch-neu,02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,l-pl-1-am-tisch-neu-pl,k2-am-tisch-klein-neu"
+  "namen": "02n-heute-neu,12n-heute-unsicher-neu,10n-heute-leer-neu,23n-heute-dunkel-neu,pl-02n-heute-neu"
  },
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-konjunktion-neu,02-heute-neu,02-heute-opposition-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu-dunkel,02-heute-konjunktion-neu-pl"
+  "namen": "02n-garage-neu,02en-garage-mehrere-neu,02cn-garage-stopp-neu,02dn-garage-ohne-fund-neu,d2n-garage-neu-dunkel,pl2n-garage-neu-polnisch"
+ },
+ {
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "71-ergebnis-geschaetzt-neu,102-ergebnis-schonzeit-neu,72-ergebnis-untermassig-neu,106-ergebnis-art-unsicher-neu,77-ergebnis-geschaetzt-dunkel-neu,111-ergebnis-pl-neu"
+ },
+ {
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,02n-start-neu-dunkel,02n-start-neu-polnisch"
  }
 ]
