@@ -307,6 +307,20 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(only?.way, T("draft.gap.go"))
     }
 
+    /// Offenes steht als Zeile mit Zahl und Namen; der Knopf sagt „unvollständig“ und weiterhin, dass er bestätigt.
+    func testOpenPointsAreARowAndTheButtonSaysIncomplete() {
+        let fields: [BoerseField] = [.size, .shipping, .location]
+        let row = BoldDraftRule.gapRow(fields, focus: .size(["M"]))
+        XCTAssertEqual(row?.title, T("draft.gap.open", 2))
+        XCTAssertEqual(row?.names, BoerseAssistant.fieldName(.shipping) + ", " + BoerseAssistant.fieldName(.location))
+        XCTAssertNil(BoldDraftRule.gapRow([.size], focus: .size(["M"])), "danach fragt schon die Überschrift")
+        XCTAssertNil(BoldDraftRule.gapRow([], focus: .ready))
+        XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: true, quiet: true, gaps: fields), T("draft.share.partConfirm"))
+        XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: false, quiet: true, gaps: fields), T("draft.share.part"))
+        XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: true, quiet: false, gaps: []), "A")
+        XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: true, quiet: true, gaps: [.price]), "A", "„ohne Preis“ steht schon da")
+    }
+
     /// Ein langes Wort macht die Überschrift kleiner, statt zu brechen.
     func testLongWordsShrinkTheHeadline() {
         XCTAssertEqual(WordWidth.fitting(34, widest: 200, width: 335), 34)
@@ -415,6 +429,22 @@ final class LookVariantTests: XCTestCase {
     }
 
     // MARK: Beispielteile
+
+    /// Beispielteile heißen in allen acht Sprachen richtig, nirgends bleibt ein deutscher Name stehen.
+    func testSampleNamesAreTranslated() throws {
+        for sample in FreeSamples.few + FreeSamples.sold + FreeSamples.more {
+            XCTAssertNotNil(FreeSamples.nameKeys[sample.title], sample.title)
+        }
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            for (german, key) in FreeSamples.nameKeys {
+                let name = bundle.localizedString(forKey: "sample.name." + key, value: "", table: nil)
+                XCTAssertFalse(name.isEmpty, language + " " + key)
+                XCTAssertEqual(name == german, language == "de", language + " " + name)
+            }
+        }
+    }
 
     /// Jedes Beispielteil hat ein eigenes Bild und einen eigenen Namen; alle Dateien liegen bei und ihre Herkunft ist aufgeschrieben.
     func testEverySampleHasItsOwnPicture() throws {

@@ -80,6 +80,21 @@ enum BoldDraftRule {
         return (lead, T(rest.isEmpty ? "draft.gap.go" : "draft.gap.below"))
     }
 
+    /// Die Zeile über dem Knopf: „Noch offen: 5“ und darunter die Namen, ohne die Angabe, nach der die Überschrift gerade fragt.
+    static func gapRow(_ fields: [BoerseField], focus: DraftFocus) -> (title: String, names: String)? {
+        let asked = askedField(focus)
+        let rest: [BoerseField] = fields.filter { $0 != asked }
+        guard !rest.isEmpty else { return nil }
+        return (T("draft.gap.open", rest.count), rest.map { BoerseAssistant.fieldName($0) }.joined(separator: ", "))
+    }
+
+    /// Fehlen Angaben, sagt der Knopf, dass so nur unvollständig geteilt wird, und weiterhin, dass der Tipp bestätigt.
+    static func shareTitle(_ title: String, confirms: Bool, quiet: Bool, gaps: [BoerseField]) -> String {
+        // „Inserat ohne Preis teilen“ sagt schon selbst, was fehlt.
+        guard quiet, !gaps.contains(.price) else { return title }
+        return T(confirms ? "draft.share.partConfirm" : "draft.share.part")
+    }
+
     /// Wohin die Zeile über dem Knopf führt: zur ersten Angabe, nach der die Überschrift nicht ohnehin schon fragt.
     static func gapTarget(_ fields: [BoerseField], focus: DraftFocus) -> BoerseField? {
         let asked = askedField(focus)
@@ -282,8 +297,9 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         } fold: {
             VStack(alignment: .leading, spacing: 0) {
                 if !sold, let weakness { WeakPhotoLine(weakness: weakness, onRetake: onRetake).padding(.top, 10) }
-                question.padding(.top, PhoneSize.isShort ? 12 : 22)
-                mainRows.padding(.top, PhoneSize.isShort ? 6 : 14)
+                // Die Zeile mit dem Offenen ist auf kleinen iPhones eine Zeile höher: Der Platz kommt aus den Abständen, nicht vom Bild.
+                question.padding(.top, PhoneSize.isShort ? (isQuiet ? 8 : 12) : 22)
+                mainRows.padding(.top, PhoneSize.isShort ? (isQuiet ? 3 : 6) : 14)
                 Color.clear.frame(height: 4)
             }
             .padding(.horizontal, 20)
@@ -312,7 +328,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
-        .alert(share?.title ?? "", isPresented: $asksShare) {
+        .alert(share.map { shareTitle($0) } ?? "", isPresented: $asksShare) {
             Button(T("draft.share.go")) { shareAfterAlert() }
             Button(T("common.cancel"), role: .cancel) {}
         } message: {
@@ -535,7 +551,8 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         BottomArea {
             if let share {
                 if !large, let hint = BoldDraftRule.gapHint(share.gaps, focus: shownFocus) {
-                    gapRow(hint, target: BoldDraftRule.gapTarget(share.gaps, focus: shownFocus)).padding(.bottom, PhoneSize.isShort ? 6 : 10)
+                    gapRow(hint, row: BoldDraftRule.gapRow(share.gaps, focus: shownFocus),
+                           target: BoldDraftRule.gapTarget(share.gaps, focus: shownFocus)).padding(.bottom, PhoneSize.isShort ? 3 : 8)
                 }
                 shareButton(share)
             } else {
@@ -553,9 +570,13 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         }
     }
 
+    private func shareTitle(_ share: BoldShare) -> String {
+        BoldDraftRule.shareTitle(share.title, confirms: share.confirms != nil, quiet: isQuiet, gaps: share.gaps)
+    }
+
     @ViewBuilder
     private func shareButton(_ share: BoldShare) -> some View {
-        let button = Button { tapShare(share) } label: { ButtonText(share.title, short: T("draft.share.go")) }
+        let button = Button { tapShare(share) } label: { ButtonText(shareTitle(share), short: T(isQuiet ? "draft.share.part" : "draft.share.go")) }
             .disabled(!share.enabled)
             .accessibilityIdentifier("shareDraft")
         if isQuiet {
@@ -565,20 +586,26 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         }
     }
 
-    /// Was noch fehlt, als ruhige Zeile wie die darüber. Der Pfeil führt zur ersten offenen Angabe; fragt die Überschrift schon danach,
-    /// ist es nur ein Hinweis.
+    /// Was noch fehlt, als Zeile wie die darüber: „Noch offen: 5“, rechts „Ergänzen“, darunter die Namen. Der Tipp führt zur ersten offenen Angabe;
+    /// fragt die Überschrift schon danach, ist es nur ein Hinweis.
     @ViewBuilder
-    private func gapRow(_ hint: (lead: String, way: String), target: BoerseField?) -> some View {
-        if let target {
+    private func gapRow(_ hint: (lead: String, way: String), row: (title: String, names: String)?, target: BoerseField?) -> some View {
+        if let target, let row {
+            let style = SurfaceStyle.current
             Button {
                 Haptics.tick()
                 if target == .size { typesSize = true } else { onAsk(target) }
             } label: {
-                HStack(spacing: 8) {
-                    GapWords(text: hint.lead)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                        .foregroundStyle(SurfaceStyle.current.secondaryText.color)
-                        .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 8) {
+                        Text(row.title).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                        Spacer(minLength: 4)
+                        Text(T("show.offer.complete.short")).font(.subheadline.weight(.medium)).foregroundStyle(style.accentText.color)
+                            .lineLimit(1).layoutPriority(1)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                    }
+                    GapWords(text: row.names, isDetail: true)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -626,6 +653,8 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
 /// Hinweis über dem Knopf, Wort für Wort gesetzt: So trennt iOS kein Wort am Zeilenende („Paket-größe“).
 private struct GapWords: View {
     let text: String
+    /// Kleiner und grau unter einer Zeile, sonst ein ganzer Hinweis.
+    var isDetail = false
     @ScaledMetric(relativeTo: .subheadline) private var space: CGFloat = 4
 
     var body: some View {
@@ -635,8 +664,8 @@ private struct GapWords: View {
                 Text(verbatim: words[index]).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
-        .font(.subheadline)
-        .foregroundStyle(SurfaceStyle.current.primaryText.color)
+        .font(isDetail ? .footnote : .subheadline)
+        .foregroundStyle(isDetail ? SurfaceStyle.current.secondaryText.color : SurfaceStyle.current.primaryText.color)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -21,6 +21,9 @@ struct FreeSample: Equatable {
     let cutout: String?
     let photo: String?
     let state: State
+
+    /// Name in der Sprache der App.
+    var name: String { FreeSamples.name(title) }
 }
 
 @MainActor
@@ -53,6 +56,30 @@ enum FreeSamples {
         FreeSample(title: "Heller Pullover", category: "Pullover", group: "knitwear", price: 28, cutout: "frei-strick", photo: nil,
                    state: .online(.kleinanzeigen)),
     ]
+
+    /// Die Beispielteile heißen in jeder Sprache richtig; der deutsche Name steht im Code, die Übersetzung unter `sample.name.*`.
+    nonisolated static let nameKeys: [String: String] = [
+        "Aran-Pullover": "aran",
+        "Schnürschuhe": "laceup",
+        "Schwarze Sneaker": "blackSneaker",
+        "Kroko-Stiefel": "croco",
+        "Nadelstreifen-Sakko": "pinstripe",
+        "Küchenstuhl": "chair",
+        "Taschenuhr": "watch",
+        "Stoffsneaker": "canvas",
+        "Handtasche": "bag",
+        "Blaues Hemd": "shirt",
+        "Gelbes Kleid": "dress",
+        "Porzellanvase": "vase",
+        "Dunkelblaue Jeans": "jeans",
+        "Grauer Schal": "scarf",
+        "Blaue Chinohose": "chino",
+        "Heller Pullover": "knit"
+    ]
+
+    nonisolated static func name(_ german: String) -> String {
+        nameKeys[german].map { T("sample.name.\($0)") } ?? german
+    }
 
     static var isOn: Bool {
         let defaults = UserDefaults.standard
@@ -109,16 +136,16 @@ enum FreeSamples {
         if let piece = defaults.string(forKey: "shotPiece"), var analysis = item.analysis {
             let shoes = piece == "shoes"
             let sample = shoes ? sold[0] : more[4]
-            analysis.item.title = sample.title
+            analysis.item.title = sample.name
             analysis.item.category = sample.category
             analysis.item.brand = ""
             analysis.item.color = ""
             analysis.itemGroup = sample.group
             analysis.condition.flaws = []
-            analysis.listing.title = sample.title
+            analysis.listing.title = sample.name
             analysis.price = TaskShots.estimate(around: sample.price)
             item.analysisData = try? JSONEncoder().encode(analysis)
-            item.title = sample.title
+            item.title = sample.name
             item.photo = photo(sample)
             item.scanPhotosData = nil
             item.croppedPhoto = nil
@@ -149,19 +176,19 @@ enum FreeSamples {
 
     private static func become(_ sample: FreeSample, _ item: ClosetItem, daysBack: Int) {
         guard var analysis = item.analysis else { return }
-        analysis.item.title = sample.title
+        analysis.item.title = sample.name
         analysis.item.category = sample.category
         analysis.item.color = ""
         analysis.item.size = ""
         analysis.itemGroup = sample.group
         analysis.condition.flaws = []
-        analysis.listing.title = sample.title
+        analysis.listing.title = sample.name
         analysis.price = TaskShots.estimate(around: sample.price)
         item.analysisData = try? JSONEncoder().encode(analysis)
         if Selling.needsSize(analysis) {
             item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: sample.group == "sneakers_shoes" ? "43" : "M"))
         }
-        item.title = sample.title
+        item.title = sample.name
         item.photo = photo(sample)
         item.scanPhotosData = nil
         item.croppedPhoto = nil

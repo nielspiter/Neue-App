@@ -297,7 +297,7 @@ enum TaskShots {
         // Reihenfolge des Beispielbestands: Pullover, Schuhe, Sneaker, Stiefel, Sakko.
         guard all.count == 5 else { return }
         for (item, name) in zip(all, ["Aran-Pullover", "Schnürschuhe", "Schwarze Sneaker", "Kroko-Stiefel", "Nadelstreifen-Sakko"]) {
-            StackItemEdit.applyTitle(name, to: item)
+            StackItemEdit.applyTitle(FreeSamples.isOn ? FreeSamples.name(name) : name, to: item)
         }
         try? context.save()
     }
@@ -372,7 +372,8 @@ enum TaskShots {
             let chair = stock == "moebel"
             if var analysis = pullover.analysis {
                 analysis.itemGroup = "other"
-                analysis.item.title = chair ? "Küchenstuhl" : "Taschenuhr"
+                let name = chair ? "Küchenstuhl" : "Taschenuhr"
+                analysis.item.title = FreeSamples.isOn ? FreeSamples.name(name) : name
                 analysis.item.category = chair ? "Stuhl" : "Uhr"
                 analysis.item.color = chair ? "Schwarz" : "Gold"
                 analysis.condition.flaws = []
