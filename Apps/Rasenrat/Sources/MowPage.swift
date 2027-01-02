@@ -267,24 +267,24 @@ enum MowPhotoDay {
     }
 }
 
-/// Die Schilder im Foto: Punkt und Wort in einem Schild, der Punkt liegt genau auf der Fundstelle.
+/// Die Schilder im Foto: ein Ring genau um die Fundstelle, das Wort daneben, verbunden mit einer feinen Linie. Nichts verdeckt die Stelle.
 enum MowMarks {
     struct Placed: Equatable {
         let mark: PhotoMark
+        /// Das Schild mit dem Wort.
         let frame: CGRect
-        /// Der Punkt steht links vom Wort, sonst rechts.
-        let isDotFirst: Bool
-
-        /// Die Fundstelle selbst: Mitte des Punktes und des Rings darum.
-        var spot: CGPoint {
-            let half: CGFloat = frame.height / 2
-            return CGPoint(x: isDotFirst ? frame.minX + half : frame.maxX - half, y: frame.midY)
-        }
+        /// Die Fundstelle: Mitte des Rings.
+        let spot: CGPoint
+        /// Die Linie vom Rand des Rings bis zum Schild.
+        let lineStart: CGPoint
+        let lineEnd: CGPoint
     }
 
+    /// Länge der Linie zwischen Ring und Schild.
+    static let lead: CGFloat = 14
     /// Abstand der Schilder zum Rand des Fotos.
     static let inset: CGFloat = 8
-    /// Ring um die Fundstelle, so groß, dass er über und unter dem Schild zu sehen ist.
+    /// Ring um die Fundstelle.
     static func ring(pill: CGFloat) -> CGFloat { pill * 2.1 }
     /// Abstand von „Beispiel“ und Mäher zum Rand.
     static let edge: CGFloat = 12
@@ -323,27 +323,42 @@ enum MowMarks {
         return min(0, max(room - length, result))
     }
 
-    /// Schild rechts oder links vom Punkt. Was außerhalb liegt oder keinen Platz hat, fehlt; auf der Seite zum Befund steht es weiter.
+    /// Schild rechts vom Ring, sonst links, darunter oder darüber; nie auf einem Ring, einem anderen Schild oder „Beispiel“. Was außerhalb liegt
+    /// oder keinen Platz hat, fehlt; auf der Seite zum Befund steht es weiter.
     static func place(_ marks: [PhotoMark], image: CGRect, in frame: CGSize, pill: CGFloat, blocked: [CGRect],
                       width: (PhotoMark) -> CGFloat) -> [Placed] {
-        let free = CGRect(origin: .zero, size: frame).insetBy(dx: inset, dy: inset)
+        let whole = CGRect(origin: .zero, size: frame)
+        let free: CGRect = whole.insetBy(dx: inset - 0.5, dy: inset - 0.5)
+        let radius: CGFloat = ring(pill: pill) / 2
+        let spots: [CGPoint] = marks.map { CGPoint(x: image.minX + CGFloat($0.x) * image.width, y: image.minY + CGFloat($0.y) * image.height) }
+        let rings: [CGRect] = spots.filter { whole.contains($0) }
+            .map { CGRect(x: $0.x - radius, y: $0.y - radius, width: 2 * radius, height: 2 * radius) }
         var taken = blocked
         var result: [Placed] = []
-        for mark in marks {
-            let x: CGFloat = image.minX + CGFloat(mark.x) * image.width
-            let y: CGFloat = image.minY + CGFloat(mark.y) * image.height
+        for (mark, spot) in zip(marks, spots) where whole.contains(spot) {
             let size = CGSize(width: width(mark), height: pill)
-            let top: CGFloat = y - pill / 2
-            let right = CGRect(origin: CGPoint(x: x - pill / 2, y: top), size: size)
-            let left = CGRect(origin: CGPoint(x: x + pill / 2 - size.width, y: top), size: size)
-            let fitting = [right, left].first { rect in
-                free.insetBy(dx: -0.5, dy: -0.5).contains(rect) && !taken.contains { $0.intersects(rect) }
+            let fitting = options(spot, size: size, radius: radius, free: free, mark: mark).first { item in
+                free.contains(item.frame) && !(taken + rings).contains { $0.intersects(item.frame) }
             }
             guard let fitting else { continue }
-            taken.append(fitting)
-            result.append(Placed(mark: mark, frame: fitting, isDotFirst: fitting == right))
+            taken.append(fitting.frame)
+            result.append(fitting)
         }
         return result
+    }
+
+    private static func options(_ spot: CGPoint, size: CGSize, radius: CGFloat, free: CGRect, mark: PhotoMark) -> [Placed] {
+        let away: CGFloat = radius + lead
+        let top: CGFloat = spot.y - size.height / 2
+        // Über und unter dem Ring rückt das Schild zur Seite, bis es ganz im Bild liegt; die Linie trifft es trotzdem.
+        let middle: CGFloat = min(max(spot.x - size.width / 2, free.minX + 0.5), max(free.maxX - size.width - 0.5, free.minX + 0.5))
+        func placed(_ x: CGFloat, _ y: CGFloat, dx: CGFloat, dy: CGFloat) -> Placed {
+            Placed(mark: mark, frame: CGRect(origin: CGPoint(x: x, y: y), size: size), spot: spot,
+                   lineStart: CGPoint(x: spot.x + dx * radius, y: spot.y + dy * radius),
+                   lineEnd: CGPoint(x: spot.x + dx * away, y: spot.y + dy * away))
+        }
+        return [placed(spot.x + away, top, dx: 1, dy: 0), placed(spot.x - away - size.width, top, dx: -1, dy: 0),
+                placed(middle, spot.y + away, dx: 0, dy: 1), placed(middle, spot.y - away - size.height, dx: 0, dy: -1)]
     }
 }
 

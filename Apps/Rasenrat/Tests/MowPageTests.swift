@@ -307,7 +307,7 @@ final class MowPageTests: XCTestCase {
         XCTAssertEqual(MowMarks.shown(found).map(\.kind), ["shade", "moss", "thin"])
     }
 
-    /// Der Punkt liegt auf der Fundstelle, kein Schild ragt hinaus oder liegt auf „Beispiel“.
+    /// Der Ring liegt auf der Fundstelle, das Schild daneben: Es verdeckt keine Stelle, ragt nicht hinaus und liegt nicht auf „Beispiel“.
     func testLabelsSitOnTheirSpots() {
         let marks = Array(demoMarks.dropFirst()), pill: CGFloat = 34
         for frame in [CGSize(width: 420, height: 440), CGSize(width: 420, height: 345), CGSize(width: 375, height: 285), CGSize(width: 375, height: 226), CGSize(width: 375, height: 205)] {
@@ -322,16 +322,32 @@ final class MowPageTests: XCTestCase {
                 for item in placed {
                     XCTAssertFalse(item.frame.intersects(tag))
                     XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(item.frame))
-                    let dot: CGFloat = item.isDotFirst ? item.frame.minX + pill / 2 : item.frame.maxX - pill / 2
-                    XCTAssertEqual(dot, rect.minX + CGFloat(item.mark.x) * rect.width, accuracy: 0.01)
-                    XCTAssertEqual(item.spot.x, dot, accuracy: 0.01, "Der Ring liegt um dieselbe Stelle")
-                    XCTAssertEqual(item.spot.y, item.frame.midY, accuracy: 0.01)
-                    XCTAssertGreaterThan(MowMarks.ring(pill: pill), item.frame.height + 20, "Der Ring ist über und unter dem Schild zu sehen")
-                    XCTAssertEqual(item.frame.midY, rect.minY + CGFloat(item.mark.y) * rect.height, accuracy: 0.01)
+                    XCTAssertEqual(item.spot.x, rect.minX + CGFloat(item.mark.x) * rect.width, accuracy: 0.01)
+                    XCTAssertEqual(item.spot.y, rect.minY + CGFloat(item.mark.y) * rect.height, accuracy: 0.01)
+                    let radius: CGFloat = MowMarks.ring(pill: pill) / 2
+                    for other in placed {
+                        let ring = CGRect(x: other.spot.x - radius, y: other.spot.y - radius, width: 2 * radius, height: 2 * radius)
+                        XCTAssertFalse(item.frame.intersects(ring), "Das Schild liegt neben jedem Ring")
+                    }
+                    XCTAssertEqual(hypot(item.lineStart.x - item.spot.x, item.lineStart.y - item.spot.y), radius, accuracy: 0.01)
+                    XCTAssertTrue(item.frame.insetBy(dx: -0.5, dy: -0.5).contains(item.lineEnd), "Die Linie endet am Schild")
                 }
                 if image.width == image.height { XCTAssertEqual(placed.count, 2, "\(frame)") }
             }
         }
+    }
+
+    /// Rechts kein Platz: Das Schild steht links, in einem schmalen Bild unter dem Ring.
+    func testLabelMovesWhenThereIsNoRoom() throws {
+        func spot(_ x: Double, _ width: CGFloat) throws -> MowMarks.Placed {
+            let frame = CGSize(width: width, height: 300)
+            let mark = PhotoMark(kind: "moss", x: x, y: 0.4)
+            return try XCTUnwrap(MowMarks.place([mark], image: CGRect(origin: .zero, size: frame), in: frame, pill: 34, blocked: []) { _ in 96 }.first)
+        }
+        let left = try spot(0.8, 375)
+        XCTAssertLessThan(left.frame.maxX, left.spot.x)
+        let below = try spot(0.5, 200)
+        XCTAssertGreaterThan(below.frame.minY, below.spot.y)
     }
 
     /// Das Foto gibt nach, bevor ein Schutzhinweis unter den Knopf rutscht.

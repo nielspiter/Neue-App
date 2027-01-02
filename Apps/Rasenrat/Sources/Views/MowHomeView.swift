@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Neue Startseite (`LookVariant.bold`): oben die jetzige Arbeit mit Ort und Befund, darunter groß das Foto der Stelle; darauf liegen nur
-/// die Fundstellen. Es füllt die Seite, darunter eine Arbeit danach und eine Zeile mit „alle Arbeiten“, dem Stand und „Neues Foto“. Fest unten der Knopf mit dem Namen der Arbeit. Ohne passendes eigenes Foto steht dort ein Beispielfoto
+/// die Fundstellen. Es füllt die Seite, darunter als Text die Arbeit danach und eine Zeile mit „alle Arbeiten“, dem Stand und „Neues Foto“. Fest unten der Knopf mit dem Namen der Arbeit. Ohne passendes eigenes Foto steht dort ein Beispielfoto
 /// zur Arbeit (`MowExample`), bei einer Giftwarnung das eigene Foto der genannten Pflanze; beim Mähen und Laub der Mäher. In der Winterruhe steht das eigene Foto unter seinem Datum, nie ohne.
 struct MowHomeView: View {
     @Environment(\.modelContext) private var context
@@ -146,7 +146,7 @@ struct MowHomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Rasen.margin)
         .padding(.top, isSmall ? 4 : 2)
-        .padding(.bottom, isSmall ? 8 : 12)
+        .padding(.bottom, isSmall ? 6 : 10)
     }
 
     private func base(_ isSmall: Bool) -> CGFloat { (isSmall ? 30 : 34) * titleScale }
@@ -157,7 +157,7 @@ struct MowHomeView: View {
     /// Die Arbeit groß („Moos ausrechen“), darunter klein wo und warum („Am Zaun: Moos, kahle Stellen“), dann die Menge.
     /// Der Tipp führt zur Anleitung. Das sagt „So geht’s“ daneben, ein Pfeil allein wäre zu wenig.
     private func headLink(_ current: MowPage.Row, finding: String?, room: CGFloat, isSmall: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 3) {
             titleText(current.title, size: MowTitle.size(current.title, room: room, base: base(isSmall)))
             if let finding {
                 withGuide { headLine(finding, font: .body) }
@@ -351,9 +351,9 @@ struct MowHomeView: View {
 
     // MARK: Was danach kommt
 
-    /// Eine Arbeit danach mit ihren Schutzhinweisen, darunter die Zeile zu allen Arbeiten des Monats.
+    /// Eine Arbeit danach mit ihren Schutzhinweisen, nur zum Lesen: Ihre Anleitung öffnet „alle Arbeiten“. Darunter die Zeile zu allen Arbeiten des Monats.
     private func work(_ page: MowPage, caption: String?, isSmall: Bool) -> some View {
-        let gap: CGFloat = isSmall ? 3 : 6
+        let gap: CGFloat = isSmall ? 5 : 10
         return VStack(alignment: .leading, spacing: 0) {
             if let caption {
                 // Gehört zum Foto darüber; VoiceOver liest es dort.
@@ -366,14 +366,14 @@ struct MowHomeView: View {
                     .accessibilityHidden(true)
             }
             if let row = page.follow {
-                openRow(row, month: book.month, year: book.year)
+                followText(row)
                     .padding(.vertical, gap)
                     .wholeLine()
             }
             if page.total > 0 {
                 if page.follow != nil { Hairline().padding(.horizontal, Rasen.margin) }
                 lastRow(page)
-                    .padding(.vertical, gap)
+                    .padding(.vertical, isSmall ? 1 : 2)
                     .wholeLine()
             }
         }
@@ -397,7 +397,8 @@ struct MowHomeView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .font(.subheadline.weight(.semibold))
+            // Ruhig: Fett sind nur die jetzige Arbeit oben und ihr Knopf unten.
+            .font(.subheadline)
             .foregroundStyle(Rasen.ink)
             .padding(.horizontal, Rasen.margin)
         } else {
@@ -410,7 +411,7 @@ struct MowHomeView: View {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 0) {
                     monthName
-                    if showsCount(page) { monthCount(page).fontWeight(.regular) }
+                    if showsCount(page) { monthCount(page).foregroundStyle(Rasen.mute) }
                 }
                 .multilineTextAlignment(.leading)
                 Chevron()
@@ -603,6 +604,29 @@ struct MowHomeView: View {
         .padding(.top, 4)
     }
 
+    /// „Danach Schattenrasen nachsäen“, darunter Menge und Bedingung in einem Satz und jeder Schutzhinweis im vollen Wortlaut.
+    private func followText(_ row: MowPage.Row) -> some View {
+        let facts: String = [row.line, row.hint].compactMap { $0 }.joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: isLarge ? 4 : 2) {
+            Text(row.title).font(.body).foregroundStyle(Rasen.ink)
+                .wholeWords()
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            if !facts.isEmpty {
+                Text(facts).font(.subheadline).foregroundStyle(Rasen.ink)
+                    .wholeWords()
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            }
+            details(row, showsHint: false, isLater: true)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Rasen.margin)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.follow")
+    }
+
     private func openRow(_ row: MowPage.Row, month: Int, year: Int) -> some View {
         NavigationLink(value: Route.step(row.taskID, month: month, year: year)) {
             // Der Pfeil steht nur neben dem Namen, die Hinweise haben die ganze Breite.
@@ -709,7 +733,8 @@ enum MowPill {
     }
 }
 
-/// Das Foto füllt seinen Rahmen; an jeder Fundstelle des Befunds liegt ein Schild mit Punkt und Wort. Ohne Fundstellen bleibt es frei.
+/// Das Foto füllt seinen Rahmen; um jede Fundstelle des Befunds liegt ein Ring, sein Wort steht mit einer feinen Linie daneben. Ohne Fundstellen bleibt
+/// es frei.
 private struct MowPhoto: View {
     let image: UIImage
     let marks: [PhotoMark]
@@ -728,10 +753,17 @@ private struct MowPhoto: View {
                 Image(uiImage: image).resizable()
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
-                // Alle Ringe unter allen Schildern, damit keiner ein Wort überdeckt.
-                ForEach(placed, id: \.mark) { item in ring.position(item.spot) }
                 ForEach(placed, id: \.mark) { item in
-                    label(item)
+                    Path { path in
+                        path.move(to: item.lineStart)
+                        path.addLine(to: item.lineEnd)
+                    }
+                    .stroke(Color.white, lineWidth: 2)
+                    .shadow(color: .black.opacity(0.45), radius: 2)
+                    ring.position(item.spot)
+                }
+                ForEach(placed, id: \.mark) { item in
+                    label(item.mark.title)
                         .frame(width: item.frame.width, height: item.frame.height)
                         .background(Color.white, in: Capsule())
                         .position(x: item.frame.midX, y: item.frame.midY)
@@ -743,33 +775,23 @@ private struct MowPhoto: View {
         }
     }
 
-    /// Punkt 12 breit, seine Mitte liegt eine halbe Schildhöhe vom Ende.
-    private func width(_ mark: PhotoMark) -> CGFloat { pill / 2 + 6 + 8 + MowPill.textWidth(mark.title, size: fontSize) + 13 }
+    private func width(_ mark: PhotoMark) -> CGFloat { MowPill.width(mark.title, size: fontSize) }
 
-    private func label(_ item: MowMarks.Placed) -> some View {
-        HStack(spacing: 8) {
-            if item.isDotFirst { dot }
-            Text(item.mark.title)
-                .font(.system(size: fontSize, weight: .semibold))
-                .foregroundStyle(MowPill.ink)
-                .lineLimit(1)
-                .fixedSize()
-            if !item.isDotFirst { dot }
-        }
-        .padding(item.isDotFirst ? .leading : .trailing, pill / 2 - 6)
-        .frame(maxWidth: .infinity, alignment: item.isDotFirst ? .leading : .trailing)
+    private func label(_ title: String) -> some View {
+        Text(title)
+            .font(.system(size: fontSize, weight: .semibold))
+            .foregroundStyle(MowPill.ink)
+            .lineLimit(1)
+            .fixedSize()
     }
 
-    /// Weicher Umriss um die gemeinte Stelle.
+    /// Nur ein Umriss: Innen bleibt das Foto, wie es ist.
     private var ring: some View {
         let size = MowMarks.ring(pill: pill)
-        return Circle().fill(Color(hex: 0xD97A00).opacity(0.22))
-            .overlay { Circle().strokeBorder(Color.white.opacity(0.95), lineWidth: 2.5) }
-            .shadow(color: .black.opacity(0.35), radius: 3)
+        return Circle().strokeBorder(Color.white, lineWidth: 2.5)
+            .shadow(color: .black.opacity(0.45), radius: 3)
             .frame(width: size, height: size)
     }
-
-    private var dot: some View { Circle().fill(Color(hex: 0xD97A00)).frame(width: 12, height: 12) }
 
     private func blocked(_ frame: CGSize) -> [CGRect] {
         guard let tag else { return [] }
