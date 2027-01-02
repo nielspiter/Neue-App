@@ -33,6 +33,14 @@ enum LotRechnung {
                 }
             }
         }
+        // Ein langer Name passt daneben nicht ganz ins Foto: Dann rückt er an den Rand und dafür weiter nach unten oder oben.
+        for side in [inward, -inward] {
+            let near: CGFloat = side > 0 ? point.x + away : point.x - away - size.width
+            let x: CGFloat = max(8, min(near, frame.width - 8 - size.width))
+            for drop in [CGFloat(48), -48, 66, -66] {
+                wanted.append(CGRect(x: x, y: point.y + drop - size.height / 2, width: size.width, height: size.height))
+            }
+        }
         wanted += PreisAnordnung.candidates(point, size: size)
         let field: CGRect = CGRect(origin: .zero, size: frame).insetBy(dx: 8, dy: 8)
         return wanted.first { (rect: CGRect) -> Bool in
@@ -91,11 +99,68 @@ enum LotRechnung {
     }
 }
 
-/// Ein Wort für die Fahne im Foto: der Gegenstand des Schritts, wenn sein Name ihn eindeutig nennt.
+/// Was auf der Fahne im Foto steht: der Gegenstand des Schritts, wenn sein Name ihn eindeutig nennt, und was mit ihm geschieht, wenn der
+/// Vorschlag es sagt.
 enum LotWort {
     /// Ohne eindeutiges Wort steht dort, welcher Schritt es ist.
     static func text(_ change: InteriorProposal.Change, index: Int, count: Int, isNext: Bool) -> String {
         thing(change) ?? (isNext ? T("mark.next") : T("start.step", index + 1, count))
+    }
+
+    /// „Couchtisch ersetzen“, „Wand streichen“, „Neu hier: Pflanze“: Die Fahne zeigt auf den alten Zustand, der Name darunter nennt das Neue.
+    /// Nur wenn es sicher im Vorschlag steht, und nicht mehr, wenn der Schritt erledigt ist; sonst `nil`.
+    static func action(_ change: InteriorProposal.Change, isDone: Bool) -> String? {
+        guard !isDone, let noun = thing(change) else { return nil }
+        if change.kind == "paint" { return noun == T("mark.wall") ? T("mark.wall.paint") : nil }
+        let title: [[String]] = replaced(LotRechnung.parts(change.title).first)
+        let same: [String] = family(change.kind, noun)
+        let isSame: Bool = (title + replaced(change.detail)).contains { (tail: [String]) -> Bool in isSameThing(tail, same) }
+        if isSame { return filled("mark.replace", noun) }
+        return change.kind == "plants" && !title.isEmpty ? filled("mark.new", noun) : nil
+    }
+
+    /// Mitten im Satz klein („Replace coffee table“), am Anfang und in Deutsch wie im Wörterbuch.
+    private static func filled(_ key: String, _ noun: String) -> String {
+        let isInside: Bool = !T(key).hasPrefix("%") && !T(key).contains(":")
+        let small: String = noun.prefix(1).lowercased() + String(noun.dropFirst())
+        let word: String = isInside ? small : noun
+        return T(key, word)
+    }
+
+    /// Was laut Text wegkommt: je „ersetzt …“ oder „statt …“ die Wörter dahinter bis zum nächsten Satzzeichen. Verneinte Sätze zählen nicht.
+    private static func replaced(_ text: String) -> [[String]] {
+        let clauses: [String] = Musterstueck.plain(text).split { ".,;:!?()".contains($0) }.map(String.init)
+        var found: [[String]] = []
+        for clause in clauses {
+            let words: [String] = clause.split { !$0.isLetter }.map(String.init)
+            if words.contains(where: { negations.contains($0) }) { continue }
+            for (index, word) in words.enumerated() {
+                let before: String = index > 0 ? words[index - 1] : ""
+                let isVerb: Bool = replacing.contains { word.hasPrefix($0) }
+                let isInstead: Bool = instead.contains(word) || insteadPairs.contains(before + " " + word)
+                if isVerb || isInstead { found.append(Array(words[(index + 1)...].prefix(6))) }
+            }
+        }
+        return found
+    }
+
+    /// Kommt dasselbe weg, das neu dazukommt? „den Glastisch“ beim Couchtisch, auch „the small one“ oder „zamiast małej“ ohne Hauptwort.
+    private static func isSameThing(_ tail: [String], _ family: [String]) -> Bool {
+        if tail.contains(where: { (word: String) -> Bool in family.contains { word.contains($0) } }) { return true }
+        if tail.contains(where: { pronouns.contains($0) }) { return true }
+        guard let last = tail.last else { return false }
+        if tail.count == 1 { return last.hasSuffix("ego") || last.hasSuffix("ej") }
+        return tail.count <= 3 && oldOnes.contains(last)
+    }
+
+    private static func family(_ kind: String, _ noun: String) -> [String] {
+        switch kind {
+        case "light": return lamp + ["lampara"]
+        case "textile": return noun == T("mark.curtain") ? Musterstueck.curtain.map { $0.trimmingCharacters(in: .whitespaces) } : [Musterstueck.plain(noun)]
+        case "furniture": return noun == PlanKind.coffee.title ? tables : [Musterstueck.plain(noun)]
+        case "plants": return Musterstueck.plant
+        default: return []
+        }
     }
 
     static func thing(_ change: InteriorProposal.Change) -> String? {
@@ -136,6 +201,13 @@ enum LotWort {
                                " muur ", " muren ", " sciane ", " sciana ", " sciany "]
     private static let lamp = ["leuchte", "lamp", "suspension", "luminaire", "candeeiro"]
     private static let rod = ["stange", " rod", "tringle", "barra", "baston", "varao", "roede", "karnisz"]
+    private static let tables = ["tisch", "table", "mesa", "mesita", "tavol", "tafel", "stol"]
+    private static let replacing = ["ersetz", "replac", "remplac", "sustitu", "reemplaz", "sostitu", "vervang", "substitu", "zastep", "zastap"]
+    private static let instead: Set<String> = ["statt", "anstelle", "instead", "zamiast"]
+    private static let insteadPairs: Set<String> = ["in place", "la place", "al posto", "en lugar", "em lugar", "em vez", "en vez", "in plaats"]
+    private static let negations: Set<String> = ["nicht", "kein", "keine", "keinen", "not", "pas", "no", "non", "niet", "geen", "nie", "nao"]
+    private static let pronouns: Set<String> = ["one", "ones", "quello", "quella", "quelli", "quelle"]
+    private static let oldOnes: Set<String> = ["kleine", "oude", "pequena", "pequeno", "antigua", "antiguo", "antiga", "antigo", "vieja", "viejo", "velha", "velho"]
     private static let relations: Set<String> = [
         "neben", "am", "an", "auf", "vor", "hinter", "uber", "unter", "fur", "statt", "zum", "zur", "in", "mit", "bei",
         "beside", "near", "behind", "above", "below", "under", "over", "for", "with", "instead", "next", "at", "on",
@@ -161,12 +233,12 @@ struct GeldAngabe: Equatable {
         note = change.paid != nil ? T("start.cost.paid") : (change.high > 0 ? T("start.cost.estimated") : "")
     }
 
-    /// Was am Ende, nach allen Schritten, vom Budget bleibt. `nil` über dem Budget (das sagt `overLine`) und wenn es nichts
+    /// Was nach allen Schritten, zum höheren Preis gerechnet, vom Budget übrig bleibt. `nil` über dem Budget (das sagt `overLine`) und wenn es nichts
     /// zu sagen gibt.
     init?(rest stand: BudgetStand) {
         if stand.isOver { return nil }
         if let left = stand.leftText {
-            self.init(label: T("start.left"), value: left, note: T("start.left.of", stand.budget.euro))
+            self.init(label: T("start.left"), value: left, note: T("start.left.note", stand.budget.euro))
         } else if stand.budget > 0 {
             // Genau aufgebraucht: Was bezahlt ist, sagt hier mehr als „0 €“.
             self.init(label: T("step.paid"), value: stand.paid.euro, note: T("start.left.of", stand.budget.euro))
@@ -185,14 +257,14 @@ struct GeldAngabe: Equatable {
         self.note = note
     }
 
-    /// „Alle Schritte: mind. 30 € über dem Budget von 400 €“.
+    /// „Alle Schritte zusammen mind. 30 € über Ihrem Budget von 400 €“.
     static func overLine(_ stand: BudgetStand) -> String? {
         stand.overText.map { T("start.over.line", $0, stand.budget.euro) }
     }
 }
 
-/// Alles Geld in einem Kasten: links, was dieser Schritt kostet, rechts, was am Ende vom Budget bleibt. Reicht es nicht, steht darunter,
-/// um wie viel und von welchem Budget, mit dem Weg zu den Preisen aller Schritte.
+/// Alles Geld: links, was dieser Schritt kostet, rechts, was nach allen Schritten vom Budget übrig bleibt. Reicht es nicht, steht in einem eigenen
+/// Kasten darunter, um wie viel und von welchem Budget, mit dem Weg zu den Preisen aller Schritte.
 struct GeldKasten: View {
     let step: GeldAngabe?
     let rest: GeldAngabe?
@@ -201,7 +273,7 @@ struct GeldKasten: View {
 
     var body: some View {
         if step != nil || rest != nil || over != nil {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
                 if step != nil || rest != nil {
                     ViewThatFits(in: .horizontal) {
                         beside
@@ -214,15 +286,14 @@ struct GeldKasten: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)
+                    .background(card)
                 }
-                if let over {
-                    if step != nil { line.frame(height: 1).padding(.horizontal, 14) }
-                    UeberBudget(line: over, action: onOver)
-                }
+                if let over { UeberBudget(line: over, action: onOver).background(card) }
             }
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card))
         }
     }
+
+    private var card: some View { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card) }
 
     private var line: some View { Rectangle().fill(Grundriss.later).accessibilityHidden(true) }
 
@@ -329,15 +400,19 @@ struct RaumMitLot: View {
         let anchor: CGPoint
         let point: CGPoint
         let isDone: Bool
-        let text: String
+        /// Was auf der Fahne stehen kann, das Liebste zuerst: „Couchtisch ersetzen“, sonst nur „Couchtisch“.
+        let texts: [String]
     }
 
     private func ziel(_ changes: [InteriorProposal.Change], image: UIImage?, frame: CGSize) -> Ziel? {
         guard let image, let selected, changes.indices.contains(selected), let spot = changes[selected].spot, spot.isVisible else { return nil }
         let anchor: CGPoint = SpotMap.anchor(showing: spot, image: image.size, frame: frame, inset: 44)
         let point: CGPoint = LotRechnung.point(spot, image: image.size, frame: frame, anchor: anchor)
-        let text: String = LotWort.text(changes[selected], index: selected, count: changes.count, isNext: selected == room.nextIndex)
-        return Ziel(anchor: anchor, point: point, isDone: room.done.contains(selected), text: text)
+        let change: InteriorProposal.Change = changes[selected]
+        let isDone: Bool = room.done.contains(selected)
+        let name: String = LotWort.text(change, index: selected, count: changes.count, isNext: selected == room.nextIndex)
+        let action: String? = LotWort.action(change, isDone: isDone)
+        return Ziel(anchor: anchor, point: point, isDone: isDone, texts: [action, name].compactMap { $0 })
     }
 
     private func block(_ width: CGFloat) -> some View {
@@ -404,12 +479,17 @@ struct RaumMitLot: View {
     // MARK: Fahne
 
     private func mark(_ ziel: Ziel, frame: CGSize) -> some View {
-        let wanted: CGFloat = min(flagUnit, 22)
         let most: CGFloat = frame.width * 0.56
-        let size: CGFloat = LotMarke.fitting(ziel.text, wanted: wanted, isDone: ziel.isDone, width: most)
-        let box: CGSize = LotMarke.box(ziel.text, size: size, isDone: ziel.isDone, width: most)
-        let rect: CGRect? = LotRechnung.flag(ziel.point, size: box, frame: frame, blocked: blocked(ziel.point, frame: frame))
-        return LotMarke(text: ziel.text, isDone: ziel.isDone, point: ziel.point, rect: rect, size: size)
+        let areas: [CGRect] = blocked(ziel.point, frame: frame)
+        let flags: [LotMarke] = ziel.texts.map { (text: String) -> LotMarke in
+            let size: CGFloat = LotMarke.fitting(text, wanted: min(flagUnit, 22), isDone: ziel.isDone, width: most)
+            let box: CGSize = LotMarke.box(text, size: size, isDone: ziel.isDone, width: most)
+            let rect: CGRect? = LotRechnung.flag(ziel.point, size: box, frame: frame, blocked: areas)
+            return LotMarke(text: text, isDone: ziel.isDone, point: ziel.point, rect: rect, size: size)
+        }
+        // Hat die längere Fahne nirgends Platz, steht die kürzere.
+        let shown: LotMarke? = flags.first { $0.rect != nil } ?? flags.last
+        return ZStack { if let shown { shown } }
             .frame(width: frame.width, height: frame.height)
     }
 
@@ -524,7 +604,8 @@ private struct TippForm: Shape {
     }
 }
 
-/// Über dem Budget, unterer Teil von `GeldKasten`: um wie viel und von welchem Budget, mit Warnzeichen; darunter der Weg zu den Preisen aller Schritte.
+/// Über dem Budget: eine Aussage mit Warnzeichen, um wie viel und von welchem Budget. Nur das Zeichen ist rot. Darunter unterstrichen der Weg zu
+/// den Preisen aller Schritte, ohne Pfeil: Der einzige Pfeil der Seite gehört zum Namen des Schritts.
 struct UeberBudget: View {
     let line: String
     let action: () -> Void
@@ -534,13 +615,12 @@ struct UeberBudget: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Grundriss.warn).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(line).font(Grundriss.strong).foregroundStyle(Grundriss.warn)
-                    Text(T("start.over.fix")).font(Grundriss.body).foregroundStyle(Grundriss.ink)
+                    Text(line).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
+                    Text(T("start.over.fix")).font(Grundriss.body).underline().foregroundStyle(Grundriss.ink)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").foregroundStyle(Grundriss.ink).accessibilityHidden(true)
             }
             .font(.system(size: 16, weight: .semibold))
             .padding(.horizontal, 14)
@@ -553,7 +633,7 @@ struct UeberBudget: View {
     }
 }
 
-/// Kleine Fahne mit dem Namen des Gegenstands, daneben statt darauf. Eine feine Linie führt zu einem Punkt genau an der Stelle. Schwarz heißt
+/// Kleine Fahne mit dem Gegenstand und was mit ihm geschieht, daneben statt darauf. Eine feine Linie führt zu einem Punkt genau an der Stelle. Schwarz heißt
 /// jetzt dran, Blau mit Haken erledigt, wie in der Schrittleiste. Sie ist kein Knopf; der weiße Saum hebt sie von dunklen Fotos ab.
 struct LotMarke: View {
     /// So viel bleibt um die Stelle frei von Raumknopf und Schild.

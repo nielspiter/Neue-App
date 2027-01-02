@@ -81,7 +81,7 @@ final class LotTests: XCTestCase {
             let blocked = [CGRect(x: 0, y: 0, width: frame.width, height: clock),
                            CGRect(x: 20, y: clock + 3, width: 160, height: 44),
                            CGRect(x: 20, y: frame.height - 60, width: 141, height: 60)]
-            for text in ["Couchtisch", "Nächster Schritt", "Mesa de centro"] {
+            for text in ["Couchtisch", "Nächster Schritt", "Mesa de centro", "Couchtisch ersetzen"] {
                 let size = LotMarke.box(text, size: 15, isDone: false, width: frame.width * 0.56)
                 for (x, y) in [(50, 75), (66, 23), (11, 42), (56, 43), (83, 56), (97, 60)] {
                     let spot = PhotoSpot(x: x, y: y)
@@ -110,6 +110,38 @@ final class LotTests: XCTestCase {
         XCTAssertEqual(LotWort.thing(other), "Beistelltisch")
     }
 
+    /// Die Fahne zeigt auf den alten Tisch: Sie sagt, dass er ersetzt wird. Behauptet wird es nur, wenn es im Vorschlag steht.
+    func testFlagSaysWhatHappens() throws {
+        let list = try changes()
+        XCTAssertEqual(LotWort.action(list[0], isDone: false), T("mark.wall.paint"))
+        XCTAssertNil(LotWort.action(list[1], isDone: false), "nichts von alten Vorhängen gesagt")
+        XCTAssertEqual(LotWort.action(list[2], isDone: false)?.lowercased(), T("mark.replace", PlanKind.coffee.title).lowercased())
+        XCTAssertEqual(LotWort.action(list[3], isDone: false)?.lowercased(), T("mark.replace", T("mark.lamp")).lowercased())
+        XCTAssertEqual(LotWort.action(list[4], isDone: false), T("mark.new", PlanKind.plant.title), "die Kommode geht, nicht die Pflanze")
+        XCTAssertNil(LotWort.action(list[2], isDone: true), "erledigt: nur noch der Gegenstand")
+
+        var other = list[2]
+        other.detail = "Rund, höchstens 40 cm hoch."
+        XCTAssertNil(LotWort.action(other, isDone: false), "vielleicht steht dort noch keiner")
+        other.detail = "Ersetzt nicht den alten Tisch."
+        XCTAssertNil(LotWort.action(other, isDone: false))
+        other.detail = "Ersetzt die Kommode."
+        XCTAssertNil(LotWort.action(other, isDone: false), "ein anderes Möbel")
+    }
+
+    /// Dasselbe in jeder Sprache des Beispiels.
+    func testFlagUnderstandsEveryLanguage() throws {
+        let saved = UserDefaults.standard.string(forKey: AppLanguage.storageKey)
+        defer { UserDefaults.standard.set(saved, forKey: AppLanguage.storageKey) }
+        for language in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            UserDefaults.standard.set(language, forKey: AppLanguage.storageKey)
+            let list = try XCTUnwrap(DemoProposal.proposal, language).changes
+            XCTAssertEqual(LotWort.action(list[2], isDone: false)?.lowercased(), T("mark.replace", PlanKind.coffee.title).lowercased(), language)
+            XCTAssertEqual(LotWort.action(list[3], isDone: false)?.lowercased(), T("mark.replace", T("mark.lamp")).lowercased(), language)
+            XCTAssertEqual(LotWort.action(list[4], isDone: false), T("mark.new", PlanKind.plant.title), language)
+        }
+    }
+
     func testMoneyIsLabelled() throws {
         let list = try changes()
         let open = GeldAngabe(step: list[2])
@@ -123,7 +155,7 @@ final class LotTests: XCTestCase {
         let rest = try XCTUnwrap(GeldAngabe(rest: normal))
         XCTAssertEqual(rest.label, T("start.left"))
         XCTAssertEqual(rest.value, T("money.atLeast", 100.euro))
-        XCTAssertEqual(rest.note, T("start.left.of", 800.euro))
+        XCTAssertEqual(rest.note, T("start.left.note", 800.euro))
         XCTAssertNil(GeldAngabe.overLine(normal))
 
         let over = BudgetStand(changes: list, done: [0, 1], budget: 400)
