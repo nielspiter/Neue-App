@@ -403,6 +403,11 @@
 "pult.gap" = "Do celu %2$d brakuje jeszcze %1$d.";
 "pult.gap.one" = "Do celu %d brakuje jeszcze 1.";
 "pult.gap.goal" = "Teraz raz czysto w tempie %d.";
+"pult.short" = "Do celu brakuje jeszcze %d";
+"pult.short.one" = "Do celu brakuje jeszcze 1";
+"pult.short.goal" = "Teraz raz czysto";
+"pult.short.clean" = "Czysto w tempie docelowym";
+"pult.clean.short" = "Czyste: %1$d z %2$d";
 "pult.goal.reached" = "Tempo docelowe osiągnięte";
 "pult.today" = "Dziś %1$d z %2$d min";
 "pult.today.done" = "Dziś %d min, gotowe";

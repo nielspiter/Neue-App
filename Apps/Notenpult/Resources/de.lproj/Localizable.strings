@@ -403,6 +403,11 @@
 "pult.gap" = "Noch %1$d Schläge bis zum Zieltempo %2$d.";
 "pult.gap.one" = "Noch 1 Schlag bis zum Zieltempo %d.";
 "pult.gap.goal" = "Jetzt einmal sauber im Zieltempo %d.";
+"pult.short" = "Noch %d Schläge bis zum Ziel";
+"pult.short.one" = "Noch 1 Schlag bis zum Ziel";
+"pult.short.goal" = "Jetzt einmal sauber";
+"pult.short.clean" = "Sauber im Zieltempo";
+"pult.clean.short" = "%1$d von %2$d sauber";
 "pult.goal.reached" = "Zieltempo erreicht";
 "pult.today" = "Heute %1$d von %2$d Min.";
 "pult.today.done" = "Heute %d Min., geschafft";

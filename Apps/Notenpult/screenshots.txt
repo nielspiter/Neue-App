@@ -105,6 +105,7 @@ n13-pult-neu-leer-polnisch -shotStage 2 -demo leer -lookVariant bold -app.langua
 n14-pult-neu-alles-sauber-gross -shotStage 2 -seedDemo YES -shotDemo clean -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 n15-pult-neu-alles-sauber-polnisch -shotStage 2 -seedDemo YES -shotDemo clean -lookVariant bold -app.language pl
 n18-pult-neu-sechs -shotStage 2 -seedDemo YES -shotDemo six -lookVariant bold
+n24-pult-neu-neun -shotStage 2 -seedDemo YES -shotDemo nine -lookVariant bold
 n19-pult-neu-sechs-sauber -shotStage 2 -seedDemo YES -shotDemo sixClean -lookVariant bold
 n20-pult-neu-kurz-vor-dem-ziel -shotStage 2 -seedDemo YES -shotDemo near -lookVariant bold
 n21-pult-neu-ohne-namen -shotStage 2 -seedDemo YES -shotDemo bare -lookVariant bold

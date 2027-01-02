@@ -21,19 +21,27 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Säulen
 
-    func testFourColumnsFitAndTheFifthIsCut() {
+    func testSevenColumnsFitAndMoreRunOutAtTheEdge() {
         for screen in [CGFloat(375), 393, 420, 440] {
-            for count in 1...4 {
-                let columns = PultColumns(count: count, screen: screen, margin: 24, gap: 10)
+            let wanted: CGFloat = screen > 375 ? 38 : 34
+            for count in 1...7 {
+                let gap = PultColumns.gap(count, wanted: 10)
+                let columns = PultColumns(count: count, screen: screen, margin: 24, gap: gap)
                 XCTAssertFalse(columns.scrolls)
-                XCTAssertEqual(columns.width * CGFloat(count) + 10 * CGFloat(count - 1), screen - 48, accuracy: 0.01)
+                XCTAssertEqual(columns.width * CGFloat(count) + gap * CGFloat(count - 1), screen - 48, accuracy: 0.01, "keine angeschnitten")
+                XCTAssertGreaterThanOrEqual(columns.width, 44, "gut zu treffen")
+                let figure = PultColumns.figure([60, 96, 240], width: columns.width, wanted: wanted)
+                XCTAssertLessThanOrEqual(TextFit.width("240", figure, weight: .regular), columns.width, "dreistelliges Tempo passt")
+                XCTAssertGreaterThanOrEqual(figure, 18, "noch gut zu lesen")
+                if count <= 4 { XCTAssertEqual(figure, wanted) }
             }
-            let many = PultColumns(count: 5, screen: screen, margin: 24, gap: 10)
+            let many = PultColumns(count: 8, screen: screen, margin: 24, gap: 10)
             XCTAssertTrue(many.scrolls)
             let seen: CGFloat = screen - 24 - 4 * (many.width + 10)
-            XCTAssertEqual(seen / many.width, 0.45, accuracy: 0.01, "die fünfte ist sichtbar angeschnitten")
+            XCTAssertEqual(seen / many.width, 0.35, accuracy: 0.01, "die fünfte ist sichtbar angeschnitten")
+            XCTAssertLessThanOrEqual(seen, 28, "und läuft im weichen Rand aus")
             XCTAssertGreaterThanOrEqual(many.width, 44)
-            XCTAssertGreaterThanOrEqual(many.width, TextFit.width("240", screen > 375 ? 38 : 34, weight: .regular), "dreistelliges Tempo passt")
+            XCTAssertGreaterThanOrEqual(many.width, TextFit.width("240", wanted, weight: .regular), "dreistelliges Tempo passt")
         }
     }
 
@@ -124,6 +132,21 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(spoken[3].contains("offen"))
     }
 
+    func testBigSentenceLeavesTheGoalToTheLine() {
+        defer { UserDefaults.standard.removeObject(forKey: AppSprache.key) }
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            UserDefaults.standard.set(language, forKey: AppSprache.key)
+            for (bpm, status) in [(76, SectionStatus.shaky), (119, .shaky), (120, .shaky), (120, .clean)] {
+                let text = TempoGap.headline(SectionState(status: status, currentBpm: bpm), target: 120)
+                XCTAssertFalse(text.isEmpty || text.contains("pult.short"), language)
+                XCTAssertFalse(text.contains("120"), "das Ziel steht nur an der Linie: " + language)
+            }
+        }
+        UserDefaults.standard.set("de", forKey: AppSprache.key)
+        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 76), target: 120), "Noch 44 Schläge bis zum Ziel")
+        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 119), target: 120), "Noch 1 Schlag bis zum Ziel")
+    }
+
     func testReachedOnlyIfEverySectionIsThere() {
         UserDefaults.standard.set("de", forKey: AppSprache.key)
         var piece = DemoContent.etude(now: Date(), practiced: true)
@@ -145,6 +168,10 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(names.lines, 3)
         for word in ["Zakończenie", "Durchführung", "Überleitung"] { XCTAssertLessThanOrEqual(TextFit.width(word, names.size), 79, word) }
         XCTAssertEqual(names.entries[1], ColumnNames.Entry(name: "Zakończenie", bars: "9–16"))
+        // In schmalen Säulen stehen statt zu langer Namen nur die Takte.
+        let narrow = ColumnNames(piece.sections, width: 50)
+        XCTAssertEqual(narrow.entries[1], ColumnNames.Entry(name: "9–16", bars: ""))
+        XCTAssertLessThanOrEqual(TextFit.width("9–16", narrow.size), 50)
         let bare = Piece.manual(title: "Menuett", bars: 32, timeSignature: "3/4", target: 112)
         XCTAssertEqual(ColumnNames(bare.sections, width: 78).entries[0].bars, "", "ohne Namen stehen die Takte nicht zweimal da")
     }
@@ -156,6 +183,10 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(piece.isDone)
         DemoContent.change(&piece, "clean")
         XCTAssertTrue(piece.isDone)
+        var long = DemoContent.etude(now: Date(), practiced: true)
+        DemoContent.change(&long, "nine")
+        XCTAssertEqual(long.sections.count, 9)
+        XCTAssertEqual(long.sections.last?.toBar, 72)
     }
 
     // MARK: Beispiele

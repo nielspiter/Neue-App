@@ -115,11 +115,19 @@ enum DemoContent {
             // Kurz vor dem Ziel: Über der Säule ist kein Platz mehr für die Note.
             piece.sections[1].state.currentBpm = piece.targetBpm - TempoLadder.step
         case "six", "sixClean":
-            // Mehr als vier Abschnitte: Die Säulen rollen seitlich.
+            // Viele Abschnitte: Alle Säulen sind ganz zu sehen.
             piece.sections.append(PieceSection(fromBar: 33, toBar: 40, label: T("demo.s1"), difficulty: 3, startBpm: 60, tip: "", state: SectionState(status: .shaky, currentBpm: 96)))
             piece.sections.append(PieceSection(fromBar: 41, toBar: 48, label: T("demo.s2"), difficulty: 3, startBpm: 60, tip: "", state: SectionState(currentBpm: 60)))
             piece.totalBars = 48
             if variant == "sixClean" { change(&piece, "clean") }
+        case "nine":
+            // Mehr als sieben Abschnitte: Die Säulen rollen seitlich.
+            change(&piece, "six")
+            for part in 0..<3 {
+                let from: Int = 49 + part * 8
+                piece.sections.append(PieceSection(fromBar: from, toBar: from + 7, label: T("demo.s3"), difficulty: 3, startBpm: 60, tip: "", state: SectionState(currentBpm: 60)))
+            }
+            piece.totalBars = 72
         case "long":
             piece.title = "Präludium und Fuge Nr. 2 c-Moll BWV 847 aus dem Wohltemperierten Klavier"
         case "longSection":

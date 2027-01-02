@@ -4,19 +4,31 @@ import Foundation
 // Neue Gestaltung des Pults (`LookVariant.bold`): wie breit und hoch die Säulen sind und wo Zahl, Note und Striche liegen. Ohne
 // Ansicht, damit es prüfbar ist.
 
-/// Bis vier Säulen teilen sich die Breite. Mehr rollen seitlich, und die fünfte ist angeschnitten: So sieht man, dass es weitergeht.
+/// Bis sieben Säulen teilen sich die Breite, alle ganz zu sehen. Mehr rollen seitlich: Die nächste läuft rechts sichtbar aus, so
+/// sieht man, dass es weitergeht.
 struct PultColumns: Equatable {
-    static let fixed = 4
-    /// So viel ist von der fünften Säule zu sehen.
-    static let cut: CGFloat = 0.45
+    static let fixed = 7
+    /// Rollen sie, sind so viele ganz zu sehen und ein schmales Stück der nächsten, noch ohne ihre Zahl.
+    static let whole = 4
+    static let cut: CGFloat = 0.35
 
     let width: CGFloat
     let scrolls: Bool
 
+    /// Viele Säulen stehen dichter; auch sieben bleiben auf dem schmalsten iPhone 44 Punkt breit und damit gut zu treffen.
+    static func gap(_ count: Int, wanted: CGFloat) -> CGFloat {
+        switch count {
+        case 5: return min(wanted, 8)
+        case 6: return min(wanted, 6)
+        case 7: return min(wanted, 3)
+        default: return wanted
+        }
+    }
+
     /// `screen`: Breite des Bildschirms. Rollen die Säulen, reichen sie rechts bis an seinen Rand.
     init(count: Int, screen: CGFloat, margin: CGFloat, gap: CGFloat) {
         scrolls = count > Self.fixed
-        let shown = CGFloat(scrolls ? Self.fixed : max(1, count))
+        let shown = CGFloat(scrolls ? Self.whole : max(1, count))
         if scrolls {
             let room: CGFloat = screen - margin - shown * gap
             width = max(1, room / (shown + Self.cut))
@@ -24,6 +36,13 @@ struct PultColumns: Equatable {
             let room: CGFloat = screen - 2 * margin - (shown - 1) * gap
             width = max(1, room / shown)
         }
+    }
+
+    /// Größe der Tempozahlen, für alle gleich: so groß wie gewünscht, in schmalen Säulen so klein, dass die breiteste ganz hineinpasst.
+    static func figure(_ bpms: [Int], width: CGFloat, wanted: CGFloat) -> CGFloat {
+        let widest: CGFloat = bpms.map { TextFit.width("\($0)", wanted, weight: .regular) }.max() ?? 0
+        let usable: CGFloat = width - 4
+        return widest > usable ? (wanted * usable / widest).rounded(.down) : wanted
     }
 }
 
@@ -123,11 +142,13 @@ struct ColumnNames: Equatable {
     static let least: CGFloat = 11
 
     init(_ sections: [PieceSection], width: CGFloat, size wanted: CGFloat = 15) {
-        entries = sections.map { Self.entry($0) }
-        let words: [String] = entries.flatMap { $0.name.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init) }
-        let widest: CGFloat = words.map { TextFit.width($0, wanted) }.max() ?? 0
         // Etwas Luft: Ohne sie bricht SwiftUI bei genau gemessener Breite noch im Wort.
         let usable: CGFloat = width * 0.94
+        let full: [Entry] = sections.map { Self.entry($0) }
+        // Passt ein Wort auch ganz klein nicht, stehen unter allen Säulen nur die Takte. Den Namen nennt die Zeile darüber.
+        let isTooLong: Bool = full.flatMap { Self.words($0.name) }.contains { TextFit.width($0, Self.least) > width + 1 }
+        entries = isTooLong ? sections.map { Entry(name: Self.bars($0), bars: "") } : full
+        let widest: CGFloat = entries.flatMap { Self.words($0.name) }.map { TextFit.width($0, wanted) }.max() ?? 0
         let fitted: CGFloat = widest > usable ? (wanted * usable / widest * 2).rounded(.down) / 2 : wanted
         let chosen: CGFloat = max(Self.least, fitted)
         size = chosen
@@ -137,8 +158,16 @@ struct ColumnNames: Equatable {
         height = 5 + names + (entries.contains { !$0.bars.isEmpty } ? 18 : 0)
     }
 
+    private static func words(_ name: String) -> [String] {
+        name.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init)
+    }
+
+    private static func bars(_ section: PieceSection) -> String {
+        section.fromBar == section.toBar ? "\(section.fromBar)" : "\(section.fromBar)–\(section.toBar)"
+    }
+
     static func entry(_ section: PieceSection) -> Entry {
-        let bars = section.fromBar == section.toBar ? "\(section.fromBar)" : "\(section.fromBar)–\(section.toBar)"
+        let bars: String = Self.bars(section)
         let name = section.label.trimmingCharacters(in: .whitespacesAndNewlines)
         // Dieselbe Regel wie in `PieceSection.title`.
         if name.isEmpty || name == section.barsText { return Entry(name: bars, bars: "") }
@@ -154,6 +183,14 @@ enum TempoGap {
         if gap > 1 { return T("pult.gap", gap, target) }
         if gap == 1 { return T("pult.gap.one", target) }
         return state.status == .clean ? T("practice.fb.clean", target) : T("pult.gap.goal", target)
+    }
+
+    /// Der große Satz auf dem Pult. Die Zahl des Ziels steht nur an der Linie über den Säulen.
+    static func headline(_ state: SectionState, target: Int) -> String {
+        let gap = target - state.currentBpm
+        if gap > 1 { return T("pult.short", gap) }
+        if gap == 1 { return T("pult.short.one") }
+        return state.status == .clean ? T("pult.short.clean") : T("pult.short.goal")
     }
 
     /// Eine Säule für VoiceOver: „Läufe · Takte 9–16, 76 Schläge pro Minute. Noch 44 Schläge bis zum Zieltempo 120.“

@@ -54,8 +54,10 @@ Voreingestellt ist „Bisher“. Umschalten: Profil, Zeile „Gestaltung zum Tes
 `LookVariant.inThisBuild` auf `false`; in einer Fassung aus dem App Store gilt immer die bisherige.
 - Das Stück als Säulen (Runde 17, `PultPlan.swift`, `Views/PultSaeulen.swift`): je Abschnitt eine blasse Bahn bis zur Linie des Zieltempos, darin kräftig
   das erreichte Tempo. Blau ist dran, dunkel mit Haken unter der Zahl ist geschafft.
-  Ein Tipp wählt den Abschnitt; auf ihm steht die Note, darüber zart höchstens jede zweite Stufe. Bis vier Säulen fest, mehr rollen seitlich mit Anschnitt.
-- „Noch 44 Schläge bis zum Zieltempo 120.“ rechnet `TempoGap` aus Tempo und Ziel, derselbe Satz steht im Vorlesetext jeder Säule.
+  Ein Tipp wählt den Abschnitt; auf ihm steht die Note, darüber zart höchstens jede zweite Stufe. Bis sieben Säulen ganz zu
+  sehen (Zahl und Namen werden kleiner, zu lange Namen weichen den Takten), mehr rollen seitlich und laufen rechts weich aus.
+- Oben ein großer Satz, „Noch 44 Schläge bis zum Ziel“ (`TempoGap.headline`). Die Zahl des Ziels steht nur an der Linie, daneben „1 von 4 sauber“;
+  vorgelesen wird der ganze Satz mit Ziel (`TempoGap.text`).
 - „Alles sauber“: eine niedrige Fläche mit dem Tempo, darauf die Note, darunter je Abschnitt ein Haken; ein Tipp legt ihn aufs Pult. „Zieltempo erreicht“ nur, wenn
   es für alle Abschnitte stimmt (das Ziel kann danach höher gestellt sein).
 - Sehr große Schrift: dieselben Säulen liegend, je Abschnitt eine Zeile (`PultBalken`).

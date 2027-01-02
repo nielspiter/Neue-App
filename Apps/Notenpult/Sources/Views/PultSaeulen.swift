@@ -46,7 +46,8 @@ private struct ColumnLabel: View {
     }
 }
 
-/// Reihe aus gleich breiten Feldern. Mehr als vier rollen seitlich bis an den Rand des Bildschirms; das gewählte ist immer zu sehen.
+/// Reihe aus gleich breiten Feldern. Mehr als sieben rollen seitlich bis an den Rand des Bildschirms und laufen dort weich aus; das
+/// gewählte ist immer zu sehen.
 private struct ColumnRow<Cell: View>: View {
     let sections: [PieceSection]
     let columns: PultColumns
@@ -60,6 +61,12 @@ private struct ColumnRow<Cell: View>: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     row.padding(.trailing, Stil.margin)
+                }
+                .mask(alignment: .trailing) {
+                    HStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Stil.margin)
+                    }
                 }
                 .onAppear {
                     if let selected { proxy.scrollTo(selected, anchor: .center) }
@@ -92,23 +99,29 @@ struct PultSaeulen: View {
     let onSelect: (UUID) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let gap: CGFloat = 10
-
     var body: some View {
-        let columns = PultColumns(count: piece.sections.count, screen: width, margin: Stil.margin, gap: Self.gap)
-        let names = ColumnNames(piece.sections, width: columns.width + 4)
+        let count: Int = piece.sections.count
+        let gap: CGFloat = PultColumns.gap(count, wanted: 10)
+        let columns = PultColumns(count: count, screen: width, margin: Stil.margin, gap: gap)
+        let names = ColumnNames(piece.sections, width: columns.width + min(4, gap - 2))
+        let figure: CGFloat = PultColumns.figure(piece.sections.map(\.state.currentBpm), width: columns.width, wanted: Stil.isSmall ? 34 : 38)
         VStack(alignment: .leading, spacing: 0) {
-            // Zahl und Einheit in einem Stück: „Ziel 120 Schläge/Min.“
-            Text(T("ladder.target", piece.targetBpm) + " " + T("metronome.unit")).stil(.subheadline, .medium).lineLimit(1)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(T("a11y.goal", piece.targetBpm))
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    goal
+                    Spacer(minLength: 0)
+                    Text(T("pult.clean.short", piece.count(.clean), count)).stil(.subheadline, .regular, Stil.muted).lineLimit(1)
+                        .accessibilityLabel(T("counts.clean", piece.count(.clean), count))
+                }
+                goal
+            }
             .padding(.bottom, 4)
             Group {
                 Rectangle().fill(Stil.ink).frame(height: 2).accessibilityHidden(true)
                 GeometryReader { geo in
                     let bar: CGFloat = max(1, geo.size.height - names.height)
-                    ColumnRow(sections: piece.sections, columns: columns, gap: Self.gap, selected: selected) { index, section in
-                        cell(index, section, CGSize(width: columns.width, height: bar), names)
+                    ColumnRow(sections: piece.sections, columns: columns, gap: gap, selected: selected) { index, section in
+                        cell(index, section, CGSize(width: columns.width, height: bar), names, figure)
                     }
                 }
                 .frame(minHeight: (Stil.isSmall ? 180 : 230) + names.height, maxHeight: .infinity)
@@ -118,11 +131,17 @@ struct PultSaeulen: View {
         }
     }
 
-    private func cell(_ index: Int, _ section: PieceSection, _ size: CGSize, _ names: ColumnNames) -> some View {
+    /// Zahl und Einheit in einem Stück: „Ziel 120 Schläge/Min.“ Nur hier steht das Ziel.
+    private var goal: some View {
+        Text(T("ladder.target", piece.targetBpm) + " " + T("metronome.unit")).stil(.subheadline, .medium).lineLimit(1)
+            .accessibilityLabel(T("a11y.goal", piece.targetBpm))
+    }
+
+    private func cell(_ index: Int, _ section: PieceSection, _ size: CGSize, _ names: ColumnNames, _ figure: CGFloat) -> some View {
         let on = section.id == selected
         return Button { onSelect(section.id) } label: {
             VStack(spacing: 0) {
-                PultSaeule(state: section.state, ladder: piece.ladder(for: section), size: size, isSelected: on)
+                PultSaeule(state: section.state, ladder: piece.ladder(for: section), size: size, figure: figure, isSelected: on)
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: on)
                     .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: section.state.currentBpm)
                 ColumnLabel(names: names, index: index, isSelected: on)
@@ -142,11 +161,12 @@ private struct PultSaeule: View {
     let state: SectionState
     let ladder: TempoLadder
     let size: CGSize
+    /// Größe der Tempozahl.
+    let figure: CGFloat
     let isSelected: Bool
 
     var body: some View {
         let isClean = state.status == .clean
-        let figure: CGFloat = Stil.isSmall ? 34 : 38
         let plan = ColumnPlan(bpm: state.currentBpm, ladder: ladder, size: size, figure: figure, note: Stil.isSmall ? 52 : 64,
                               isSelected: isSelected, isClean: isClean)
         let isFigureInside = plan.figureY >= plan.top
@@ -190,8 +210,6 @@ struct PultFertig: View {
     let width: CGFloat
     let onSelect: (UUID) -> Void
 
-    private static let gap: CGFloat = 3
-
     /// Das langsamste Tempo: Nur dann stimmt „erreicht“ für alle Abschnitte. Nach einem höheren Ziel fehlt wieder etwas.
     static func bpm(_ piece: Piece) -> Int { piece.sections.map(\.state.currentBpm).min() ?? piece.targetBpm }
 
@@ -202,7 +220,8 @@ struct PultFertig: View {
 
     var body: some View {
         let isSmall = Stil.isSmall
-        let columns = PultColumns(count: piece.sections.count, screen: width, margin: Stil.margin, gap: Self.gap)
+        let gap: CGFloat = PultColumns.gap(piece.sections.count, wanted: 3)
+        let columns = PultColumns(count: piece.sections.count, screen: width, margin: Stil.margin, gap: gap)
         let names = ColumnNames(piece.sections, width: columns.width - 4)
         let note: CGFloat = isSmall ? 52 : 72
         let noteWidth: CGFloat = note * 20 / 42
@@ -233,7 +252,7 @@ struct PultFertig: View {
                 .overlay(alignment: .top) { Rectangle().fill(Stil.accentFill).frame(height: 4) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Self.text(piece) + ", " + T("a11y.bpm", Self.bpm(piece)))
-                ColumnRow(sections: piece.sections, columns: columns, gap: Self.gap) { index, section in
+                ColumnRow(sections: piece.sections, columns: columns, gap: gap) { index, section in
                     cell(index, section, names)
                 }
             }

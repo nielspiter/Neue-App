@@ -104,15 +104,19 @@ struct PultView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Titel und Stand, der gewählte Abschnitt mit dem, was noch fehlt, das ganze Stück als Säulen, ein Knopf. Tipps und Noten zum
+    /// Titel, ein großer Satz mit dem, was noch fehlt, darunter der gewählte Abschnitt, das ganze Stück als Säulen, ein Knopf. Tipps und Noten zum
     /// Abschnitt stehen auf der Übe-Seite.
     @ViewBuilder
     private func columnsContent(_ piece: Piece, _ section: PieceSection, width: CGFloat) -> some View {
         let isSmall = Stil.isSmall
         header(piece, width: width)
-        Text(boldLine(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1)
-        sectionMenu(piece, section).padding(.top, large ? 20 : isSmall ? 8 : 20)
-        Text(TempoGap.text(section.state, target: piece.targetBpm)).stil(isSmall ? .subheadline : .body)
+        underTitle(piece)
+        PultTitle(TempoGap.headline(section.state, target: piece.targetBpm), style: isSmall ? .title3 : .title2)
+            .lineLimit(large ? nil : 1)
+            .minimumScaleFactor(large ? 1 : 0.75)
+            .accessibilityLabel(TempoGap.text(section.state, target: piece.targetBpm))
+            .padding(.top, large ? 20 : isSmall ? 6 : 18)
+        sectionMenu(piece, section, style: .body, weight: .regular)
         if large {
             PultBalken(piece: piece, selected: section.id) { focusID = $0 }.padding(.top, 20)
             Spacer(minLength: 0)
@@ -129,7 +133,7 @@ struct PultView: View {
     private func doneContent(_ piece: Piece, width: CGFloat) -> some View {
         let isSmall = Stil.isSmall
         header(piece, width: width)
-        Text(boldLine(piece)).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1)
+        underTitle(piece)
         TitleBlock(title: T("pult.done.title"), sub: T("pult.done.line"), style: .title2, subStyle: .body).padding(.top, isSmall ? 10 : 22)
         if large {
             Text(PultFertig.text(piece)).stil(.body, .medium).padding(.top, 20)
@@ -145,10 +149,11 @@ struct PultView: View {
         }
     }
 
-    /// Wie `line`, aber „Beispiel“ steht auch bei größter Schrift da.
-    private func boldLine(_ piece: Piece) -> String {
-        guard large, piece.isExample else { return line(piece) }
-        return [line(piece), T("pult.example")].joined(separator: " · ")
+    /// „Beispiel“ oder der Komponist. Wie viele Abschnitte sauber sind, steht an den Säulen.
+    @ViewBuilder
+    private func underTitle(_ piece: Piece) -> some View {
+        let text: String = piece.isExample ? T("pult.example") : large ? "" : piece.composer
+        if !text.isEmpty { Text(text).stil(.subheadline, .regular, Stil.muted).lineLimit(large ? 3 : 1) }
     }
 
     /// Heute geübt und der Auftritt in einer Zeile, so groß, wie sie hineinpasst; passt sie gar nicht, untereinander.
@@ -261,7 +266,7 @@ struct PultView: View {
 
     /// Was drankommt; antippen wählt einen anderen Abschnitt.
     @ViewBuilder
-    private func sectionMenu(_ piece: Piece, _ section: PieceSection) -> some View {
+    private func sectionMenu(_ piece: Piece, _ section: PieceSection, style: Font.TextStyle = .title3, weight: Font.Weight = .medium) -> some View {
         // Einen fertigen Abschnitt gewählt, obwohl alles sauber ist: Hier geht es zurück zum ganzen Stück.
         if piece.sections.count > 1 || piece.isDone {
             Menu {
@@ -273,7 +278,7 @@ struct PultView: View {
                 }
             } label: {
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
-                    SectionName(section.title, style: .title3, weight: .medium)
+                    SectionName(section.title, style: style, weight: weight)
                     Pfeil(art: .menu)
                 }
                 .contentShape(Rectangle().inset(by: -9))
@@ -281,7 +286,7 @@ struct PultView: View {
             .accessibilityHint(T("piece.sections"))
             .accessibilityIdentifier("sectionMenu")
         } else {
-            SectionName(section.title, style: .title3, weight: .medium)
+            SectionName(section.title, style: style, weight: weight)
         }
     }
 

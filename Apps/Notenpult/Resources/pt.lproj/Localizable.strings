@@ -403,6 +403,11 @@
 "pult.gap" = "Faltam %1$d bpm para a meta de %2$d.";
 "pult.gap.one" = "Falta 1 bpm para a meta de %d.";
 "pult.gap.goal" = "Agora uma vez limpo a %d.";
+"pult.short" = "Faltam %d bpm para a meta";
+"pult.short.one" = "Falta 1 bpm para a meta";
+"pult.short.goal" = "Agora uma vez limpo";
+"pult.short.clean" = "Limpo no andamento meta";
+"pult.clean.short" = "%1$d de %2$d limpas";
 "pult.goal.reached" = "Andamento meta atingido";
 "pult.today" = "Hoje %1$d de %2$d min";
 "pult.today.done" = "Hoje %d min, feito";

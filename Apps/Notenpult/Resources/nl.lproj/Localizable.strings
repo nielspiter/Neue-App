@@ -403,6 +403,11 @@
 "pult.gap" = "Nog %1$d bpm tot het doel van %2$d.";
 "pult.gap.one" = "Nog 1 bpm tot het doel van %d.";
 "pult.gap.goal" = "Nu één keer zuiver op %d.";
+"pult.short" = "Nog %d bpm tot het doel";
+"pult.short.one" = "Nog 1 bpm tot het doel";
+"pult.short.goal" = "Nu één keer zuiver";
+"pult.short.clean" = "Zuiver op doeltempo";
+"pult.clean.short" = "%1$d van %2$d zuiver";
 "pult.goal.reached" = "Doeltempo bereikt";
 "pult.today" = "Vandaag %1$d van %2$d min";
 "pult.today.done" = "Vandaag %d min, klaar";
