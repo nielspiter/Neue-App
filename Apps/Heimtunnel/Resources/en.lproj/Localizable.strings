@@ -556,4 +556,6 @@
 "start.title.unsafe" = "Not protected yet";
 "start.auto.line" = "Auto-protect on, starts by itself shortly";
 "fail.find" = "Find the cause";
+"fail.byapp" = "Checked by the app";
+"fail.byyou" = "For you to check";
 "start.since" = "For %@";

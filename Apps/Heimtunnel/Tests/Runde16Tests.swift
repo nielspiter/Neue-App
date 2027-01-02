@@ -33,6 +33,23 @@ final class Runde16Tests: XCTestCase {
         XCTAssertEqual(StartHilfe.nummern(StartHilfe.keineAntwort(home, befund: .erreichbar)), [nil, nil, 1])
     }
 
+    /// Der Hauptknopf passt zum ersten offenen Schritt, und die Überschriften trennen, was die App geprüft hat, vom Rest.
+    func testKnopfUndUeberschriftPassenZumSchritt() {
+        let home = zuhause(.fritzIPSec)
+        let offen = StartHilfe.keineAntwort(home, befund: nil)
+        let gefunden = StartHilfe.keineAntwort(home, befund: .adresseGefunden)
+        let erreicht = StartHilfe.keineAntwort(home, befund: .erreichbar)
+        XCTAssertTrue(StartHilfe.zugangZuerst(offen), "Die Adresse ändert man in der App")
+        XCTAssertFalse(StartHilfe.zugangZuerst(gefunden), "Der Router steht zu Hause")
+        XCTAssertFalse(StartHilfe.zugangZuerst(erreicht))
+        func koepfe(_ punkte: [HilfePunkt]) -> [String?] { punkte.indices.map { StartHilfe.abschnittKey(punkte, $0) } }
+        XCTAssertEqual(koepfe(offen), ["fail.byyou", nil, nil], "Ungeprüftes gilt nie als geprüft")
+        XCTAssertEqual(koepfe(gefunden), ["fail.byapp", "fail.byyou", nil])
+        XCTAssertEqual(koepfe(erreicht), ["fail.byapp", nil, "fail.byyou"])
+        XCTAssertEqual(gefunden.map(\.bild), [.iphone, .haus, .roehre])
+        for key in ["fail.byapp", "fail.byyou", "start.fail.access", "start.button.retry"] { XCTAssertNotEqual(T(key), key) }
+    }
+
     func testDerLetzteSchrittPasstZurArt() {
         XCTAssertEqual(StartHilfe.keineAntwort(zuhause(.wireGuard), befund: nil).last?.titelKey, "fail.vpn.wg")
         XCTAssertEqual(StartHilfe.keineAntwort(zuhause(.ikev2), befund: nil).last?.titelKey, "fail.vpn.ike")

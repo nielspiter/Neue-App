@@ -25,8 +25,9 @@ struct StartAnsicht: View {
     @State private var bremseFragt = UserDefaults.standard.bool(forKey: "demoFrage")
     /// Die Schritte nach „Zuhause antwortet nicht“ (neue Gestaltung).
     @State private var zeigeUrsache = UserDefaults.standard.bool(forKey: "demoUrsache")
-    /// Aus den Schritten weiter zum Zugang: Das nächste Blatt geht erst auf, wenn dieses zu ist.
-    @State private var zugangDanach = false
+    /// Aus den Schritten weiter: Das nächste Blatt geht erst auf, und der neue Versuch beginnt erst, wenn dieses zu ist.
+    @State private var danach: NachUrsache?
+    private enum NachUrsache { case zugang, nochmal }
     /// Sehr große Schrift: niedrigere Röhre, der ganze Text darüber in derselben Reihenfolge wie sonst.
     private var gross: Bool { schrift.isAccessibilitySize }
 
@@ -40,10 +41,7 @@ struct StartAnsicht: View {
         .modifier(BremseFrage(fragt: $bremseFragt, los: $anmeldenLos))
         .sheet(isPresented: $zeigeUrsache, onDismiss: nachUrsache) {
             if let home = daten.aktivesZuhause {
-                UrsacheBlatt(punkte: StartHilfe.keineAntwort(home, befund: daten.letzterBefund?.zuhause)) {
-                    zugangDanach = true
-                    zeigeUrsache = false
-                }
+                UrsacheBlatt(punkte: StartHilfe.keineAntwort(home, befund: daten.letzterBefund?.zuhause), nochmal: { nachher(.nochmal) }, zumZugang: { nachher(.zugang) })
                 .htBlatt()
             }
         }
@@ -889,9 +887,20 @@ struct StartAnsicht: View {
     private func fragen() { bremseFragt = true }
 
     private func nachUrsache() {
-        guard zugangDanach else { return }
-        zugangDanach = false
-        if let home = daten.aktivesZuhause { zeigeZugang(home) }
+        guard let ziel = danach else { return }
+        danach = nil
+        guard let home = daten.aktivesZuhause else { return }
+        switch ziel {
+        case .zugang: zeigeZugang(home)
+        case .nochmal:
+            // Hat der Auto-Schutz inzwischen selbst begonnen, läuft der Versuch schon.
+            if tunnel.zustand == .aus || tunnel.zustand == .nichtEingerichtet { verbinden(home) }
+        }
+    }
+
+    private func nachher(_ ziel: NachUrsache) {
+        danach = ziel
+        zeigeUrsache = false
     }
 
     private func verbinden(_ home: HomeTunnel) {

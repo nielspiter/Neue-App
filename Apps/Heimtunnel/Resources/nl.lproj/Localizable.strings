@@ -556,4 +556,6 @@
 "start.title.unsafe" = "Nog onbeveiligd";
 "start.auto.line" = "Autobeveiliging aan, start zo vanzelf";
 "fail.find" = "Oorzaak zoeken";
+"fail.byapp" = "Door de app gecontroleerd";
+"fail.byyou" = "Dit controleer je zelf";
 "start.since" = "Al %@";

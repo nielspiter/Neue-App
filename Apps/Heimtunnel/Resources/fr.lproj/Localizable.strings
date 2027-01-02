@@ -556,4 +556,6 @@
 "start.title.unsafe" = "Pas encore protégé";
 "start.auto.line" = "Protection auto : démarre bientôt seule";
 "fail.find" = "Trouver la cause";
+"fail.byapp" = "Vérifié par l’app";
+"fail.byyou" = "À vérifier par toi";
 "start.since" = "Depuis %@";
