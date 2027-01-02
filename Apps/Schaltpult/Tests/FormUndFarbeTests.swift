@@ -114,12 +114,6 @@ final class MasseTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(l.state.minY, tv.maxY, was)
             XCTAssertLessThanOrEqual(l.state.maxY, l.mute.minY, was)
             XCTAssertTrue(PillarMetrics.holdsNumberAndWord(l.pillarHeight), "\(was): „Ton“ steht immer unter der Zahl")
-            // Die Linie liegt zwischen den Ecktasten und der unteren Reihe und verdeckt keine Farbtaste.
-            XCTAssertGreaterThanOrEqual(l.barTop - l.corners[2].y - l.cornerSize.height / 2, 3.9, was)
-            XCTAssertGreaterThanOrEqual(l.barTop, gelb + l.colorFace, was)
-            XCTAssertLessThanOrEqual(l.barTop, reihe.minY, was)
-            // Große iPhones: kein leerer Streifen unter dem Namen.
-            if h >= 750 && w < 500 { XCTAssertLessThanOrEqual(l.pillarTop - kopf.maxY, 18, was) }
             // Ein Pfeil hat zwischen OK und Rand mindestens 44 pt.
             XCTAssertGreaterThanOrEqual(l.ring - l.ok, 44, was)
         } }

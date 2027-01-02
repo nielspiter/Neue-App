@@ -6,7 +6,7 @@ Wecker „Wecker › TV-Fernbedienung (stündlich)“ legt die Steuerung an; kei
 
 ## Neue Oberfläche „Form und Farbe“ (23.12.2026) – gilt vor allem Älteren in dieser Datei
 - Sender = Säule links (koralle), Ton = Säule rechts (gelb), Steuern = Kreis unten (blau), dazwischen der gezeichnete Fernseher als einzige Stimme
-  (`TVFace`): Er zeigt nur, was gesendet oder gemeldet wurde, in Ruhe auf dem Pult ein schlichtes Wiedergabe-Zeichen (der Name steht schon in der Kopfzeile, drei bunte Formen verstand niemand), sonst seinen Namen oder die drei Formen. Auf dem Pult ist er klein; darunter steht „Verbunden“ (nur nach echter Antwort, nie beim Beispiel) oder ein kurzer Fehler. Keine Menüleiste: Pult unten, alles andere als Seite darüber (`AppNav.path`).
+  (`TVFace`): Er zeigt nur, was gesendet oder gemeldet wurde, in Ruhe die drei Formen, auf „Große Tasten“ ohne Kopfzeile seinen Namen. Name oder Wiedergabe-Zeichen im Fernseher, ein abgesetzter Fußbereich und höhere Säulen haben im Blindvergleich zweimal gegen diese Fassung verloren (2.1.2027): nicht wieder einbauen. „Ton einschalten“ ist dunkel gefüllt mit Lautsprecher (hat gewonnen). Auf dem Pult ist er klein; darunter steht „Verbunden“ (nur nach echter Antwort, nie beim Beispiel) oder ein kurzer Fehler. Keine Menüleiste: Pult unten, alles andere als Seite darüber (`AppNav.path`).
 - Ohne Antwort, Erlaubnis oder Kopplung steht statt des Rings eine große Meldung mit einem Knopf (`Views/ConnectionNotice.swift`). Die übrigen
   Tasten sind blass; „Ein / Aus“ bleibt kräftig, wo der Befehl auch einschalten kann. Solange sie dasteht, fragt `TVStore.awaitReply` alle 5 s nach.
 - Maße rechnen `PultLayout` und `TafelLayout` (Tests prüfen alle Geräte und Schriftstufen). Farben und Schriften: `Views/Style.swift`.
