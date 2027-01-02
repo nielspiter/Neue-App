@@ -53,12 +53,12 @@ dazu Wiedereinsteiger. Jedes Instrument. Kein Kurs, keine Liedbibliothek (Abgren
 Voreingestellt ist „Bisher“. Umschalten: Profil, Zeile „Gestaltung zum Testen“ unter „Aussehen“, oder `-lookVariant bold` (`LookVariant.swift`). Vor dem Einreichen
 `LookVariant.inThisBuild` auf `false`; in einer Fassung aus dem App Store gilt immer die bisherige.
 - Das Stück als Säulen (Runde 17, `PultPlan.swift`, `Views/PultSaeulen.swift`): je Abschnitt eine blasse Bahn bis zur Linie des Zieltempos, darin kräftig
-  das erreichte Tempo. Blau ist dran und am stärksten; geschafft ist ruhig und hell, mit Haken unter der Zahl.
+  das erreichte Tempo. Blau ist dran und am stärksten; geschafft ist ein mittleres, ruhigeres Blau (`columnReached`) mit weißer Zahl und Haken: weder leer noch stärker als das, was dran ist.
   Ein Tipp wählt den Abschnitt; auf ihm steht die Note, darüber zart höchstens jede zweite Stufe. Bis fünf Säulen ganz zu
-  sehen (zu lange Namen weichen den Takten); ab sechs immer vier ganze, im Rand daneben „+5“ und ein Pfeil zu den nächsten (`PultPages`).
-- Oben ein großer Satz, „Es fehlen 44 Schläge pro Minute“ (`TempoGap.headline`). Die Zahl des Ziels steht nur an der Linie, daneben „1 von 4 sauber“;
+  sehen (zu lange Namen weichen den Takten); ab sechs immer vier ganze, rechts daneben „+5 ›“ in der Größe der Namen zu den nächsten, darunter „‹ +4“ zurück (`PultPages`).
+- Oben ein großer Satz, „Noch 44 Schläge pro Minute bis zum Ziel“ (`TempoGap.headline`). Die Zahl des Ziels steht nur an der Linie, daneben „1 von 4 sauber“;
   vorgelesen wird der ganze Satz mit Ziel (`TempoGap.text`).
-- „Alles sauber“: eine niedrige Fläche mit dem Tempo, darauf die Note, darunter je Abschnitt ein Haken; ein Tipp legt ihn aufs Pult. „Zieltempo erreicht“ nur, wenn
+- „Alles sauber“: eine Fläche so hoch wie sonst die Säulen mit dem Tempo, darauf die Note, darunter je Abschnitt ein Haken; ein Tipp legt ihn aufs Pult. „Zieltempo erreicht“ nur, wenn
   es für alle Abschnitte stimmt (das Ziel kann danach höher gestellt sein).
 - Sehr große Schrift: dieselben Säulen liegend, je Abschnitt eine Zeile (`PultBalken`).
 - Leeres Pult (`Views/PultZustaende.swift`): drei Bilder mit je einem Satz, vom Blatt über die Abschnitte zur Treppe; der Knopf bleibt derselbe.

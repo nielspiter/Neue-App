@@ -1,4 +1,5 @@
 import PhotoCore
+import SwiftUI
 import UIKit
 import XCTest
 @testable import Notenpult
@@ -30,13 +31,47 @@ final class LookVariantTests: XCTestCase {
                 let columns = PultColumns(count: count, screen: screen, margin: 24, gap: gap)
                 XCTAssertEqual(columns.scrolls, count > 5)
                 let shown: Int = columns.scrolls ? PultColumns.whole : count
-                XCTAssertEqual(columns.width * CGFloat(shown) + gap * CGFloat(shown - 1), screen - 48, accuracy: 0.01, "keine angeschnitten")
+                let rail: CGFloat = columns.scrolls ? PultColumns.rail : 0
+                XCTAssertEqual(columns.width * CGFloat(shown) + gap * CGFloat(shown - 1) + rail, screen - 48, accuracy: 0.01, "keine angeschnitten")
+                if columns.scrolls { XCTAssertEqual(columns.visible(gap: gap) + rail, screen - 48, accuracy: 0.01, "Platz für den Pfeil") }
                 XCTAssertGreaterThanOrEqual(columns.width, 58, "gut zu treffen, Namen lesbar")
                 let figure = PultColumns.figure([60, 96, 240], width: columns.width, wanted: wanted)
                 XCTAssertLessThanOrEqual(TextFit.width("240", figure, weight: .regular), columns.width, "dreistelliges Tempo passt")
                 XCTAssertGreaterThanOrEqual(figure, 24, "gut zu lesen")
                 if count != 5 { XCTAssertEqual(figure, wanted) }
             }
+        }
+    }
+
+    /// „+12“ und der Pfeil passen in Namensgröße neben die Säulen, und der große Satz passt auf jedes iPhone in eine Zeile.
+    func testArrowAndSentenceFit() {
+        XCTAssertGreaterThanOrEqual(PultColumns.rail + Stil.margin, 44, "gut zu treffen")
+        XCTAssertLessThanOrEqual(TextFit.width("+12", 15) + 3 + 12, PultColumns.rail + Stil.margin - 6)
+        defer { UserDefaults.standard.removeObject(forKey: AppSprache.key) }
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            UserDefaults.standard.set(language, forKey: AppSprache.key)
+            let text = TempoGap.headline(SectionState(status: .shaky, currentBpm: 76), target: 120)
+            for (screen, size) in [(CGFloat(375), CGFloat(20)), (393, 22), (420, 22)] {
+                XCTAssertLessThanOrEqual(TextFit.width(text, size) * 0.75, screen - 48, language + ": " + text)
+            }
+        }
+    }
+
+    /// Ein geschaffter Abschnitt ist klar gefüllt: Die weiße Zahl ist gut zu lesen, und er hebt sich von der leeren Bahn ab.
+    func testReachedColumnIsClearlyFilled() {
+        func luminance(_ color: Color, _ style: UIUserInterfaceStyle) -> CGFloat {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            func linear(_ part: CGFloat) -> CGFloat { part <= 0.03928 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        }
+        func contrast(_ one: Color, _ two: Color, _ style: UIUserInterfaceStyle) -> CGFloat {
+            let a: CGFloat = luminance(one, style), b: CGFloat = luminance(two, style)
+            return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+        }
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            XCTAssertGreaterThan(contrast(Stil.columnReached, Stil.onAccent, style), 3.5, "weiße Zahl")
+            XCTAssertGreaterThan(contrast(Stil.columnReached, Stil.column, style), 2.5, "nicht wie leer")
         }
     }
 
@@ -175,8 +210,8 @@ final class LookVariantTests: XCTestCase {
             }
         }
         UserDefaults.standard.set("de", forKey: AppSprache.key)
-        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 76), target: 120), "Es fehlen 44 Schläge pro Minute")
-        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 119), target: 120), "Es fehlt 1 Schlag pro Minute")
+        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 76), target: 120), "Noch 44 Schläge pro Minute bis zum Ziel")
+        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 119), target: 120), "Noch 1 Schlag pro Minute bis zum Ziel")
     }
 
     func testReachedOnlyIfEverySectionIsThere() {

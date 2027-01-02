@@ -403,8 +403,8 @@
 "pult.gap" = "Noch %1$d Schläge pro Minute bis zum Zieltempo %2$d.";
 "pult.gap.one" = "Noch 1 Schlag pro Minute bis zum Zieltempo %d.";
 "pult.gap.goal" = "Jetzt einmal sauber im Zieltempo %d.";
-"pult.short" = "Es fehlen %d Schläge pro Minute";
-"pult.short.one" = "Es fehlt 1 Schlag pro Minute";
+"pult.short" = "Noch %d Schläge pro Minute bis zum Ziel";
+"pult.short.one" = "Noch 1 Schlag pro Minute bis zum Ziel";
 "pult.more" = "Weitere Abschnitte: %d";
 "pult.short.goal" = "Jetzt einmal sauber";
 "pult.short.clean" = "Sauber im Zieltempo";

@@ -5,11 +5,13 @@ import Foundation
 // Ansicht, damit es prüfbar ist.
 
 /// Bis fünf Säulen teilen sich die Breite, mit lesbaren Namen. Mehr rollen seitlich: Zu sehen sind immer vier ganze, keine angeschnitten;
-/// dass es weitergeht, sagt der Pfeil im Rand (`PultPages`).
+/// dass es weitergeht, sagt „+2“ mit Pfeil rechts daneben (`PultPages`).
 struct PultColumns: Equatable {
     static let fixed = 5
     /// Rollen sie, sind so viele zu sehen.
     static let whole = 4
+    /// Dann bleibt rechts neben den Säulen so viel frei: mit dem Seitenrand zusammen Platz für „+2“ und den Pfeil in der Größe der Namen.
+    static let rail: CGFloat = 24
 
     let width: CGFloat
     let scrolls: Bool
@@ -21,9 +23,12 @@ struct PultColumns: Equatable {
     init(count: Int, screen: CGFloat, margin: CGFloat, gap: CGFloat) {
         scrolls = count > Self.fixed
         let shown = CGFloat(scrolls ? Self.whole : max(1, count))
-        let room: CGFloat = screen - 2 * margin - (shown - 1) * gap
+        let room: CGFloat = screen - 2 * margin - (scrolls ? Self.rail : 0) - (shown - 1) * gap
         width = max(1, room / shown)
     }
+
+    /// Breite der vier sichtbaren Säulen mit ihren Lücken, wenn sie rollen.
+    func visible(gap: CGFloat) -> CGFloat { width * CGFloat(Self.whole) + gap * CGFloat(Self.whole - 1) }
 
     /// Größe der Tempozahlen, für alle gleich: so groß wie gewünscht, in schmalen Säulen so klein, dass die breiteste ganz hineinpasst.
     static func figure(_ bpms: [Int], width: CGFloat, wanted: CGFloat) -> CGFloat {

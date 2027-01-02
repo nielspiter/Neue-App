@@ -116,7 +116,8 @@ struct PultView: View {
             .minimumScaleFactor(large ? 1 : 0.75)
             .accessibilityLabel(TempoGap.text(section.state, target: piece.targetBpm))
             .padding(.top, large ? 20 : isSmall ? 6 : 18)
-        sectionMenu(piece, section, style: .body, weight: .regular)
+        // Auf dem SE wird der lange Satz darüber kleiner gesetzt; die Zeile bleibt darunter die zweite.
+        sectionMenu(piece, section, style: isSmall && !large ? .subheadline : .body, weight: .regular)
         if large {
             PultBalken(piece: piece, selected: section.id) { focusID = $0 }.padding(.top, 20)
             Spacer(minLength: 0)
@@ -141,10 +142,9 @@ struct PultView: View {
             Spacer(minLength: 0)
             below(piece).padding(.top, 8)
         } else {
-            Spacer(minLength: 8)
-            PultFertig(piece: piece, width: width) { focusID = $0 }
-            Spacer(minLength: isSmall ? 8 : 16)
-            if let section = focus(piece) { mainButton(piece, section) }
+            // Wie die Säulen nimmt die Fläche die ganze Höhe zwischen Text und Knopf.
+            PultFertig(piece: piece, width: width) { focusID = $0 }.padding(.top, isSmall ? 0 : 8)
+            if let section = focus(piece) { mainButton(piece, section).padding(.top, isSmall ? 8 : 16) }
             foot(piece)
         }
     }

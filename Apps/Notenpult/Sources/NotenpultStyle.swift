@@ -27,6 +27,8 @@ struct NotenpultStyle {
     /// Säulen auf dem Pult: die blasse Bahn bis zum Ziel, darin das erreichte Tempo; „alles sauber“, und die Striche der Stufen, die noch fehlen.
     let column = Color.np(0xE9EDF3, 0x232B37)
     let columnFill = Color.np(0x9DAEC6, 0x56657B)
+    /// Ein geschaffter Abschnitt zwischen den anderen: klar gefüllt, mit weißer Zahl, aber schwächer als das Blau dessen, was dran ist.
+    let columnReached = Color.np(0x5E80BC, 0x466AAE)
     let columnDone = Color.np(0xDCE7FD, 0x1D2E55)
     let columnStep = Color.np(0xC9D9FB, 0x2C4275)
 
