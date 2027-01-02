@@ -264,6 +264,7 @@
 "sit.lightFrom" = "Büchsenlicht ab";
 "sit.lightAgain" = "Büchsenlicht wieder ab";
 "sit.guide" = "Richtwert";
+"sit.guide.short" = "Richtwert";
 "sit.fitNone.day" = "An diesem Tag passt kein Sitz";
 "sit.moonrise" = "Mondaufgang";
 "sit.moonset" = "Monduntergang";

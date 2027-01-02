@@ -596,11 +596,11 @@ final class LookVariantTests: XCTestCase {
         check(small, small.spots)
     }
 
-    /// Ab sieben Sitzen im Bild steht überall nur der Name, auch wo der Wind nicht passt. Was außerhalb liegt, zählt nicht.
+    /// Ab fünf Sitzen im Bild steht höchstens der Name, auch wo der Wind nicht passt. Was außerhalb liegt, zählt nicht.
     @MainActor
     func testManySeatsShowOnlyNames() {
         let field = CGRect(x: 0, y: 100, width: 375, height: 250)
-        let inside: [CGPoint] = (0..<6).map { CGPoint(x: 50 * CGFloat($0) + 20, y: 200) }
+        let inside: [CGPoint] = (0..<4).map { CGPoint(x: 50 * CGFloat($0) + 20, y: 200) }
         XCTAssertFalse(SeatNames.isMany(inside + [CGPoint(x: 20, y: 50)], in: field))
         XCTAssertTrue(SeatNames.isMany(inside + [CGPoint(x: 20, y: 150)], in: field))
         let seat = Facility(name: "Bachsitz", kind: .highSeat, at: Coord(lat: 50.5, lon: 9.2), goodWinds: [.w])
@@ -612,6 +612,76 @@ final class LookVariantTests: XCTestCase {
         }
         XCTAssertEqual(PlumeRoom.stub(CGVector(dx: 60, dy: -80), start: 14).dx, 14.4, accuracy: 0.001)
         XCTAssertEqual(PlumeRoom.stub(CGVector(dx: 20, dy: 0), start: 14).dx, 20, accuracy: 0.001, "nie länger als die volle")
+    }
+
+    /// Viele Sitze: Nur der empfohlene und drei weitere heißen beim Namen, die am längsten passenden zuerst.
+    @MainActor
+    func testManySeatsNameOnlyTheLeadingOnes() {
+        let start = Date(timeIntervalSince1970: 0)
+        let all: [SeatNames.Candidate] = (0..<5).map { (i: Int) -> SeatNames.Candidate in
+            SeatNames.Candidate(id: UUID(), until: i == 4 ? start.addingTimeInterval(3600) : i == 3 ? start : nil)
+        }
+        XCTAssertEqual(SeatNames.leading(all), Set([all[4].id, all[3].id, all[0].id]))
+        XCTAssertEqual(SeatNames.leading([]), [])
+        let leading: Set<String> = ["Eichenkanzel", "Dickungsrand", "Hochsitz 1", "Hochsitz 3"]
+        for var scene in [NameScene.air(), NameScene.small()] {
+            for i in scene.items.indices where !leading.contains(scene.names[scene.items[i].id] ?? "") {
+                scene.items[i].size = .zero
+                scene.short[scene.items[i].id] = .zero
+            }
+            let spots = scene.spots
+            XCTAssertEqual(scene.list(spots), leading)
+            check(scene, spots, loose: ["Hochsitz 1"])
+        }
+    }
+
+    /// Alle Namen sind dann gleich groß, und ohne Namen wird das Zeichen kleiner, aber nie ein anderes.
+    @MainActor
+    func testManySeatsHaveEqualNamesAndSmallSigns() throws {
+        let seat = Facility(name: "Bachsitz", kind: .highSeat, at: Coord(lat: 50.5, lon: 9.2), goodWinds: [.w])
+        for isTight in [false, true] {
+            func size(isChosen: Bool) throws -> CGFloat {
+                try XCTUnwrap(FacilityPin.lines(seat, outlook: SeatOutlook(fit: .good), wind: .w, isChosen: isChosen, isBare: true, isTight: isTight,
+                                                isRaised: !isChosen, large: false).first).size
+            }
+            let lead = try size(isChosen: true), other = try size(isChosen: false)
+            XCTAssertEqual(lead, other)
+            let dot: CGFloat = FacilityPin.disc(isChosen: false, isQuiet: false, hasFit: true, isTight: isTight, isFaint: true, isDot: true, large: false)
+            let cross: CGFloat = FacilityPin.disc(isChosen: false, isQuiet: false, hasFit: true, isTight: isTight, isFaint: true, large: false)
+            XCTAssertLessThan(dot, cross)
+        }
+        XCTAssertEqual(FacilityPin.Role(isFaint: true).silent(hasFit: true), FacilityPin.Role(isFaint: true, isDot: true))
+        XCTAssertEqual(FacilityPin.Role(isRaised: true).silent(hasFit: true), FacilityPin.Role(isMild: true))
+        XCTAssertEqual(FacilityPin.Role(isMild: true).silent(hasFit: true), FacilityPin.Role(isMild: true))
+        XCTAssertEqual(FacilityPin.Role().silent(hasFit: false), FacilityPin.Role())
+    }
+
+    /// Der Griff des Lichtbands bleibt an beiden Enden ganz im Bild.
+    @MainActor
+    func testGripStaysInsideTheBand() {
+        let half: CGFloat = LightBand.gripSize.width / 2
+        XCTAssertEqual(LightBand.gripMiddle(LightScale.knob, in: 335), half)
+        XCTAssertEqual(LightBand.gripMiddle(150, in: 335), 150)
+        XCTAssertEqual(LightBand.gripMiddle(335, in: 335), 335 - half)
+    }
+
+    /// „Büchsenlicht noch 7 Std. 18 Min. (Richtwert)“ bleibt in jeder Sprache auf dem kleinen iPhone eine Zeile.
+    @MainActor
+    func testLightLineFitsTheSmallPhone() throws {
+        let rest: [String: String] = ["de": "7 Std. 18 Min.", "en": "7 hr 18 min", "es": "7 h 18 min", "fr": "7 h 18 min", "it": "7 h 18 min",
+                                      "nl": "7 u. 18 min.", "pl": "7 godz. 18 min", "pt": "7 h 18 min"]
+        let bold = UIFont.systemFont(ofSize: 14, weight: .semibold), plain = UIFont.systemFont(ofSize: 14)
+        for (language, time) in rest {
+            let path: String = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle: Bundle = try XCTUnwrap(Bundle(path: path))
+            func word(_ key: String) -> String { bundle.localizedString(forKey: key, value: "FEHLT", table: nil) }
+            XCTAssertNotEqual(word("sit.guide.short"), "FEHLT", language)
+            let left: String = word("sit.remaining").replacingOccurrences(of: "%@", with: time)
+            let tail: String = " " + left + " (" + word("sit.guide.short") + ")"
+            let width: CGFloat = (word("sit.light") as NSString).size(withAttributes: [.font: bold]).width
+                + (tail as NSString).size(withAttributes: [.font: plain]).width
+            XCTAssertLessThanOrEqual(width, 335, language)
+        }
     }
 
     /// Ist ringsum alles voll, fehlt der Name, statt ein Zeichen oder die Grenze zu schneiden.

@@ -180,6 +180,7 @@ S = {
  "sit.lightFrom": ("Büchsenlicht ab", "Shooting light from"),
  "sit.lightAgain": ("Büchsenlicht wieder ab", "Shooting light again from"),
  "sit.guide": ("Richtwert", "Guide value"),
+ "sit.guide.short": ("Richtwert", "Guide value"),
  "sit.fitNone.day": ("An diesem Tag passt kein Sitz", "No stand fits on this day"),
  "sit.moonrise": ("Mondaufgang", "Moonrise"),
  "sit.moonset": ("Monduntergang", "Moonset"),

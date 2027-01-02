@@ -264,6 +264,7 @@
 "sit.lightFrom" = "Shooting light from";
 "sit.lightAgain" = "Shooting light again from";
 "sit.guide" = "Guide value";
+"sit.guide.short" = "Guide value";
 "sit.fitNone.day" = "No stand fits on this day";
 "sit.moonrise" = "Moonrise";
 "sit.moonset" = "Moonset";

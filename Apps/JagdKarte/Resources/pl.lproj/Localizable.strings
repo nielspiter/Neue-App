@@ -264,6 +264,7 @@
 "sit.lightFrom" = "Światło strzeleckie od";
 "sit.lightAgain" = "Światło strzeleckie znów od";
 "sit.guide" = "Wartość orientacyjna";
+"sit.guide.short" = "orient.";
 "sit.fitNone.day" = "Tego dnia nie pasuje żadna ambona";
 "sit.moonrise" = "Wschód Księżyca";
 "sit.moonset" = "Zachód Księżyca";

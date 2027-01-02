@@ -264,6 +264,7 @@
 "sit.lightFrom" = "Luz de tiro a partir de";
 "sit.lightAgain" = "Luz de tiro de novo a partir de";
 "sit.guide" = "Valor indicativo";
+"sit.guide.short" = "indicativo";
 "sit.fitNone.day" = "Nesse dia nenhum posto serve";
 "sit.moonrise" = "Nascer da lua";
 "sit.moonset" = "Pôr da lua";

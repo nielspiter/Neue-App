@@ -264,6 +264,7 @@
 "sit.lightFrom" = "Schietlicht vanaf";
 "sit.lightAgain" = "Schietlicht weer vanaf";
 "sit.guide" = "Richtwaarde";
+"sit.guide.short" = "Richtwaarde";
 "sit.fitNone.day" = "Op deze dag past geen zitplaats";
 "sit.moonrise" = "Maansopkomst";
 "sit.moonset" = "Maansondergang";

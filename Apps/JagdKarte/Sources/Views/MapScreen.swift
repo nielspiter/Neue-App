@@ -553,23 +553,27 @@ struct MapScreen: View {
         var traces: [UUID: CGPoint] = [:]
         /// Neue Gestaltung, viele Sitze im Bild (`SeatNames.isMany`): nur Namen, keine zweite Zeile.
         var isBare = false
+        /// Dann die Sitze, die groß und mit Namen dastehen (`SeatNames.leading`); `nil` = alle.
+        var leading: Set<UUID>?
         /// „Dein Geruch“ an der Fahne des empfohlenen Sitzes, gegenüber seinem Zeichen.
         var scentTag: CGPoint?
     }
 
-    private func role(_ f: Facility, _ outlook: SeatOutlook, chosen: UUID?, hasChoice: Bool) -> FacilityPin.Role {
-        FacilityPin.role(f.kind.isSeat ? outlook.fit : .unknown, isChosen: f.id == chosen, isOpen: f.id == focus.seatID, hasChoice: hasChoice,
-                         isBold: isBold, near: near)
+    private func role(_ f: Facility, _ outlook: SeatOutlook, chosen: UUID?, hasChoice: Bool, leading: Set<UUID>?) -> FacilityPin.Role {
+        let role = FacilityPin.role(f.kind.isSeat ? outlook.fit : .unknown, isChosen: f.id == chosen, isOpen: f.id == focus.seatID, hasChoice: hasChoice,
+                                    isBold: isBold, near: near)
+        guard f.kind.isSeat, let leading, !leading.contains(f.id) else { return role }
+        return role.silent(hasFit: outlook.fit != .unknown)
     }
 
     /// Jeder Sitz trägt seine Fahne; nur der, von dem unten die Rede ist, die volle und den Ring. Neben ihm treten die übrigen zurück, in der neuen
     /// Gestaltung die unpassenden bis auf ein kleines Kreuz im Kreis (`FacilityPin.role`).
     private func pin(_ f: Facility, day: WindTimeline, chosen: UUID?, hasChoice: Bool, isDark: Bool, marks: Marks) -> FacilityPin {
         let outlook = day.outlook(good: winds(f))
-        let role: FacilityPin.Role = self.role(f, outlook, chosen: chosen, hasChoice: hasChoice)
+        let role: FacilityPin.Role = self.role(f, outlook, chosen: chosen, hasChoice: hasChoice, leading: marks.leading)
         let plume: ScentPlumeView? = marks.plumes[f.id].map { plumeView(f, $0, isQuiet: hasChoice && f.id != chosen) }
         return FacilityPin(facility: f, wind: slot?.direction, outlook: outlook, isChosen: f.id == chosen, isNearest: !hasChoice,
-                           isNeutral: askLayout != nil, isQuiet: role.isQuiet, isFaint: role.isFaint, isMild: role.isMild,
+                           isNeutral: askLayout != nil, isQuiet: role.isQuiet, isFaint: role.isFaint, isDot: role.isDot, isMild: role.isMild,
                            isRaised: role.isRaised, isBrief: isCrowded, isBare: marks.isBare,
                            isTight: marks.isBare && isShortScreen, isFramed: isBold, isDark: isDark,
                            name: marks.names[f.id], plume: plume,
@@ -619,13 +623,27 @@ struct MapScreen: View {
         // Der gerade geöffnete gleich danach: Auch sein Name steht immer da.
         let opened: UUID? = isBold ? focus.seatID : nil
         if let opened { rest = rest.filter { $0.id == opened } + rest.filter { $0.id != opened } }
+        // Viele Sitze in der Übersicht: Nur der gewählte und wenige weitere heißen beim Namen. Antippen oder Hineinzoomen nennt die übrigen.
+        if isBare, !near, let chosen {
+            let candidates: [SeatNames.Candidate] = rest.compactMap { f -> SeatNames.Candidate? in
+                guard f.kind.isSeat, let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)), open.contains(p) else { return nil }
+                let outlook = day.outlook(good: winds(f))
+                let isFitting: Bool = hasChoice ? outlook.fit == .good : outlook.nextGood != nil
+                return isFitting ? SeatNames.Candidate(id: f.id, until: outlook.goodUntil) : nil
+            }
+            var leading: Set<UUID> = SeatNames.leading(candidates)
+            leading.insert(chosen)
+            if let opened { leading.insert(opened) }
+            result.leading = leading
+        }
         for f in facilities.filter({ $0.id == chosen }) + rest {
             guard let p = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)) else { continue }
             let isSeat = f.kind.isSeat, isChosen = f.id == chosen
             let outlook = day.outlook(good: winds(f))
-            let role: FacilityPin.Role = self.role(f, outlook, chosen: chosen, hasChoice: hasChoice)
+            let role: FacilityPin.Role = self.role(f, outlook, chosen: chosen, hasChoice: hasChoice, leading: result.leading)
+            let isSilent: Bool = isSeat && !(result.leading?.contains(f.id) ?? true)
             let isQuiet: Bool = role.isQuiet
-            let isNamed: Bool = FacilityPin.isNamed(isSeat: isSeat, near: near) && !(role.isFaint && big)
+            let isNamed: Bool = FacilityPin.isNamed(isSeat: isSeat, near: near) && !(role.isFaint && big) && !isSilent
             let lines = isNamed ? FacilityPin.lines(f, outlook: outlook, wind: day.now?.direction, isChosen: isChosen, isQuiet: isQuiet, isBrief: isCrowded,
                                                       isBare: isBare, isTight: isTight, isDark: isDark, isFaint: role.isFaint,
                                                       isMild: role.isMild, isRaised: role.isRaised, large: big) : []
@@ -634,7 +652,7 @@ struct MapScreen: View {
             items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p, home: p,
                                          radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, isQuiet: isQuiet, hasFit: outlook.fit != .unknown,
                                                                     isTight: isTight, isFaint: role.isFaint, isMild: role.isMild,
-                                                                    isRaised: role.isRaised, large: big),
+                                                                    isRaised: role.isRaised, isDot: role.isDot, large: big),
                                          size: FacilityPin.size(lines), isMinor: isQuiet || role.isFaint || !isSeat, isSpare: role.isFaint))
         }
         let points = SpotLayout.nudged(items.map(\.point), radii: items.map(\.radius), fixed: items.firstIndex { $0.id == chosen })

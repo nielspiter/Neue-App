@@ -258,6 +258,7 @@
  "sit.lightFrom": "Lumière de tir dès",
  "sit.lightAgain": "Lumière de tir de nouveau dès",
  "sit.guide": "Valeur indicative",
+ "sit.guide.short": "indicatif",
  "sit.fitNone.day": "Aucun poste ne convient ce jour-là",
  "sit.moonrise": "Lever de lune",
  "sit.moonset": "Coucher de lune",

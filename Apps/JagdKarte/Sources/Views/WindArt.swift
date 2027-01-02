@@ -977,7 +977,7 @@ struct LightBand: View {
     /// Platz für „dunkel“ neben dem Griff und für die Uhrzeit darunter.
     private var tail: CGFloat {
         guard isLabeled else { return LightScale.night }
-        let word = Self.width(T("map.dark"), 14, .medium) + 26
+        let word = Self.width(T("map.dark"), 14, .medium) + 38
         let time = Self.width(timeline.lightEnd?.clock ?? "", 16, .regular) + 4
         return max(word, time).rounded(.up)
     }
@@ -1010,9 +1010,38 @@ struct LightBand: View {
                 let place = scale.x(s.date)
                 ctx.fill(dot(place, s.id == timeline.turn?.id ? 5 : 3), with: .color(place < first ? .white : AppRecipe.onYellow))
             }
-            ctx.fill(dot(x, 14.5), with: .color(AppRecipe.page))
-            ctx.fill(dot(x, 11.5), with: .color(AppRecipe.ink))
+            if isLabeled {
+                grip(ctx, at: CGPoint(x: Self.gripMiddle(x, in: size.width), y: mid))
+            } else {
+                ctx.fill(dot(x, 14.5), with: .color(AppRecipe.page))
+                ctx.fill(dot(x, 11.5), with: .color(AppRecipe.ink))
+            }
         }
+    }
+
+    /// Griff der neuen Gestaltung samt hellem Rand.
+    static let gripSize = CGSize(width: 44, height: 30)
+
+    /// Am Anfang und am Ende bleibt der Griff ganz im Bild.
+    static func gripMiddle(_ x: CGFloat, in width: CGFloat) -> CGFloat {
+        let half: CGFloat = gripSize.width / 2
+        return max(min(x, width - half), half)
+    }
+
+    /// Ein breiter Griff mit Pfeilen nach links und rechts: So sieht man, dass er sich ziehen lässt.
+    private func grip(_ ctx: GraphicsContext, at middle: CGPoint) {
+        let whole = CGRect(x: middle.x - Self.gripSize.width / 2, y: middle.y - Self.gripSize.height / 2, width: Self.gripSize.width, height: Self.gripSize.height)
+        ctx.fill(Path(roundedRect: whole, cornerRadius: whole.height / 2), with: .color(AppRecipe.page))
+        let inner = whole.insetBy(dx: 2.5, dy: 2.5)
+        ctx.fill(Path(roundedRect: inner, cornerRadius: inner.height / 2), with: .color(AppRecipe.ink))
+        var arrows = Path()
+        for side in [-1, 1] as [CGFloat] {
+            let tip: CGFloat = middle.x + side * 12, back: CGFloat = middle.x + side * 7.5
+            arrows.move(to: CGPoint(x: back, y: middle.y - 4.5))
+            arrows.addLine(to: CGPoint(x: tip, y: middle.y))
+            arrows.addLine(to: CGPoint(x: back, y: middle.y + 4.5))
+        }
+        ctx.stroke(arrows, with: .color(AppRecipe.onInk), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
     }
 
     private var bandHeight: CGFloat { isLow ? 30 : 36 }
@@ -1046,7 +1075,12 @@ struct LightBand: View {
             return (id: text.id, x: middle(text.id), width: Self.width(bottom, 15, .medium))
         }
         let places = LightScale.labels(wanted, in: scale.width, gap: 10, slack: 20)
-        let notes = LightScale.labels(below, in: scale.width, gap: 10, slack: 24)
+        // Mit Windzeichen davor; wo dadurch eine Angabe wegfiele, bleibt es weg.
+        let marked: [(id: Date, x: CGFloat, width: CGFloat)] = below.map { (id: $0.id, x: $0.x, width: $0.width + Self.windMark) }
+        let plain = LightScale.labels(below, in: scale.width, gap: 10, slack: 24)
+        let wide = LightScale.labels(marked, in: scale.width, gap: 12, slack: 24)
+        let hasMark: Bool = wide.count >= plain.count
+        let notes: [Date: CGFloat] = hasMark ? wide : plain
         return ZStack(alignment: .topLeading) {
             ForEach(texts) { text in
                 if let x = places[text.id] {
@@ -1055,13 +1089,24 @@ struct LightBand: View {
                         .monospacedDigit().lineLimit(1).fixedSize()
                         .position(x: x, y: 11)
                     if let bottom = text.bottom, let under = notes[text.id] {
-                        Text(bottom).font(.system(size: 15, weight: .medium)).foregroundStyle(AppRecipe.caption)
-                            .monospacedDigit().lineLimit(1).fixedSize()
-                            .position(x: under, y: 32)
+                        windNote(bottom, hasMark: hasMark).position(x: under, y: 32)
                     }
                 }
             }
         }
+    }
+
+    /// Breite des Windzeichens samt Abstand.
+    private static let windMark: CGFloat = 20
+
+    /// „SW 3 Bft“ mit dem Windzeichen davor, genau unter seiner Uhrzeit.
+    private func windNote(_ text: String, hasMark: Bool) -> some View {
+        HStack(spacing: 4) {
+            if hasMark { Image(systemName: "wind").font(.system(size: 12, weight: .semibold)).frame(width: 16) }
+            Text(text).font(.system(size: 15, weight: .medium)).monospacedDigit().lineLimit(1)
+        }
+        .foregroundStyle(AppRecipe.caption)
+        .fixedSize()
     }
 
     private func plainCaptions(_ scale: LightScale) -> some View {

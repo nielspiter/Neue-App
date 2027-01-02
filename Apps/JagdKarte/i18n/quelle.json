@@ -1059,6 +1059,10 @@
   "de": "Richtwert",
   "en": "Guide value"
  },
+ "sit.guide.short": {
+  "de": "Richtwert",
+  "en": "Guide value"
+ },
  "sit.fitNone.day": {
   "de": "An diesem Tag passt kein Sitz",
   "en": "No stand fits on this day"

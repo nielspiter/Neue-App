@@ -98,7 +98,7 @@ struct MapHeadline: View {
 /// nicht, denn jeder Sitz nennt sein Urteil selbst.
 struct MapSigns: View {
     var isSmall = false
-    /// Neben einer Empfehlung ist das Kreuz ein heller Kreis mit rotem Rand (`FaintCross`), sonst ein gefüllter.
+    /// Neben einer Empfehlung ist das Kreuz ein heller Kreis mit grauem Rand (`FaintCross`), sonst ein gefüllter.
     var hasChoice = true
 
     static let fits: [WindFit] = [.good, .borderline, .bad]
@@ -138,18 +138,24 @@ struct LightLeft: View {
     let remaining: String
 
     var body: some View {
+        let full = words(T("sit.guide")), brief = words(T("sit.guide.short"))
         ViewThatFits(in: .horizontal) {
-            words.jk(16).lineLimit(1)
-            words.jk(15).lineLimit(1)
-            words.jk(15).fixedSize(horizontal: false, vertical: true)
+            full.jk(16).lineLimit(1)
+            full.jk(15).lineLimit(1)
+            // Lange Sprachen: „orient.“ statt „Wartość orientacyjna“, damit es eine Zeile bleibt. Vorgelesen wird es ganz.
+            brief.jk(15).lineLimit(1)
+            brief.jk(14).lineLimit(1)
+            full.jk(15).fixedSize(horizontal: false, vertical: true)
         }
         .monospacedDigit()
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("sit.light") + " " + remaining + ", " + T("sit.guide"))
     }
 
-    private var words: Text {
+    private func words(_ guide: String) -> Text {
         let title = Text(T("sit.light")).fontWeight(.semibold).foregroundStyle(AppRecipe.ink)
-        let rest = Text(" " + remaining + " (" + T("sit.guide") + ")").foregroundStyle(AppRecipe.caption)
+        let rest = Text(" " + remaining + " (" + guide + ")").foregroundStyle(AppRecipe.caption)
         return title + rest
     }
 }
@@ -193,8 +199,25 @@ struct SeatNames {
     static let margin: CGFloat = 3
     /// Dasselbe für weniger wichtige (`Item.isMinor`): Bei ihnen fehlt der Name eher, als dass man rät, wem er gehört.
     static let minorMargin: CGFloat = 8
-    /// Ab so vielen Sitzen im Bild stehen nur noch Namen da (`isMany`).
-    static let many = 7
+    /// Ab so vielen Sitzen im Bild stehen nur noch Namen da (`isMany`), und nur noch wenige (`leading`).
+    static let many = 5
+    /// So viele heißen dann neben dem empfohlenen beim Namen.
+    static let most = 3
+
+    /// Ein Sitz, der neben dem empfohlenen auch passt. `until`: so lange, wenn es die Vorhersage sagt.
+    struct Candidate {
+        let id: UUID
+        let until: Date?
+    }
+
+    /// Wer bei vielen Sitzen seinen Namen und das große Zeichen behält: die am längsten passenden, bei Gleichstand in der Reihenfolge der Liste.
+    static func leading(_ candidates: [Candidate]) -> Set<UUID> {
+        let sorted = candidates.enumerated().sorted { a, b in
+            let first: Date = a.element.until ?? .distantPast, second: Date = b.element.until ?? .distantPast
+            return first == second ? a.offset < b.offset : first > second
+        }
+        return Set(sorted.prefix(most).map { $0.element.id })
+    }
 
     /// Viele Sitze im Bild: keine zweite Zeile, kurze Fahnen.
     static func isMany(_ points: [CGPoint], in field: CGRect) -> Bool { points.filter { field.contains($0) }.count >= many }

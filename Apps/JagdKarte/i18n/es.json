@@ -258,6 +258,7 @@
  "sit.lightFrom": "Luz de tiro desde",
  "sit.lightAgain": "Luz de tiro de nuevo desde",
  "sit.guide": "Valor orientativo",
+ "sit.guide.short": "orientativo",
  "sit.fitNone.day": "Ese día no encaja ningún puesto",
  "sit.moonrise": "Salida de la luna",
  "sit.moonset": "Puesta de la luna",

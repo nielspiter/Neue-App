@@ -320,13 +320,15 @@ struct FacilityPin: View {
     var isQuiet = false
     /// Neue Gestaltung, neben einer Empfehlung: passt nicht, nur ein kleines Kreuz im Kreis ohne Fahne, mit Namen nur bei freiem Platz (`Role`).
     var isFaint = false
+    /// Dazu viele Sitze im Bild: noch kleiner und ohne Namen (`Role.silent`).
+    var isDot = false
     /// Neue Gestaltung, neben einer Empfehlung: passt knapp, kleiner als die passenden und mit leichterem Namen (`Role`).
     var isMild = false
     /// Neue Gestaltung, neben einer Empfehlung: passt auch, etwas größer (`Role`).
     var isRaised = false
     /// Nur der Name, ohne Zeile darunter: In der Übersicht stehen schon viele andere Zeichen.
     var isBrief = false
-    /// Neue Gestaltung, viele Sitze im Bild: bei jedem nur der Name.
+    /// Neue Gestaltung, viele Sitze im Bild: höchstens der Name, alle Namen gleich groß.
     var isBare = false
     /// Dazu auf dem kleinen iPhone: Zeichen und Namen eine Stufe kleiner.
     var isTight = false
@@ -346,7 +348,8 @@ struct FacilityPin: View {
 
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
     static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false, isMild: Bool = false,
-                     isRaised: Bool = false, large: Bool) -> CGFloat {
+                     isRaised: Bool = false, isDot: Bool = false, large: Bool) -> CGFloat {
+        if isDot, !large { return isTight ? 4 : 5 }
         if isFaint { return large ? 11 : isTight ? 6 : 7 }
         if isMild { return large ? 14 : isTight ? 9 : 10 }
         if isRaised, !large { return isTight ? 11 : 13 }
@@ -359,10 +362,10 @@ struct FacilityPin: View {
 
     /// Halber Durchmesser mit Ring oder Rand.
     static func radius(isSeat: Bool, isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false,
-                       isMild: Bool = false, isRaised: Bool = false, large: Bool) -> CGFloat {
+                       isMild: Bool = false, isRaised: Bool = false, isDot: Bool = false, large: Bool) -> CGFloat {
         guard isSeat else { return large ? 16 : 11 }
         let inner: CGFloat = disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: hasFit, isTight: isTight, isFaint: isFaint, isMild: isMild, isRaised: isRaised,
-                                 large: large)
+                                 isDot: isDot, large: large)
         return inner + (isChosen ? 6 : 2)
     }
 
@@ -372,6 +375,14 @@ struct FacilityPin: View {
         var isFaint = false
         var isMild = false
         var isRaised = false
+        var isDot = false
+
+        /// Viele Sitze im Bild, und dieser gehört nicht zu den benannten (`SeatNames.leading`): ohne Namen und eine Stufe kleiner. Das Zeichen bleibt
+        /// Haken, halber Kreis oder Kreuz. Ohne Urteil (`hasFit`) bleibt der Hochsitz, wie er ist.
+        func silent(hasFit: Bool) -> Role {
+            guard hasFit else { return self }
+            return isFaint ? Role(isFaint: true, isDot: true) : Role(isMild: true)
+        }
     }
 
     /// Bisher treten knappe und unpassende neben der Empfehlung gleich weit zurück. In der neuen Gestaltung (`isBold`) bleibt von den unpassenden nur ein
@@ -422,8 +433,9 @@ struct FacilityPin: View {
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
         if isFaint { return [Line(text: f.name, size: large ? 18 : otherName, isNote: true)] }
-        if isTight, !large { return [Line(text: f.name, size: isChosen ? 15 : isQuiet ? 13 : 14, isNote: isQuiet, isLight: isMild)] }
-        let usual: CGFloat = isChosen ? 19 : isQuiet ? 14 : isRaised ? 16 : 15
+        if isTight, !large { return [Line(text: f.name, size: isQuiet ? 13 : 14, isNote: isQuiet, isLight: isMild)] }
+        let crowded: CGFloat = isQuiet ? 14 : isMild ? 15 : 16
+        let usual: CGFloat = isBare ? crowded : isChosen ? 19 : isQuiet ? 14 : isRaised ? 16 : 15
         var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : usual, isNote: isQuiet, isLight: isMild)]
         // Zwischen vielen Zeichen (`isBrief`) steht der Grund nur, wo der Wind jetzt nicht ganz passt.
         let isGood: Bool = outlook.fit == .good
@@ -454,7 +466,7 @@ struct FacilityPin: View {
         let isSeat = facility.kind.isSeat, large = typeSize.isAccessibilitySize
         let fit = isSeat ? outlook.fit : .unknown
         let disc = Self.disc(isChosen: isChosen, isQuiet: isQuiet, hasFit: fit != .unknown, isTight: isTight, isFaint: isFaint,
-                             isMild: isMild, isRaised: isRaised, large: large)
+                             isMild: isMild, isRaised: isRaised, isDot: isDot, large: large)
         let touch: CGFloat = isChosen ? (large ? 70 : 56) : 52
         Group {
             if !isSeat {
@@ -523,7 +535,7 @@ struct FacilityPin: View {
     }
 }
 
-/// Sitz, der jetzt nicht passt, neben einer Empfehlung (neue Gestaltung): ein kleiner heller Kreis mit rotem Rand und Kreuz. Ein Kartenzeichen wie
+/// Sitz, der jetzt nicht passt, neben einer Empfehlung (neue Gestaltung): ein kleiner heller Kreis mit grauem Rand und Kreuz, ruhig neben Grün und Braun. Ein Kartenzeichen wie
 /// die anderen, nur kleiner; ein nacktes Kreuz sähe aus wie ein Knopf zum Schließen.
 struct FaintCross: View {
     /// Halber Durchmesser samt Rand.
@@ -541,12 +553,12 @@ struct FaintCross: View {
     }
 
     var body: some View {
-        let red: Color = AppRecipe.flagColor(.bad)
-        let arm: CGFloat = radius * 0.64
+        let tone: Color = AppRecipe.caption
+        let arm: CGFloat = radius * 0.7
         Circle().fill(AppRecipe.page)
-            .overlay(Circle().strokeBorder(red, lineWidth: 1.5))
+            .overlay(Circle().strokeBorder(tone, lineWidth: 1.25))
             .overlay {
-                Arms().stroke(red, style: StrokeStyle(lineWidth: radius * 0.22, lineCap: .round)).frame(width: arm, height: arm)
+                Arms().stroke(tone, style: StrokeStyle(lineWidth: radius * 0.22, lineCap: .round)).frame(width: arm, height: arm)
             }
             .frame(width: 2 * radius, height: 2 * radius)
     }
