@@ -129,12 +129,18 @@ struct FindResultView: View {
             EarthFooter(spacing: isBold ? (showsWrongLink ? 2 : 8) : 4, fade: isBold ? 0 : 24) {
                 // Immer zu sehen, auch wenn die Seite rollt.
                 if isBold, showsWrongLink {
-                    // Jedes Kind darf dem Fuchs widersprechen: groß genug zum Finden, bei großer Schrift unter dem KI-Hinweis.
-                    let row = typeSize > .xLarge
-                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 14))
-                    row {
-                        aiNote.frame(maxWidth: .infinity, alignment: .leading)
-                        wrongLink.fixedSize()
+                    // Der KI-Hinweis bricht neben dem Link nie um: Reicht die Breite nicht (iPhone SE, große Schrift), steht der Link darunter.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            aiNote.lineLimit(1)
+                            Spacer(minLength: 0)
+                            wrongLink.fixedSize()
+                        }
+                        VStack(alignment: .leading, spacing: 0) {
+                            aiNote
+                            wrongLink
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 } else if isBold {
                     aiNote.multilineTextAlignment(.center)
@@ -324,7 +330,7 @@ struct FindResultView: View {
     private var wrongLink: some View {
         Button { showWrong = true } label: {
             Text(T("result.wrong"))
-                .font(.fox(isBold ? .body : .footnote, .bold))
+                .font(.fox(.footnote, .bold))
                 .underline()
                 .foregroundStyle(isBold ? Color.foxInk : Color.foxQuiet)
                 .fixedSize(horizontal: false, vertical: true)
