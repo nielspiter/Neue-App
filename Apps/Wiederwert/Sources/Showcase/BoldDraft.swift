@@ -68,8 +68,8 @@ enum BoldDraftRule {
         return T("draft.gap", names.joined(separator: ", "))
     }
 
-    /// Über dem Knopf: was fehlt, beim Namen, und wo man es ergänzt. Die Angabe, nach der die Überschrift gerade fragt, steht nicht noch
-    /// einmal dabei, außer sie ist die einzige.
+    /// Über dem Knopf: was fehlt, beim Namen. Wo man es ergänzt (`way`), zeigt dort der Pfeil und hört VoiceOver; ohne Pfeil steht es
+    /// dabei. Die Angabe, nach der die Überschrift gerade fragt, steht nicht noch einmal dabei, außer sie ist die einzige.
     static func gapHint(_ fields: [BoerseField], focus: DraftFocus) -> (lead: String, way: String)? {
         guard !fields.isEmpty else { return nil }
         let asked = askedField(focus)
@@ -569,25 +569,29 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
     /// ist es nur ein Hinweis.
     @ViewBuilder
     private func gapRow(_ hint: (lead: String, way: String), target: BoerseField?) -> some View {
-        let style = SurfaceStyle.current
-        let lead: Text = Text(hint.lead).foregroundColor(style.primaryText.color)
-        let way: Text = Text(verbatim: " " + hint.way).foregroundColor(style.secondaryText.color)
         if let target {
             Button {
                 Haptics.tick()
                 if target == .size { typesSize = true } else { onAsk(target) }
             } label: {
                 HStack(spacing: 8) {
-                    gapLine(lead + way)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                    GapWords(text: hint.lead)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        .foregroundStyle(SurfaceStyle.current.secondaryText.color)
                         .accessibilityHidden(true)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(hint.lead)
+            .accessibilityHint(hint.way)
+            .accessibilityIdentifier("draft.gap")
         } else {
-            gapLine(lead + way)
+            GapWords(text: hint.lead + " " + hint.way)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(hint.lead + " " + hint.way)
+                .accessibilityIdentifier("draft.gap")
         }
     }
 
@@ -616,6 +620,24 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
     private func shareAfterAlert() {
         let action = share?.action
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { action?() }
+    }
+}
+
+/// Hinweis über dem Knopf, Wort für Wort gesetzt: So trennt iOS kein Wort am Zeilenende („Paket-größe“).
+private struct GapWords: View {
+    let text: String
+    @ScaledMetric(relativeTo: .subheadline) private var space: CGFloat = 4
+
+    var body: some View {
+        let words: [String] = text.split(separator: " ").map(String.init)
+        FlowLayout(spacing: space) {
+            ForEach(words.indices, id: \.self) { index in
+                Text(verbatim: words[index]).lineLimit(1).minimumScaleFactor(0.7)
+            }
+        }
+        .font(.subheadline)
+        .foregroundStyle(SurfaceStyle.current.primaryText.color)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

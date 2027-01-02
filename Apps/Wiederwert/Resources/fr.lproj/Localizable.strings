@@ -1790,8 +1790,6 @@
 "free.total.all" = "%@, %@ au total";
 "free.total.sofar" = "%@, %@ pour l’instant";
 "free.others" = "Autres objets";
-"free.missing.one" = "Manquent : %@ et 1 autre info";
-"free.missing.many" = "Manquent : %1$@ et %2$d autres infos";
 "draft.ask.size" = "Quelle taille ?";
 "draft.size.later" = "Sans taille, tu l’ajoutes toi-même là-bas.";
 "draft.ask.condition" = "Quel état ?";

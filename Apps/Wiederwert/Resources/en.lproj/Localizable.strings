@@ -1790,8 +1790,6 @@
 "free.total.all" = "%@, %@ in total";
 "free.total.sofar" = "%@, %@ so far";
 "free.others" = "Other items";
-"free.missing.one" = "%@ and 1 more detail missing";
-"free.missing.many" = "%1$@ and %2$d more details missing";
 "draft.ask.size" = "Which size?";
 "draft.size.later" = "Without a size, you add it there yourself.";
 "draft.ask.condition" = "What condition?";

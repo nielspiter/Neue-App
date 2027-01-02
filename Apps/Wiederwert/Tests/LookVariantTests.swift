@@ -325,14 +325,18 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(step.spoken.hasPrefix(content.title))
     }
 
-    /// Mit der Größe allein ist das Inserat nicht fertig: Die Startseite nennt, wie viele Angaben danach noch fehlen.
+    /// Die Startseite nennt nur den Schritt, zu dem der Knopf führt, auch wenn danach noch mehr fehlt.
     @MainActor
-    func testStartSaysHowMuchIsStillMissing() {
-        let size = BoerseAssistant.fieldName(.size)
-        XCTAssertNil(FreeStep.also(.size, missing: [.size]))
-        XCTAssertEqual(FreeStep.also(.size, missing: [.size, .brand]), T("free.missing.one", size))
-        XCTAssertEqual(FreeStep.also(.size, missing: [.brand, .size, .shipping]), T("free.missing.many", size, 2))
-        XCTAssertEqual(FreeStep.also(.price, missing: [.brand, .shipping]), T("free.missing.many", BoerseAssistant.fieldName(.price), 2))
+    func testStartNamesOnlyTheNextStep() throws {
+        let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
+        let content = StackRowContent(item: item, showPrice: true)
+        let step = FreeStep.make(content, item: item, allSold: false)
+        XCTAssertEqual(FreeStep.ask([.brand, .size, .shipping], priceOpen: true), .size)
+        XCTAssertEqual(FreeStep.ask([.brand, .shipping], priceOpen: true), .price)
+        if content.isOpen, FreeStep.ask(MissingCount.fields(item), priceOpen: content.priceOpen) == .size {
+            XCTAssertEqual(step.state, T("show.line.size"))
+            XCTAssertEqual(step.button, T("size.question.add"))
+        }
     }
 
     /// Der Pfeil über dem Knopf führt zur ersten Angabe, nach der noch nicht gefragt wird.

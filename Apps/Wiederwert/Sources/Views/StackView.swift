@@ -649,14 +649,14 @@ struct StackView: View {
                 freeButton(step, item: item)
                     .padding(.horizontal, 20).padding(.top, PhoneSize.isShort ? 14 : 20)
                 if let row = rows.first {
-                    freeOthersTitle.padding(.top, PhoneSize.isShort ? 14 : 22)
-                    freeRow(row, of: rows).padding(.top, 8)
+                    freeOthersTitle.padding(.top, PhoneSize.isShort ? 10 : 14)
+                    freeRow(row, of: rows).padding(.top, 4)
                 }
             }
-            .padding(.bottom, 14)
+            .padding(.bottom, PhoneSize.isShort ? 8 : 14)
         }
         ForEach(Array(rows.dropFirst().enumerated()), id: \.offset) { _, row in
-            freeRow(row, of: rows).padding(.top, FreeStartPlan.gap)
+            freeRow(row, of: rows).padding(.top, 14)
         }
         if large, !others.isEmpty {
             freeOthersTitle.padding(.top, 20)
@@ -690,8 +690,7 @@ struct StackView: View {
     private func freeRows(_ others: [ClosetItem]) -> [[ClosetItem]] {
         let titles: [String] = others.map { FreeSmall.title(cache.content(for: $0, showPrice: showPrice)) }
         let widest = WordWidth.widest(titles, style: .callout, weight: .semibold, type: stackTypeSize)
-        let columns = FreeStartPlan.columns(count: others.count, width: PhoneSize.size.width - 40,
-                                             widest: widest + 2 * FreeStartPlan.inset)
+        let columns = FreeStartPlan.columns(count: others.count, width: PhoneSize.size.width - 40, widest: widest)
         return FreeStartPlan.rows(others, columns: columns)
     }
 
@@ -704,8 +703,6 @@ struct StackView: View {
             }
             ForEach(0..<max(empty, 0), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
         }
-        // Alle Kacheln einer Reihe gleich hoch.
-        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
     }
 

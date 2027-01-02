@@ -1790,8 +1790,6 @@
 "free.total.all" = "%@, zusammen %@";
 "free.total.sofar" = "%@, bisher %@";
 "free.others" = "Weitere Teile";
-"free.missing.one" = "%@ und 1 weitere Angabe fehlen";
-"free.missing.many" = "%1$@ und %2$d weitere Angaben fehlen";
 "draft.ask.size" = "Welche Größe?";
 "draft.size.later" = "Ohne Größe ergänzt du sie dort selbst.";
 "draft.ask.condition" = "Welcher Zustand?";

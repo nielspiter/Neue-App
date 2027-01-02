@@ -1790,8 +1790,6 @@
 "free.total.all" = "%@, samen %@";
 "free.total.sofar" = "%@, tot nu toe %@";
 "free.others" = "Andere items";
-"free.missing.one" = "%@ en 1 ander gegeven ontbreken";
-"free.missing.many" = "%1$@ en %2$d andere gegevens ontbreken";
 "draft.ask.size" = "Welke maat?";
 "draft.size.later" = "Zonder maat vul je die daar zelf in.";
 "draft.ask.condition" = "Welke staat?";
