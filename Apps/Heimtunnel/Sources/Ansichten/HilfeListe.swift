@@ -11,8 +11,6 @@ struct HilfePunkt: Equatable, Identifiable {
     var wert: String?
     /// Von der App geprüft und in Ordnung: Haken statt Nummer.
     var erledigt = false
-    /// Was auf „Ursache finden“ daneben gezeichnet ist.
-    var bild: SchrittBild.Motiv = .iphone
 
     var id: String { titelKey }
 
@@ -59,14 +57,14 @@ enum StartHilfe {
             punkte.append(HilfePunkt(titelKey: gefunden ? "check.home.found.short" : "fail.address", wert: adresse, erledigt: gefunden))
         }
         if befund == .erreichbar {
-            punkte.append(HilfePunkt(titelKey: "fail.router.ok", erledigt: true, bild: .haus))
+            punkte.append(HilfePunkt(titelKey: "fail.router.ok", erledigt: true))
         } else {
-            punkte.append(HilfePunkt(titelKey: "fail.router", satzKey: "fail.router.sub", bild: .haus))
+            punkte.append(HilfePunkt(titelKey: "fail.router", satzKey: "fail.router.sub"))
         }
         switch home.art {
-        case .fritzIPSec: punkte.append(HilfePunkt(titelKey: "fail.vpn", satzKey: "setup.prep.2.path", bild: .roehre))
-        case .wireGuard: punkte.append(HilfePunkt(titelKey: "fail.vpn.wg", satzKey: "fail.vpn.wg.sub", wert: T("setup.wg.path"), bild: .roehre))
-        case .ikev2: punkte.append(HilfePunkt(titelKey: "fail.vpn.ike", satzKey: "fail.vpn.ike.sub", bild: .roehre))
+        case .fritzIPSec: punkte.append(HilfePunkt(titelKey: "fail.vpn", satzKey: "setup.prep.2.path"))
+        case .wireGuard: punkte.append(HilfePunkt(titelKey: "fail.vpn.wg", satzKey: "fail.vpn.wg.sub", wert: T("setup.wg.path")))
+        case .ikev2: punkte.append(HilfePunkt(titelKey: "fail.vpn.ike", satzKey: "fail.vpn.ike.sub"))
         }
         return punkte
     }
@@ -75,11 +73,13 @@ enum StartHilfe {
     /// etwas zu tun, und danach hilft nur ein neuer Versuch.
     static func zugangZuerst(_ punkte: [HilfePunkt]) -> Bool { punkte.first { !$0.erledigt }?.titelKey == "fail.address" }
 
-    /// Überschrift über einem Schritt, wo die Seite wechselt: erst was die App geprüft hat, dann was der Mensch prüft.
-    static func abschnittKey(_ punkte: [HilfePunkt], _ stelle: Int) -> String? {
-        let jetzt: Bool = punkte[stelle].erledigt
-        if stelle > 0, punkte[stelle - 1].erledigt == jetzt { return nil }
-        return jetzt ? "fail.byapp" : "fail.byyou"
+    struct Gruppe: Identifiable { let id: String; var punkte: [HilfePunkt] }
+
+    /// Getrennt danach, wer geprüft hat: erst die App, dann der Mensch. Leere Gruppen fehlen.
+    static func gruppen(_ punkte: [HilfePunkt]) -> [Gruppe] {
+        let app = Gruppe(id: "fail.byapp", punkte: punkte.filter(\.erledigt))
+        let du = Gruppe(id: "fail.byyou", punkte: punkte.filter { !$0.erledigt })
+        return [app, du].filter { !$0.punkte.isEmpty }
     }
 
     /// Nummern nur für das, was noch zu tun ist.
@@ -122,7 +122,7 @@ enum StartHilfe {
     }
 }
 
-/// „Ursache finden“: was nach „Zuhause antwortet nicht“ zu prüfen ist, der Reihe nach, jeder Schritt mit seinem Bild. Der Hauptknopf passt zum
+/// „Ursache finden“: was nach „Zuhause antwortet nicht“ zu prüfen ist, der Reihe nach. Der Hauptknopf passt zum
 /// ersten offenen Schritt (`StartHilfe.zugangZuerst`), der andere Weg steht leise darunter.
 struct UrsacheBlatt: View {
     let punkte: [HilfePunkt]
@@ -130,12 +130,11 @@ struct UrsacheBlatt: View {
     let zumZugang: () -> Void
     @Environment(\.dismiss) private var schliessen
     @Environment(\.htPlatz) private var platz
-    @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
         VStack(spacing: 0) {
             BlattKopf(zurueck: nil) { Rundknopf(art: .kreuz, name: T("common.close")) { schliessen() }.padding(.trailing, -4) }
-            HTSeite(fuellt: !schrift.isAccessibilitySize) {
+            HTSeite {
                 VStack(alignment: .leading, spacing: 0) {
                     HTTitel(T("fail.find"))
                     schritte
@@ -151,20 +150,15 @@ struct UrsacheBlatt: View {
         }
     }
 
-    /// Die freie Höhe verteilt sich zwischen den Schritten, unten bleibt keine leere Fläche.
+    /// Erst was die App geprüft hat, dann was der Mensch prüft: je eine kurze Liste unter ihrer Überschrift.
     private var schritte: some View {
-        let nummern: [Int?] = StartHilfe.nummern(punkte)
-        return ForEach(Array(punkte.enumerated()), id: \.element.id) { stelle, punkt in
-            if let key = StartHilfe.abschnittKey(punkte, stelle) {
-                Spacer(minLength: platz.klein ? 12 : 20)
-                Text(T(key)).ht(.zusatz, HTStyle.Farbe.leise)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, 8)
-            } else {
-                Spacer(minLength: 10)
-            }
-            UrsacheSchritt(punkt: punkt, nummer: nummern[stelle])
+        ForEach(StartHilfe.gruppen(punkte)) { gruppe in
+            Text(T(gruppe.id)).ht(.zusatz, HTStyle.Farbe.leise)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, platz.klein ? 20 : 28)
+                .padding(.bottom, 12)
+            HilfeListe(punkte: gruppe.punkte, abstand: platz.klein ? 18 : 24)
         }
     }
 
@@ -177,98 +171,10 @@ struct UrsacheBlatt: View {
     }
 }
 
-/// Ein Schritt auf „Ursache finden“: links groß sein Bild mit Nummer oder Haken, rechts was zu prüfen ist.
-private struct UrsacheSchritt: View {
-    let punkt: HilfePunkt
-    let nummer: Int?
-    @Environment(\.htPlatz) private var platz
-    @Environment(\.dynamicTypeSize) private var schrift
-    @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 1
-
-    private var gross: Bool { schrift.isAccessibilitySize }
-    private var seite: CGFloat { platz.schmal ? 60 : platz.klein ? 72 : 104 }
-
-    var body: some View {
-        HStack(spacing: gross ? 12 : 18) {
-            if gross {
-                HilfeMarke(nummer: nummer, kreis: 34)
-            } else {
-                SchrittBild(motiv: punkt.bild, offen: nummer != nil)
-                    .frame(width: seite, height: seite)
-                    .overlay(alignment: .bottomTrailing) { HilfeMarke(nummer: nummer, kreis: platz.klein ? 24 : 28) }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T(punkt.titelKey).fest).font(.system(size: titel, weight: .semibold)).foregroundStyle(HTStyle.Farbe.text)
-                if let satz = punkt.satz {
-                    Text(satz.fest).ht(gross ? .zusatz : .satz, HTStyle.Farbe.text).minimumScaleFactor(0.8)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.bottom, gross ? 16 : 0)
-        .accessibilityElement(children: .combine)
-    }
-
-    private var titel: CGFloat { min(30, (platz.klein ? 19 : 22) * mass) }
-}
-
-/// Die Bilder der Schritte in der Zeichensprache von „Unterwegs“: das iPhone, das Haus, der Anfang der Röhre. Ohne Farbe und ohne Licht:
-/// Verbunden ist hier noch nichts.
-struct SchrittBild: View {
-    enum Motiv: Equatable { case iphone, haus, roehre }
-    let motiv: Motiv
-    /// Noch zu prüfen: in Tinte. Was die App schon geprüft hat, tritt zurück.
-    let offen: Bool
-
-    var body: some View {
-        Canvas { ctx, platz in
-            let farbe: Color = offen ? HTStyle.Farbe.text : HTStyle.Farbe.fern
-            let mitte = CGPoint(x: platz.width / 2, y: platz.height / 2)
-            switch motiv {
-            case .iphone: iphone(ctx, mitte, platz.height * 0.9, farbe)
-            case .haus: HausForm.zeichnen(ctx, mitte: mitte, breite: platz.width * 0.94, farbe: farbe, licht: 0)
-            case .roehre: roehre(ctx, mitte, platz, farbe)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private func iphone(_ ctx: GraphicsContext, _ mitte: CGPoint, _ hoch: CGFloat, _ farbe: Color) {
-        let breit: CGFloat = hoch * 0.5
-        let rahmen = CGRect(x: mitte.x - breit / 2, y: mitte.y - hoch / 2, width: breit, height: hoch)
-        ctx.stroke(Path(roundedRect: rahmen, cornerRadius: breit * 0.22), with: .color(farbe), lineWidth: 2.4)
-        var strich = Path()
-        let y: CGFloat = rahmen.maxY - max(5, hoch * 0.07)
-        strich.addLines([CGPoint(x: mitte.x - breit * 0.16, y: y), CGPoint(x: mitte.x + breit * 0.16, y: y)])
-        ctx.stroke(strich, with: .color(farbe), style: StrokeStyle(lineWidth: 2, lineCap: .round))
-    }
-
-    /// Öffnung vorn, dahinter ein Stück Röhre.
-    private func roehre(_ ctx: GraphicsContext, _ mitte: CGPoint, _ platz: CGSize, _ farbe: Color) {
-        let halb: CGFloat = platz.height * 0.32, schmal: CGFloat = platz.width * 0.13
-        let links: CGFloat = mitte.x - platz.width * 0.3, rechts: CGFloat = mitte.x + platz.width * 0.3
-        let stil = StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round)
-        let vorn = Path(ellipseIn: CGRect(x: links - schmal, y: mitte.y - halb, width: 2 * schmal, height: 2 * halb))
-        let hinten = Path(ellipseIn: CGRect(x: rechts - schmal, y: mitte.y - halb, width: 2 * schmal, height: 2 * halb))
-        let wand = CGRect(x: links, y: mitte.y - halb, width: rechts - links, height: 2 * halb)
-        ctx.fill(hinten, with: .color(HTStyle.Farbe.roehreBau))
-        ctx.stroke(hinten, with: .color(farbe), style: stil)
-        ctx.fill(Path(wand), with: .color(HTStyle.Farbe.roehreBau))
-        for y in [wand.minY, wand.maxY] {
-            var linie = Path()
-            linie.addLines([CGPoint(x: links, y: y), CGPoint(x: rechts, y: y)])
-            ctx.stroke(linie, with: .color(farbe), style: stil)
-        }
-        ctx.fill(vorn, with: .color(HTStyle.Farbe.roehreTief))
-        ctx.stroke(vorn, with: .color(farbe), style: stil)
-    }
-}
-
 /// Die Schritte untereinander an einer feinen Linie. Der erste offene ist gefüllt. Kein Grün: Das heißt in dieser App „geschützt“.
 struct HilfeListe: View {
     let punkte: [HilfePunkt]
+    var abstand: CGFloat = 16
     @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 1
     @Environment(\.dynamicTypeSize) private var schrift
 
@@ -292,7 +198,7 @@ struct HilfeListe: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, minHeight: kreis, alignment: .topLeading)
         .padding(.leading, kreis + 12)
-        .padding(.bottom, letzter ? 0 : 16)
+        .padding(.bottom, letzter ? 0 : abstand)
         .background(alignment: .topLeading) { linie(nummer, letzter: letzter) }
         .accessibilityElement(children: .combine)
     }

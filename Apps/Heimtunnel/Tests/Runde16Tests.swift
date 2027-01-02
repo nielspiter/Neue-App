@@ -42,11 +42,10 @@ final class Runde16Tests: XCTestCase {
         XCTAssertTrue(StartHilfe.zugangZuerst(offen), "Die Adresse ändert man in der App")
         XCTAssertFalse(StartHilfe.zugangZuerst(gefunden), "Der Router steht zu Hause")
         XCTAssertFalse(StartHilfe.zugangZuerst(erreicht))
-        func koepfe(_ punkte: [HilfePunkt]) -> [String?] { punkte.indices.map { StartHilfe.abschnittKey(punkte, $0) } }
-        XCTAssertEqual(koepfe(offen), ["fail.byyou", nil, nil], "Ungeprüftes gilt nie als geprüft")
-        XCTAssertEqual(koepfe(gefunden), ["fail.byapp", "fail.byyou", nil])
-        XCTAssertEqual(koepfe(erreicht), ["fail.byapp", nil, "fail.byyou"])
-        XCTAssertEqual(gefunden.map(\.bild), [.iphone, .haus, .roehre])
+        func gruppen(_ punkte: [HilfePunkt]) -> [String] { StartHilfe.gruppen(punkte).map { "\($0.id) \($0.punkte.count)" } }
+        XCTAssertEqual(gruppen(offen), ["fail.byyou 3"], "Ungeprüftes gilt nie als geprüft")
+        XCTAssertEqual(gruppen(gefunden), ["fail.byapp 1", "fail.byyou 2"])
+        XCTAssertEqual(gruppen(erreicht), ["fail.byapp 2", "fail.byyou 1"])
         for key in ["fail.byapp", "fail.byyou", "start.fail.access", "start.button.retry"] { XCTAssertNotEqual(T(key), key) }
     }
 
