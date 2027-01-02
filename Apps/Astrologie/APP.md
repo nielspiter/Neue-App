@@ -98,17 +98,16 @@ Auf der Tagebuch-Seite zeigt die Scheibe die letzten 27 Tage (ein Mondumlauf), i
 Startargument `-lookVariant bold` oder Profil, „Gestaltung zum Testen“; im App Store gilt immer die bisherige. Zwei Zustände (31.12.2026): das leere Tagebuch
 (`DiaryStart`: Stimmung gleich antippen, darunter der Weg bis zur ersten Prüfung) und „Kein Zusammenhang“ (`PatternNone`: Tage nach Stimmung, nächste Prüfung, was
 das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
-Dazu die Startseite „Heute“ (Runde 21, `AngleStage`, neu gezeichnet am 1.1.2027, weil zwei Prüfer den gefüllten Winkel mit „Du“ und den Planeten auf dem Mond nicht
-verstanden): eine Skizze des Himmels mit Bogen über dem Horizont. Links der Himmelskörper von heute („Mond heute“), rechts der Planet „bei deiner Geburt“, dazwischen eine
-Linie (günstig durchgezogen, angespannt gestrichelt), unter dem Horizont der ganze Satz. An der Linie steht nur bei „gegenüber“ ein Wort, sonst stünde es doppelt (2.1.2027).
-Die Abstände sind nicht maßstäblich, das steht so im Bild; nur die Reihenfolge stimmt (`SkySketch`, Tests `StageTests`).
-Die gerechneten Winkel zeigt „So gerechnet“. Zwei Tage haben keine Linie und zeigen `MoonBlock` (als Skizze
-verloren sie am 2.1.2027 im Blindvergleich 0:3 und 1:2): „Gleiche Stelle“ mit großem Mond, der Geburtsplanet als Kugel halb auf seinem Rand (mitten darauf verstanden ihn am 2.1.2027 zwei Prüfer nicht), beide Namen in der Legende und der Satz „Der Mond steht heute dort, wo Mars bei deiner Geburt stand.“, so hoch wie die Skizze
-(`TodayRoom.stage`); der ruhige Tag etwas flacher, aber so hoch, dass der Mond seine Spalte füllt (`MoonBlock.quietHeight`), mit „Ruhiger Mond“ und dem Grund, dort steht das Tagebuch im ersten Ausschnitt, wenn es ganz hineinpasst (`QuietScreen`).
-Darunter für jeden Tag dasselbe: die Aussage groß
-(„Gut für Ausdauer“), „Eher tun“ und „Eher lassen“ (dunkel und halbfett, dazwischen eine feine Linie), leise die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel „Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto
-oder nur Text) und der Schutzhinweis. Tagebuch, Ausblick, „Tiefer schauen“ und Teilen beginnen erst unter der Menüleiste. Bei Bedienungshilfen-Schriftgrößen stehen die
-Tipps unter dem Knopf. Ohne Ort gibt es kein Bild, nur den Satz.
+Dazu die Startseite „Heute“ (neu am 2.1.2027 nach einem Entwurf, der im Blindvergleich 3:0 gewann; `TodaySky` in `AngleStage.swift`): Der Nachthimmel reicht von ganz oben
+(hinter der Uhr, die hell ist) bis etwa zur halben Seite. Darin Datum und Tagessatz in Weiß, darunter der Mond in echter Phase, groß, rechts und unten angeschnitten, mit „Mond heute“.
+Das Bild beginnt erst unter dem Tagessatz, er liegt also nie auf dem Mond; die Schrift richtet sich nach der Länge (`TodayRoom.titleSize`).
+„Gleiche Stelle“: Der Geburtsplanet liegt auf dem Rand des Monds, sein Name („Dein Mars“, `stage.your.*`) direkt darüber. Übrige Winkel: Der Mond ist kleiner, der Planet steht links mit Namen und
+„bei deiner Geburt“, dazwischen eine Linie (günstig durchgezogen, angespannt gestrichelt, nur bei „gegenüber“ mit Wort). Die Abstände sind nicht maßstäblich, das steht im Bild; nur die Reihenfolge
+stimmt (`SkyMap`, Tests `StageTests`). Ohne Winkel oder ohne Ort steht nur der Mond da. Die kleinen Sterne sind Schmuck. Die gerechneten Winkel zeigt „So gerechnet“.
+Darunter für jeden Tag dasselbe: ein Satz, warum, mit der Aussage („Gut für Ausdauer“), „Eher tun“ und „Eher lassen“ (Wort leise, Tipp halbfett), die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel
+„Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto oder nur Text) und der Schutzhinweis. Der Himmel bekommt die Höhe, die übrig bleibt (`SkyFirst`): Über dem Knopf ist nichts leer, auf dem SE ist er
+niedriger. Tagebuch, Ausblick, „Tiefer schauen“ und Teilen beginnen erst unter der Menüleiste, auch am ruhigen Tag. Bei Bedienungshilfen-Schriftgrößen ist der Himmel niedrig, und die Tipps stehen unter dem
+Knopf. Im dunklen Aussehen läuft der Himmel unten weich in die Seite aus.
 
 ## Bezahlseite
 Das Abo heißt überall „Aspekta Plus“; die Kern-Texte mit „Premium“ ersetzt `AppRecipe.coreTexts`.

@@ -548,6 +548,16 @@
 "stage.sketch" = "niet op schaal";
 "stage.tense" = "gespannen";
 "stage.today" = "%@ vandaag";
+"stage.your.jupiter" = "Je Jupiter";
+"stage.your.mars" = "Je Mars";
+"stage.your.mercury" = "Je Mercurius";
+"stage.your.moon" = "Je Maan";
+"stage.your.neptune" = "Je Neptunus";
+"stage.your.pluto" = "Je Pluto";
+"stage.your.saturn" = "Je Saturnus";
+"stage.your.sun" = "Je Zon";
+"stage.your.uranus" = "Je Uranus";
+"stage.your.venus" = "Je Venus";
 "stands.jupiter" = "Hij staat voor optimisme.";
 "stands.mars" = "Hij staat voor daadkracht.";
 "stands.mercury" = "Hij staat voor je denken.";

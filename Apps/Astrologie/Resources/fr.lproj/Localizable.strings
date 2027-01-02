@@ -548,6 +548,16 @@
 "stage.sketch" = "pas à l’échelle";
 "stage.tense" = "tendu";
 "stage.today" = "%@ aujourd’hui";
+"stage.your.jupiter" = "Ton Jupiter";
+"stage.your.mars" = "Ton Mars";
+"stage.your.mercury" = "Ton Mercure";
+"stage.your.moon" = "Ta Lune";
+"stage.your.neptune" = "Ton Neptune";
+"stage.your.pluto" = "Ton Pluton";
+"stage.your.saturn" = "Ton Saturne";
+"stage.your.sun" = "Ton Soleil";
+"stage.your.uranus" = "Ton Uranus";
+"stage.your.venus" = "Ta Vénus";
 "stands.jupiter" = "Il représente l’optimisme.";
 "stands.mars" = "Il représente l’élan.";
 "stands.mercury" = "Il représente la pensée.";

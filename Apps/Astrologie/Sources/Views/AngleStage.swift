@@ -2,17 +2,18 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Bild der neuen Gestaltung von „Heute“ (`LookVariant.bold`): eine Skizze des Himmels. Über dem Horizont spannt sich ein Bogen, darauf
-/// stehen der Himmelskörper von heute und die Stelle bei der Geburt, beide mit Namen; eine Linie verbindet sie, und unter dem
-/// Horizont steht derselbe Zusammenhang als ganzer Satz. Die Abstände sind nicht maßstäblich (das steht im Bild): Nur die
-/// Reihenfolge stimmt, ein größerer Winkel steht weiter auseinander. Die gerechneten Winkel zeigt „So gerechnet“ (`AngleDome`).
-/// Der ruhige Tag und „gleiche Stelle“ haben keine Linie; sie zeigt `MoonBlock`.
+/// Bild der neuen Gestaltung von „Heute“ (`LookVariant.bold`): der Nachthimmel bis hinter die Uhr (`TodaySky`), darin der Himmelskörper von
+/// heute groß und angeschnitten und die Stelle bei der Geburt. „Gleiche Stelle“: Der Geburtsplanet liegt auf dem Rand des Monds. Sonst steht
+/// er links davon, und eine Linie verbindet beide. Die Abstände sind nicht maßstäblich (das steht im Bild): Nur die Reihenfolge stimmt, ein
+/// größerer Winkel steht weiter auseinander. Die gerechneten Winkel zeigt „So gerechnet“ (`AngleDome`). Am ruhigen Tag steht der Mond allein.
 struct StageScene: Equatable {
     var transiting: Planet = .moon
-    /// nil, solange die Geburtsdaten fehlen.
+    /// nil, solange die Geburtsdaten fehlen, und am ruhigen Tag.
     var natal: Planet?
     var kind: AspectKind?
     var look: MoonLook
+    /// Ruhiger Tag: nur der Mond.
+    var isAlone = false
 
     var isTense: Bool { kind?.isTense ?? false }
 
@@ -23,38 +24,59 @@ struct StageScene: Equatable {
         look = scene.moon
     }
 
-    private init(look: MoonLook) { self.look = look }
+    private init(look: MoonLook, isAlone: Bool) {
+        self.look = look
+        self.isAlone = isAlone
+    }
 
     /// Erklärbild, solange die Geburtsdaten fehlen: Die Stelle ist nur ein offener Ring.
-    static func welcome(at date: Date) -> StageScene { StageScene(look: MoonLook(at: date)) }
+    static func welcome(at date: Date) -> StageScene { StageScene(look: MoonLook(at: date), isAlone: false) }
+
+    /// Kein Winkel heute, oder ohne Ort: nur der Mond.
+    static func quiet(at date: Date, place: SkyPlace?) -> StageScene {
+        let look: MoonLook = place.map { MoonLook(at: date, place: $0) } ?? MoonLook(at: date)
+        return StageScene(look: look, isAlone: true)
+    }
 }
 
-/// Alle Worte im Bild. Grad und Jahr stehen nur in „So gerechnet“.
+/// Alle Worte zum Bild. Grad und Jahr stehen nur in „So gerechnet“.
 struct StageWords: Equatable {
-    /// „Mond heute“.
+    /// „Mond heute“, auf dem Mond.
     var sky: String
-    /// „Saturn“, darunter `origin`: „bei deiner Geburt“.
-    var birth: String
+    /// „Dein Saturn“, darunter `origin`: „bei deiner Geburt“. Bei „gleiche Stelle“ sagt das schon der Satz.
+    var birth: String?
     var origin: String?
     /// „angespannt“ an der Linie, wenn sich beide gegenüberstehen. Sonst sagt es schon der Satz darunter, und zweimal wäre zu viel.
     var word: String?
-    /// Der ganze Satz unter dem Horizont; nil nur, solange die Geburtsdaten fehlen.
+    /// Der ganze Satz unter dem Himmel; nil nur, solange die Geburtsdaten fehlen.
     var sentence: String?
+    /// „Gleiche Stelle“ oder die Mondphase, nur für VoiceOver.
+    var unseen: String?
 
     init(_ scene: AngleScene) {
+        let isMeeting: Bool = scene.kind == .conjunction
         sky = T("stage.today", TransitText.body(scene.transiting))
-        birth = TransitText.body(scene.natal)
-        origin = T("stage.atbirth")
+        birth = T("stage.your.\(scene.natal.rawValue)")
+        origin = isMeeting ? nil : T("stage.atbirth")
         word = scene.kind == .opposition ? Self.word(scene.kind) : nil
         sentence = Self.sentence(scene.transiting, scene.kind, scene.natal)
+        unseen = isMeeting ? T("word.conjunction").firstUpper : nil
     }
 
-    private init(sky: String, birth: String) {
+    private init(sky: String, birth: String?) {
         self.sky = sky
         self.birth = birth
     }
 
     static var welcome: StageWords { StageWords(sky: T("welcome.moon"), birth: T("welcome.birth")) }
+
+    /// „Ruhiger Mond. Er trifft heute keinen deiner Geburtsplaneten.“
+    static func quiet(at date: Date) -> StageWords {
+        var words = StageWords(sky: T("stage.today", TransitText.body(.moon)), birth: nil)
+        words.sentence = T("stage.quiet") + ". " + T("stage.quiet.why")
+        words.unseen = T(MoonPhase(at: date).name.key)
+        return words
+    }
 
     static func word(_ kind: AspectKind) -> String? {
         switch kind {
@@ -64,24 +86,27 @@ struct StageWords: Equatable {
         }
     }
 
-    /// „Gleiche Stelle“ hat weder Linie noch Satz, dort spricht `MoonBlock`.
     /// „Der Mond und Saturn stehen günstig zueinander.“ Steht ein Körper zu seiner eigenen Stelle, heißt es „Mond heute und Mond bei deiner Geburt“.
-    static func sentence(_ transiting: Planet, _ kind: AspectKind, _ natal: Planet) -> String? {
+    static func sentence(_ transiting: Planet, _ kind: AspectKind, _ natal: Planet) -> String {
+        if kind == .conjunction {
+            return T("stage.same.why", T("the.\(transiting.rawValue)"), T("the.\(natal.rawValue)")).firstUpper
+        }
         let isOwn: Bool = transiting == natal
         let first: String = isOwn ? T("stage.today", TransitText.body(transiting)) : T("the.\(transiting.rawValue)")
         let second: String = isOwn ? T("proof.birth", TransitText.body(natal)) : T("the.\(natal.rawValue)")
+        let key: String
         switch kind {
-        case .conjunction: return nil
-        case .sextile, .trine: return T("stage.line.good", first, second).firstUpper
-        case .square: return T("stage.line.tense", first, second).firstUpper
-        case .opposition: return T("stage.line.opposite", first, second).firstUpper
+        case .conjunction, .sextile, .trine: key = "stage.line.good"
+        case .square: key = "stage.line.tense"
+        case .opposition: key = "stage.line.opposite"
         }
+        return T(key, first, second).firstUpper
     }
 
-    /// Was VoiceOver zum Bild sagt.
+    /// Was VoiceOver zum Bild sagt; der Satz darunter wird für sich gelesen.
     var spoken: String {
         let born: String = [birth, origin].compactMap { $0 }.joined(separator: " ")
-        return [sky, born, word ?? "", sentence ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        return [unseen ?? "", sky, born, word ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
 
@@ -108,9 +133,9 @@ struct StageLine: Equatable {
     }
 }
 
-/// Name unter einem Körper oder das Wort an der Linie, mit festem Platz.
+/// Name an einem Körper oder das Wort an der Linie, mit festem Platz.
 struct StageLabel: Equatable {
-    enum Role { case sky, birth, word }
+    enum Role { case sky, birth, word, note }
     let role: Role
     let rect: CGRect
     let lines: [StageLine]
@@ -123,181 +148,285 @@ struct StageDisc: Equatable {
     var box: CGRect { CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius) }
 }
 
-/// Plätze im Himmel über dem Horizont, ohne Oberfläche und darum prüfbar. Die beiden Körper stehen spiegelgleich auf dem Bogen.
-struct SkySketch {
+/// Plätze im Himmel unter der Überschrift, ohne Oberfläche und darum prüfbar. Die Fläche beginnt erst unter dem Text: Der Mond kann
+/// die Überschrift in keiner Sprache berühren.
+struct SkyMap {
     let size: CGSize
     let sky: StageDisc
-    let birth: StageDisc
+    /// nil, wenn der Mond allein steht.
+    let birth: StageDisc?
     let labels: [StageLabel]
     struct Link: Equatable {
         let from: CGPoint
         let to: CGPoint
     }
-    /// Linie zwischen den Körpern; nil, wenn sie dicht beieinander stehen.
+    /// Linie zwischen den Körpern; nil bei „gleiche Stelle“ und am ruhigen Tag.
     let link: Link?
-    /// Scheitel des Bogens und wie tief er bis zum Bildrand fällt (bis auf den Horizont).
-    private let top: CGFloat
-    private let fall: CGFloat
 
-    /// Halber Abstand der beiden Körper als Anteil der halben Breite. Nicht maßstäblich, aber ein größerer Winkel steht weiter auseinander.
+    /// Abstand der beiden Körper, 0 bis 1. Nicht maßstäblich, aber ein größerer Winkel steht weiter auseinander.
     static func reach(_ kind: AspectKind?) -> CGFloat {
         switch kind {
         case .conjunction: return 0
-        case .sextile: return 0.46
-        case .square, .none: return 0.5
-        case .trine: return 0.58
-        case .opposition: return 0.66
+        case .sextile: return 0.2
+        case .square, .none: return 0.45
+        case .trine: return 0.7
+        case .opposition: return 1
         }
     }
 
-    /// Höhe des Bogens bei `u`: 0 in der Mitte, 1 am Bildrand.
-    private static func drop(_ u: CGFloat, _ fall: CGFloat) -> CGFloat { fall * abs(u * u * u) }
+    /// So weit reicht ein Körper zur Seite: Saturns Ring ragt über die Kugel hinaus.
+    static func side(_ planet: Planet?, _ radius: CGFloat) -> CGFloat { planet == .saturn ? radius * 1.9 : radius }
 
     /// `scale`: wie viel größer die Schrift ist als üblich.
     init(scene: StageScene, words: StageWords, size: CGSize, scale: CGFloat) {
         self.size = size
-        let middle: CGFloat = size.width / 2
-        let radius: CGFloat = min(36, size.height * 0.175)
-        let crown: CGFloat = radius + 8
-        let depth: CGFloat = max(0, size.height - crown)
-        top = crown
-        fall = depth
-        let isLarge: Bool = size.height >= 160
-        let nameSize: CGFloat = (isLarge ? 17 : 16) * scale
+        let w: CGFloat = size.width
+        let h: CGFloat = size.height
+        let isMeeting: Bool = scene.kind == .conjunction
+        let isLarge: Bool = h >= 190
+        let nameSize: CGFloat = (isLarge ? 16 : 15) * scale
         let noteSize: CGFloat = (isLarge ? 14 : 13) * scale
 
-        let small: CGFloat = radius * 0.78
-        let wish: CGFloat = Self.reach(scene.kind) * middle
-        // „Gleiche Stelle“: dicht nebeneinander, nie übereinander. Saturns Ring ragt über die Kugel hinaus.
-        let half: CGFloat = max(wish, (radius + small * (scene.natal == .saturn ? 1.75 : 1) + 8) / 2)
-        let y: CGFloat = crown + Self.drop(half / middle, depth)
-        let left = StageDisc(center: CGPoint(x: middle - half, y: y), radius: radius)
-        let right = StageDisc(center: CGPoint(x: middle + half, y: y), radius: small)
-        sky = left
-        birth = right
+        // Der Mond: rechts und unten angeschnitten. Mit einer Linie daneben ist er kleiner, damit sie Platz hat.
+        let isWide: Bool = isMeeting || scene.isAlone
+        let radius: CGFloat = isWide ? min(h * 0.72, w * 0.36) : min(h * 0.6, w * 0.27)
+        let moonY: CGFloat = max(10 + radius, h - radius * 0.72)
+        let moon = StageDisc(center: CGPoint(x: w - radius * 0.8, y: moonY), radius: radius)
+        let moonLeft: CGFloat = moon.box.minX
+        sky = moon
+
+        // „Mond heute“ auf dem Mond, mit Abstand zur Unterkante.
+        let wish = StageLine.fitting(words.sky, size: nameSize, isStrong: true, width: w * 0.6 - 20)
+        let pillHeight: CGFloat = wish.box.height + 8
+        let pillTop: CGFloat = h - min(30, h * 0.12) - pillHeight
+        let pillRight: CGFloat = w - Ink.gutter
+        /// So weit links darf das Schild beginnen.
+        var pillLeft: CGFloat = Ink.gutter
 
         var found: [StageLabel] = []
-        let room: CGFloat = middle - Ink.gutter - 6
-        let labelTop: CGFloat = y + radius + 6
-        func put(_ role: StageLabel.Role, _ lines: [StageLine], under x: CGFloat, from low: CGFloat, to high: CGFloat) {
-            let width: CGFloat = lines.map(\.box.width).max() ?? 0
-            let height: CGFloat = lines.reduce(0) { $0 + $1.box.height }
-            let start: CGFloat = min(max(x - width / 2, low), high - width)
-            found.append(StageLabel(role: role, rect: CGRect(x: start, y: labelTop, width: width, height: height), lines: lines))
-        }
-        put(.sky, [StageLine.fitting(words.sky, size: nameSize, isStrong: true, width: room)], under: left.center.x, from: Ink.gutter, to: middle - 6)
-        var names: [StageLine] = [StageLine.fitting(words.birth, size: nameSize, isStrong: true, width: room)]
-        if let origin = words.origin { names.append(StageLine.fitting(origin, size: noteSize, isStrong: false, width: room)) }
-        put(.birth, names, under: right.center.x, from: middle + 6, to: size.width - Ink.gutter)
+        var disc: StageDisc?
+        var line: Link?
 
-        // Anfang und Ende der Linie; stehen die Körper dicht beieinander, gibt es keine.
-        let start = CGPoint(x: left.box.maxX + 7, y: y)
-        let end = CGPoint(x: right.box.minX - (scene.natal == .saturn ? small * 0.75 + 5 : 7), y: y)
-        link = end.x - start.x > 20 ? Link(from: start, to: end) : nil
-        if let word = words.word {
-            let line = StageLine.fitting(word, size: nameSize, isStrong: true, width: end.x - start.x)
-            let center: CGFloat = (start.x + end.x) / 2
-            let place = CGRect(x: center - line.box.width / 2, y: y + 4, width: line.box.width, height: line.box.height)
-            found.append(StageLabel(role: .word, rect: place, lines: [line]))
+        if isMeeting {
+            let r: CGFloat = max(18, radius * (scene.natal == .saturn ? 0.2 : 0.25))
+            let side: CGFloat = Self.side(scene.natal, r)
+            var y: CGFloat = min(moonY + radius * 0.3, h - r - 14)
+            // Kleiner Himmel: Der Planet steht über dem Schild, nicht daneben.
+            let planetEnd: CGFloat = moonLeft + radius * 0.1 + side + 8
+            let pillStart: CGFloat = pillRight - wish.box.width - 20
+            let isTight: Bool = planetEnd > pillStart
+            if isTight { y = min(y, pillTop - 4 - r) }
+            let up: CGFloat = (y - moonY) / radius
+            let across: CGFloat = radius * max(0, 1 - up * up).squareRoot()
+            let center = CGPoint(x: moon.center.x - across, y: y)
+            disc = StageDisc(center: center, radius: r)
+            let name = StageLine.fitting(words.birth ?? "", size: nameSize, isStrong: true, width: moonLeft - 4 - Ink.gutter)
+            let start: CGFloat = max(Ink.gutter, min(center.x - name.box.width / 2, moonLeft - 4 - name.box.width))
+            let top: CGFloat = y - r - 4 - name.box.height
+            let place = CGRect(x: start, y: top, width: name.box.width, height: name.box.height)
+            found.append(StageLabel(role: .birth, rect: place, lines: [name]))
+        } else if !scene.isAlone {
+            let r: CGFloat = max(20, radius * 0.24)
+            let side: CGFloat = Self.side(scene.natal, r)
+            let room: CGFloat = moonLeft - 8 - Ink.gutter
+            var names: [StageLine] = [StageLine.fitting(words.birth ?? "", size: nameSize, isStrong: true, width: room)]
+            if let origin = words.origin { names.append(StageLine.fitting(origin, size: noteSize, isStrong: false, width: room)) }
+            let width: CGFloat = names.map(\.box.width).max() ?? 0
+            let height: CGFloat = names.reduce(0) { $0 + $1.box.height }
+
+            let far: CGFloat = Ink.gutter + side
+            let near: CGFloat = max(far + 24, moonLeft - 34 - side)
+            let x: CGFloat = near + (far - near) * Self.reach(scene.kind)
+            let y: CGFloat = max(10 + height + 6 + r, h * 0.42)
+            let center = CGPoint(x: x, y: y)
+            disc = StageDisc(center: center, radius: r)
+            pillLeft = x + side + 8
+            // Der Name steht über dem Planeten: Die Linie geht nach unten weg und läuft nie durch ihn hindurch.
+            let start: CGFloat = max(Ink.gutter, min(x - width / 2, moonLeft - 8 - width))
+            let place = CGRect(x: start, y: y - r - 6 - height, width: width, height: height)
+            found.append(StageLabel(role: .birth, rect: place, lines: names))
+
+            let dx: CGFloat = moon.center.x - x
+            let dy: CGFloat = moonY - y
+            let long: CGFloat = (dx * dx + dy * dy).squareRoot()
+            let ux: CGFloat = dx / long
+            let uy: CGFloat = dy / long
+            let out: CGFloat = side + 7
+            let rest: CGFloat = long - radius - 7
+            let from = CGPoint(x: x + ux * out, y: y + uy * out)
+            let to = CGPoint(x: x + ux * rest, y: y + uy * rest)
+            line = Link(from: from, to: to)
+            if let word = words.word {
+                let text = StageLine.fitting(word, size: nameSize, isStrong: true, width: to.x - from.x)
+                let middle = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
+                let drop: CGFloat = abs(dy / dx) * text.box.width / 2 + 5
+                let left: CGFloat = min(middle.x - text.box.width / 2, moonLeft - 6 - text.box.width)
+                let spot = CGRect(x: left, y: middle.y + drop, width: text.box.width, height: text.box.height)
+                found.append(StageLabel(role: .word, rect: spot, lines: [text]))
+                pillLeft = max(pillLeft, spot.maxX + 8)
+            }
+            let note = StageLine.fitting(T("stage.sketch"), size: 12 * scale, isStrong: false, width: moonLeft - Ink.gutter)
+            let low = CGRect(x: Ink.gutter, y: h - 6 - note.box.height, width: note.box.width, height: note.box.height)
+            found.append(StageLabel(role: .note, rect: low, lines: [note]))
+            pillLeft = max(pillLeft, low.maxX + 8)
         }
+
+        let pill = StageLine.fitting(words.sky, size: wish.size, isStrong: true, width: pillRight - pillLeft - 20)
+        let pillWidth: CGFloat = pill.box.width + 20
+        let badge = CGRect(x: pillRight - pillWidth, y: pillTop, width: pillWidth, height: pillHeight)
+        found.append(StageLabel(role: .sky, rect: badge, lines: [pill]))
+        birth = disc
+        link = line
         labels = found
-    }
-
-    /// Der Bogen von Horizont zu Horizont.
-    var bow: Path {
-        var path = Path()
-        for i in 0...80 {
-            let u: CGFloat = CGFloat(i) / 40 - 1
-            let point = CGPoint(x: size.width / 2 * (1 + u), y: top + Self.drop(u, fall))
-            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
-        }
-        return path
     }
 }
 
-/// Das Bild über die ganze Breite, jeden Tag gleich hoch: oben der Himmel, unter dem Horizont der Satz.
-struct AngleStage: View {
+/// Oberer Teil von „Heute“: Nachthimmel von ganz oben (hinter der Uhr) bis etwa zur halben Seite, darauf Datum und Überschrift, darunter das Bild.
+struct TodaySky: View {
+    var day: String?
+    let headline: String
     let scene: StageScene
     let words: StageWords
     let room: TodayRoom
+    @Environment(\.colorScheme) private var scheme
 
-    private static let ground = Ink.dynamic(0xE9EDF7, 0x1D2342)
+    /// Ganz oben, auch der Streifen hinter der Uhr: eine Farbe ohne Verlauf, damit beim Rollen keine Kante zu sehen ist.
+    static let top = Color(hex: 0x141A42)
+    private static let middle = Color(hex: 0x1B2358)
+    private static let glow = Color(hex: 0x3A4AA0)
     private static let good = Color(hex: 0xAFC0FF)
     /// Nicht orange: Das ist die Geburt. Angespannt ist die Linie auch gestrichelt, nicht nur anders gefärbt.
     private static let tense = Color(hex: 0xF3B3DC)
     private static let birthOnSky = Color(hex: 0xFF9A57)
-
-    private var scale: CGFloat { min(InkFont.scaled(17) / 17, room.isBig ? 1.3 : 1.15) }
+    private static let onMoon = Color(hex: 0x10153A)
+    private static let quiet = Color(hex: 0xCBD3F3)
 
     var body: some View {
-        VStack(spacing: 0) {
-            Canvas { context, size in
-                draw(context, SkySketch(scene: scene, words: words, size: size, scale: scale))
-            }
-            .frame(height: room.sky)
-            .background(Ink.sky)
-            caption
+        VStack(alignment: .leading, spacing: 0) {
+            title
+            picture
         }
+        .background { backdrop }
+        .clipped()
+    }
+
+    private var title: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let day { Text(day).font(InkFont.text(15)).foregroundStyle(Self.quiet) }
+            Headline(text: headline, size: room.titleSize(headline), color: Ink.onSky)
+        }
+        .padding(.horizontal, Ink.gutter)
+        .padding(.top, room.top + 8)
+    }
+
+    private var picture: some View {
+        ZStack(alignment: .bottom) {
+            Canvas { context, size in
+                let map = SkyMap(scene: scene, words: words, size: size, scale: TodayRoom.scale(isBig: room.isBig))
+                Self.drawBody(context, scene.transiting, map.sky, look: scene.look)
+            }
+            // Dunkles Aussehen: Himmel und Mond gehen weich in die Seite über.
+            if scheme == .dark {
+                LinearGradient(colors: [Ink.sheet.opacity(0), Ink.sheet], startPoint: .top, endPoint: .bottom).frame(height: 56)
+            }
+            Canvas { context, size in
+                drawFront(context, SkyMap(scene: scene, words: words, size: size, scale: TodayRoom.scale(isBig: room.isBig)))
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: room.leastPicture, maxHeight: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(words.spoken)
         .accessibilityAddTraits(.isImage)
     }
 
-    /// Wird nie gekürzt; nur bei sehr großer Schrift wächst der Boden mit.
-    private var caption: some View {
-        Text(words.sentence ?? "")
-            .font(InkFont.text(room.isCompact ? 15 : 16, weight: .semibold))
-            .foregroundStyle(Ink.ink)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, Ink.gutter)
-            .padding(.vertical, 4)
-            .frame(maxWidth: .infinity, minHeight: room.ground)
-            .background(Self.ground)
+    // MARK: Himmel
+
+    /// Ruhige Zufallszahl zwischen 0 und 1, für denselben Stern immer dieselbe.
+    private static func chance(_ index: Int, _ salt: Double) -> CGFloat {
+        let value: Double = sin(Double(index) * 12.9898 + salt) * 43_758.5453
+        return CGFloat(value - value.rounded(.down))
     }
+
+    /// Verlauf, heller Schein um den Mond und kleine Sterne (Schmuck, keine gerechneten; die echten zeigt „Himmel“).
+    private var backdrop: some View {
+        let top: CGFloat = room.top
+        return Canvas { context, size in
+            let page = Path(CGRect(origin: .zero, size: size))
+            context.fill(page, with: .color(Self.top))
+            let high: CGFloat = max(1, size.height - top)
+            let under = Path(CGRect(x: 0, y: top, width: size.width, height: high))
+            let down = Gradient(colors: [Self.top, Self.middle])
+            context.fill(under, with: .linearGradient(down, startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: size.height)))
+            // Der Schein endet unter der Uhr.
+            let center = CGPoint(x: size.width * 0.74, y: top + high * 0.62)
+            let wide: CGFloat = high * 0.62
+            let shine = Gradient(colors: [Self.glow.opacity(0.85), Self.glow.opacity(0)])
+            context.fill(under, with: .radialGradient(shine, center: center, startRadius: 0, endRadius: wide))
+            for index in 1...48 {
+                let x: CGFloat = Self.chance(index, 1) * size.width
+                let y: CGFloat = top + 4 + Self.chance(index, 2) * (high - 8)
+                let dot: CGFloat = Self.chance(index, 3) > 0.7 ? 2 : 1.2
+                let light: Double = 0.2 + 0.4 * Double(Self.chance(index, 4))
+                let star = Path(ellipseIn: CGRect(x: x, y: y, width: dot, height: dot))
+                context.fill(star, with: .color(Color.white.opacity(light)))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Körper, Linie, Namen
 
     private static func circle(_ disc: StageDisc) -> Path { Path(ellipseIn: disc.box) }
 
-    private func draw(_ context: GraphicsContext, _ sketch: SkySketch) {
-        context.stroke(sketch.bow, with: .color(Ink.skyMute.opacity(0.45)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [1, 6]))
+    private func drawFront(_ context: GraphicsContext, _ map: SkyMap) {
         let tint: Color = scene.isTense ? Self.tense : Self.good
-        if scene.kind != nil, let link = sketch.link {
+        if scene.kind != nil, let link = map.link {
             var line = Path()
             line.move(to: link.from)
             line.addLine(to: link.to)
             context.stroke(line, with: .color(tint), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: scene.isTense ? [7, 7] : []))
         }
-        Self.drawBody(context, scene.transiting, sketch.sky, look: scene.look)
-        drawBirth(context, sketch.birth)
-        for label in sketch.labels { drawLabel(context, label, tint: tint) }
-
-        let note = Text(T("stage.sketch")).font(.system(size: 12 * scale)).foregroundColor(Ink.skyMute)
-        context.draw(note, at: CGPoint(x: sketch.size.width - Ink.gutter, y: 8), anchor: .topTrailing)
+        if let disc = map.birth { drawBirth(context, disc, moon: map.sky) }
+        for label in map.labels { drawLabel(context, label, tint: tint) }
     }
 
-    private func drawBirth(_ context: GraphicsContext, _ disc: StageDisc) {
+    private func drawBirth(_ context: GraphicsContext, _ disc: StageDisc, moon: StageDisc) {
         guard let natal = scene.natal else {
-            context.fill(Self.circle(disc), with: .color(Ink.sky))
             context.stroke(Self.circle(disc), with: .color(Ink.birth), style: StrokeStyle(lineWidth: 3, dash: [5, 4]))
             return
         }
+        if scene.kind == .conjunction { drawGap(context, disc, natal: natal, moon: moon) }
         Self.drawBody(context, natal, disc, look: Self.full(scene.look))
     }
 
+    /// Ein dunkler Rand trennt die Kugel vom Mond, auch Saturns hellen Ring. Nur auf dem Mond: Daneben ist es schon dunkel.
+    private func drawGap(_ context: GraphicsContext, _ disc: StageDisc, natal: Planet, moon: StageDisc) {
+        var layer = context
+        layer.clip(to: Self.circle(moon))
+        let around = StageDisc(center: disc.center, radius: disc.radius + 4)
+        layer.fill(Self.circle(around), with: .color(Self.middle))
+        guard natal == .saturn else { return }
+        let wide: CGFloat = disc.radius * 1.86 + 3
+        let high: CGFloat = disc.radius * 0.66 + 3
+        let turn = CGAffineTransform(translationX: disc.center.x, y: disc.center.y).rotated(by: -20 * .pi / 180)
+        let ring = Path(ellipseIn: CGRect(x: -wide, y: -high, width: 2 * wide, height: 2 * high))
+        layer.fill(ring.applying(turn), with: .color(Self.middle))
+    }
+
     /// Die Phase bei der Geburt ist hier nicht gerechnet: Der Geburtsmond ist eine volle Scheibe.
-    fileprivate static func full(_ look: MoonLook) -> MoonLook {
+    private static func full(_ look: MoonLook) -> MoonLook {
         var full = look
         full.illuminated = 1
         return full
     }
 
-    fileprivate static func drawBody(_ context: GraphicsContext, _ body: Planet, _ disc: StageDisc, look: MoonLook, hasGlow: Bool = true) {
-        let c = disc.center, r = disc.radius
+    private static func drawBody(_ context: GraphicsContext, _ body: Planet, _ disc: StageDisc, look: MoonLook) {
+        let c: CGPoint = disc.center
+        let r: CGFloat = disc.radius
         switch body {
         case .moon:
             MoonDisc.draw(in: context, center: c, radius: r, look: look)
         case .sun:
-            if hasGlow { PlanetBall.glow(context, at: c, radius: r * 1.5, color: Color(hex: 0xFFE9A8), strength: 0.6) }
             let shade = Gradient(colors: [Color(hex: 0xFFF6D6), Color(hex: 0xF6C643)])
             context.fill(circle(disc), with: .radialGradient(shade, center: c, startRadius: 0, endRadius: r))
         default:
@@ -305,238 +434,30 @@ struct AngleStage: View {
             var layer = context
             layer.translateBy(x: c.x, y: c.y)
             layer.scaleBy(x: r / 8, y: r / 8)
-            PlanetBall.draw(body, in: layer, at: .zero, isNaked: true, hasGlow: hasGlow)
+            PlanetBall.draw(body, in: layer, at: .zero, isNaked: true, hasGlow: false)
         }
     }
 
     private func drawLabel(_ context: GraphicsContext, _ label: StageLabel, tint: Color) {
-        var y: CGFloat = label.rect.minY
+        let used: CGFloat = label.lines.reduce(0) { $0 + $1.box.height }
+        var y: CGFloat = label.rect.midY - used / 2
+        if label.role == .sky {
+            let pill = Path(roundedRect: label.rect, cornerRadius: label.rect.height / 2)
+            context.fill(pill, with: .color(Color.white.opacity(0.94)))
+        }
         for (index, line) in label.lines.enumerated() {
             let height: CGFloat = line.box.height
             let color: Color
             switch label.role {
-            case .sky: color = Ink.onSky
+            case .sky: color = Self.onMoon
             case .word: color = tint
-            case .birth: color = index == 0 ? Self.birthOnSky : Ink.skyMute
+            case .note: color = Self.quiet
+            case .birth: color = index == 0 ? Self.birthOnSky : Self.quiet
             }
             let text = Text(line.text).font(line.font).foregroundColor(color)
             context.draw(text, at: CGPoint(x: label.rect.midX, y: y + height / 2), anchor: .center)
             y += height
         }
-    }
-}
-
-/// Die zwei Tage ohne Linie: der Mond groß auf dunklem Grund, daneben, was heute ist. Bei „gleiche Stelle“ liegt der Geburtsplanet als
-/// Kugel halb auf dem Rand des Monds, so erkennt man beide; daneben beide Namen und ein Satz, was „gleiche Stelle“ heißt. Kein Horizont, keine Linie: Hier gibt es nichts zu messen.
-struct MoonBlock: View {
-    struct Line: Hashable {
-        let text: String
-        var isBirth = false
-    }
-
-    let title: String
-    /// Ohne Geburtsplaneten ist es ein Satz, sonst die Legende mit Zeichen.
-    let lines: [Line]
-    /// Nur bei „gleiche Stelle“: „Der Mond steht heute dort, wo Mars bei deiner Geburt stand.“
-    var why: String?
-    /// nil am ruhigen Tag.
-    var planet: Planet?
-    var transiting: Planet = .moon
-    let look: MoonLook
-    /// Name der Mondphase, nur für VoiceOver.
-    var phase: String?
-    let room: TodayRoom
-
-    /// „gleiche Stelle“.
-    static func same(_ scene: AngleScene, room: TodayRoom) -> MoonBlock {
-        // Steht ein Körper auf seiner eigenen Stelle, hießen beide gleich; dann steht dabei, welcher welcher ist.
-        let isOwn: Bool = scene.transiting == scene.natal
-        let sky: String = TransitText.body(scene.transiting), birth: String = TransitText.body(scene.natal)
-        return MoonBlock(title: T("word.conjunction").firstUpper,
-                  lines: [Line(text: isOwn ? T("stage.today", sky) : sky), Line(text: isOwn ? T("stage.atbirth") : birth, isBirth: true)],
-                  why: T("stage.same.why", T("the.\(scene.transiting.rawValue)"), T("the.\(scene.natal.rawValue)")).firstUpper,
-                  planet: scene.natal, transiting: scene.transiting, look: scene.moon, room: room)
-    }
-
-    /// „Ruhiger Mond“.
-    static func quiet(at date: Date, place: SkyPlace, room: TodayRoom) -> MoonBlock {
-        MoonBlock(title: T("stage.quiet"), lines: [Line(text: T("stage.quiet.why"))], look: MoonLook(at: date, place: place),
-                  phase: T(MoonPhase(at: date).name.key), room: room)
-    }
-
-    /// „Gleiche Stelle“ ist so hoch wie die Skizze; der ruhige Tag mindestens so hoch, dass der Mond seine ganze Spalte füllt.
-    /// Auf dem SE reicht weniger: Dort soll der Knopf ohne Rollen zu sehen sein, und der Mond wirkt auch so groß.
-    private var least: CGFloat { isQuiet ? Self.quietHeight(room) : room.stage }
-    static func quietHeight(_ room: TodayRoom) -> CGFloat { room.isCompact ? 104 : quietMoon(room) + 40 }
-    /// Durchmesser des Monds am ruhigen Tag, wenn die Höhe reicht.
-    static func quietMoon(_ room: TodayRoom) -> CGFloat { (room.width * 0.44).rounded() - Ink.gutter - gap }
-    private var isQuiet: Bool { planet == nil }
-    /// Spalte des Monds samt Seitenrand und Abstand zur Schrift.
-    private var moonSide: CGFloat { (room.width * (isQuiet ? 0.44 : 0.53)).rounded() }
-    private static let gap: CGFloat = 14
-    private var textWidth: CGFloat { room.isBig ? room.width - 2 * Ink.gutter : room.width - moonSide - Ink.gutter }
-    /// Kleine iPhones: Titel und Legende passen neben den Mond, ohne dass das Bild wächst.
-    private var isNarrow: Bool { room.viewport < 700 }
-    /// Luft über und unter dem Mond.
-    private var air: CGFloat { room.isCompact ? (isQuiet ? 10 : 16) : 20 }
-
-    var body: some View {
-        Group {
-            if room.isBig {
-                VStack(alignment: .leading, spacing: 14) {
-                    disc(room.width * (isQuiet ? 0.36 : 0.44)).frame(maxWidth: .infinity)
-                    words
-                }
-                .padding(.horizontal, Ink.gutter)
-                .padding(.vertical, 18)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            } else {
-                words
-                    .padding(.leading, moonSide)
-                    .padding(.trailing, Ink.gutter)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, minHeight: least, maxHeight: .infinity, alignment: .leading)
-                    .background { GeometryReader { geo in moon(geo.size) } }
-            }
-        }
-        .background(Ink.sky)
-        .clipped()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-        .accessibilityAddTraits(.isImage)
-    }
-
-    var spoken: String {
-        // Der Satz nennt beide Körper, die Legende wäre doppelt.
-        let all: [String] = [title] + (why.map { [$0] } ?? lines.map(\.text)) + [phase ?? ""]
-        return all.filter { !$0.isEmpty }.joined(separator: ", ")
-    }
-
-    private func moon(_ size: CGSize) -> some View {
-        let column: CGFloat = moonSide - Ink.gutter - Self.gap
-        let side: CGFloat = max(0, min(column, size.height - 2 * air))
-        return disc(side).position(x: Ink.gutter + column / 2, y: size.height / 2)
-    }
-
-    @ViewBuilder private func disc(_ side: CGFloat) -> some View {
-        if let planet {
-            pair(planet, side: side)
-        } else {
-            MoonDisc(look: look).frame(width: side, height: side)
-        }
-    }
-
-    /// Mond und Geburtsplanet im Quadrat `side`: Der Planet liegt rechts unten halb auf dem Rand des Monds und ragt wenig über das Quadrat
-    /// hinaus. Saturn ist kleiner und sitzt weiter innen, weil sein Ring übersteht.
-    static func places(_ side: CGFloat, planet: Planet) -> (sky: StageDisc, birth: StageDisc) {
-        let isSaturn: Bool = planet == .saturn
-        let spot = isSaturn ? CGPoint(x: side * 0.74, y: side * 0.84) : CGPoint(x: side * 0.82, y: side * 0.82)
-        return (StageDisc(center: CGPoint(x: side / 2, y: side / 2), radius: side * 0.49), StageDisc(center: spot, radius: side * (isSaturn ? 0.17 : 0.22)))
-    }
-
-    /// Ein dunkler Rand trennt die Kugel vom Mond. Die Zeichenfläche ist größer als das Bild, damit der Lichthof nicht abbricht.
-    private func pair(_ planet: Planet, side: CGFloat) -> some View {
-        Canvas { context, _ in
-            var layer = context
-            layer.translateBy(x: side * 0.25, y: side * 0.25)
-            let place = Self.places(side, planet: planet)
-            AngleStage.drawBody(layer, transiting, place.sky, look: look)
-            let gap = StageDisc(center: place.birth.center, radius: place.birth.radius + 4)
-            layer.fill(Path(ellipseIn: gap.box), with: .color(Ink.sky))
-            if planet == .saturn {
-                // Auch der helle Ring braucht auf dem hellen Mond einen dunklen Rand.
-                let wide: CGFloat = place.birth.radius * 1.86 + 3, high: CGFloat = place.birth.radius * 0.66 + 3
-                let turn = CGAffineTransform(translationX: place.birth.center.x, y: place.birth.center.y).rotated(by: -20 * .pi / 180)
-                layer.fill(Path(ellipseIn: CGRect(x: -wide, y: -high, width: 2 * wide, height: 2 * high)).applying(turn), with: .color(Ink.sky))
-            }
-            AngleStage.drawBody(layer, planet, place.birth, look: AngleStage.full(look), hasGlow: false)
-        }
-        .frame(width: side * 1.5, height: side * 1.5)
-        .frame(width: side, height: side)
-    }
-
-    /// Zeichen vor der Legende: weißer Punkt für heute, für die Geburt dieselbe Kugel in klein.
-    private func mark(isBirth: Bool) -> some View {
-        Canvas { context, size in
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            if isBirth, let planet {
-                AngleStage.drawBody(context, planet, StageDisc(center: center, radius: planet == .saturn ? 4.5 : 6), look: AngleStage.full(look), hasGlow: false)
-            } else {
-                context.fill(Path(ellipseIn: StageDisc(center: center, radius: 5).box), with: .color(Ink.onSky))
-            }
-        }
-        .frame(width: Self.markSize, height: Self.markSize)
-    }
-    private static let markSize: CGFloat = 18
-
-    private var words: some View {
-        let big: CGFloat = isQuiet ? (room.isCompact ? 26 : 28) : (isNarrow ? 24 : 28)
-        // „Gleiche Stelle“ bleibt in einer Zeile, darunter braucht der Satz den Platz.
-        let whole: String = isQuiet ? title : title.replacingOccurrences(of: " ", with: "\u{00A0}")
-        let titleSize: CGFloat = Self.fit(whole, size: big, weight: .semibold, width: textWidth)
-        let small: CGFloat = room.isCompact || (!isQuiet && isNarrow) ? 15 : 16
-        // Zeichen und Abstand gehören zur Zeile.
-        let lineWidth: CGFloat = isQuiet ? textWidth : textWidth - Self.markSize - 7
-        return VStack(alignment: .leading, spacing: isQuiet ? 4 : 6) {
-            Text(whole)
-                .font(.system(size: titleSize, weight: .semibold))
-                .tracking(-0.5)
-                .foregroundStyle(Ink.onSky)
-                .padding(.bottom, isQuiet ? 0 : 4)
-            ForEach(lines, id: \.self) { line in
-                let size: CGFloat = Self.fit(line.text, size: small, weight: .semibold, width: lineWidth)
-                if isQuiet {
-                    Text(line.text).font(.system(size: size)).foregroundStyle(Ink.skyMute)
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 7) {
-                        mark(isBirth: line.isBirth).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + size * 0.35 }
-                        Text(line.text).font(.system(size: size, weight: .semibold)).foregroundStyle(line.isBirth ? Color(hex: 0xFF9A57) : Ink.onSky)
-                    }
-                }
-            }
-            if let why {
-                Text(why)
-                    .font(.system(size: whySize(why, titleSize: titleSize, lineSize: small, lineWidth: lineWidth)))
-                    .foregroundStyle(Ink.onSky)
-                    .padding(.top, 2)
-            }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// So groß, dass Titel, Legende und Satz in die feste Höhe des Bilds passen; erst bei sehr großer Schrift wächst es mit.
-    private func whySize(_ why: String, titleSize: CGFloat, lineSize: CGFloat, lineWidth: CGFloat) -> CGFloat {
-        var size: CGFloat = InkFont.scaled(lineSize)
-        guard !room.isBig else { return size }
-        var used: CGFloat = Self.tall(title, size: titleSize, weight: .semibold, width: .greatestFiniteMagnitude) + 4
-        for line in lines {
-            let fitted: CGFloat = Self.fit(line.text, size: lineSize, weight: .semibold, width: lineWidth)
-            used += max(Self.tall(line.text, size: fitted, weight: .semibold, width: lineWidth), Self.markSize) + 6
-        }
-        // 20 Rand, 8 Abstand vor dem Satz, 4 Luft.
-        let free: CGFloat = room.stage - used - 32
-        while size > 12, Self.tall(why, size: size, weight: .regular, width: textWidth) > free { size -= 0.5 }
-        return size
-    }
-
-    private static func tall(_ text: String, size: CGFloat, weight: UIFont.Weight, width: CGFloat) -> CGFloat {
-        let box = CGSize(width: width, height: .greatestFiniteMagnitude)
-        let font = UIFont.systemFont(ofSize: size, weight: weight)
-        return ceil((text as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height)
-    }
-
-    /// Mitgewachsene Schriftgröße, so weit verkleinert, dass das längste Wort mit 6 % Luft in die Breite passt.
-    static func fit(_ text: String, size: CGFloat, weight: UIFont.Weight, width: CGFloat, least: CGFloat = 11) -> CGFloat {
-        let words: [String] = text.split(separator: " ").map(String.init)
-        var result: CGFloat = InkFont.scaled(size)
-        while result > least {
-            let font = UIFont.systemFont(ofSize: result, weight: weight)
-            let widest: CGFloat = words.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
-            if widest * 1.06 <= width { break }
-            result -= 1
-        }
-        return max(result, least)
     }
 }
 
@@ -571,6 +492,8 @@ struct TodayRoom {
     let width: CGFloat
     let viewport: CGFloat
     let isBig: Bool
+    /// Höhe hinter Uhr und Akku; dort beginnt der Himmel.
+    var top: CGFloat = 0
 
     /// iPhone SE: kleinerer Titel, engere Abstände.
     var isCompact: Bool { viewport < 640 }
@@ -591,14 +514,14 @@ struct TodayRoom {
     /// Weicher Rand über der Leiste (`fadesIntoTabBar`).
     static let fade: CGFloat = 28
 
-    /// Höhe des Bilds. Sie hängt nur vom iPhone ab, nicht vom Tag: Winkel und „gleiche Stelle“ sind gleich hoch. Der ruhige Tag ist flacher (`QuietScreen`).
-    var stage: CGFloat {
-        if isBig { return 250 }
-        return isCompact ? 174 : min(255, max(182, viewport - 490)).rounded()
+    /// Wie viel größer die Schrift im Bild ist als üblich.
+    static func scale(isBig: Bool) -> CGFloat { min(InkFont.scaled(17) / 17, isBig ? 1.3 : 1.15) }
+
+    /// So hoch ist das Bild unter der Überschrift mindestens; bei großer Schrift genau so hoch.
+    var leastPicture: CGFloat {
+        let base: CGFloat = isBig ? 150 : (isCompact ? 126 : 170)
+        return (base * max(1, Self.scale(isBig: isBig))).rounded()
     }
-    /// Der Boden unter dem Horizont: zwei Zeilen Schrift.
-    var ground: CGFloat { isCompact ? 46 : 54 }
-    var sky: CGFloat { stage - ground }
 
     static func textHeight(_ text: String, size: CGFloat, isStrong: Bool, width: CGFloat) -> CGFloat {
         let font = UIFont.systemFont(ofSize: InkFont.scaled(size), weight: isStrong ? .semibold : .regular)
@@ -607,98 +530,72 @@ struct TodayRoom {
         return ceil((text as NSString).boundingRect(with: box, options: options, attributes: [.font: font], context: nil).height)
     }
 
-    /// Braucht ein Tagessatz auf dem kleinsten iPhone mehr als zwei Zeilen, wird der Titel noch etwas kleiner.
+    static func titleLines(_ text: String, size: CGFloat, width: CGFloat) -> Int {
+        let font = UIFont.systemFont(ofSize: InkFont.scaled(size), weight: .semibold)
+        let height: CGFloat = textHeight(text, size: size, isStrong: true, width: width)
+        return Int((height / font.lineHeight).rounded())
+    }
+
+    /// Die Überschrift steht in zwei Zeilen, wenn sie groß genug bleibt, sonst in drei. So behält der Mond darunter seinen Platz.
     func titleSize(_ headline: String) -> CGFloat {
-        guard isCompact else { return 34 }
-        let height: CGFloat = Self.textHeight(headline, size: 28, isStrong: true, width: width - 2 * Ink.gutter)
-        return height > InkFont.scaled(28) * 1.2 * 2.5 ? 24 : 28
+        guard !isBig else { return isCompact ? 28 : 30 }
+        let room: CGFloat = width - 2 * Ink.gutter
+        let two: [CGFloat] = isCompact ? [28, 26] : [32, 30, 28]
+        let three: [CGFloat] = isCompact ? [26, 24, 22] : [30, 28, 26, 24]
+        for size in two where Self.titleLines(headline, size: size, width: room) <= 2 { return size }
+        for size in three where Self.titleLines(headline, size: size, width: room) <= 3 { return size }
+        return isCompact ? 22 : 24
     }
 }
 
-/// Der erste Ausschnitt: Titel, Bild, alles bis zum Schutzhinweis. Er reicht immer bis zum weichen Rand über der Menüleiste; freier Platz
-/// geht an die `Spacer` darin, und was danach kommt, beginnt erst darunter. Ist der Inhalt höher, rollt die Seite.
-struct FirstScreen<Content: View>: View {
+/// Der erste Ausschnitt: oben der Himmel, darunter alles bis zum Schutzhinweis. Der Himmel bekommt die Höhe, die übrig bleibt: Über dem Knopf
+/// entsteht keine leere Fläche, und was danach kommt, beginnt erst unter der Menüleiste. Ist der Inhalt zu hoch, rollt die Seite.
+struct SkyFirst: Layout {
     let room: TodayRoom
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content }
-            .frame(maxWidth: .infinity, minHeight: room.viewport - TodayRoom.fade, alignment: .topLeading)
-    }
-}
-
-/// Der erste Ausschnitt am ruhigen Tag: Titel, flaches Bild, alles bis zum Schutzhinweis, dann das Tagebuch. Das Bild bekommt die Höhe, die
-/// übrig bleibt, und das Tagebuch steht im ersten Ausschnitt, wenn es ganz hineinpasst, sonst ganz darunter: nie angeschnitten.
-struct QuietScreen: Layout {
-    let room: TodayRoom
-    /// Solange sie gleich bleibt, behält das Bild seine Höhe, auch wenn darunter ein Tipp aufklappt.
+    /// Solange sie gleich bleibt, behält der Himmel seine Höhe, auch wenn darunter ein Tipp aufklappt.
     let id: String
-
-    /// So weit unter dem ersten Ausschnitt beginnt das Tagebuch, das nicht mehr hineinpasst.
-    static let drop: CGFloat = 12
-
-    struct Fit: Equatable {
-        var stage: CGFloat
-        /// Das Tagebuch steht im ersten Ausschnitt.
-        var holdsExtra: Bool
-    }
 
     struct Memory {
         var key = ""
-        var fits: [CGFloat: Fit] = [:]
+        var skies: [CGFloat: CGFloat] = [:]
     }
 
-    /// Höhe des Bilds, wenn Titel und Rest zusammen `others` hoch sind. `extra`: Höhe des Tagebuchs. Kleiner als sein Inhalt (`least`)
-    /// wird das Bild nie, und nie höher als die halbe Breite, sonst steht der Mond im Leeren.
-    static func fit(_ room: TodayRoom, others: CGFloat, extra: CGFloat? = nil, least: CGFloat) -> Fit {
-        let low: CGFloat = least
-        let high: CGFloat = max(low, (room.width * 0.5).rounded())
-        let free: CGFloat = room.viewport - TodayRoom.fade - others
-        let holds: Bool = extra.map { free - $0 >= low } ?? false
-        let rest: CGFloat = holds ? free - (extra ?? 0) : free
-        return Fit(stage: min(high, max(low, rest)).rounded(.down), holdsExtra: holds)
+    /// Höhe des Himmels samt Uhr. `rest`: Höhe von allem darunter; `least`: kleiner wird er nie. Bei großer Schrift bleibt er niedrig.
+    static func sky(_ room: TodayRoom, rest: CGFloat, least: CGFloat) -> CGFloat {
+        guard !room.isBig else { return least }
+        let free: CGFloat = room.top + room.viewport - TodayRoom.fade - rest
+        return max(least, free.rounded(.down))
     }
 
     func makeCache(subviews: Subviews) -> Memory { Memory() }
     func updateCache(_ cache: inout Memory, subviews: Subviews) {}
 
-    /// Anfang und Höhe jedes Teils und die Höhe von allem.
-    private func plan(_ subviews: Subviews, width: CGFloat, cache: inout Memory) -> (parts: [(y: CGFloat, height: CGFloat)], total: CGFloat) {
+    private func heights(_ subviews: Subviews, width: CGFloat, cache: inout Memory) -> [CGFloat] {
         let free = ProposedViewSize(width: width, height: nil)
-        var heights: [CGFloat] = subviews.map { $0.sizeThatFits(free).height }
-        let limit: CGFloat = room.viewport - TodayRoom.fade
-        var holds = false
-        if heights.count > 1 {
-            let extra: CGFloat? = heights.count > 3 ? heights[3] : nil
-            let key = "\(id) \(room.viewport) \(room.isBig) \(extra ?? 0)"
-            if cache.key != key { cache = Memory(key: key) }
-            let others: CGFloat = heights[0] + heights.dropFirst(2).prefix(1).reduce(0, +)
-            let low: CGFloat = heights[1].rounded(.up)
-            let fit: Fit = cache.fits[width] ?? Self.fit(room, others: others, extra: extra, least: low)
-            cache.fits[width] = fit
-            heights[1] = fit.stage
-            holds = fit.holdsExtra
-        }
-        var parts: [(y: CGFloat, height: CGFloat)] = []
-        var y: CGFloat = 0
-        for (index, height) in heights.enumerated() {
-            if index == 3, !holds { y = max(y, limit) + Self.drop }
-            parts.append((y: y, height: height))
-            y += height
-        }
-        return (parts, max(y, limit))
+        var found: [CGFloat] = subviews.map { $0.sizeThatFits(free).height }
+        guard found.count > 1 else { return found }
+        let key = "\(id) \(room.viewport) \(room.top) \(room.isBig)"
+        if cache.key != key { cache = Memory(key: key) }
+        let rest: CGFloat = found.dropFirst().reduce(0, +)
+        let least: CGFloat = found[0].rounded(.up)
+        let sky: CGFloat = cache.skies[width] ?? Self.sky(room, rest: rest, least: least)
+        cache.skies[width] = sky
+        found[0] = sky
+        return found
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Memory) -> CGSize {
         let width: CGFloat = proposal.width ?? room.width
-        return CGSize(width: width, height: plan(subviews, width: width, cache: &cache).total)
+        let total: CGFloat = heights(subviews, width: width, cache: &cache).reduce(0, +)
+        return CGSize(width: width, height: total)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Memory) {
-        let parts = plan(subviews, width: bounds.width, cache: &cache).parts
-        for (subview, part) in zip(subviews, parts) {
-            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + part.y), anchor: .topLeading,
-                          proposal: ProposedViewSize(width: bounds.width, height: part.height))
+        let parts: [CGFloat] = heights(subviews, width: bounds.width, cache: &cache)
+        var y: CGFloat = bounds.minY
+        for (subview, height) in zip(subviews, parts) {
+            subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: height))
+            y += height
         }
     }
 }

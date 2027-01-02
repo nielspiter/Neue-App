@@ -26,26 +26,31 @@ struct TodayView: View {
     private var ease: Animation? { reduceMotion ? nil : .easeOut(duration: 0.2) }
 
     var body: some View {
-        if LookVariant.shown(lookRaw) == .bold {
-            GeometryReader { geo in
-                page(TodayRoom(width: geo.size.width, viewport: geo.size.height, isBig: big))
+        Group {
+            if LookVariant.shown(lookRaw) == .bold {
+                GeometryReader { geo in
+                    skyPage(TodayRoom(width: geo.size.width, viewport: geo.size.height, isBig: big, top: geo.safeAreaInsets.top))
+                }
+            } else {
+                page
             }
-        } else {
-            page(nil)
         }
+        .task(id: scenePhase) { if scenePhase == .active { sensors.refreshIfStale() } }
+        .sheet(item: $proof) { item in
+            ProofView(proof: item.proof, tips: item.tips, birth: birth, place: SkyPlace.current(birth: birth),
+                      onSky: { proof = nil; onOpenSky() }, onClose: { proof = nil })
+        }
+        .onChange(of: birth, initial: true) { _, _ in openProofForScreenshot() }
     }
 
-    /// `room` nur in der neuen Gestaltung: die Maße, nach denen sich das Bild richtet.
-    private func page(_ room: TodayRoom?) -> some View {
+    private var page: some View {
         // Nach einem neuen Standort neu zeichnen.
         let _ = sensors.fixes
         return TimelineView(.periodic(from: .now, by: 60)) { _ in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     let now = SkyClock.now
-                    if let room {
-                        newPage(room, now: now)
-                    } else if let birth {
+                    if let birth {
                         let natal = NatalChart(birth: birth).reliable
                         day(DailyReading(natal: natal, date: now), birth: birth, natal: natal, now: now)
                     } else {
@@ -57,8 +62,7 @@ struct TodayView: View {
                         }
                         .padding(.horizontal, Ink.gutter)
                     }
-                    // In der neuen Gestaltung steht der Hinweis schon direkt unter dem Knopf.
-                    if room == nil { protection.padding(.horizontal, Ink.gutter).padding(.top, 20) }
+                    protection.padding(.horizontal, Ink.gutter).padding(.top, 20)
                 }
                 .padding(.bottom, 24)
             }
@@ -67,12 +71,6 @@ struct TodayView: View {
             .coversStatusBar()
             .fadesIntoTabBar()
         }
-        .task(id: scenePhase) { if scenePhase == .active { sensors.refreshIfStale() } }
-        .sheet(item: $proof) { item in
-            ProofView(proof: item.proof, tips: item.tips, birth: birth, place: SkyPlace.current(birth: birth),
-                      onSky: { proof = nil; onOpenSky() }, onClose: { proof = nil })
-        }
-        .onChange(of: birth, initial: true) { _, _ in openProofForScreenshot() }
     }
 
     private var protection: some View {
@@ -84,53 +82,80 @@ struct TodayView: View {
 
     // MARK: Neue Gestaltung (`LookVariant.bold`)
 
+    /// Der Himmel reicht bis hinter die Uhr. Die Leiste ist leer und fast durchsichtig: Nur über sie lässt sich die Uhr auf dem dunklen Himmel
+    /// hell stellen (wie in `SkyScreen`). Gemessen wird außerhalb des `NavigationStack`, dort kommt der Platz der Menüleiste an.
+    private func skyPage(_ room: TodayRoom) -> some View {
+        // Nach einem neuen Standort neu zeichnen.
+        let _ = sensors.fixes
+        return NavigationStack {
+            TimelineView(.periodic(from: .now, by: 60)) { _ in
+                ZStack(alignment: .top) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) { newPage(room, now: SkyClock.now) }
+                            .padding(.bottom, 24)
+                            // Beim Ziehen nach unten kommt über dem Himmel nichts Helles hervor.
+                            .background(alignment: .top) { TodaySky.top.frame(height: 600).offset(y: -600) }
+                    }
+                    .defaultScrollAnchor(ShotArgs.anchor)
+                    .clearsTabBar()
+                    .fadesIntoTabBar()
+                    // Beim Rollen läuft nichts unter der Uhr durch.
+                    TodaySky.top.frame(height: room.top).allowsHitTesting(false).accessibilityHidden(true)
+                }
+                .ignoresSafeArea(edges: .top)
+            }
+            .background(Ink.sheet.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Color.black.opacity(0.01), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+    }
+
     @ViewBuilder private func newPage(_ room: TodayRoom, now: Date) -> some View {
         if let birth {
             let sample = StageSample.current(birth: birth, now: now)
             newDay(DailyReading(natal: sample.natal, date: sample.date), birth: birth, natal: sample.natal, now: sample.date, room: room)
         } else {
-            FirstScreen(room: room) {
-                PageTitle(text: T("tab.today")).padding(.horizontal, Ink.gutter).padding(.bottom, 18)
-                AngleStage(scene: .welcome(at: now), words: .welcome, room: room)
+            SkyFirst(room: room, id: "welcome \(typeSize)") {
+                TodaySky(headline: T("tab.today"), scene: .welcome(at: now), words: .welcome, room: room)
                 VStack(alignment: .leading, spacing: 18) {
                     SetupCard(onSetup: onSetup)
                     newProtection
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Ink.gutter)
                 .padding(.top, 18)
             }
         }
     }
 
+    /// Bild und Worte des Tages: der Winkel, am ruhigen Tag oder ohne Ort nur der Mond.
+    private func picture(_ reading: DailyReading, natal: [Planet: EclipticPosition], place: SkyPlace?, now: Date) -> (scene: StageScene, words: StageWords) {
+        if let place, let lead = reading.lead, let found = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
+            let angle = AngleScene(proof: found, place: place)
+            return (scene: StageScene(angle), words: StageWords(angle))
+        }
+        var words = StageWords.quiet(at: now)
+        if reading.lead != nil { words.sentence = TransitText.because(reading) }
+        return (scene: StageScene.quiet(at: now, place: place), words: words)
+    }
+
     @ViewBuilder private func newDay(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, room: TodayRoom) -> some View {
         let place = SkyPlace.current(birth: birth)
         let headline = T(reading.headlineKey)
-        let isQuiet: Bool = reading.lead == nil
-        // Am ruhigen Tag ist das Bild flach, und das Tagebuch rückt nach oben.
-        let showsDiaryFirst: Bool = isQuiet && place != nil && !big
-        if isQuiet, let place {
-            QuietScreen(room: room, id: "\(headline) \(typeSize)") {
-                newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
-                MoonBlock.quiet(at: now, place: place, room: room)
-                VStack(alignment: .leading, spacing: 0) {
-                    firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if showsDiaryFirst {
-                    DiaryTeaser(onOpen: onOpenDiary).padding(.top, room.isCompact ? 14 : 24).padding(.horizontal, Ink.gutter)
-                }
-            }
-        } else {
-            FirstScreen(room: room) {
-                newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
-                if let place { stage(reading, natal: natal, place: place, room: room) }
-                firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: place != nil)
-            }
+        let shown = picture(reading, natal: natal, place: place, now: now)
+        SkyFirst(room: room, id: "\(headline) \(typeSize)") {
+            // Antippen öffnet wie die Zeile unter den Tipps „So gerechnet“ mit Grad und Jahr.
+            TodaySky(day: big ? DateText.dayShort(now) : DateText.day(now), headline: headline, scene: shown.scene, words: shown.words, room: room)
+                .contentShape(Rectangle())
+                .onTapGesture { showLead(reading, natal: natal) }
+            firstBlock(reading, natal: natal, sentence: shown.words.sentence ?? "", isCompact: room.isCompact)
         }
         VStack(alignment: .leading, spacing: 0) {
             if big { tipsBlock(reading, natal: natal, isCompact: false).padding(.top, 20) }
-            if !showsDiaryFirst { DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24) }
-            outlook(natal: natal, now: now).padding(.top, showsDiaryFirst ? 26 : 16)
+            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
+            outlook(natal: natal, now: now).padding(.top, 16)
             transits(reading, natal: natal)
             share(reading, now: now, place: place).padding(.top, 8)
             if let note = place?.note {
@@ -140,43 +165,35 @@ struct TodayView: View {
         .padding(.horizontal, Ink.gutter)
     }
 
-    private func newTitle(_ headline: String, now: Date, room: TodayRoom) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(big ? DateText.dayShort(now) : DateText.day(now)).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-            Headline(text: headline, size: room.titleSize(headline))
-        }
-        .padding(.horizontal, Ink.gutter)
-        .padding(.top, 8)
+    private func showLead(_ reading: DailyReading, natal: [Planet: EclipticPosition]) {
+        if let lead = reading.lead { show(lead, natal: natal, reference: reading.reference, tips: reading) }
     }
 
-    /// Die Aussage groß, dann die Tipps mit der Zeile zum Warum, unten Knopf und Schutzhinweis. Bei großer Schrift kommt der Knopf vor den Tipps.
-    /// Das gilt auch am Tag ohne Winkel.
-    @ViewBuilder private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool, hasPicture: Bool) -> some View {
+    /// Ein Satz, woher der Tag kommt, und wofür er gut ist; dann die Tipps mit der Zeile zum Warum, Knopf und Schutzhinweis. Bei großer Schrift
+    /// kommt der Knopf vor den Tipps.
+    private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], sentence: String, isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Woher sie kommt, steht im Bild; nur ohne Ort gibt es keins.
-            if !hasPicture {
-                Text(TransitText.because(reading)).font(InkFont.text(17)).foregroundStyle(Ink.ink).padding(.bottom, 10)
-            }
-            Text(TransitText.dayAdvice(reading))
-                .font(InkFont.text(isCompact ? 19 : 21, weight: .semibold))
+            reasonText(sentence, advice: TransitText.dayAdvice(reading))
+                .font(InkFont.text(isCompact ? 16 : 17))
                 .foregroundStyle(Ink.ink)
-                .accessibilityAddTraits(.isHeader)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, Ink.gutter)
-        .padding(.top, isCompact ? 8 : 16)
-        if !big {
-            tipsBlock(reading, natal: natal, isCompact: isCompact)
-                .padding(.horizontal, Ink.gutter)
-                .padding(.top, isCompact ? 2 : 6)
-            // Was frei bleibt, steht hier: Knopf und Hinweis sind jeden Tag an derselben Stelle.
-            Spacer(minLength: 0)
-        }
-        VStack(alignment: .leading, spacing: 0) {
-            DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, big ? 18 : (isCompact ? 2 : 8))
+                .fixedSize(horizontal: false, vertical: true)
+                .contentShape(Rectangle())
+                .onTapGesture { showLead(reading, natal: natal) }
+                .padding(.top, isCompact ? 10 : 16)
+                .padding(.bottom, isCompact ? 4 : 12)
+            if !big { tipsBlock(reading, natal: natal, isCompact: isCompact) }
+            DayEntryMenu(onPhoto: onPhoto, onText: onText).padding(.top, big ? 14 : (isCompact ? 2 : 6))
             newProtection.padding(.top, isCompact ? 6 : 12)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Ink.gutter)
+    }
+
+    /// „Der Mond steht heute dort, wo Mars bei deiner Geburt stand. Gut für Tatkraft.“
+    private func reasonText(_ sentence: String, advice: String) -> Text {
+        let first = Text(sentence + " ")
+        let second = Text(advice + ".").fontWeight(.semibold)
+        return first + second
     }
 
     /// Derselbe Hinweis, ganz, immer sichtbar und gut lesbar (kleiner verlor im Blindvergleich r82 0:3). Die Farbe hat auf dem Grund mehr als 4,5 zu 1 Kontrast.
@@ -185,22 +202,6 @@ struct TodayView: View {
             .font(InkFont.small(14))
             .foregroundStyle(Ink.mute)
             .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Antippen öffnet wie die Zeile darunter „So gerechnet“ mit Grad und Jahr.
-    @ViewBuilder private func stage(_ reading: DailyReading, natal: [Planet: EclipticPosition], place: SkyPlace, room: TodayRoom) -> some View {
-        if let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
-            let scene = AngleScene(proof: proof, place: place)
-            Group {
-                if lead.kind == .conjunction {
-                    MoonBlock.same(scene, room: room).fixedSize(horizontal: false, vertical: true)
-                } else {
-                    AngleStage(scene: StageScene(scene), words: StageWords(scene), room: room)
-                }
-            }
-            .contentShape(Rectangle())
-            .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
-        }
     }
 
     /// Die zwei Tipps und ganz am Ende die Zeile, die weiterführt: zum Warum und allen Tipps, am ruhigen Tag nur zu mehr Tipps.
@@ -527,7 +528,7 @@ struct DayTips: View {
     let limit: Int
     /// iPhone SE, neue Gestaltung: etwas engere Zeilen.
     var isTight = false
-    /// Neue Gestaltung: Der Tipp ist größer, das Wort davor dunkel und halbfett, und ein Zeichen steht vor jedem der beiden Wörter (Haken, Kreuz). Nie nur eine Farbe.
+    /// Neue Gestaltung: Der Tipp ist groß und halbfett, das Wort davor leise, und ein Zeichen steht vor jedem der beiden Wörter (Haken, Kreuz). Nie nur eine Farbe.
     var isClear = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -537,6 +538,7 @@ struct DayTips: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if isClear, !big { Hairline() }
             hintRow(title: T("today.do"), symbol: "checkmark.circle.fill", hints: reading.dos)
             if !big { Hairline() }
             hintRow(title: T("today.dont"), symbol: "xmark.circle", hints: reading.donts)
@@ -548,6 +550,7 @@ struct DayTips: View {
         if big { return 17 }
         return isClear ? (isTight ? 16 : 17) : 15
     }
+    private var tipWeight: Font.Weight { isClear ? .semibold : .regular }
 
     /// In der neuen Gestaltung ist die Spalte so breit wie das längere der beiden Wörter samt Zeichen; der Tipp bekommt den Rest.
     private var labelWidth: CGFloat? {
@@ -573,7 +576,7 @@ struct DayTips: View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: isClear ? 10 : 12))
         return layout {
             label(title, symbol: symbol)
-                .font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
+                .font(InkFont.text(big ? 17 : 15, weight: isClear ? .medium : .semibold)).foregroundStyle(isClear ? Ink.mute : Ink.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: labelWidth, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
@@ -581,18 +584,18 @@ struct DayTips: View {
                 ForEach(hints.prefix(limit)) { hint in hintLine(hint) }
             }
         }
-        .padding(.vertical, isTight ? 3 : 6)
+        .padding(.vertical, isTight ? 3 : (isClear ? 9 : 6))
     }
 
     /// Auf dem SE in einer Zeile, wenn es geht; sonst eine Spur kleiner und umbrochen, nie gekürzt.
     @ViewBuilder private func tipText(_ text: String) -> some View {
         if isTight, !big {
             ViewThatFits(in: .horizontal) {
-                Text(text).font(InkFont.text(tipSize)).lineLimit(1)
-                Text(text).font(InkFont.text(15))
+                Text(text).font(InkFont.text(tipSize, weight: tipWeight)).lineLimit(1)
+                Text(text).font(InkFont.text(15, weight: tipWeight))
             }
         } else {
-            Text(text).font(InkFont.text(tipSize))
+            Text(text).font(InkFont.text(tipSize, weight: tipWeight))
         }
     }
 

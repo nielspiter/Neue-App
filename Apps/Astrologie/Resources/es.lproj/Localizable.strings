@@ -548,6 +548,16 @@
 "stage.sketch" = "no está a escala";
 "stage.tense" = "tenso";
 "stage.today" = "%@ hoy";
+"stage.your.jupiter" = "Tu Júpiter";
+"stage.your.mars" = "Tu Marte";
+"stage.your.mercury" = "Tu Mercurio";
+"stage.your.moon" = "Tu Luna";
+"stage.your.neptune" = "Tu Neptuno";
+"stage.your.pluto" = "Tu Plutón";
+"stage.your.saturn" = "Tu Saturno";
+"stage.your.sun" = "Tu Sol";
+"stage.your.uranus" = "Tu Urano";
+"stage.your.venus" = "Tu Venus";
 "stands.jupiter" = "Representa el optimismo.";
 "stands.mars" = "Representa el empuje.";
 "stands.mercury" = "Representa el pensamiento.";

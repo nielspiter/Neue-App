@@ -66,12 +66,13 @@ struct Headline: View {
     let text: String
     /// Kleiner nur, wo auf dem kleinsten iPhone sonst nichts darunter passt.
     var size: CGFloat = 34
+    var color: Color = Ink.ink
 
     var body: some View {
         Text(text)
             .font(InkFont.title(size))
             .tracking(-0.8)
-            .foregroundStyle(Ink.ink)
+            .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

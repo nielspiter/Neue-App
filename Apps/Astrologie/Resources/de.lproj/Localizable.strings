@@ -548,6 +548,16 @@
 "stage.sketch" = "nicht maßstäblich";
 "stage.tense" = "angespannt";
 "stage.today" = "%@ heute";
+"stage.your.jupiter" = "Dein Jupiter";
+"stage.your.mars" = "Dein Mars";
+"stage.your.mercury" = "Dein Merkur";
+"stage.your.moon" = "Dein Mond";
+"stage.your.neptune" = "Dein Neptun";
+"stage.your.pluto" = "Dein Pluto";
+"stage.your.saturn" = "Dein Saturn";
+"stage.your.sun" = "Deine Sonne";
+"stage.your.uranus" = "Dein Uranus";
+"stage.your.venus" = "Deine Venus";
 "stands.jupiter" = "Er steht für Zuversicht.";
 "stands.mars" = "Er steht für Tatkraft.";
 "stands.mercury" = "Er steht für dein Denken.";
