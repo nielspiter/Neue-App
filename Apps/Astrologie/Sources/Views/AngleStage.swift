@@ -3,8 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Bild der neuen Gestaltung von „Heute“ (`LookVariant.bold`): eine Skizze des Himmels. Über dem Horizont spannt sich ein Bogen, darauf
-/// stehen der Himmelskörper von heute und die Stelle bei der Geburt, beide mit Namen; eine Linie mit einem Wort verbindet sie, und unter dem
-/// Horizont steht derselbe Zusammenhang als ganzer Satz. Die Abstände sind nicht maßstäblich (das Wort „Skizze“ steht im Bild): Nur die
+/// stehen der Himmelskörper von heute und die Stelle bei der Geburt, beide mit Namen; eine Linie verbindet sie, und unter dem
+/// Horizont steht derselbe Zusammenhang als ganzer Satz. Die Abstände sind nicht maßstäblich (das steht im Bild): Nur die
 /// Reihenfolge stimmt, ein größerer Winkel steht weiter auseinander. Die gerechneten Winkel zeigt „So gerechnet“ (`AngleDome`).
 /// Der ruhige Tag und „gleiche Stelle“ haben keine Linie; sie zeigt `MoonBlock`.
 struct StageScene: Equatable {
@@ -36,7 +36,7 @@ struct StageWords: Equatable {
     /// „Saturn“, darunter `origin`: „bei deiner Geburt“.
     var birth: String
     var origin: String?
-    /// „günstig“ oder „angespannt“ an der Linie.
+    /// „angespannt“ an der Linie, wenn sich beide gegenüberstehen. Sonst sagt es schon der Satz darunter, und zweimal wäre zu viel.
     var word: String?
     /// Der ganze Satz unter dem Horizont; nil nur, solange die Geburtsdaten fehlen.
     var sentence: String?
@@ -45,7 +45,7 @@ struct StageWords: Equatable {
         sky = T("stage.today", TransitText.body(scene.transiting))
         birth = TransitText.body(scene.natal)
         origin = T("stage.atbirth")
-        word = Self.word(scene.kind)
+        word = scene.kind == .opposition ? Self.word(scene.kind) : nil
         sentence = Self.sentence(scene.transiting, scene.kind, scene.natal)
     }
 
@@ -326,8 +326,8 @@ struct AngleStage: View {
     }
 }
 
-/// Die zwei Tage ohne Linie: der Mond groß auf dunklem Grund, daneben groß, was heute ist. Bei „gleiche Stelle“ liegt der Geburtsplanet als
-/// Kugel mitten auf dem Mond, sein Name mit derselben kleinen Kugel in der Legende. Kein Horizont, keine Linie: Hier gibt es nichts zu messen.
+/// Die zwei Tage ohne Linie: der Mond groß auf dunklem Grund, daneben, was heute ist. Bei „gleiche Stelle“ liegt der Geburtsplanet als
+/// Kugel halb auf dem Rand des Monds, so erkennt man beide; daneben beide Namen und ein Satz, was „gleiche Stelle“ heißt. Kein Horizont, keine Linie: Hier gibt es nichts zu messen.
 struct MoonBlock: View {
     struct Line: Hashable {
         let text: String
@@ -337,6 +337,8 @@ struct MoonBlock: View {
     let title: String
     /// Ohne Geburtsplaneten ist es ein Satz, sonst die Legende mit Zeichen.
     let lines: [Line]
+    /// Nur bei „gleiche Stelle“: „Der Mond steht heute dort, wo Mars bei deiner Geburt stand.“
+    var why: String?
     /// nil am ruhigen Tag.
     var planet: Planet?
     var transiting: Planet = .moon
@@ -347,9 +349,12 @@ struct MoonBlock: View {
 
     /// „gleiche Stelle“.
     static func same(_ scene: AngleScene, room: TodayRoom) -> MoonBlock {
-        MoonBlock(title: T("word.conjunction").firstUpper,
-                  lines: [Line(text: T("stage.today", TransitText.body(scene.transiting))),
-                          Line(text: T("proof.birth", TransitText.body(scene.natal)), isBirth: true)],
+        // Steht ein Körper auf seiner eigenen Stelle, hießen beide gleich; dann steht dabei, welcher welcher ist.
+        let isOwn: Bool = scene.transiting == scene.natal
+        let sky: String = TransitText.body(scene.transiting), birth: String = TransitText.body(scene.natal)
+        return MoonBlock(title: T("word.conjunction").firstUpper,
+                  lines: [Line(text: isOwn ? T("stage.today", sky) : sky), Line(text: isOwn ? T("stage.atbirth") : birth, isBirth: true)],
+                  why: T("stage.same.why", T("the.\(scene.transiting.rawValue)"), T("the.\(scene.natal.rawValue)")).firstUpper,
                   planet: scene.natal, transiting: scene.transiting, look: scene.moon, room: room)
     }
 
@@ -402,7 +407,8 @@ struct MoonBlock: View {
     }
 
     var spoken: String {
-        let all: [String] = [title] + lines.map(\.text) + [phase ?? ""]
+        // Der Satz nennt beide Körper, die Legende wäre doppelt.
+        let all: [String] = [title] + (why.map { [$0] } ?? lines.map(\.text)) + [phase ?? ""]
         return all.filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
@@ -420,11 +426,12 @@ struct MoonBlock: View {
         }
     }
 
-    /// Mond und Geburtsplanet im Quadrat `side`, mit demselben Mittelpunkt: Das ist die gleiche Stelle. Saturn ist kleiner, weil sein
-    /// Ring weit übersteht.
+    /// Mond und Geburtsplanet im Quadrat `side`: Der Planet liegt rechts unten halb auf dem Rand des Monds und ragt wenig über das Quadrat
+    /// hinaus. Saturn ist kleiner und sitzt weiter innen, weil sein Ring übersteht.
     static func places(_ side: CGFloat, planet: Planet) -> (sky: StageDisc, birth: StageDisc) {
-        let center = CGPoint(x: side / 2, y: side / 2)
-        return (StageDisc(center: center, radius: side * 0.49), StageDisc(center: center, radius: side * (planet == .saturn ? 0.17 : 0.22)))
+        let isSaturn: Bool = planet == .saturn
+        let spot = isSaturn ? CGPoint(x: side * 0.74, y: side * 0.84) : CGPoint(x: side * 0.82, y: side * 0.82)
+        return (StageDisc(center: CGPoint(x: side / 2, y: side / 2), radius: side * 0.49), StageDisc(center: spot, radius: side * (isSaturn ? 0.17 : 0.22)))
     }
 
     /// Ein dunkler Rand trennt die Kugel vom Mond. Die Zeichenfläche ist größer als das Bild, damit der Lichthof nicht abbricht.
@@ -463,13 +470,16 @@ struct MoonBlock: View {
     private static let markSize: CGFloat = 18
 
     private var words: some View {
-        let big: CGFloat = isQuiet ? (room.isCompact ? 26 : 28) : (isNarrow ? 30 : 34)
+        let big: CGFloat = isQuiet ? (room.isCompact ? 26 : 28) : (isNarrow ? 24 : 28)
+        // „Gleiche Stelle“ bleibt in einer Zeile, darunter braucht der Satz den Platz.
+        let whole: String = isQuiet ? title : title.replacingOccurrences(of: " ", with: "\u{00A0}")
+        let titleSize: CGFloat = Self.fit(whole, size: big, weight: .semibold, width: textWidth)
         let small: CGFloat = room.isCompact || (!isQuiet && isNarrow) ? 15 : 16
         // Zeichen und Abstand gehören zur Zeile.
         let lineWidth: CGFloat = isQuiet ? textWidth : textWidth - Self.markSize - 7
         return VStack(alignment: .leading, spacing: isQuiet ? 4 : 6) {
-            Text(title)
-                .font(.system(size: Self.fit(title, size: big, weight: .semibold, width: textWidth), weight: .semibold))
+            Text(whole)
+                .font(.system(size: titleSize, weight: .semibold))
                 .tracking(-0.5)
                 .foregroundStyle(Ink.onSky)
                 .padding(.bottom, isQuiet ? 0 : 4)
@@ -484,9 +494,36 @@ struct MoonBlock: View {
                     }
                 }
             }
+            if let why {
+                Text(why)
+                    .font(.system(size: whySize(why, titleSize: titleSize, lineSize: small, lineWidth: lineWidth)))
+                    .foregroundStyle(Ink.onSky)
+                    .padding(.top, 2)
+            }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// So groß, dass Titel, Legende und Satz in die feste Höhe des Bilds passen; erst bei sehr großer Schrift wächst es mit.
+    private func whySize(_ why: String, titleSize: CGFloat, lineSize: CGFloat, lineWidth: CGFloat) -> CGFloat {
+        var size: CGFloat = InkFont.scaled(lineSize)
+        guard !room.isBig else { return size }
+        var used: CGFloat = Self.tall(title, size: titleSize, weight: .semibold, width: .greatestFiniteMagnitude) + 4
+        for line in lines {
+            let fitted: CGFloat = Self.fit(line.text, size: lineSize, weight: .semibold, width: lineWidth)
+            used += max(Self.tall(line.text, size: fitted, weight: .semibold, width: lineWidth), Self.markSize) + 6
+        }
+        // 20 Rand, 8 Abstand vor dem Satz, 4 Luft.
+        let free: CGFloat = room.stage - used - 32
+        while size > 12, Self.tall(why, size: size, weight: .regular, width: textWidth) > free { size -= 0.5 }
+        return size
+    }
+
+    private static func tall(_ text: String, size: CGFloat, weight: UIFont.Weight, width: CGFloat) -> CGFloat {
+        let box = CGSize(width: width, height: .greatestFiniteMagnitude)
+        let font = UIFont.systemFont(ofSize: size, weight: weight)
+        return ceil((text as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height)
     }
 
     /// Mitgewachsene Schriftgröße, so weit verkleinert, dass das längste Wort mit 6 % Luft in die Breite passt.

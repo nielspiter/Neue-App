@@ -544,7 +544,8 @@
 "stage.line.tense" = "%1$@ und %2$@ stehen angespannt zueinander.";
 "stage.quiet" = "Ruhiger Mond";
 "stage.quiet.why" = "Er trifft heute keinen deiner Geburtsplaneten.";
-"stage.sketch" = "Skizze";
+"stage.same.why" = "%1$@ steht heute dort, wo %2$@ bei deiner Geburt stand.";
+"stage.sketch" = "nicht maßstäblich";
 "stage.tense" = "angespannt";
 "stage.today" = "%@ heute";
 "stands.jupiter" = "Er steht für Zuversicht.";

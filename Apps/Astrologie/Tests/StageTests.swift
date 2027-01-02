@@ -57,7 +57,7 @@ final class StageTests: XCTestCase {
                     for room in rooms {
                         let words = StageWords(scene)
                         let found = sketch(StageScene(scene), words, room)
-                        XCTAssertEqual(Set(found.labels.map(\.role)), [.sky, .birth, .word])
+                        XCTAssertEqual(Set(found.labels.map(\.role)), kind == .opposition ? [.sky, .birth, .word] : [.sky, .birth])
                         XCTAssertNotNil(found.link)
                         check(found, "\(option.id) \(kind) \(natal) \(room.width) x \(room.viewport)")
                     }
@@ -110,7 +110,9 @@ final class StageTests: XCTestCase {
                 let same = MoonBlock.same(scene, room: room)
                 XCTAssertEqual(same.planet, .mars)
                 XCTAssertEqual(same.lines.map(\.isBirth), [false, true])
+                XCTAssertTrue(same.lines[0].text.contains(TransitText.body(.moon)), "\(option.id): auch der Mond hat seinen Namen")
                 XCTAssertTrue(same.lines[1].text.contains(TransitText.body(.mars)), "\(option.id): der Name steht in der Legende")
+                XCTAssertTrue(try XCTUnwrap(same.why).contains(T("the.mars")), "\(option.id): der Satz erklärt „gleiche Stelle“")
                 let quiet = MoonBlock.quiet(at: evening, place: vienna, room: room)
                 XCTAssertNil(quiet.planet)
                 XCTAssertEqual(quiet.lines.count, 1)
@@ -129,20 +131,24 @@ final class StageTests: XCTestCase {
         XCTAssertLessThan(narrow, wide)
     }
 
-    /// „Gleiche Stelle“: Der Geburtsplanet liegt als Kugel genau mitten auf dem Mond, auch Saturns Ring ganz darin, und der Mond bleibt zu erkennen.
-    func testBirthPlanetLiesInTheMiddleOfTheMoon() {
+    /// „Gleiche Stelle“: Der Geburtsplanet liegt halb auf dem Rand des Monds. So sind beide zu erkennen, und nichts stößt an Rand oder Schrift.
+    func testBirthPlanetOverlapsTheEdgeOfTheMoon() {
         let square = CGRect(x: 0, y: 0, width: 160, height: 160)
         for planet in DailyReading.bodies {
             let place = MoonBlock.places(160, planet: planet)
             XCTAssertTrue(square.contains(place.sky.box))
-            XCTAssertEqual(place.sky.center, place.birth.center, "\(planet)")
-            let reach: CGFloat = place.birth.radius * (planet == .saturn ? 1.86 : 1) + 4
-            XCTAssertLessThan(reach, place.sky.radius * 0.8, "\(planet)")
+            XCTAssertGreaterThan(place.sky.radius, 160 * 0.48, "der Mond bleibt groß")
+            let apart: CGFloat = hypot(place.birth.center.x - place.sky.center.x, place.birth.center.y - place.sky.center.y)
+            XCTAssertGreaterThan(apart, place.sky.radius - place.birth.radius, "\(planet) ragt hinaus")
+            XCTAssertLessThan(apart, place.sky.radius + place.birth.radius * 0.5, "\(planet) berührt den Mond")
+            let wide: CGFloat = place.birth.radius * (planet == .saturn ? 1.86 : 1)
+            XCTAssertLessThan(place.birth.center.x + wide, 160 * 1.07, "\(planet)")
+            XCTAssertLessThan(place.birth.center.y + place.birth.radius, 160 * 1.07, "\(planet)")
             XCTAssertGreaterThan(place.birth.radius, 20, "\(planet)")
         }
     }
 
-    /// Die Farbe steht nie allein: Zu jeder Linie gehört ein Wort und ein ganzer Satz, in jeder Sprache. Grad und Jahr stehen erst im Detail.
+    /// Die Farbe steht nie allein: Zu jeder Linie gehört ein ganzer Satz; das Wort an der Linie nur, wo der Satz es nicht sagt, in jeder Sprache. Grad und Jahr stehen erst im Detail.
     func testEveryAngleHasItsWordAndSentence() throws {
         for option in AspektaLanguage.options {
             UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
@@ -151,7 +157,7 @@ final class StageTests: XCTestCase {
                     let scene = try makeScene(kind, sky: 80, apart: kind.rawValue, natal: natal)
                     let words = StageWords(scene)
                     XCTAssertEqual(StageScene(scene).isTense, kind == .square || kind == .opposition)
-                    XCTAssertNotNil(words.word)
+                    XCTAssertEqual(words.word != nil, kind == .opposition, "nichts steht doppelt")
                     let origin = try XCTUnwrap(words.origin), sentence = try XCTUnwrap(words.sentence)
                     for shown in [words.sky, words.birth, origin, sentence, words.spoken] {
                         XCTAssertFalse(shown.isEmpty || shown.contains("%") || shown.contains("°"), "\(option.id): \(shown)")
@@ -162,6 +168,8 @@ final class StageTests: XCTestCase {
             XCTAssertNotEqual(StageWords.word(.trine), StageWords.word(.square), option.id)
         }
         UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        let met = MoonBlock.same(try makeScene(.conjunction, sky: 70, apart: 1, natal: .mars), room: rooms[0])
+        XCTAssertEqual(met.why, "Der Mond steht heute dort, wo Mars bei deiner Geburt stand.")
         XCTAssertEqual(StageWords.sentence(.moon, .trine, .saturn), "Der Mond und Saturn stehen günstig zueinander.")
         XCTAssertNil(StageWords.sentence(.moon, .conjunction, .mars))
         XCTAssertEqual(StageWords.sentence(.moon, .square, .moon), "Mond heute und Mond bei deiner Geburt stehen angespannt zueinander.")

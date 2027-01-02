@@ -544,7 +544,8 @@
 "stage.line.tense" = "%1$@ en %2$@ vormen een gespannen hoek.";
 "stage.quiet" = "Rustige maan";
 "stage.quiet.why" = "Hij raakt vandaag geen van je geboorteplaneten.";
-"stage.sketch" = "Schets";
+"stage.same.why" = "%1$@ staat vandaag waar %2$@ bij je geboorte stond.";
+"stage.sketch" = "niet op schaal";
 "stage.tense" = "gespannen";
 "stage.today" = "%@ vandaag";
 "stands.jupiter" = "Hij staat voor optimisme.";

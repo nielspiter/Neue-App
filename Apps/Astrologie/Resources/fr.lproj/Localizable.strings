@@ -544,7 +544,8 @@
 "stage.line.tense" = "%1$@ et %2$@ forment un angle tendu.";
 "stage.quiet" = "Lune calme";
 "stage.quiet.why" = "Elle ne rencontre aujourd’hui aucune de tes planètes de naissance.";
-"stage.sketch" = "Schéma";
+"stage.same.why" = "%1$@ est aujourd’hui là où se trouvait %2$@ à ta naissance.";
+"stage.sketch" = "pas à l’échelle";
 "stage.tense" = "tendu";
 "stage.today" = "%@ aujourd’hui";
 "stands.jupiter" = "Il représente l’optimisme.";

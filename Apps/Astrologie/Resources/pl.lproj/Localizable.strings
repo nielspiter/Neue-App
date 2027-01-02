@@ -544,7 +544,8 @@
 "stage.line.tense" = "%1$@ i %2$@ są w napiętym układzie.";
 "stage.quiet" = "Spokojny Księżyc";
 "stage.quiet.why" = "Dziś nie spotyka żadnej z planet z chwili twoich narodzin.";
-"stage.sketch" = "Szkic";
+"stage.same.why" = "%1$@ dzisiaj i %2$@ w chwili twoich narodzin: to samo miejsce na niebie.";
+"stage.sketch" = "bez zachowania skali";
 "stage.tense" = "napięcie";
 "stage.today" = "%@ dzisiaj";
 "stands.jupiter" = "Temat: optymizm.";

@@ -544,7 +544,8 @@
 "stage.line.tense" = "%1$@ and %2$@ form a tense angle.";
 "stage.quiet" = "Quiet Moon";
 "stage.quiet.why" = "It doesn't meet any of your birth planets today.";
-"stage.sketch" = "Sketch";
+"stage.same.why" = "%1$@ is today where %2$@ was at your birth.";
+"stage.sketch" = "not to scale";
 "stage.tense" = "tense";
 "stage.today" = "%@ today";
 "stands.jupiter" = "It stands for optimism.";

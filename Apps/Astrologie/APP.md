@@ -100,10 +100,10 @@ Startargument `-lookVariant bold` oder Profil, „Gestaltung zum Testen“; im A
 das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Dazu die Startseite „Heute“ (Runde 21, `AngleStage`, neu gezeichnet am 1.1.2027, weil zwei Prüfer den gefüllten Winkel mit „Du“ und den Planeten auf dem Mond nicht
 verstanden): eine Skizze des Himmels mit Bogen über dem Horizont. Links der Himmelskörper von heute („Mond heute“), rechts der Planet „bei deiner Geburt“, dazwischen eine
-Linie mit „günstig“ (durchgezogen) oder „angespannt“ (gestrichelt), unter dem Horizont der ganze Satz.
-Die Abstände sind nicht maßstäblich, darum steht „Skizze“ im Bild; nur die Reihenfolge stimmt (`SkySketch`, Tests `StageTests`).
+Linie (günstig durchgezogen, angespannt gestrichelt), unter dem Horizont der ganze Satz. An der Linie steht nur bei „gegenüber“ ein Wort, sonst stünde es doppelt (2.1.2027).
+Die Abstände sind nicht maßstäblich, das steht so im Bild; nur die Reihenfolge stimmt (`SkySketch`, Tests `StageTests`).
 Die gerechneten Winkel zeigt „So gerechnet“. Zwei Tage haben keine Linie und zeigen `MoonBlock` (als Skizze
-verloren sie am 2.1.2027 im Blindvergleich 0:3 und 1:2): „Gleiche Stelle“ mit großem Mond, mitten darauf der Geburtsplanet als Kugel mit dunklem Rand (versetzt widersprach er den Worten), Name in der Legende, so hoch wie die Skizze
+verloren sie am 2.1.2027 im Blindvergleich 0:3 und 1:2): „Gleiche Stelle“ mit großem Mond, der Geburtsplanet als Kugel halb auf seinem Rand (mitten darauf verstanden ihn am 2.1.2027 zwei Prüfer nicht), beide Namen in der Legende und der Satz „Der Mond steht heute dort, wo Mars bei deiner Geburt stand.“, so hoch wie die Skizze
 (`TodayRoom.stage`); der ruhige Tag etwas flacher, aber so hoch, dass der Mond seine Spalte füllt (`MoonBlock.quietHeight`), mit „Ruhiger Mond“ und dem Grund, dort steht das Tagebuch im ersten Ausschnitt, wenn es ganz hineinpasst (`QuietScreen`).
 Darunter für jeden Tag dasselbe: die Aussage groß
 („Gut für Ausdauer“), „Eher tun“ und „Eher lassen“ (dunkel und halbfett, dazwischen eine feine Linie), leise die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel „Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto
