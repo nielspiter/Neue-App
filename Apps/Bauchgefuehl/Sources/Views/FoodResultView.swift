@@ -80,7 +80,7 @@ struct FoodResultView: View {
                                            photoHeight: PlateSize.photo(page: page, isSmall: isSmall),
                                            viewport: showsBar ? page - barHeight - Self.edge : page,
                                            next: showsBar ? page - barHeight : page + proxy.safeAreaInsets.bottom,
-                                           isDemo: isDemo, tail: tail)
+                                           isDemo: isDemo, tail: tail, onCorrect: correct)
                         if tail.isEmpty { more.padding(.horizontal, Pass.side).padding(.top, 24) }
                     } else if showsHelp {
                         UnreadableHelp(photo: shownPhoto, note: analysis.note, isFood: analysis.isFood,
@@ -185,7 +185,7 @@ struct FoodResultView: View {
     }
 
     /// Neue Gestaltung: derselbe Inhalt in einzelnen Blöcken. Im ersten Bild endet die Seite so immer mit einem ganzen Block.
-    /// Der Schutz steht fest am unteren Rand. Hier die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
+    /// Der Schutz steht fest am unteren Rand, „Stimmt etwas nicht?“ an der Überschrift der Zutaten. Hier die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
     private var tail: [AnyView] {
         guard isBold, !isLarge else { return [] }
         var blocks: [AnyView] = []
@@ -193,8 +193,7 @@ struct FoodResultView: View {
         if hidesBar, canSave {
             blocks.append(AnyView(Button(T("result.save.open"), action: save).buttonStyle(PassOutlineStyle()).padding(.top, 20)))
         }
-        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(ResultLinkStyle(isRow: isBold)).padding(.top, 12)))
-        blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(ResultLinkStyle(isRow: isBold))))
+        blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(ResultLinkStyle(isRow: isBold)).padding(.top, 12)))
         if verdict >= .avoid, let support = core.config.legal.support {
             blocks.append(AnyView(Link(T("result.report"), destination: support).buttonStyle(ResultLinkStyle(isRow: isBold))))
         }
@@ -346,6 +345,8 @@ struct CheckDetailContent: View {
     var isDemo = false
     /// Nur neue Gestaltung: was nach den Zutaten kommt, als einzelne Blöcke.
     var tail: [AnyView] = []
+    /// Nur neue Gestaltung: „Stimmt etwas nicht?“ neben „Zutaten im Blick“; im Verlauf `nil`.
+    var onCorrect: (() -> Void)?
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
     @State private var showsFitting = false
@@ -506,6 +507,20 @@ struct CheckDetailContent: View {
     private var checkLines: [String] { asksDone ? [T("result.check.done")] : analysis.checkYourself }
     /// Neue Gestaltung: Fett ist nur der eine Satz, was jetzt zu tun ist. Steht er schon bei der Frage oder darüber, bleibt der Weg dorthin normal.
     private var isSaferBold: Bool { !isBold || (todo == nil && !(editable && doesNotKnow)) }
+
+    /// Neue Gestaltung: Der Titel sagt schon „wenn ganz durchgegart“. Darunter steht nur noch, wie man es herausfindet und dass sonst nichts
+    /// auffällt: eine Aussage statt Prüfhinweis und „nichts gefunden“ nebeneinander.
+    private var tellsCooked: Bool {
+        isBold && verdict == .ok && ResultHeadline.titleKey(analysis, verdict: verdict, answers: answers) == "verdict.ok.cooked"
+    }
+
+    private var cookedCheck: some View {
+        let words: String = T("result.cooked.look") + " " + reason
+        return VStack(alignment: .leading, spacing: isSmall ? 4 : 8) {
+            checkRow(words, symbol: Pass.checkSymbol, color: Pass.check)
+            if raisesWash { checkRow(T("result.wash"), symbol: "drop") }
+        }
+    }
 
     /// Was jetzt zu tun ist: der bessere Weg zur strengsten Zutat, dann was das Foto nicht zeigen kann.
     @ViewBuilder
@@ -706,6 +721,8 @@ struct CheckDetailContent: View {
             }
         } else if tellsAvoid {
             avoidExplanation
+        } else if tellsCooked {
+            cookedCheck
         } else {
             if checksFirst { checks }
             if let leadTodo {
@@ -875,9 +892,41 @@ struct CheckDetailContent: View {
     /// Neue Gestaltung: die Liste in zwei Teilen, damit Überschrift und erste Zutat als Ganzes sichtbar sind oder als Ganzes darunter beginnen.
     private var itemStart: some View {
         VStack(alignment: .leading, spacing: 8) {
-            title(T(isMenu ? "result.menu.title" : "result.items.title"))
+            itemTitle
             PassGroup { rows(Array(listed.prefix(1))) }
         }
+    }
+
+    /// Die Überschrift und rechts der Weg, die Erkennung zu berichtigen: So ist er auch auf kleinen iPhones ohne Rollen zu sehen.
+    @ViewBuilder
+    private var itemTitle: some View {
+        let words: String = T(isMenu ? "result.menu.title" : "result.items.title")
+        if let onCorrect {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    title(words).lineLimit(1).fixedSize()
+                    Spacer(minLength: 0)
+                    correctLink(onCorrect).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    title(words)
+                    correctLink(onCorrect)
+                }
+            }
+        } else {
+            title(words)
+        }
+    }
+
+    private func correctLink(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(T("result.correct.short")).font(plain()).underline().foregroundStyle(Pass.ink)
+                // Tippfläche 44 Punkte hoch, ohne dass die Zeile wächst.
+                .contentShape(Rectangle().inset(by: -13))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("result.correct"))
+        .accessibilityIdentifier("result.correct")
     }
 
     /// Jede Zeile ist ein eigener Block von `WholeBlocks`: Keine wird vom Knopf durchgeschnitten.
@@ -969,6 +1018,9 @@ struct CheckDetailContent: View {
         return verdict == .ok || FittingCondition.isNamed(in: SafetyRules.reason(item, level: .ok, answers: answers))
     }
 
+    /// Ein einziges Gericht, und sein Grund sagt nur noch einmal „ganz durchgegart“: Das steht schon im Titel. Jeder weitere Hinweis bleibt.
+    private func isCookedOnly(_ why: String) -> Bool { tellsCooked && analysis.items.count == 1 && FittingCondition.isOnlyCooked(why) }
+
     /// Quelle einer Zutat. Der Vermerk zur nächsten Prüfung der Tabelle steht in der neuen Gestaltung nur bei den ganzen Quellen und hinter „Mehr“.
     private func sourceLine(_ entry: LexiconEntry?, isUnlisted: Bool) -> String {
         guard let entry else { return T(isUnlisted ? "ask.risk" : "result.from.ai") }
@@ -991,7 +1043,7 @@ struct CheckDetailContent: View {
                 } else if level != .ok, !(tellsAvoid && isToldAbove(item)), let risk = RiskName.text(item.risk) {
                     Text(risk).font(rowFont()).foregroundStyle(level.color)
                 }
-                if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }
+                if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)), !isCookedOnly(why) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }
                 if isUnlisted, item.name == selfCheckName { selfCheck }
                 if !item.saferOption.isEmpty, !isToldAbove(item) {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)

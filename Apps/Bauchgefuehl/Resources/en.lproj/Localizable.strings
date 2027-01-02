@@ -238,6 +238,7 @@
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Photos only go to an AI service for analysis once you agree, together with your week, diet, toxoplasmosis answer, caffeine, language and country, without your name. The service may keep requests for a short time. Due date and entries are saved on your iPhone.";
 "result.correct" = "Something wrong? Add details and check again";
+"result.correct.short" = "Something wrong?";
 "result.label.title" = "Text read from the label";
 "result.label.hint" = "Compare the text with the package. If something is missing, take a closer photo of the label.";
 "confidence.high" = "Recognition: certain";
@@ -796,9 +797,10 @@
 "act.little" = "Only a little";
 "act.caffeine" = "Count the caffeine";
 "result.ok.answered" = "With your answers, nothing stands out. What the photo does not show is listed below with the ingredients.";
-"result.ok.found" = "Nothing stands out in this picture.";
-"result.ok.found.answered" = "With your answers, nothing stands out.";
+"result.ok.found" = "Nothing else stands out in this picture.";
+"result.ok.found.answered" = "With your answers, nothing else stands out.";
 "result.check.done" = "Anything cooked or fried: is it cooked through? A photo can't show that.";
+"result.cooked.look" = "Look inside, a photo can’t show that.";
 "result.note.limit" = "A photo can't show everything.";
 "result.note.doubt" = "Estimate from the photo, it can be wrong. If in doubt or with health questions, ask your midwife or doctor.";
 "result.note.limits" = "No guarantee and no medical advice.";

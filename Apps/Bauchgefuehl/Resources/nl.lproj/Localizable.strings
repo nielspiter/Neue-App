@@ -238,6 +238,7 @@
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Foto's gaan pas na jouw toestemming naar een AI-dienst, samen met je week, voeding, toxoplasmose-antwoord, cafeïne, taal en land, zonder naam. De dienst kan aanvragen kort bewaren. Je datum en invoer worden op je iPhone bewaard.";
 "result.correct" = "Klopt er iets niet? Aanvullen en opnieuw checken";
+"result.correct.short" = "Klopt er iets niet?";
 "result.label.title" = "Gelezen tekst van het etiket";
 "result.label.hint" = "Vergelijk de tekst met de verpakking. Ontbreekt er iets, fotografeer het etiket dan van dichterbij.";
 "confidence.high" = "Herkenning: zeker";
@@ -796,9 +797,10 @@
 "act.little" = "Alleen een beetje";
 "act.caffeine" = "Cafeïne meetellen";
 "result.ok.answered" = "Met jouw antwoorden valt er niets op. Wat de foto niet laat zien, staat hieronder bij de ingrediënten.";
-"result.ok.found" = "In deze afbeelding niets bijzonders gevonden.";
-"result.ok.found.answered" = "Met jouw antwoorden valt er niets op.";
+"result.ok.found" = "Verder valt er op deze foto niets op.";
+"result.ok.found.answered" = "Met jouw antwoorden valt er verder niets op.";
 "result.check.done" = "Gekookt of gebakken: is het helemaal gaar? Een foto laat dat niet zien.";
+"result.cooked.look" = "Kijk vanbinnen, een foto laat dat niet zien.";
 "result.note.limit" = "Een foto laat niet alles zien.";
 "result.note.doubt" = "Schatting op basis van de foto, kan fout zijn. Bij twijfel of vragen over je gezondheid: vraag je verloskundige of arts.";
 "result.note.limits" = "Geen garantie en geen medisch advies.";

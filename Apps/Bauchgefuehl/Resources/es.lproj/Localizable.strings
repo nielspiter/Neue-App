@@ -238,6 +238,7 @@
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Las fotos solo van a un servicio de IA si tú aceptas, junto con tu semana, alimentación, dato de toxoplasmosis, cafeína, idioma y país, sin tu nombre. El servicio puede guardar las consultas poco tiempo. La fecha y tus anotaciones se guardan en tu iPhone.";
 "result.correct" = "¿Algo no cuadra? Completar y revisar de nuevo";
+"result.correct.short" = "¿Algo no cuadra?";
 "result.label.title" = "Texto leído de la etiqueta";
 "result.label.hint" = "Compara el texto con el envase. Si falta algo, haz la foto de la etiqueta más cerca.";
 "confidence.high" = "Reconocimiento: seguro";
@@ -796,9 +797,10 @@
 "act.little" = "Solo un poco";
 "act.caffeine" = "Contar la cafeína";
 "result.ok.answered" = "Con tus respuestas no queda nada destacable. Lo que la foto no muestra aparece abajo, en los ingredientes.";
-"result.ok.found" = "No he visto nada destacable en esta imagen.";
-"result.ok.found.answered" = "Con tus respuestas no queda nada destacable.";
+"result.ok.found" = "Por lo demás, nada llama la atención en esta imagen.";
+"result.ok.found.answered" = "Con tus respuestas, nada más llama la atención.";
 "result.check.done" = "Lo cocido y lo frito: ¿está bien hecho por dentro? Una foto no lo muestra.";
+"result.cooked.look" = "Mira por dentro, una foto no lo muestra.";
 "result.note.limit" = "Una foto no lo muestra todo.";
 "result.note.doubt" = "Estimación a partir de la foto, puede equivocarse. Si tienes dudas, también sobre tu salud, pregunta a tu matrona o a tu médico.";
 "result.note.limits" = "No es una garantía ni un consejo médico.";

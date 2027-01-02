@@ -238,6 +238,7 @@
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Zdjęcia trafiają do usługi AI dopiero po twojej zgodzie, razem z tygodniem, dietą, odpowiedzią o toksoplazmozie, kofeiną, językiem i krajem, bez imienia. Usługa może krótko przechowywać zapytania. Termin i wpisy są zapisywane na twoim iPhonie.";
 "result.correct" = "Coś się nie zgadza? Uzupełnij i sprawdź ponownie";
+"result.correct.short" = "Coś się nie zgadza?";
 "result.label.title" = "Tekst odczytany z etykiety";
 "result.label.hint" = "Porównaj tekst z opakowaniem. Jeśli czegoś brakuje, zrób zdjęcie etykiety z bliska.";
 "confidence.high" = "Rozpoznanie: pewne";
@@ -796,9 +797,10 @@
 "act.little" = "Tylko trochę";
 "act.caffeine" = "Policz kofeinę";
 "result.ok.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości. Czego zdjęcie nie pokazuje, znajdziesz niżej przy składnikach.";
-"result.ok.found" = "Na tym zdjęciu nie znaleziono nic niepokojącego.";
-"result.ok.found.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości.";
+"result.ok.found" = "Poza tym na tym zdjęciu nic nie zwraca uwagi.";
+"result.ok.found.answered" = "Po twoich odpowiedziach nic więcej nie zwraca uwagi.";
 "result.check.done" = "Gotowane i smażone: czy w środku nie jest surowe? Zdjęcie tego nie pokazuje.";
+"result.cooked.look" = "Sprawdź w środku, zdjęcie tego nie pokazuje.";
 "result.note.limit" = "Zdjęcie nie pokazuje wszystkiego.";
 "result.note.doubt" = "Szacunek na podstawie zdjęcia, może być błędny. W razie wątpliwości lub pytań o zdrowie zapytaj położną lub lekarza.";
 "result.note.limits" = "To nie gwarancja ani porada medyczna.";

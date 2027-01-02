@@ -82,7 +82,7 @@ final class PlateHeaderTests: XCTestCase {
         for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
             let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
-            for key in ["result.ok.found", "result.ok.found.answered", "result.check.title", "result.check.done", "result.note.limit",
+            for key in ["result.ok.found", "result.ok.found.answered", "result.cooked.look", "result.correct.short", "result.check.title", "result.check.done", "result.note.limit",
                         "result.note.doubt", "result.note.limits", "result.note.all", "disclaimer.noMedication"] {
                 XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code): \(key)")
             }
@@ -166,6 +166,23 @@ final class PlateHeaderTests: XCTestCase {
             XCTAssertTrue(FittingCondition.isNamed(in: text), text)
         }
         XCTAssertFalse(FittingCondition.isNamed(in: "Gebacken, passt."))
+    }
+
+    /// Nur wenn der Grund nichts weiter sagt als der Titel („ganz durchgegart“), entfällt er beim einzigen Gericht. Alles andere bleibt stehen.
+    func testOnlyThePureCookedReasonIsDropped() throws {
+        for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
+            let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            let falafel: String = try XCTUnwrap(texts["demo.s.falafel.r"], code)
+            XCTAssertTrue(FittingCondition.isOnlyCooked(falafel), "\(code): \(falafel)")
+            for key in ["lex.mussels.d", "lex.shrimp.d", "lex.meat.d", "lex.fish.d", "lex.sushi.d", "lex.steakrare.d"] {
+                let other: String = try XCTUnwrap(texts[key], "\(code) \(key)")
+                XCTAssertFalse(FittingCondition.isOnlyCooked(other), "\(code): \(other)")
+            }
+        }
+        for text in ["Nur ganz durchgegart und ohne Rinde essen.", "Gebacken, passt.", "Ganz durchgegart. Nicht kalt essen.", ""] {
+            XCTAssertFalse(FittingCondition.isOnlyCooked(text), text)
+        }
     }
 
     /// „Lieber nicht“: Grund, Risiko und besserer Weg je einmal; im Zweifel bleibt die Zeile mit dem Risiko stehen.

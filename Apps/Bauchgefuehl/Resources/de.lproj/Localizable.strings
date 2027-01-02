@@ -238,6 +238,7 @@
 /* Runde 1 nach Messlatte */
 "q.welcome.b4" = "Fotos gehen erst nach deiner Zustimmung zur Auswertung an einen KI-Dienst, zusammen mit Woche, Ernährung, Toxoplasmose-Angabe, Koffein, Sprache und Land, ohne Namen. Der Dienst kann Anfragen kurz aufbewahren. Termin und Einträge speichert die App auf deinem iPhone.";
 "result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
+"result.correct.short" = "Stimmt etwas nicht?";
 "result.label.title" = "Gelesener Text vom Etikett";
 "result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";
 "confidence.high" = "Erkennung: sicher";
@@ -796,9 +797,10 @@
 "act.little" = "Nur wenig davon";
 "act.caffeine" = "Koffein mitzählen";
 "result.ok.answered" = "Mit deinen Antworten bleibt nichts Auffälliges. Was das Foto nicht zeigt, steht unten bei den Zutaten.";
-"result.ok.found" = "In diesem Bild nichts Auffälliges gefunden.";
-"result.ok.found.answered" = "Mit deinen Antworten bleibt nichts Auffälliges.";
+"result.ok.found" = "Sonst fällt auf diesem Bild nichts auf.";
+"result.ok.found.answered" = "Mit deinen Antworten fällt sonst nichts auf.";
 "result.check.done" = "Gekochtes und Gebratenes: ganz durchgegart? Das zeigt ein Foto nicht.";
+"result.cooked.look" = "Schau innen nach, ein Foto zeigt das nicht.";
 "result.note.limit" = "Ein Foto zeigt nicht alles.";
 "result.note.doubt" = "Schätzung aus dem Foto, kann sich irren. Im Zweifel und bei Gesundheitsfragen Hebamme oder Praxis fragen.";
 "result.note.limits" = "Keine Garantie, keine medizinische Beratung.";

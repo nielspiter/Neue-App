@@ -701,6 +701,19 @@ enum FittingCondition {
         text.lowercased().split { !$0.isLetter }.contains { words.contains(String($0)) }
     }
 
+    private static let cooked = "durch(ge)?gegart|durchgegart|durchgebraten|durchgebacken|(fried|cooked)( right| all the way)? through|well[- ]done"
+        + "|bien (frit|hech|cocid)[oa]s?|bien cuite?s? à cœur|ben cott[oaie]|helemaal (gaar|doorgebakken|doorbakken)"
+        + "|dobrze (usmażon|wysmażon|ugotowan)|bem (frit|passad|cozid)[oa]s?"
+    /// Nennt noch etwas anderes: eine zweite Bedingung, eine Ausnahme, eine Warnung.
+    private static let further = "(?<!\\p{L})(und|oder|ohne|nicht|kein\\p{L}*|aber|and|or|without|not|no|but|y|o|sin|pero|et|ou|sans|pas|mais|e|senza|non|ma"
+        + "|en|of|zonder|niet|geen|maar|i|lub|bez|nie|ale|sem|não|mas)(?!\\p{L})"
+
+    /// Sagt dieser Grund nichts weiter, als dass es ganz durchgegart sein muss? Im Zweifel nein: Dann bleibt er stehen.
+    static func isOnlyCooked(_ text: String) -> Bool {
+        let sentences: [String] = text.components(separatedBy: CharacterSet(charactersIn: ".!?;:")).filter { $0.contains { $0.isLetter } }
+        return sentences.count == 1 && text.count <= 60 && FoodText.has(text, cooked) && !FoodText.has(text, further)
+    }
+
     /// Die Tabellenquellen zu diesem Ergebnis, ganz mit Stand und Prüfvermerk, jede einmal.
     static func sources(_ analysis: FoodCheckAnalysis) -> [String] {
         var found: [String] = []

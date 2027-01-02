@@ -238,6 +238,7 @@
 /* Tour 1 selon l'étalon */
 "q.welcome.b4" = "Les photos ne partent vers un service d'IA qu'avec ton accord, avec ta semaine, ton alimentation, ta réponse sur la toxoplasmose, la caféine, la langue et le pays, sans ton nom. Le service peut garder les demandes un court moment. Le terme et tes saisies sont enregistrés sur ton iPhone.";
 "result.correct" = "Quelque chose ne va pas ? Compléter et revérifier";
+"result.correct.short" = "Une erreur ?";
 "result.label.title" = "Texte lu sur l'étiquette";
 "result.label.hint" = "Compare le texte avec l'emballage. S'il manque quelque chose, photographie l'étiquette de plus près.";
 "confidence.high" = "Reconnaissance : sûre";
@@ -796,9 +797,10 @@
 "act.little" = "Seulement un peu";
 "act.caffeine" = "Compter la caféine";
 "result.ok.answered" = "Avec tes réponses, rien de particulier. Ce que la photo ne montre pas figure plus bas, avec les ingrédients.";
-"result.ok.found" = "Rien de remarquable trouvé dans cette image.";
-"result.ok.found.answered" = "Avec tes réponses, rien de particulier.";
+"result.ok.found" = "Sinon, rien de particulier sur cette image.";
+"result.ok.found.answered" = "Avec tes réponses, rien d’autre de particulier.";
 "result.check.done" = "Plats cuits ou frits : bien cuits à cœur ? Une photo ne le montre pas.";
+"result.cooked.look" = "Regarde à l’intérieur, une photo ne le montre pas.";
 "result.note.limit" = "Une photo ne montre pas tout.";
 "result.note.doubt" = "Estimation d’après la photo, elle peut se tromper. En cas de doute ou pour ta santé, demande à ta sage-femme ou à ton médecin.";
 "result.note.limits" = "Ni garantie, ni avis médical.";
