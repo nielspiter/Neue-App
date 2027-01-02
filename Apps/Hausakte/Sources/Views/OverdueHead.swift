@@ -2,8 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Eine abgelaufene Frist groß in Rot, in beiden Gestaltungen von „Akte“, daneben gleich der Knopf zum Abhaken; bei sehr großer Schrift
-/// darunter. In der neuen Gestaltung hat das Datum die ganze Zeile, darunter steht, was zu klären ist, mit dem
-/// Knopf. Sind es mehrere, führt „+2 weitere“ zu „Fristen“.
+/// darunter. In der neuen Gestaltung hat das Datum die ganze Zeile, darunter steht eine Frage und als Antwort der
+/// Knopf („Ja, erledigt“). Sind es mehrere, führt „+2 weitere“ (neu: „Noch 2 Fristen abgelaufen“) zu „Fristen“.
 struct OverdueHead: View {
     let doc: Doc
     let deadline: Deadline
@@ -24,7 +24,7 @@ struct OverdueHead: View {
     private var isStacked: Bool { isLong || isLarge || isCalm }
 
     var body: some View {
-        let title = deadline.kind.doneButton
+        let title = isCalm ? deadline.kind.overdueAnswer : deadline.kind.doneButton
         let points: CGFloat = min(UIFontMetrics(forTextStyle: .body).scaledValue(for: 17), 21)
         VStack(alignment: .leading, spacing: 4) {
             Button { nav.openDoc = doc } label: { titleRow.contentShape(Rectangle()) }
@@ -39,7 +39,7 @@ struct OverdueHead: View {
                 Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
             }
             if isCalm { toDo(title, points).padding(.top, 2) }
-            if more > 0 { moreRow }
+            if more > 0 { if isCalm { calmMore } else { moreRow } }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -129,6 +129,26 @@ struct OverdueHead: View {
         let isTight = Typo.bigSize(long, size, limit: 94, width: room) < 40
         return BigText(text: isTight ? short : long, size: size, limit: 94, width: room, color: Palette.warn)
             .frame(minHeight: isCalm ? 52 : 60)
+    }
+
+    /// Dieselbe Zeile wie die Fristen darunter (`NextLine`, `OpenPoint`).
+    private var calmMore: some View {
+        Button { nav.tab = .deadlines } label: {
+            HStack(spacing: 8) {
+                Text(T("archive.stillOverdue", count: more)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Hairline() }
+        .padding(.top, 4)
+        .accessibilityHint(T("tab.deadlines"))
+        .accessibilityIdentifier("moreOverdue")
     }
 
     private var moreRow: some View {

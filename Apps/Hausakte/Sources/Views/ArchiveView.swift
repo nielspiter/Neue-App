@@ -155,10 +155,18 @@ struct ArchiveView: View {
         if isBold, !store.missingDeadlines.isEmpty {
             OpenPoint(missing: store.missingDeadlines) { enter(store.missingDeadlines) }.padding(.top, overdue.isEmpty ? (isLarge ? 14 : 8) : 0)
         }
+        // Erst alle Fristen, dann die Einstellung.
+        if let status = reminderRow { ReminderSwitch(status: status, isRow: true).padding(.top, overdue.isEmpty && store.missingDeadlines.isEmpty ? 8 : 0) }
+    }
+
+    /// Neue Gestaltung: Sind Erinnerungen aus, steht das einmal unter den Fristen. Bei sehr großer Schrift sagt es schon `NextDeadline`.
+    private var reminderRow: ReminderStatus? {
+        guard isBold, let status = nav.reminders, status != .on, !store.upcoming(from: nav.today).isEmpty else { return nil }
+        return isLarge && store.overdue(from: nav.today).isEmpty ? nil : status
     }
 
     @ViewBuilder private var folders: some View {
-        let isTight = isBold && !store.missingDeadlines.isEmpty
+        let isTight = isBold && (!store.missingDeadlines.isEmpty || reminderRow != nil)
         let space: CGFloat = isTight ? 10 : isBold ? 20 : 28
         FolderGrid(onEnter: enter, isCalm: isBold, showsWholeRows: isBold && isAtTop && !isSpoken).padding(.top, isLarge ? 10 : space)
         if isLarge { importMenu.padding(.top, 20) }
@@ -240,7 +248,7 @@ struct CompactDeadline: View {
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
-                if let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.top, 6) }
+                if !isCalm, let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.top, 6) }
             }
         }
     }
@@ -505,7 +513,6 @@ struct NextLine: View {
                 .accessibilityLabel(spoken(d))
                 .accessibilityIdentifier("nextLine")
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
-                if let status = nav.reminders, status != .on { ReminderLine(text: "").padding(.bottom, 6) }
             }
             .overlay(alignment: .top) { Hairline() }
         }

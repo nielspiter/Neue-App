@@ -573,22 +573,50 @@ struct ReminderLine: View {
 /// „Erinnerungen einschalten“: sagt zugleich, dass sie aus sind, und führt zur Erlaubnis oder in die Einstellungen.
 struct ReminderSwitch: View {
     let status: ReminderStatus
+    /// Neue Gestaltung von „Akte“: eine ruhige Zeile unter den Fristen statt eines farbigen Links dazwischen.
+    var isRow = false
     @Environment(AppNav.self) private var nav
     @Environment(DocStore.self) private var store
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     static func title(_ status: ReminderStatus) -> String { status == .denied ? T("deadlines.allowAll") : T("deadlines.turnOnAll") }
 
     var body: some View {
-        Button(Self.title(status)) {
-            Task {
-                await nav.enableReminders(store: store) {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }
+        if isRow {
+            Button(action: turnOn) { row }
+                .buttonStyle(.plain)
+                .overlay(alignment: .top) { Hairline() }
+                .accessibilityIdentifier("turnOnReminders")
+        } else {
+            Button(Self.title(status), action: turnOn)
+                .buttonStyle(.textLink)
+                .accessibilityIdentifier("turnOnReminders")
+        }
+    }
+
+    private var row: some View {
+        HStack(spacing: 8) {
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: "bell.slash").font(.system(size: 16)).accessibilityHidden(true)
+            }
+            Text(Self.title(status)).font(Typo.text(16))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Chevron()
+        }
+        .foregroundStyle(Palette.quiet)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    private func turnOn() {
+        Task {
+            await nav.enableReminders(store: store) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
         }
-        .buttonStyle(.textLink)
-        .accessibilityIdentifier("turnOnReminders")
     }
 }
 

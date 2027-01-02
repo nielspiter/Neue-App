@@ -144,6 +144,9 @@ struct Deadline: Codable, Hashable, Sendable {
             }
         }
 
+        /// Der Knopf daneben antwortet auf die Frage.
+        var overdueAnswer: String { self == .cancelBy ? T("deadline.setCancelled") : T("overdue.yes") }
+
         /// Was nach dem Ablauf zu klären ist, als Frage unter dem roten Datum.
         var overdueQuestion: String {
             switch self {

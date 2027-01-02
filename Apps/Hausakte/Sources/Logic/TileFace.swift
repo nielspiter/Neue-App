@@ -26,6 +26,12 @@ enum TileFace {
             ctx.fill(CGRect(origin: .zero, size: size))
             let target = CGRect(x: 0, y: 0, width: size.width, height: filled)
             PaperHead.draw(cg, x: x, width: wide, from: area.minY * unit, to: end * unit, in: target)
+            if end >= area.maxY, let field = blank(gray.values, cols: gray.cols, rows: gray.rows, area: area) {
+                // Neben dem Passfoto endet die Schrift mit einer ganzen Angabe, darunter läuft der Grund der Karte weiter.
+                let target = CGRect(x: (field.minX - area.minX) * scale, y: (field.minY - area.minY) * scale,
+                                   width: field.width * scale, height: field.height * scale)
+                PaperHead.draw(cg, x: field.minX * unit, width: field.width * unit, from: max(0, field.minY * unit - 1), to: field.minY * unit, in: target)
+            }
             guard filled < size.height - 0.5 else { return }
             // Darunter läuft das Papier leer weiter.
             let rest = CGRect(x: 0, y: filled, width: size.width, height: size.height - filled)
@@ -58,10 +64,35 @@ enum TileFace {
         return area.maxY
     }
 
-    private static func isCalmRow(_ gray: [UInt8], cols: Int, row: Int, _ columns: Range<Int>) -> Bool {
+    /// Karte mit Passfoto: das Feld rechts vom Foto unter der letzten ganzen Angabe, in Bildpunkten von `gray`. `nil`, wenn dort keine Zeile
+    /// angeschnitten ist. Gesucht ist die höchste Lücke im unteren Fünftel: Die zwischen „Gültig bis“ und seinem Datum ist viel kleiner als die
+    /// zwischen zwei Angaben, so bleibt auch kein Wort ohne seinen Wert stehen.
+    static func blank(_ gray: [UInt8], cols: Int, rows: Int, area: CGRect) -> CGRect? {
+        guard let card = PaperHead.card(gray, cols: cols, rows: rows),
+              let photo = PaperFeature.photo(gray, cols: cols, card: card), photo.maxY > area.maxY - 30 else { return nil }
+        let from = Int(photo.maxX) + 5, to = min(cols, Int(area.maxX))
+        let last = Int(area.maxY), first = Int(area.maxY - area.height * 0.2)
+        guard to - from > 60, first > 0, first < last else { return nil }
+        var best = 0..<0
+        var start: Int?
+        for row in first...min(rows, last + 24) {
+            // Ein feines Muster im Grund zählt nicht als Schrift.
+            let isCalm: Bool = row < rows && isCalmRow(gray, cols: cols, row: row, from..<to, limit: 48)
+            if isCalm, start == nil { start = row }
+            guard let begin = start, !isCalm || row == min(rows, last + 24) else { continue }
+            if begin < last, row - begin >= best.count { best = begin..<row }
+            start = nil
+        }
+        guard best.count >= 4 else { return nil }
+        let cut = (best.lowerBound + best.upperBound) / 2
+        guard cut < last else { return nil }
+        return CGRect(x: CGFloat(from), y: CGFloat(cut), width: area.maxX - CGFloat(from), height: area.maxY - CGFloat(cut))
+    }
+
+    private static func isCalmRow(_ gray: [UInt8], cols: Int, row: Int, _ columns: Range<Int>, limit: UInt8 = 16) -> Bool {
         guard row >= 0, !columns.isEmpty, (row + 1) * cols <= gray.count else { return false }
         let line = gray[(row * cols + columns.lowerBound)..<(row * cols + columns.upperBound)]
         guard let low = line.min(), let high = line.max() else { return false }
-        return high - low < 16
+        return high - low < limit
     }
 }

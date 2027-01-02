@@ -277,9 +277,10 @@
 "deadline.addFor" = "%@: Frist ergänzen";
 "overdue.ask.expires" = "Schon verlängert oder ersetzt?";
 "overdue.ask.cancelBy" = "Gekündigt? Sonst kann der Vertrag weiterlaufen.";
-"overdue.ask.contractEnd" = "Vertrag verlängert oder gekündigt?";
+"overdue.ask.contractEnd" = "Schon verlängert oder gekündigt?";
 "overdue.ask.inspection" = "Prüfung schon gemacht?";
-"overdue.ask.warrantyEnd" = "Gab es noch einen Mangel zu melden?";
+"overdue.ask.warrantyEnd" = "Alle Mängel schon gemeldet?";
+"overdue.yes" = "Ja, erledigt";
 "folder.gaps" = "%d Papiere fehlen";
 "folder.gaps.one" = "%d Papier fehlt";
 "folder.gaps.few" = "%d Papiere fehlen";
@@ -442,6 +443,9 @@
 "days.ago" = "vor %d Tagen";
 "days.ago.one" = "vor %d Tag";
 "days.ago.few" = "vor %d Tagen";
+"archive.stillOverdue" = "Noch %d Fristen abgelaufen";
+"archive.stillOverdue.one" = "Noch %d Frist abgelaufen";
+"archive.stillOverdue.few" = "Noch %d Fristen abgelaufen";
 "archive.moreOverdue" = "+%d weitere";
 "archive.moreOverdue.one" = "+%d weitere";
 "archive.moreOverdue.few" = "+%d weitere";

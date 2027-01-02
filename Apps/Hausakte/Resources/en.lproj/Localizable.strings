@@ -277,9 +277,10 @@
 "deadline.addFor" = "%@: add deadline";
 "overdue.ask.expires" = "Already renewed or replaced?";
 "overdue.ask.cancelBy" = "Cancelled? If not, the contract may continue.";
-"overdue.ask.contractEnd" = "Contract renewed or cancelled?";
+"overdue.ask.contractEnd" = "Already renewed or cancelled?";
 "overdue.ask.inspection" = "Inspection already done?";
-"overdue.ask.warrantyEnd" = "Was there still a defect to report?";
+"overdue.ask.warrantyEnd" = "All defects already reported?";
+"overdue.yes" = "Yes, done";
 "folder.gaps" = "%d documents missing";
 "folder.gaps.one" = "%d document missing";
 "folder.gaps.few" = "%d documents missing";
@@ -442,6 +443,9 @@
 "days.ago" = "%d days ago";
 "days.ago.one" = "%d day ago";
 "days.ago.few" = "%d days ago";
+"archive.stillOverdue" = "%d more deadlines overdue";
+"archive.stillOverdue.one" = "%d more deadline overdue";
+"archive.stillOverdue.few" = "%d more deadlines overdue";
 "archive.moreOverdue" = "+%d more";
 "archive.moreOverdue.one" = "+%d more";
 "archive.moreOverdue.few" = "+%d more";

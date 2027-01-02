@@ -169,6 +169,28 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(TileFace.bottom(gray, cols: cols, area: area), 84)
     }
 
+    /// Ausweise: Neben dem Passfoto endet die Schrift mit einer ganzen Angabe, nicht mitten im Datum.
+    func testTextBesideThePhotoIsNeverCut() throws {
+        for kind in [DemoPaper.Kind.idCard, .passport] {
+            let page: UIImage = DemoPaper.scan(kind)
+            let gray = try XCTUnwrap(PaperHead.measured(try XCTUnwrap(page.cgImage)))
+            let area = TileFace.crop(gray.values, cols: gray.cols, rows: gray.rows)
+            let blank = try XCTUnwrap(TileFace.blank(gray.values, cols: gray.cols, rows: gray.rows, area: area), "\(kind)")
+            XCTAssertEqual(blank.maxY, area.maxY, accuracy: 0.5, "\(kind)")
+            XCTAssertLessThanOrEqual(blank.height, area.height * 0.2 + 1, "\(kind)")
+            let tile = try XCTUnwrap(TileFace.cut(page)?.cgImage)
+            let drawn = try XCTUnwrap(PaperHead.measured(tile))
+            let from = Int(CGFloat(drawn.cols) * 0.36), to = Int(CGFloat(drawn.cols) * 0.97)
+            for row in (drawn.rows - 6)..<drawn.rows {
+                let line = drawn.values[(row * drawn.cols + from)..<(row * drawn.cols + to)]
+                let low = Int(try XCTUnwrap(line.min())), high = Int(try XCTUnwrap(line.max()))
+                XCTAssertLessThan(high - low, 48, "\(kind), Zeile \(row)")
+            }
+        }
+        let empty = [UInt8](repeating: 255, count: 200 * 300)
+        XCTAssertNil(TileFace.blank(empty, cols: 200, rows: 300, area: CGRect(x: 0, y: 0, width: 200, height: 84)), "kein Passfoto")
+    }
+
     /// Fahrzeugschein: Der Ausschnitt beginnt in jeder Sprache an der Ecke der Karte, nicht auf dem leeren Bogen darüber.
     func testCardWithoutPhotoBeginsAtItsCorner() throws {
         let before = UserDefaults.standard.string(forKey: AppLang.key)
@@ -196,6 +218,10 @@ final class LookVariantTests: XCTestCase {
             let questions: [String] = Deadline.Kind.allCases.map(\.overdueQuestion)
             XCTAssertEqual(Set(questions).count, Deadline.Kind.allCases.count, code)
             for question in questions { XCTAssertTrue(question.contains("?"), "\(code): \(question)") }
+            // Der Knopf beantwortet die Frage: „Ja, erledigt“; nur die Kündigung nennt sich selbst.
+            for kind in Deadline.Kind.allCases {
+                XCTAssertEqual(kind.overdueAnswer, kind == .cancelBy ? kind.doneButton : T("overdue.yes"), code)
+            }
             let doc = Doc(title: DocKind.carInsurance.title, kind: .carInsurance, folder: .car, pageCount: 1, pageTexts: ["x"])
             XCTAssertTrue(MissingLine.action([doc]).hasPrefix(MissingLine.short(doc.shortTitle)), code)
             XCTAssertNotEqual(MissingLine.action([doc]), MissingLine.text([doc]), code)
@@ -265,6 +291,7 @@ final class LookVariantTests: XCTestCase {
             for count in [1, 2, 5] {
                 XCTAssertTrue(T("days.ago", count: count).contains("\(count)"), code)
                 XCTAssertTrue(T("archive.moreOverdue", count: count).hasPrefix("+\(count) "), code)
+                XCTAssertTrue(T("archive.stillOverdue", count: count).contains("\(count)"), code)
             }
         }
     }

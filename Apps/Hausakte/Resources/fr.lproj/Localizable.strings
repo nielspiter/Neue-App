@@ -277,9 +277,10 @@
 "deadline.addFor" = "%@ : ajouter l’échéance";
 "overdue.ask.expires" = "Déjà renouvelé ou remplacé ?";
 "overdue.ask.cancelBy" = "Résilié ? Sinon, le contrat peut continuer.";
-"overdue.ask.contractEnd" = "Contrat renouvelé ou résilié ?";
+"overdue.ask.contractEnd" = "Déjà renouvelé ou résilié ?";
 "overdue.ask.inspection" = "Contrôle déjà effectué ?";
-"overdue.ask.warrantyEnd" = "Restait-il un défaut à signaler ?";
+"overdue.ask.warrantyEnd" = "Tous les défauts déjà signalés ?";
+"overdue.yes" = "Oui, c’est fait";
 "folder.gaps" = "%d documents manquants";
 "folder.gaps.one" = "%d document manquant";
 "folder.gaps.few" = "%d documents manquants";
@@ -442,6 +443,9 @@
 "days.ago" = "il y a %d jours";
 "days.ago.one" = "il y a %d jour";
 "days.ago.few" = "il y a %d jours";
+"archive.stillOverdue" = "Encore %d échéances dépassées";
+"archive.stillOverdue.one" = "Encore %d échéance dépassée";
+"archive.stillOverdue.few" = "Encore %d échéances dépassées";
 "archive.moreOverdue" = "+%d autres";
 "archive.moreOverdue.one" = "+%d autre";
 "archive.moreOverdue.few" = "+%d autres";

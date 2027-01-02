@@ -277,9 +277,10 @@
 "deadline.addFor" = "%@: termijn toevoegen";
 "overdue.ask.expires" = "Al verlengd of vervangen?";
 "overdue.ask.cancelBy" = "Opgezegd? Anders kan het contract doorlopen.";
-"overdue.ask.contractEnd" = "Contract verlengd of opgezegd?";
+"overdue.ask.contractEnd" = "Al verlengd of opgezegd?";
 "overdue.ask.inspection" = "Keuring al gedaan?";
-"overdue.ask.warrantyEnd" = "Was er nog een gebrek te melden?";
+"overdue.ask.warrantyEnd" = "Alle gebreken al gemeld?";
+"overdue.yes" = "Ja, afgehandeld";
 "folder.gaps" = "%d documenten ontbreken";
 "folder.gaps.one" = "%d document ontbreekt";
 "folder.gaps.few" = "%d documenten ontbreken";
@@ -442,6 +443,9 @@
 "days.ago" = "%d dagen geleden";
 "days.ago.one" = "%d dag geleden";
 "days.ago.few" = "%d dagen geleden";
+"archive.stillOverdue" = "Nog %d termijnen verstreken";
+"archive.stillOverdue.one" = "Nog %d termijn verstreken";
+"archive.stillOverdue.few" = "Nog %d termijnen verstreken";
 "archive.moreOverdue" = "+%d meer";
 "archive.moreOverdue.one" = "+%d meer";
 "archive.moreOverdue.few" = "+%d meer";
