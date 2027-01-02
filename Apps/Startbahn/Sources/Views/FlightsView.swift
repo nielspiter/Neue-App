@@ -317,6 +317,8 @@ struct FlightsView: View {
         let transfers = DayPlan.chain(from: f, upcoming: upcoming)
         let alarm = transfers.first { $0.link.buffer.isAlarm }
         let inAir = TravelDay(f).inAir(now)
+        // Zwei Umstiege: enger, damit „Verspätung eintragen“ ganz über der Menüleiste steht.
+        let long = transfers.count > 1 && !big
         DayHead.of(f, flights: flights, now: now)
         // Vor den Zeiten, damit niemand sie für Live-Daten hält.
         if !f.isSample {
@@ -331,10 +333,10 @@ struct FlightsView: View {
         }
         DayRunway(parts: DayPlan.parts(f, transfers: transfers, now: now), now: now,
                   share: RouteTrace.enRoute(departure: f.departure, arrival: f.arrival, now: now)) { guide = $0 }
-            .padding(.top, Screen.isSmall ? 6 : 20)
+            .padding(.top, Screen.isSmall || long ? 6 : 20)
         if !big, let alarm { stepsButton(alarm).padding(.top, Screen.isSmall ? 8 : 16) }
         changes(f, delay: delayTitle(f, inAir: inAir), completes: f.seat.isEmpty && f.leaveAt == nil && f.boardingAt == nil && !f.isSample && !inAir)
-            .padding(.top, alarm == nil || big ? 8 : Screen.isSmall ? 12 : 20)
+            .padding(.top, long ? 2 : alarm == nil || big ? 8 : Screen.isSmall ? 12 : 20)
         dayList(f, transfers: transfers, inAir: inAir)
         // Woher die Zeiten kommen, steht schon oben.
         if flights.contains(where: \.isSample) || nav.remindersDenied { foot }
