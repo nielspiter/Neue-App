@@ -1,9 +1,44 @@
 [
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-ein-preis,03-wache-neu-dunkel,04-wache-treffer-neu,04-wache-treffer-neu-pl,03-wache-neu-viele-preise-klein"
+  "namen": "3n-ergebnis-neu-kein-treffer,9n-pl-kein-treffer-neu,8n-dunkel-kein-treffer-neu,3n-ergebnis-neu"
+ },
+ {
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "01n-start-neu-ergebnis,18n-start-neu-pl-ergebnis,02n-befund-neu-ergebnis,36h-befund-neu-dunkel-ergebnis"
+ },
+ {
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-passt-pl,04n-ergebnis-neu-passt-dunkel,04n-ergebnis-neu-lieber-nicht"
+ },
+ {
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl,04n-vorsicht-neu,04n-unklar-neu"
+ },
+ {
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,02n-start-neu-pl,02n-neu-schmaler,08n-start-neu-dunkel"
+ },
+ {
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "v1-unsicher-neu,v1-unsicher-pl-neu,v1-unsicher-dunkel-neu,v3-giftig-neu"
  }
 ]
