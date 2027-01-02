@@ -15,6 +15,8 @@ struct FindSize: Hashable {
 
     /// Das eigene Foto bekommt mehr Höhe: Dort steht kein Name darüber.
     var photo: CGFloat { stage + 70 }
+    /// Zeichen des freundlichen Hinweises: immer kleiner als auf der Gefahr-Seite, damit eine erkannte Gefahr anders aussieht.
+    var sign: CGFloat { stage >= 200 ? 54 : 44 }
 
     static let all: [FindSize] = [
         FindSize(title: 48, stage: 330, gap: 16, words: 1.25),
@@ -126,14 +128,8 @@ struct SentenceLines: View {
     }
 }
 
-/// Der Schutzsatz der neuen Seite im vollen Wortlaut: links das Zeichen in eigener Spalte, rechts jeder Satz als eigener Absatz.
-/// Steht er vor dem Bild, liegt er auf einem eigenen Feld.
-struct FindNote: View {
-    let level: SafetyLevel
-    let text: String
-    /// Wichtiger als der Fund: größer und auf eigenem Feld.
-    var isFirst = false
-
+/// Hält im Schutzsatz die Verbote zusammen.
+enum FindNote {
     private static let negations: Set<String> = ["nicht", "don't", "no", "ne", "sans", "non", "niet", "nie", "não"]
 
     /// Hält ein Verbot in einer Zeile („nicht anfassen“, „ne touche pas“), dazu französische Satzzeichen am Wort. Der Wortlaut bleibt.
@@ -150,21 +146,40 @@ struct FindNote: View {
         }
         return result
     }
+}
+
+/// „Ja“ und „Nein“ auf die Frage des Fuchses: beide gleich kräftig, mit Daumen für Kinder, die noch nicht lesen.
+struct AnswerButtonStyle: ButtonStyle {
+    let height: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.fox(.title3, .heavy))
+            .foregroundStyle(Color.room)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(Color.foxInk, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+
+/// Das eigene Foto, wie es aufgenommen wurde, neben dem Vorschlag des Fuchses: So kann das Kind vergleichen.
+struct OwnPhoto: View {
+    let image: UIImage
+    let size: CGFloat
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: level.symbol)
-                .font(.system(size: isFirst ? 38 : 34, weight: .semibold))
-                .foregroundStyle(Color.foxAccentText)
-                .frame(width: isFirst ? 40 : 36)
-            SentenceLines(text: Self.bound(text), spacing: 6)
-                .font(.fox(.title3, .heavy))
-                .foregroundStyle(Color.foxInk)
-                .multilineTextAlignment(.leading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFill()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.foxLine, lineWidth: 2) }
+            .accessibilityElement()
+            .accessibilityLabel(T("result.photo.own"))
+            .accessibilityAddTraits(.isImage)
     }
 }
 
@@ -331,7 +346,7 @@ struct FoxMoreSheet: View {
                     Spacer(minLength: 12)
                     CloseButton { dismiss() }
                 }
-                if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: note) }
+                if let note = analysis.safetyText { SafetyLine(level: analysis.effectiveSafety, text: FindNote.bound(note)) }
                 ForEach(analysis.explanation, id: \.self) { sentence in
                     Text(sentence)
                         .font(.fox(.title2, .bold))

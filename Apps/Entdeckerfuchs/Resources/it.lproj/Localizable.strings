@@ -115,6 +115,7 @@
 "certainty.guess" = "Sto indovinando";
 "result.look.no" = "Grazie! Allora forse è %@.";
 "result.look.noAlt" = "Grazie! Allora non lo so di sicuro. Chiedi a un adulto.";
+"result.photo.own" = "La tua foto";
 "result.look.again" = "Guarda di nuovo";
 "result.maybe" = "Forse %@?";
 "read.start" = "Leggi ad alta voce";

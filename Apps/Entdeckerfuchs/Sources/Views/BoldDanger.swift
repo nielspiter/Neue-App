@@ -32,6 +32,10 @@ enum DangerSign: Hashable {
         return level != .keepAway && signs.contains(.noHands) && signs.contains(.noMouth) && signs.contains(.adult)
     }
 
+    /// Freundlicher Hinweis (keine erkannte Gefahr): Die Zeichen zeigen, was der Satz darunter verlangt: „nicht anfassen“,
+    /// bei Essbarem und Unbekanntem „nicht in den Mund“, und immer „Erwachsene holen“.
+    static func friendly(for level: SafetyLevel) -> [DangerSign] { level.isAlarm ? [] : all(for: level) }
+
     /// Nur, was der Schutzsatz auch sagt: Bei „Stopp! Bleib weg davon“ geht es nicht ums Essen.
     static func all(for level: SafetyLevel) -> [DangerSign] {
         switch level {
@@ -140,6 +144,8 @@ struct DangerSigns: View {
     let scale: CGFloat
     /// Der Schutzsatz, wenn er nicht über den Zeichen steht.
     let spoken: String?
+    /// Der ausgeschriebene Schutzsatz im selben Feld unter den Zeichen. Er sagt dasselbe wie ihre Worte, darum entfallen diese.
+    var note: String?
 
     private static let gap: CGFloat = 6
     private static let edge: CGFloat = 4
@@ -152,9 +158,38 @@ struct DangerSigns: View {
         return FindTitle.wordSize(for: text, wanted: 20 * min(1.3, max(1, scale)), width: column)
     }
 
+    /// Die Sätze des Hinweises, je einer pro Zeile; zusammen der volle Wortlaut.
+    static func noteLines(_ note: String) -> [String] { SentenceLines.split(FindNote.bound(note)) }
+
     var body: some View {
+        if let note { withNote(note) } else { withWords }
+    }
+
+    private func withNote(_ note: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                ForEach(signs, id: \.self) { sign in picture(sign) }
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                ForEach(Array(Self.noteLines(note).enumerated()), id: \.offset) { _, line in
+                    Text(line).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .font(.fox(.headline, .heavy))
+            .foregroundStyle(Color.foxInk)
+            .multilineTextAlignment(.leading)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.room, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(note)
+    }
+
+    private var withWords: some View {
         let points: CGFloat = Self.wordSize(signs, width: width, scale: scale)
-        HStack(alignment: .top, spacing: Self.gap) {
+        return HStack(alignment: .top, spacing: Self.gap) {
             ForEach(signs, id: \.self) { sign in
                 VStack(spacing: 5) {
                     picture(sign)
@@ -176,6 +211,9 @@ struct DangerSigns: View {
         .accessibilityHidden(spoken == nil)
     }
 
+    /// Strich von Ring und Balken: auf der Gefahr-Seite 5, auf den kleineren Zeichen feiner.
+    private var line: CGFloat { min(5, size * 0.075) }
+
     private func picture(_ sign: DangerSign) -> some View {
         // Halbe Seite = Kreis, kleine Ecken = eckiges Hinweisschild.
         let shape = RoundedRectangle(cornerRadius: sign.isForbidden ? size / 2 : size * 0.2)
@@ -183,8 +221,8 @@ struct DangerSigns: View {
             .foregroundStyle(sign.isForbidden ? Color.foxInk : Color.white)
             .frame(width: size, height: size)
             .background(sign.isForbidden ? Color.room : Color.foxDeep, in: shape)
-            .overlay { if sign.isForbidden { bar(edge: sign == .noMouth ? 8.5 : 11) } }
-            .overlay { if sign.isForbidden { Circle().strokeBorder(Color.foxDeep, lineWidth: 5) } }
+            .overlay { if sign.isForbidden { bar(edge: (sign == .noMouth ? 1.7 : 2.2) * line) } }
+            .overlay { if sign.isForbidden { Circle().strokeBorder(Color.foxDeep, lineWidth: line) } }
     }
 
     @ViewBuilder private func figure(_ sign: DangerSign) -> some View {
@@ -199,7 +237,7 @@ struct DangerSigns: View {
     private func bar(edge: CGFloat) -> some View {
         ZStack {
             Rectangle().fill(Color.room).frame(width: size, height: edge)
-            Rectangle().fill(Color.foxDeep).frame(width: size, height: 5)
+            Rectangle().fill(Color.foxDeep).frame(width: size, height: line)
         }
         .rotationEffect(.degrees(45))
         // Erst die ganze Fläche, dann der Kreis: Sonst bliebe vom Balken nur ein Punkt in der Mitte.

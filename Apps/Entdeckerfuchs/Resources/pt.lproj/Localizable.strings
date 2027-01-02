@@ -115,6 +115,7 @@
 "certainty.guess" = "Só um palpite";
 "result.look.no" = "Obrigada! Então talvez seja %@.";
 "result.look.noAlt" = "Obrigada! Então não tenho a certeza. Pergunta a um adulto.";
+"result.photo.own" = "A tua foto";
 "result.look.again" = "Olha outra vez";
 "result.maybe" = "Talvez %@?";
 "read.start" = "Ler em voz alta";

@@ -115,6 +115,7 @@
 "certainty.guess" = "Een gok";
 "result.look.no" = "Bedankt! Dan is het misschien %@.";
 "result.look.noAlt" = "Bedankt! Dan weet ik het niet zeker. Vraag het een volwassene.";
+"result.photo.own" = "Jouw foto";
 "result.look.again" = "Kijk nog eens";
 "result.maybe" = "Misschien %@?";
 "read.start" = "Voorlezen";

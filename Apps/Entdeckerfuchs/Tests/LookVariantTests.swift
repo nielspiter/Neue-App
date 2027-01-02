@@ -212,6 +212,36 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(DangerSign.sayAll(for: .none))
     }
 
+    /// Freundlicher Hinweis als Zeichen: Jede Stufe zeigt alles, was ihr Satz verlangt, und sieht nie aus wie eine erkannte Gefahr.
+    func testFriendlySignsSayTheWholeNote() {
+        XCTAssertEqual(DangerSign.friendly(for: .dontTouch), [.noHands, .adult])
+        XCTAssertEqual(DangerSign.friendly(for: .dontEat), [.noHands, .noMouth, .adult])
+        XCTAssertEqual(DangerSign.friendly(for: .askFirst), [.noHands, .noMouth, .adult])
+        for level in SafetyLevel.allCases {
+            let hasNote: Bool = SafetyRules.note(for: level, aiNote: "") != nil
+            XCTAssertEqual(DangerSign.friendly(for: level).isEmpty, level.isAlarm || !hasNote, "\(level): kein Hinweis ohne Zeichen")
+        }
+        for size in FindSize.all + [.tiny, .tinyWide] {
+            XCTAssertLessThan(size.sign, DangerSize.tiny.sign)
+            XCTAssertGreaterThanOrEqual(size.sign, 44)
+        }
+        for symbol in ["hand.thumbsup.fill", "hand.thumbsdown.fill"] { XCTAssertNotNil(UIImage(systemName: symbol), symbol) }
+    }
+
+    /// SOLL P6: Der ausgeschriebene Schutzsatz steht unter den Zeichen auf der ersten Seite, in jeder Sprache ohne ein fehlendes Wort.
+    func testWrittenNoteStandsBelowTheFriendlySigns() {
+        for (code, _) in AppLang.options {
+            let bundle = BundleCache.shared.bundle(for: code)
+            for level in [SafetyLevel.dontTouch, .dontEat, .askFirst] {
+                let key = "safety.\(level.rawValue).note"
+                let note = bundle.localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertFalse(note.isEmpty || note == key, "\(code) \(level)")
+                let shown = DangerSigns.noteLines(note).joined(separator: " ").replacingOccurrences(of: "\u{00A0}", with: " ")
+                XCTAssertEqual(shown, note, code)
+            }
+        }
+    }
+
     /// Die Worte unter den Zeichen brechen nicht mitten im Wort um und bleiben auch auf dem iPhone SE groß.
     func testSignWordsStayLarge() {
         let signs = DangerSign.all(for: .askAdult)

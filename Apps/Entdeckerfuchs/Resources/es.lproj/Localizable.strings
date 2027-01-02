@@ -115,6 +115,7 @@
 "certainty.guess" = "Solo adivino";
 "result.look.no" = "¡Gracias! Entonces quizá sea %@.";
 "result.look.noAlt" = "¡Gracias! Entonces no estoy seguro. Pregunta a un adulto.";
+"result.photo.own" = "Tu foto";
 "result.look.again" = "Mira otra vez";
 "result.maybe" = "¿Quizá %@?";
 "read.start" = "Leer en voz alta";

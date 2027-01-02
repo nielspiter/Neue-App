@@ -107,11 +107,6 @@ struct FindResultView: View {
         return !keepPhoto
     }
 
-    /// Nur geraten oder etwas Gewachsenes (Beeren, Blätter): Der Schutzsatz kommt vor dem Bild.
-    private var noteComesFirst: Bool {
-        analysis.certainty == .guess || (analysis.isNature && analysis.effectiveSafety >= .dontEat)
-    }
-
     private var result: some View {
         page
         // Das große Foto reicht bis hinter die Uhr.
@@ -134,8 +129,10 @@ struct FindResultView: View {
             EarthFooter(spacing: isBold ? (showsWrongLink ? 2 : 8) : 4, fade: isBold ? 0 : 24) {
                 // Immer zu sehen, auch wenn die Seite rollt.
                 if isBold, showsWrongLink {
-                    // „Das stimmt nicht“ steht leise beim KI-Hinweis: In der Kammer bleibt, was das Kind braucht.
-                    HStack(spacing: 14) {
+                    // Jedes Kind darf dem Fuchs widersprechen: groß genug zum Finden, bei großer Schrift unter dem KI-Hinweis.
+                    let row = typeSize > .xLarge
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 14))
+                    row {
                         aiNote.frame(maxWidth: .infinity, alignment: .leading)
                         wrongLink.fixedSize()
                     }
@@ -327,9 +324,9 @@ struct FindResultView: View {
     private var wrongLink: some View {
         Button { showWrong = true } label: {
             Text(T("result.wrong"))
-                .font(.fox(.footnote, .bold))
+                .font(.fox(isBold ? .body : .footnote, .bold))
                 .underline()
-                .foregroundStyle(Color.foxQuiet)
+                .foregroundStyle(isBold ? Color.foxInk : Color.foxQuiet)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -342,7 +339,7 @@ struct FindResultView: View {
 
     // MARK: Fund (neue Gestaltung)
 
-    /// Oben der Name, der Fund riesig auf der Wiese, darunter Schutzsatz und ein Satz in der Kammer.
+    /// Oben der Name, der Fund riesig auf der Wiese, dazwischen der Schutz als Zeichen auf eigenem Feld; in der Kammer genau ein Satz.
     private var findPage: some View {
         GeometryReader { area in
             let width: CGFloat = area.size.width
@@ -416,12 +413,16 @@ struct FindResultView: View {
             findHead(size, width: width)
                 .background { headMeter }
             FoldRooms(seed: 6, fold: fold, spacing: size.gap, top: size.gap + (isTiny ? 8 : 12), bottom: size.stage < 100 ? 10 : (size.stage < 200 ? 12 : 16), hasTunnel: false) {
-                if !noteComesFirst { note }
                 if isTiny {
                     HStack(spacing: 12) {
                         FindPicture(image: sticker?.image ?? image, isRound: sticker?.isCutout != true, name: shownName, wide: size.beside, tall: size.beside)
                             .frame(width: size.beside)
                         leadText(scale: size.words, width: inner - size.beside - 12)
+                    }
+                } else if asksFirst {
+                    HStack(spacing: 12) {
+                        OwnPhoto(image: image, size: 88)
+                        leadText(scale: size.words * 0.92, width: inner - 100)
                     }
                 } else {
                     leadText(scale: size.words, width: inner)
@@ -463,7 +464,7 @@ struct FindResultView: View {
         return VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: size.gap) {
                 heading(size, width: room)
-                if noteComesFirst { firstNote.padding(.bottom, size.stage == 0 ? 8 : 0) }
+                firstNote(size, width: width - 40).padding(.bottom, size.stage == 0 ? 8 : 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
@@ -504,17 +505,12 @@ struct FindResultView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    @ViewBuilder private var note: some View {
-        if let text = analysis.safetyText { FindNote(level: analysis.effectiveSafety, text: text) }
-    }
-
-    /// Der Schutzsatz auf eigenem weißem Feld.
-    @ViewBuilder private var firstNote: some View {
+    /// Der Schutz auf eigenem weißem Feld, getrennt vom Wissen: dieselben Zeichen wie auf der Gefahr-Seite, nur kleiner und ohne „Vorsicht!“,
+    /// darunter immer der ausgeschriebene Schutzsatz (SOLL P6).
+    @ViewBuilder private func firstNote(_ size: FindSize, width: CGFloat) -> some View {
         if let text = analysis.safetyText {
-            FindNote(level: analysis.effectiveSafety, text: text, isFirst: true)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 12)
-                .background(Color.room, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            DangerSigns(signs: DangerSign.friendly(for: analysis.effectiveSafety), size: size.sign, width: width, scale: nameSize / 40,
+                        spoken: text, note: text)
         }
     }
 
@@ -548,7 +544,7 @@ struct FindResultView: View {
     private func photoWords(_ size: FindSize, width: CGFloat, fold: CGFloat?, isRolling: Bool = false) -> some View {
         FoldStack(fold: fold, spacing: size.gap) {
             heading(size, width: width - 40)
-            firstNote
+            firstNote(size, width: width - 40)
             leadText(scale: size.words, width: width - 40)
             if asksFirst, !isRolling { answers(onEarth: true, height: size == .smallest ? 56 : 60) }
             if showsTip { retakeTip }
@@ -718,9 +714,17 @@ struct FindResultView: View {
     /// „Ja“ und „Nein“, nach „Nein“ der Knopf für den zweiten Blick.
     @ViewBuilder private func answers(onEarth: Bool, height: CGFloat) -> some View {
         if lookAnswer == nil {
-            HStack(spacing: 12) {
-                Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: height, onEarth: onEarth))
-                Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: height, onEarth: onEarth))
+            if isBold {
+                HStack(spacing: 12) {
+                    Button { answer(true) } label: { Label(T("common.yes"), systemImage: "hand.thumbsup.fill") }
+                    Button { answer(false) } label: { Label(T("common.no"), systemImage: "hand.thumbsdown.fill") }
+                }
+                .buttonStyle(AnswerButtonStyle(height: height))
+            } else {
+                HStack(spacing: 12) {
+                    Button(T("common.yes")) { answer(true) }.buttonStyle(SkyButtonStyle(height: height, onEarth: onEarth))
+                    Button(T("common.no")) { answer(false) }.buttonStyle(SkyButtonStyle(height: height, onEarth: onEarth))
+                }
             }
         } else if let onReask, !analysis.alternative.isEmpty {
             Button(T("result.look.again")) {

@@ -115,6 +115,7 @@
 "certainty.guess" = "Nur geraten";
 "result.look.no" = "Danke! Dann ist es vielleicht eher %@.";
 "result.look.noAlt" = "Danke! Dann bin ich mir nicht sicher. Frag einen Erwachsenen.";
+"result.photo.own" = "Dein Foto";
 "result.look.again" = "Schau noch einmal hin";
 "result.maybe" = "Vielleicht %@?";
 "read.start" = "Vorlesen";

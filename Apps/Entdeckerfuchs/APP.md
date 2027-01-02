@@ -95,10 +95,10 @@ Nicht übertragen: Name, Alter und Altersstufe, Lieblingsthemen, Ort, Funde im B
   Auf kleinen iPhones steht der Fund mit Warndreieck in der Kammer neben Name und Satz.
   Batterien und Knopfzellen haben eigene Sätze (`FindFacts.battery`), zuerst immer: verschluckt sehr gefährlich.
 - **Ergebnis** (`BoldFind.swift`): Name groß oben („Ein Marienkäfer“), darunter die Sicherheit, der Fund riesig auf der Kuppe der Wiese, der Fuchs klein daneben.
-  In der Kammer Schutzsatz (Zeichen in eigener Spalte links, jeder Satz ein Absatz, „nicht anfassen“ nie getrennt) und ein Satz. Die übrigen Sätze liest „Vorlesen“ vor, zu lesen sind sie unter „Mehr vom Fuchs“ (`FoxMoreSheet`). Beide Knöpfe stehen immer im ersten Bild.
-  KI-Hinweis und leise daneben „Das stimmt nicht“ stehen fest über dem Knopf. Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor.
-- **„Ich bin nicht sicher“:** Die Ja/Nein-Frage ist die eine Aufgabe. Foto-Tipp und „Das stimmt nicht“ kommen erst nach der Antwort. Auf kleinen iPhones steht der Fund neben der Frage.
-- Nur geraten oder etwas Gewachsenes (Beeren, Blätter): Der Schutzsatz steht größer und vor der Erklärung, bei Ausschnitten auch vor dem Bild. Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.
+  Der Schutz steht immer vor dem Bild auf eigenem Feld, mit denselben Zeichen wie auf der Gefahr-Seite, aber kleiner und ohne „Vorsicht!“ (`DangerSign.friendly`), und darunter immer der ausgeschriebene Schutzsatz (SOLL P6). Die Worte an den Zeichen entfallen hier, weil der Satz dasselbe sagt. In der Kammer steht genau ein Satz. Die übrigen Sätze liest „Vorlesen“ vor, zu lesen sind sie unter „Mehr vom Fuchs“ (`FoxMoreSheet`). Beide Knöpfe stehen immer im ersten Bild.
+  KI-Hinweis und daneben „Das stimmt nicht“ in Textgröße stehen fest über dem Knopf. Ohne sauberen Ausschnitt: das eigene Foto groß, der Fuchs davor.
+- **„Ich bin nicht sicher“:** Die Ja/Nein-Frage ist die eine Aufgabe, mit kräftigen Knöpfen und Daumen; das eigene Foto steht neben dem Vorschlag. Foto-Tipp und „Das stimmt nicht“ kommen erst nach der Antwort. Auf kleinen iPhones steht der Fund neben der Frage.
+- Bedienungshilfen-Schriftgrößen: bisheriger Aufbau.
 - Umschalten: Elternbereich, „Gestaltung zum Testen“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
   Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 

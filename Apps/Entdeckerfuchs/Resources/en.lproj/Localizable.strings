@@ -115,6 +115,7 @@
 "certainty.guess" = "Just a guess";
 "result.look.no" = "Thanks! Then maybe it's %@.";
 "result.look.noAlt" = "Thanks! Then I'm not sure. Ask a grown-up.";
+"result.photo.own" = "Your photo";
 "result.look.again" = "Look again";
 "result.maybe" = "Maybe %@?";
 "read.start" = "Read aloud";
