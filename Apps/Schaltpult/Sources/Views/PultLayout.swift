@@ -26,6 +26,8 @@ struct PultLayout: Equatable {
     let rowY: CGFloat
     /// Zeichen und bis zu zwei Zeilen Wort; auf 320 × 568 etwas niedriger.
     let rowHeight: CGFloat
+    /// Oberkante der Leiste hinter der unteren Reihe: Fläche und Linie trennen „Apps“, „Große Tasten“ und „Tastatur“ von den Tasten.
+    let barTop: CGFloat
     let digits: CGRect
     let colorsY: CGFloat
     let colorFace: CGFloat
@@ -43,6 +45,8 @@ struct PultLayout: Equatable {
         pillarWidth = narrow ? 0.27 * width : 108
         headY = safeTop + 22
 
+        // Luft zwischen den Ecktasten und der unteren Reihe; die Leiste beginnt in ihrer Mitte.
+        var rowAir: CGFloat = 8
         // Zwischen „Ein / Aus“ und den Säulen, zwischen Säulen und Ziffern und unter den Ziffern liegen überall mindestens 8 pt.
         if small && size.height - safeTop < 600 {
             // 320 × 568: Alles rückt zusammen, die Säulen nehmen auf, was übrig ist.
@@ -59,7 +63,8 @@ struct PultLayout: Equatable {
             colorFace = 36
             colorsY = 451 + more
         } else {
-            // Alles hängt am unteren Rand: Auf höheren Geräten wächst nur der Platz unter der Kopfzeile.
+            // Alles hängt am unteren Rand. Was auf großen iPhones unter der Kopfzeile übrig wäre, teilen sich Säulen, Ring und Ecktasten:
+            // Ein leerer Streifen dort sah aus, als fehle etwas.
             let drop = size.height - (small ? 667 : 852)
             let top: CGFloat = (small ? (large ? 64 : 68) : 112) + drop
             let full: CGFloat = small ? (large ? 196 : 214) : 300
@@ -67,8 +72,10 @@ struct PultLayout: Equatable {
             let missing = max(0, safeTop + (small ? 52 : 53) - top)
             let lift = min(small ? 4 : 10, missing)
             let down = drop + lift
-            pillarTop = top + missing
-            pillarHeight = full - (missing - lift)
+            let spare: CGFloat = small ? 0 : min(max(0, top - safeTop - 61), 110), up = 0.45 * spare
+            rowAir += min(8, 0.2 * spare)
+            pillarTop = top + missing - spare
+            pillarHeight = full - (missing - lift) + spare - up
             colorFace = Self.colorHeight
             if small {
                 ring = large ? (narrow ? 92 : 100) : (narrow ? 104 : 116)
@@ -78,18 +85,20 @@ struct PultLayout: Equatable {
                 digits = CGRect(x: 16, y: 298 + down, width: width - 32, height: 216)
                 colorsY = 522 + down
             } else {
-                ring = large ? 112 : 132
-                ok = large ? 50 : 54
+                ring = (large ? 112 : 132) + 0.15 * spare
+                ok = (large ? 50 : 54) + 0.06 * spare
                 cornerSize = large ? CGSize(width: 92, height: 68) : CGSize(width: 84, height: 64)
                 rowY = (large ? 780 : 796) + drop
-                digits = CGRect(x: 16, y: 432 + down, width: width - 32, height: 234)
+                digits = CGRect(x: 16, y: 432 + down - up, width: width - 32, height: 234 + up)
                 colorsY = 678 + down
             }
         }
         // Der Ring steht mitten zwischen Säulen und unterer Reihe, die vier Tasten füllen die Ecken dieses Felds.
         let row: CGFloat = large && rowY + 44 <= size.height ? 76 : 60
         rowHeight = row
-        let top: CGFloat = pillarTop + pillarHeight + 8, bottom: CGFloat = rowY - row / 2 - 8
+        let top: CGFloat = pillarTop + pillarHeight + 8, bottom: CGFloat = rowY - row / 2 - rowAir
+        // 320 × 568: Die Farbtasten reichen fast bis an die Reihe.
+        barTop = rowY - row / 2 - (colorFace < Self.colorHeight ? 2 : rowAir / 2)
         ringMid = CGPoint(x: width / 2, y: (top + bottom) / 2)
         // Außen bündig mit den Säulen; auf 320 pt rücken sie 4 pt weiter nach außen, damit die Wörter passen.
         let x: CGFloat = (narrow ? 12 : 16) + cornerSize.width / 2
@@ -106,7 +115,7 @@ struct PultLayout: Equatable {
 
     /// Stumm: eine große Taste, Unterkante bündig mit den Säulen.
     var mute: CGRect {
-        let h: CGFloat = small ? (pillarHeight < 200 ? 80 : 92) : 128, w = min(108, gap - 16)
+        let h: CGFloat = small ? (pillarHeight < 200 ? 80 : 92) : 128 + 0.3 * max(0, pillarHeight - 300), w = min(108, gap - 16)
         return CGRect(x: (width - w) / 2, y: pillarTop + pillarHeight - h, width: w, height: h)
     }
     /// Der gezeichnete Fernseher: eine kleine Anzeige über „Stumm“, zusammen mit seiner Zeile mitten im Platz darüber.

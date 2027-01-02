@@ -38,6 +38,7 @@ private struct PultCanvas: View {
 
     var body: some View {
         ZStack {
+            RowBar(layout: layout)
             PultHead(layout: layout)
             PultMiddle(layout: layout)
             ChannelPillar(size: layout.pillarSize, large: layout.large).modifier(Dormant(on: isCut))
@@ -180,7 +181,7 @@ struct PultMiddle: View {
     }
 
     var body: some View {
-        TVFace(size: layout.tv.size, echo: layout.small ? 24 : 34, mark: layout.small ? 22 : 30, saysTurnOn: true, onlyMarksFault: true)
+        TVFace(size: layout.tv.size, echo: layout.small ? 24 : 34, mark: layout.small ? 22 : 30, saysTurnOn: true, onlyMarksFault: true, showsName: true)
             // VoiceOver hört es in der Meldung.
             .accessibilityHidden(store.link != .ready && !store.isWaiting)
             .position(x: layout.tv.midX, y: layout.tv.midY)
@@ -251,10 +252,10 @@ struct MuteKey: View {
         let word = T(muted ? store.unmuteKey : "key.mute"), symbol = muted ? "speaker.wave.2" : "speaker.slash"
         Button { store.press(.mute) } label: {
             Group { if muted { unmute(word) } else { mute(word) } }
-                .foregroundStyle(muted ? Palette.onTone : (store.isLit ? Palette.ink : Palette.sub))
+                .foregroundStyle(muted ? Palette.onUnmute : (store.isLit ? Palette.ink : Palette.sub))
                 .frame(width: size.width, height: size.height)
                 .background {
-                    if muted { Self.shape.fill(Palette.tone) } else { Self.shape.fill(Palette.neutral).overlay(Self.shape.strokeBorder(Palette.rim, lineWidth: 1)) }
+                    if muted { Self.shape.fill(Palette.unmute) } else { Self.shape.fill(Palette.neutral).overlay(Self.shape.strokeBorder(Palette.rim, lineWidth: 1)) }
                 }
                 .contentShape(Self.shape)
         }
@@ -269,14 +270,26 @@ struct MuteKey: View {
         }
     }
 
-    /// Zwei Zeilen ohne Zeichen: Das Wort sagt, was der Druck tut, nicht, wie es gerade ist.
+    /// Lautsprecher und zwei Zeilen: Das Wort sagt, was der Druck tut. Dunkel gefüllt ist die Taste jetzt die auffälligste neben den Säulen;
+    /// in deren Gelb ging sie unter.
     private func unmute(_ word: String) -> some View {
         let lines = EchoText(word, size: 15).lines
-        return Text(lines.joined(separator: "\n"))
-            .font(.system(size: Fit.size(lines, in: size.width - Self.air, large ? 19 : 15, least: 0.6), weight: .semibold))
-            .multilineTextAlignment(.center).lineLimit(lines.count)
+        let low: Bool = size.height < 90
+        return VStack(spacing: low ? 2 : 6) {
+            Image(systemName: "speaker.wave.2.fill").font(.system(size: low ? 20 : (size.height < 100 ? 24 : 30), weight: .semibold))
+            Text(lines.joined(separator: "\n"))
+                .font(.system(size: Self.unmuteSize(lines, size, large: large), weight: .semibold))
+                .multilineTextAlignment(.center).lineLimit(lines.count)
+        }
     }
 
+    /// Größer als 15 pt, wo das Wort es erlaubt; mit dem Zeichen zusammen bleibt es in der Taste.
+    static func unmuteSize(_ lines: [String], _ size: CGSize, large: Bool) -> CGFloat {
+        Fit.size(lines, in: size.width - unmuteAir, size.height < 90 ? 17 : (large ? 21 : 18), least: 0.6)
+    }
+
+    /// Hier genügen je Seite 6 pt.
+    static let unmuteAir: CGFloat = 12
     /// Links und rechts 10 pt frei.
     static let air: CGFloat = 20
     private static let shape = RoundedRectangle(cornerRadius: 28, style: .circular)
@@ -543,6 +556,21 @@ struct ColorKeys: View {
         case .yellow: Palette.yellow
         default: Palette.deepBlue
         }
+    }
+}
+
+/// Grund der unteren Reihe bis zum Bildschirmrand, oben mit einer Linie: Dort geht es zu anderen Seiten, darüber wird gesteuert.
+private struct RowBar: View {
+    let layout: PultLayout
+
+    var body: some View {
+        let high: CGFloat = layout.height - layout.barTop
+        Palette.neutral
+            .overlay(alignment: .top) { Palette.rim.opacity(0.45).frame(height: 1) }
+            .frame(width: layout.width, height: high)
+            .position(x: layout.width / 2, y: layout.barTop + high / 2)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

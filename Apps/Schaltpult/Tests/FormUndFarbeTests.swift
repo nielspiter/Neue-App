@@ -63,7 +63,7 @@ private func brauche(_ was: String, lage: () async -> String = { "" }, _ bedingu
 final class MasseTests: XCTestCase {
     private let schirme: [(CGFloat, CGFloat, CGFloat)] = [
         // 320: iPhone SE und mini mit „Anzeigezoom: Größerer Text“.
-        (320, 568, 20), (320, 693, 44), (320, 693, 24), (375, 667, 20), (375, 700, 24), (375, 812, 50), (390, 844, 47), (393, 852, 59), (402, 874, 62), (430, 932, 59), (440, 956, 62), (820, 1180, 24)
+        (320, 568, 20), (320, 693, 44), (320, 693, 24), (375, 667, 20), (375, 700, 24), (375, 812, 50), (390, 844, 47), (393, 852, 59), (402, 874, 62), (420, 912, 68), (430, 932, 59), (440, 956, 62), (820, 1180, 24)
     ]
 
     private func pruefe(_ felder: [(String, CGRect)], breite: CGFloat, hoehe: CGFloat, oben: CGFloat, _ was: String) {
@@ -114,6 +114,12 @@ final class MasseTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(l.state.minY, tv.maxY, was)
             XCTAssertLessThanOrEqual(l.state.maxY, l.mute.minY, was)
             XCTAssertTrue(PillarMetrics.holdsNumberAndWord(l.pillarHeight), "\(was): „Ton“ steht immer unter der Zahl")
+            // Die Leiste beginnt zwischen den Ecktasten und der unteren Reihe und verdeckt keine Farbtaste.
+            XCTAssertGreaterThanOrEqual(l.barTop - l.corners[2].y - l.cornerSize.height / 2, 3.9, was)
+            XCTAssertGreaterThanOrEqual(l.barTop, gelb + l.colorFace, was)
+            XCTAssertLessThanOrEqual(l.barTop, reihe.minY, was)
+            // Große iPhones: kein leerer Streifen unter dem Namen.
+            if h >= 750 && w < 500 { XCTAssertLessThanOrEqual(l.pillarTop - kopf.maxY, 18, was) }
             // Ein Pfeil hat zwischen OK und Rand mindestens 44 pt.
             XCTAssertGreaterThanOrEqual(l.ring - l.ok, 44, was)
         } }
@@ -352,6 +358,15 @@ final class WortTests: XCTestCase {
                     XCTAssertGreaterThanOrEqual(s, 12, code)
                     for w in zeilen { XCTAssertLessThanOrEqual(Fit.width(w, s), breite - MuteKey.air + 0.5, "\(code) „\(w)“") }
                 }
+                // Mit dem Zeichen darüber: ganz in der Taste, und nirgends kleiner als vorher.
+                for (w, h, top) in Self.schirme { for large in [false, true] {
+                    let feld = PultLayout(size: CGSize(width: w, height: h), safeTop: top, large: large).mute, was = "\(code) \(w)x\(h) \(large)"
+                    let punkte = MuteKey.unmuteSize(zeilen, feld.size, large: large)
+                    XCTAssertGreaterThanOrEqual(punkte, Fit.size(zeilen, in: feld.width - MuteKey.air, 15, least: 0.6), was)
+                    for zeile in zeilen { XCTAssertLessThanOrEqual(Fit.width(zeile, punkte), feld.width - MuteKey.unmuteAir + 0.5, was) }
+                    let zeichen: CGFloat = feld.height < 90 ? 26 : (feld.height < 100 ? 35 : 43)
+                    XCTAssertLessThanOrEqual(zeichen + 2.4 * punkte, feld.height - 4, was)
+                } }
             }
             // Farbtasten: Wort unter dem Punkt, mit Luft an beiden Seiten.
             for w in [CGFloat(361), 343, 288] { passt(["key.red", "key.green", "key.yellow", "key.blue"], ColorKeys.room(w), 19, .semibold, 0.55) }

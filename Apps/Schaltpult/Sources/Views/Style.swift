@@ -55,6 +55,9 @@ enum Palette {
     /// „Ton einschalten“ auf der Tafel: hell und dunkel gleich kräftig.
     static let sound = dyn(0xFFD95A, 0xFFD95A)
     static let onSound = dyn(0x12162E, 0x12162E)
+    /// „Ton einschalten“ auf dem Pult: dunkel gefüllt, damit es neben der gelben Ton-Säule auffällt.
+    static let unmute = dyn(0x151A33, 0xF0F2FF)
+    static let onUnmute = dyn(0xFFFFFF, 0x0A0C16)
     /// „Bitte am Fernseher einschalten“: ein Satz frei auf dem Grund.
     static let say = dyn(0x12162E, 0xFFFFFF)
     /// Rahmen des gezeichneten Fernsehers, der antwortet.

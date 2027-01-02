@@ -91,7 +91,7 @@ private struct TafelHead: View {
             TafelEdit(size: lockSize, width: lockWidth, unlocked: $unlocked, howTo: howTo)
                 .position(x: layout.width - 24 - lockWidth / 2, y: layout.headY)
         }
-        TVFace(size: layout.tv.size, echo: layout.small ? 24 : 30, mark: layout.small ? 22 : 28, showsNote: layout.small)
+        TVFace(size: layout.tv.size, echo: layout.small ? 24 : 30, mark: layout.small ? 22 : 28, showsNote: layout.small, showsName: layout.caption == nil)
             .position(x: layout.tv.midX, y: layout.tv.midY)
         if let box = layout.caption {
             caption.frame(width: box.width, height: box.height, alignment: .bottomLeading).position(x: box.midX, y: box.midY)

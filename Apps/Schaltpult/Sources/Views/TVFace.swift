@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Der gezeichnete Fernseher: die einzige Stimme der App. Anzeige, nie Taste.
-/// Er zeigt nur, was Zapuno gesendet oder der Fernseher gemeldet hat; in Ruhe die drei Formen, nie ein Programm.
+/// Er zeigt nur, was Zapuno gesendet oder der Fernseher gemeldet hat; in Ruhe seinen Namen oder die drei Formen, nie ein Programm.
 struct TVFace: View {
     @Environment(TVStore.self) private var store
     @Environment(\.accessibilityReduceMotion) private var still
@@ -19,6 +19,9 @@ struct TVFace: View {
     var onlyMarksFault = false
     /// Ein Wort ist noch auf dem Weg hierher (Apps): Die Fläche füllt sich schon, das Wort folgt.
     var incoming = false
+
+    /// In Ruhe steht der Name des Fernsehers da; wo er schon daneben steht, die drei Formen.
+    var showsName = false
 
     @Environment(\.colorScheme) private var scheme
 
@@ -108,6 +111,8 @@ struct TVFace: View {
                 .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7)
         } else if restsMuted {
             Image(systemName: "speaker.slash").font(.system(size: echo, weight: .semibold)).foregroundStyle(Palette.onMute)
+        } else if let name = restName {
+            word(name).transition(.soft(.easeIn(duration: 0.3)))
         } else {
             RestMark(height: mark).transition(.soft(.easeIn(duration: 0.3)))
         }
@@ -125,6 +130,11 @@ struct TVFace: View {
         case .on: tubeView(T("key.powerOn"))
         case .station(let from, let to, let up): StationSlide(size: size, up: up, way: way) { word($0 ? to : from) }.padding(.horizontal, -Self.air)
         }
+    }
+
+    private var restName: String? {
+        guard showsName, let name = store.current?.name.trimmingCharacters(in: .whitespaces), !name.isEmpty else { return nil }
+        return name
     }
 
     private func word(_ text: String, _ color: Color? = nil) -> some View {
