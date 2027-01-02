@@ -73,8 +73,9 @@ struct CatchAnswer: Equatable {
             let line: String = VerdictText.seasonLine(rule, isFree: text.isFree, isToday: isToday)
             // Ohne Zeitraum in der Tabelle braucht es kein Datum dazu.
             let hasRange: Bool = rule.seasons.contains { $0.area == nil }
-            season = isDated || !hasRange ? line : T("verdict.day", dayText) + ". " + line
-        } else if outcome.verdict == .closedSeason, !isDated {
+            // Steht oben schon „heute“, wäre „Fangtag: 13. Juni“ ein zweites Datum für denselben Tag.
+            season = isDated || isToday || !hasRange ? line : T("verdict.day", dayText) + ". " + line
+        } else if outcome.verdict == .closedSeason, !isDated, !isToday {
             // „Heute Schonzeit, bis 15. März“ steht schon oben.
             season = T("verdict.day", dayText)
         } else {

@@ -75,8 +75,8 @@ final class CatchAnswerTests: XCTestCase {
         XCTAssertFalse(answer(november, guess).lines.contains(T("verdict.as.open", trout)), "bestätigt")
     }
 
-    /// Dasselbe Foto am 13. Juni und am 10. November: einmal keine Schonzeit, einmal Schonzeit. Der Fangtag steht genau einmal dabei, damit
-    /// der Zeitraum einen Bezug hat. Oben und unten sagen dasselbe.
+    /// Dasselbe Foto am 13. Juni und am 10. November: einmal keine Schonzeit, einmal Schonzeit. Oben steht „heute“; das Datum kommt
+    /// höchstens einmal dazu, an einem anderen Tag als heute genau einmal. Oben und unten sagen dasselbe.
     func testTheDayOfTheCatchIsNamedOnce() throws {
         let june = day(13, 6), november = day(10, 11)
         let juneText = MonthDay(13, 6).text.glued, novemberText = MonthDay(10, 11).text.glued
@@ -84,14 +84,18 @@ final class CatchAnswerTests: XCTestCase {
         for spot in [CatchAnswer.Day.lead, .facts] {
             let open = answer(june, guess, confidence: "high", spot: spot)
             let all: String = (open.lines + [open.season ?? ""]).joined(separator: " | ")
-            XCTAssertEqual(all.components(separatedBy: juneText).count, 2, all)
+            XCTAssertEqual(all.components(separatedBy: juneText).count, spot == .lead ? 2 : 1, all)
             XCTAssertTrue(try XCTUnwrap(open.lines.first).hasPrefix(T("verdict.as.free.today", FishSpecies.brown_trout.title)))
             XCTAssertTrue(try XCTUnwrap(open.season).contains(MonthDay(15, 3).text), "der ganze Zeitraum bleibt")
             let short = answer(june, .measured(23), spot: spot)
-            XCTAssertTrue(try XCTUnwrap(short.season).hasPrefix(T("verdict.day", juneText)))
+            XCTAssertFalse(try XCTUnwrap(short.season).contains(juneText), "heute")
+            let later = answer(june, .measured(23), now: day(14, 6), spot: spot)
+            XCTAssertTrue(try XCTUnwrap(later.season).hasPrefix(T("verdict.day", juneText)), later.season ?? "")
             let closed = answer(november, guess, confidence: "high", spot: spot)
             XCTAssertEqual(closed.title, T("verdict.season.today", MonthDay(15, 3).text.glued))
-            XCTAssertEqual(closed.season, T("verdict.day", novemberText))
+            XCTAssertNil(closed.season, "„Heute Schonzeit“ steht schon oben")
+            let past = answer(november, guess, confidence: "high", now: day(11, 11), spot: spot)
+            XCTAssertEqual(past.season, T("verdict.day", novemberText))
         }
         XCTAssertNil(answer(november, guess, confidence: "high").season, "Foto aus der Mediathek: Der Tag steht schon in seiner eigenen Zeile")
     }
