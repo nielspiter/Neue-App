@@ -450,7 +450,9 @@
 "look.bold" = "New";
 "photo.number" = "Photo %d";
 "today.estimate" = "Estimate from phone photos, not a measuring device. Does not replace a dentist.";
-"today.shade.sub" = "Estimated tooth shade in this photo.";
+"today.shade.sub" = "Estimated tooth shade in this photo";
+"today.shade.range" = "%@, level %d to %d";
+"today.shade.one" = "%@, level %d";
 "today.shade.new" = "Estimated tooth shade in the new photo";
 "today.shade.both" = "Estimated tooth shade in both photos";
 "today.shade.noPaper" = "No paper in the photo, so the estimate is less exact.";

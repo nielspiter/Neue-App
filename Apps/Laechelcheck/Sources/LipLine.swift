@@ -145,13 +145,14 @@ struct PairPlacement {
     let new: CGAffineTransform
 
     /// - Parameter isClose: Die Schneidezähne füllen das Bild (`StripCrop.pairShare`), bei beiden gleich groß.
-    init(old before: SmilePicture, new after: SmilePicture, strip: CGSize, isClose: Bool = false) {
+    /// - Parameter clock: So viel vom Streifen liegt hinter der Uhr (nur mit `isClose`).
+    init(old before: SmilePicture, new after: SmilePicture, strip: CGSize, isClose: Bool = false, clock: CGFloat = 0) {
         let oldFrame: CGRect, newFrame: CGRect
         if isClose {
-            let oldMouth: CGRect? = before.look.mouth ?? before.look.lips?.box
-            let newMouth: CGRect? = after.look.mouth ?? after.look.lips?.box
-            oldFrame = StripCrop.closeFrame(image: before.image.size, mouth: oldMouth, strip: strip, share: StripCrop.pairShare, middleX: 0.5)
-            newFrame = StripCrop.closeFrame(image: after.image.size, mouth: newMouth, strip: strip, share: StripCrop.pairShare, middleX: 0.5)
+            let oldMouth: CGRect? = StripCrop.mouth(of: before)
+            let newMouth: CGRect? = StripCrop.mouth(of: after)
+            oldFrame = StripCrop.heroFrame(image: before.image.size, mouth: oldMouth, strip: strip, clock: clock, share: StripCrop.pairShare)
+            newFrame = StripCrop.heroFrame(image: after.image.size, mouth: newMouth, strip: strip, clock: clock, share: StripCrop.pairShare)
         } else {
             oldFrame = StripCrop.frame(image: before.image.size, mouth: before.look.mouth, strip: strip)
             newFrame = StripCrop.frame(image: after.image.size, mouth: after.look.mouth, strip: strip)

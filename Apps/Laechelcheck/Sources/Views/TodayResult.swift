@@ -1,62 +1,10 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung von „Heute“ (`LookVariant.bold`): oben das Urteil (die Farbstufe, ab vier zählenden Fotos der Vergleich), dann ein großes
-// Foto mit der Farbleiste; die Stufen stehen nur auf der Leiste. Beim Vergleich stehen dort zwei Fotos Kante an Kante, die Schneidezähne gleich groß
-// und auf gleicher Höhe (`PhotoPair`). Bis dahin sagt eine Zeile darunter, wie viele Fotos fehlen. Zählt das neueste Foto nicht, stehen stattdessen zwei Fotos untereinander: weißes Blatt gegen gelbes.
-
-/// Höhe der Fotos: was neben Titel, Leiste und Text übrig bleibt (getestet). Gerollt wird nur, wenn mehr Text dasteht.
-enum TodaySize {
-    static func isSmall(_ screen: CGFloat) -> Bool { screen > 0 && screen < 540 }
-
-    /// Platz für die Zeile zum Zahnarzt, damit sie im ersten Bild steht.
-    private static func row(_ hasRow: Bool) -> CGFloat { hasRow ? 60 : 0 }
-
-    /// Zwei Fotos nebeneinander, sobald verglichen wird: links das frühere, rechts das neueste, je so hoch. Darunter steht der Tag.
-    /// Höher würden sie nicht: Mehr Kinn hilft beim Vergleichen nicht.
-    /// - Parameter isOneLine: Unter dem Urteil steht nur „seit …“, nicht auch, wie geschätzt wurde.
-    /// - Parameter hasNote: Unter der Leiste steht noch, dass das Blatt fehlt.
-    static func compared(screen: CGFloat, hasRow: Bool, isOneLine: Bool, hasNote: Bool = false) -> CGFloat {
-        let fixed: CGFloat = isSmall(screen) ? 194 : 242
-        let texts: CGFloat = 24 + pairDate + (isOneLine ? 0 : 24) + (hasNote ? 44 : 0)
-        let dentist: CGFloat = isPacked(screen: screen, hasRow: hasRow) ? 38 : row(hasRow)
-        return min(max(screen - fixed - texts - dentist, 96), 200)
-    }
-
-    /// Zeile mit dem Tag unter jedem der beiden Fotos samt Abstand.
-    static let pairDate: CGFloat = 26
-
-    /// Weiß zwischen zwei Fotos nebeneinander: Kante an Kante, aber klar zwei Fotos.
-    static let pairGap: CGFloat = 2
-
-    /// Kleines iPhone mit Zahnarzt-Zeile: engere Abstände, damit die Lippen im großen Foto ganz bleiben.
-    static func isPacked(screen: CGFloat, hasRow: Bool) -> Bool { isSmall(screen) && hasRow }
-
-    /// Das große Foto füllt, was Titel, Leiste, Abstände und der Abschnitt darunter übrig lassen, aber nie so hoch, dass die Nase ins Bild rückt.
-    /// Gemessen: iPhone Air 620, iPhone SE 457.
-    static func photo(screen: CGFloat, hasRow: Bool, isComparing: Bool) -> CGFloat {
-        let fixed: CGFloat = isSmall(screen) ? 194 : 242
-        // Wie viele Fotos fehlen, der nächste Termin und Weiß darum; sobald verglichen wird, Farbstufe, nächster Termin und oben eine zweite Zeile unter dem Urteil.
-        let next: CGFloat = isComparing ? 104 : 74
-        let dentist: CGFloat = isPacked(screen: screen, hasRow: hasRow) ? 38 : row(hasRow)
-        let rest: CGFloat = screen - fixed - next - dentist
-        return min(max(rest, 96), isSmall(screen) ? 210 : 284)
-    }
-
-    /// Größte Schrift auf dem kleinen iPhone: niedriger, damit Ergebnis, Hinweis und Knopf ohne Rollen dastehen.
-    static func isTight(_ screen: CGFloat) -> Bool { screen > 0 && screen < 640 }
-
-    /// Jedes der beiden Fotos untereinander.
-    static func pair(screen: CGFloat, hasRow: Bool) -> CGFloat {
-        let rest: CGFloat = (screen - 214 - row(hasRow)) / 2
-        return min(max(rest, 104), 214)
-    }
-
-    /// Ein Foto, das nicht zählt, ohne ein früheres daneben.
-    static func alone(screen: CGFloat, hasRow: Bool) -> CGFloat {
-        min(max(screen - 250 - row(hasRow), 140), 272)
-    }
-}
+// Neue Gestaltung von „Heute“ (`LookVariant.bold`): oben randlos das Foto bis unter die Uhr, direkt darunter das Ergebnis mit der Farbleiste,
+// dann eine Zeile mit der Reihe der Fotos und dem Platz für das nächste. Ab vier zählenden Fotos stehen oben zwei Fotos nebeneinander, die
+// Schneidezähne gleich groß und auf gleicher Höhe (`PhotoPair`). Zählt das neueste Foto nicht, stehen dort zwei untereinander: weißes Blatt
+// gegen gelbes. Die Platzrechnung steht in `LeadScreen`.
 
 /// Die Texte über und unter dem Foto (getestet).
 struct TodayNext: Equatable {
@@ -100,9 +48,12 @@ extension SmileStory {
         return misleading(conditions, light: newest.light)
     }
 
-    /// „Hell“: Die Spanne von Stufe 7 bis 9 steht mit ihren Zahlen nur auf der Leiste.
+    /// „Hell, Stufe 7 bis 9“, dieselben Zahlen wie auf der Leiste.
     static func todayShade(_ check: SmileCheck) -> SmileStory {
-        let title: String = T("group.\(ShadeScale.group(of: check.stage))")
+        let word: String = T("group.\(ShadeScale.group(of: check.stage))")
+        let range: ClosedRange<Int> = check.shadeRange
+        let title: String = range.count == 1 ? T("today.shade.one", word, range.lowerBound)
+            : T("today.shade.range", word, range.lowerBound, range.upperBound)
         let hasPaper: Bool = check.analysis?.conditions.paper ?? true
         return SmileStory(title: title, detail: hasPaper ? T("today.shade.sub") : T("today.shade.noPaper"))
     }
@@ -120,8 +71,7 @@ extension SmileStory {
 }
 
 /// „Heute“ mit mindestens einem Foto.
-struct TodayResult<Row: View>: View {
-    @Environment(\.screenHeight) private var screenHeight
+struct TodayResult<More: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Neueste zuerst.
     let checks: [SmileCheck]
@@ -131,92 +81,97 @@ struct TodayResult<Row: View>: View {
     /// Unten steht noch die Zeile zum Zahnarzt.
     let hasRow: Bool
     let onScan: () -> Void
-    @ViewBuilder let row: Row
+    @ViewBuilder let row: More
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var isSmall: Bool { TodaySize.isSmall(screenHeight) }
-    private var isPacked: Bool { !isLarge && TodaySize.isPacked(screen: screenHeight, hasRow: hasRow) }
-    /// Bei größter Schrift fehlt der feste Knopf, der Ausschnitt ist also höher als bei `isSmall`.
-    private var isTight: Bool { isSmall || (isLarge && TodaySize.isTight(screenHeight)) }
+    private var isComparing: Bool { comparable.count >= ShadeTrend.photosForMeans }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let newest = checks.first {
-                if let poor = SmileStory.newestPoor(newest) {
-                    poorPage(newest, story: poor)
-                } else {
-                    resultPage(newest)
-                }
+        if let newest = checks.first {
+            if let poor = SmileStory.newestPoor(newest) {
+                poorPage(newest, story: poor)
+            } else {
+                resultPage(newest)
             }
-            row.padding(.horizontal, Smile.margin).padding(.top, isPacked ? 10 : 14)
         }
-        .padding(.bottom, isPacked ? 6 : 16)
     }
 
     // MARK: Das neueste Foto zählt
 
-    @ViewBuilder
     private func resultPage(_ newest: SmileCheck) -> some View {
-        let isComparing: Bool = comparable.count >= ShadeTrend.photosForMeans
         let earlier: SmileCheck? = isComparing ? Self.earlier(comparable) : nil
-        let fitting: CGFloat = TodaySize.photo(screen: screenHeight, hasRow: hasRow, isComparing: isComparing)
-        let pairHeight: CGFloat = TodaySize.compared(screen: screenHeight, hasRow: hasRow, isOneLine: Self.isOneLine(comparable),
-                                                     hasNote: Self.pairNote(SmileStory.todayShade(newest).detail) != nil)
         let next = TodayNext.make(shade: SmileStory.todayShade(newest), counting: comparable.count, nextDay: nextDay,
                                   comparison: SmileStory.overall(comparable))
-        heading(next.heading)
-        Group {
-            if let earlier {
-                PhotoPair(before: earlier, after: newest, height: isLarge ? (isTight ? 120 : 160) : pairHeight)
-            } else {
-                strip(newest, height: isLarge ? (isTight ? 84 : 104) : fitting, isClose: true)
-            }
+        return PhotoLeadPage(kind: earlier == nil ? .single : .pair) { slot in
+            resultPhoto(newest, earlier: earlier, slot: slot)
+        } main: { screen in
+            resultText(newest, earlier: earlier, heading: next.heading, screen: screen)
+        } row: { screen in
+            nextBlock(next, screen: screen)
+        } more: { _ in
+            dentist
         }
-        .padding(.top, isTight ? 8 : 16)
-        if let earlier {
-            Text(Self.ladderTitle(earlier, newest)).font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .padding(.horizontal, Smile.margin)
-                .padding(.top, isTight ? 8 : 12)
-        }
-        BigLadder(range: newest.shadeRange, bar: isTight ? 40 : 60, isInside: true)
-            .padding(.horizontal, Smile.margin)
-            .padding(.top, earlier != nil ? 6 : (isTight ? 8 : 12))
-        if isLarge { actions }
-        nextBlock(next, hasPair: earlier != nil)
-            .padding(.horizontal, Smile.margin)
-            .padding(.top, isPacked ? 12 : (isSmall ? 20 : 26))
     }
 
     @ViewBuilder
-    private func nextBlock(_ next: TodayNext, hasPair: Bool) -> some View {
-        if hasPair {
-            // Die Stufen stehen auf der Leiste, der Termin am Knopf. Hier nur noch, wenn die Schätzung ungenauer ist.
-            if let note = Self.pairNote(next.detail) {
-                Text(note).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else if let detail = next.detail {
-            VStack(alignment: .leading, spacing: 10) {
-                block(SmileStory(title: next.title, detail: detail), tone: Smile.ink)
-                if let due = next.due {
-                    Text(due).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                }
-            }
-            .accessibilityElement(children: .combine)
+    private func resultPhoto(_ newest: SmileCheck, earlier: SmileCheck?, slot: LeadSlot) -> some View {
+        if let earlier {
+            PhotoPair(before: earlier, after: newest, height: slot.height, clock: slot.screen.clock, isUnderClock: slot.isUnderClock)
         } else {
-            VStack(alignment: .leading, spacing: 4) {
-                rowTitle(next.title)
-                if let due = next.due {
-                    Text(due).font(.body).foregroundStyle(Smile.mute).fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                }
-            }
-            .accessibilityElement(children: .combine)
+            CheckHero(check: newest, height: slot.height, clock: slot.screen.clock, isUnderClock: slot.isUnderClock, label: Self.label(newest.date))
+                .id(newest.persistentModelID)
         }
+    }
+
+    @ViewBuilder
+    private func resultText(_ newest: SmileCheck, earlier: SmileCheck?, heading story: SmileStory, screen: LeadScreen) -> some View {
+        heading(story, screen: screen)
+        if isComparing {
+            Text(earlier.map { Self.ladderTitle($0, newest) } ?? T("today.shade.sub"))
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, screen.isSmall ? 8 : 14)
+        }
+        BigLadder(range: newest.shadeRange, bar: screen.isSmall ? 36 : (screen.isTall ? 54 : 44), isInside: true)
+            .padding(.horizontal, Smile.margin)
+            .padding(.top, screen.isSmall ? 6 : (isComparing ? 8 : 12))
+        if isLarge { actions }
+    }
+
+    /// Bis zum Vergleich die Reihe der Fotos; danach, wann das nächste dran ist, und ob das Blatt fehlte.
+    @ViewBuilder
+    private func nextBlock(_ next: TodayNext, screen: LeadScreen) -> some View {
+        let gap: CGFloat = screen.isSmall ? 8 : (screen.isTall ? 18 : 14)
+        VStack(alignment: .leading, spacing: gap) {
+            Rule()
+            if let detail = next.detail {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let due = next.due { line(due, font: .body.weight(.semibold), color: Smile.ink) }
+                    if let note = Self.pairNote(detail) { line(note, font: .subheadline, color: Smile.mute) }
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                SeriesRow(photos: Array(comparable.prefix(ShadeTrend.photosForMeans - 1).reversed()), title: next.title, due: next.due,
+                          day: nextDay.map { Day.mini($0) } ?? T("tab.today"), onScan: onScan)
+            }
+        }
+        .padding(.horizontal, Smile.margin)
+        .padding(.top, gap)
+        .padding(.bottom, screen.isSmall ? 10 : 16)
+    }
+
+    private func line(_ text: String, font: Font, color: Color) -> some View {
+        Text(text).font(font).foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder
+    private var dentist: some View {
+        if hasRow { row.padding(.horizontal, Smile.margin).padding(.bottom, 12) }
     }
 
     /// Das Foto, mit dem der Vergleich beginnt: dasselbe wie im Datum unter dem Urteil. `nil`, wenn es kein Bild mehr hat.
@@ -233,54 +188,40 @@ struct TodayResult<Row: View>: View {
     /// Dass geschätzt ist, steht schon über der Leiste. Fehlt das Blatt, steht das noch darunter.
     static func pairNote(_ detail: String?) -> String? { detail == T("today.shade.sub") ? nil : detail }
 
-    /// Wann das nächste Foto dran ist, am Knopf: nur wenn zwei Fotos verglichen werden. Sonst sagt es der Text darüber.
-    static func dueLine(_ checks: [SmileCheck], comparable: [SmileCheck], nextDay: Date?) -> String? {
-        guard SmileStory.newestPoor(checks.first) == nil, comparable.count >= ShadeTrend.photosForMeans, earlier(comparable) != nil else { return nil }
-        return nextDay.map { T("today.photo.next", Day.full($0)) } ?? T("today.photo.due")
-    }
-
-    /// Ohne sicheren Unterschied steht unter dem Urteil nur der Tag.
-    static func isOneLine(_ comparable: [SmileCheck]) -> Bool {
-        guard let trend = SmileStory.comparison(comparable)?.trend else { return false }
-        if case .withinNoise = trend { return true }
-        return false
-    }
-
-    /// Bei üblicher Schrift immer eine Zeile (Polnisch auf dem iPhone SE etwas kleiner), sonst rutscht der Termin unter den Hinweis.
-    private func rowTitle(_ text: String) -> some View {
-        let isOneLine: Bool = typeSize <= .large
-        return Text(text).font(.title3.weight(.semibold)).foregroundStyle(Smile.ink)
-            .lineLimit(isOneLine ? 1 : nil)
-            .minimumScaleFactor(isOneLine ? 0.8 : 1)
-            .fixedSize(horizontal: false, vertical: !isOneLine)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-    }
-
     // MARK: Das neueste Foto zählt nicht
 
-    @ViewBuilder
+    /// Oben das letzte Foto, das zählt (möglichst mit Blatt), darunter das neue. Zählt noch keines, steht das neue allein.
     private func poorPage(_ newest: SmileCheck, story: SmileStory) -> some View {
-        heading(story)
-        photos(newest).padding(.top, isSmall ? 8 : 16)
-        if isLarge { actions }
-        block(SmileStory.todayPoor(newest), tone: Smile.lamp)
-            .padding(.horizontal, Smile.margin)
-            .padding(.top, isSmall ? 10 : 20)
+        let good: SmileCheck? = Self.reference(comparable)
+        return PhotoLeadPage(kind: good == nil ? .paper : .stacked) { slot in
+            poorPhotos(newest, good: good, slot: slot)
+        } main: { screen in
+            heading(story, screen: screen)
+            if isLarge { actions }
+        } row: { screen in
+            block(SmileStory.todayPoor(newest), tone: Smile.lamp)
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, screen.isSmall ? 12 : 20)
+                .padding(.bottom, 16)
+        } more: { _ in
+            dentist
+        }
     }
 
-    /// Oben das letzte Foto, das zählt (möglichst mit Blatt), darunter das neue. Zählt noch keines, steht das neue allein.
     @ViewBuilder
-    private func photos(_ newest: SmileCheck) -> some View {
-        if let good = Self.reference(comparable) {
-            let height: CGFloat = isLarge ? 72 : TodaySize.pair(screen: screenHeight, hasRow: hasRow)
-            VStack(spacing: isLarge ? 10 : 2) {
-                strip(good, height: height)
-                strip(newest, height: height)
+    private func poorPhotos(_ newest: SmileCheck, good: SmileCheck?, slot: LeadSlot) -> some View {
+        let clock: CGFloat = slot.screen.clock
+        if let good {
+            let heights = slot.screen.stacked(slot.height)
+            VStack(spacing: LeadScreen.gap) {
+                CheckHero(check: good, height: heights.top, style: .paper, clock: clock, isUnderClock: slot.isUnderClock, label: Self.label(good.date))
+                    .id(good.persistentModelID)
+                CheckHero(check: newest, height: heights.bottom, style: .paper, label: Self.label(newest.date))
+                    .id(newest.persistentModelID)
             }
         } else {
-            strip(newest, height: isLarge ? 104 : TodaySize.alone(screen: screenHeight, hasRow: hasRow))
+            CheckHero(check: newest, height: slot.height, style: .alone, clock: clock, isUnderClock: slot.isUnderClock, label: Self.label(newest.date))
+                .id(newest.persistentModelID)
         }
     }
 
@@ -292,46 +233,15 @@ struct TodayResult<Row: View>: View {
 
     static func label(_ date: Date) -> String { TextLanguage.calendar.isDateInToday(date) ? T("tab.today") : Day.mini(date) }
 
-    /// Zählt das neueste Foto nicht, geht es um das Blatt (weiß gegen gelb): Dort bleibt es breit im Bild.
-    private func strip(_ check: SmileCheck, height: CGFloat, isClose: Bool = false) -> some View {
-        CheckStrip(check: check, height: height, label: Self.label(check.date), hasCornerDate: true, isClose: isClose)
-    }
-
-    private func heading(_ story: SmileStory) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if isSmall && !isLarge {
-                titleLine(story.title, size: 30)
-            } else if typeSize <= .large {
-                // „Kein sicherer Unterschied“ bleibt auch auf schmaleren iPhones in einer Zeile.
-                ViewThatFits(in: .horizontal) {
-                    TitleText(story.title).lineLimit(1)
-                    titleLine(story.title, size: 32).lineLimit(1)
-                    TitleText(story.title)
-                }
-            } else if isLarge {
-                // Lieber etwas kleiner in einer Zeile als „Stufe 7“ und „bis 9“ getrennt.
-                ViewThatFits(in: .horizontal) {
-                    titleLine(story.title, size: 48).lineLimit(1)
-                    titleLine(story.title, size: 44).lineLimit(1)
-                    TitleText(story.title)
-                }
-            } else {
-                TitleText(story.title)
-            }
-            Text(story.detail).font(.body).foregroundStyle(Smile.mute)
+    private func heading(_ story: SmileStory, screen: LeadScreen) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            LeadTitle(text: story.title, isSmall: screen.isSmall)
+            Text(story.detail).font(.subheadline).foregroundStyle(Smile.mute)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Smile.margin)
-        .padding(.top, 8)
-    }
-
-    private func titleLine(_ text: String, size: CGFloat) -> some View {
-        Text(text)
-            .font(.system(size: size, weight: .semibold))
-            .tracking(-0.6)
-            .foregroundStyle(Smile.ink)
-            .accessibilityAddTraits(.isHeader)
+        .padding(.top, screen.isSmall ? 10 : 16)
     }
 
     private func block(_ story: SmileStory, tone: Color) -> some View {
@@ -349,10 +259,10 @@ struct TodayResult<Row: View>: View {
     /// Größte Schrift: Der Knopf steht gleich hinter dem Ergebnis und rollt mit.
     private var actions: some View {
         TodayActions(isDue: Self.isDue(checks, nextDay: nextDay), number: Self.dueNumber(checks, comparable: comparable, nextDay: nextDay),
-                     due: Self.dueLine(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
+                     onScan: onScan)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, Smile.margin)
-            .padding(.top, 14 - TodayActions.lift)
+            .padding(.top, 14)
     }
 
     /// Zählt das neueste Foto nicht, lohnt sich gleich ein neues, egal wann das nächste geplant ist.
@@ -366,22 +276,47 @@ struct TodayResult<Row: View>: View {
     }
 }
 
-/// Hinweis und Foto-Knopf. Der Hinweis steht immer direkt über dem Knopf.
+/// Titel der neuen Gestaltung: eine Zeile, lieber etwas kleiner als „Stufe 7“ und „bis 9“ getrennt. Nur sehr lange Titel brechen um.
+struct LeadTitle: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let text: String
+    let isSmall: Bool
+
+    /// Erst groß, dann kleiner; die mittlere Größe gilt auch für zwei Zeilen.
+    static func sizes(isSmall: Bool, typeSize: DynamicTypeSize) -> [CGFloat] {
+        if typeSize.isAccessibilitySize { return [46, 40, 36] }
+        if typeSize > .large { return [38, 34, 30] }
+        return isSmall ? [28, 26, 24] : [32, 29, 26]
+    }
+
+    var body: some View {
+        let sizes: [CGFloat] = Self.sizes(isSmall: isSmall, typeSize: typeSize)
+        ViewThatFits(in: .horizontal) {
+            line(sizes[0]).lineLimit(1)
+            line(sizes[1]).lineLimit(1)
+            line(sizes[2]).lineLimit(1)
+            line(sizes[1])
+        }
+    }
+
+    private func line(_ size: CGFloat) -> some View {
+        Text(text)
+            .font(.system(size: size, weight: .semibold))
+            .tracking(-0.6)
+            .foregroundStyle(Smile.ink)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Foto-Knopf und Hinweis. Der Hinweis steht immer direkt darunter, auch bei größter Schrift.
 struct TodayActions: View {
     let isDue: Bool
     /// „Foto 4 machen“; `nil` = „Foto machen“.
     let number: Int?
-    /// „Nächstes Foto: Samstag, 9. Januar“, direkt unter dem Knopf: Der Hinweis bleibt direkt darüber.
-    var due: String?
     let onScan: () -> Void
-    static let lift: CGFloat = 8
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("today.estimate")).font(.footnote).foregroundStyle(Smile.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                // Abstand zum Knopf; über dem Hinweis wird er eingespart (`lift`), damit das Foto gleich groß bleibt.
-                .padding(.bottom, Self.lift)
             Button {
                 Haptics.tap()
                 onScan()
@@ -389,45 +324,138 @@ struct TodayActions: View {
                 CameraLabel(number.map { T("scan.button.number", $0) } ?? T("scan.button"))
             }
             .buttonStyle(PillStyle(isDue ? .main : .line))
-            if let due {
-                Text(due).font(.subheadline).foregroundStyle(Smile.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-            }
+            Text(T("today.estimate")).font(.footnote).foregroundStyle(Smile.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 }
 
-/// Was verglichen wird: links das frühere Foto, rechts das neueste, Kante an Kante. Beide zeigen denselben Ausschnitt der Schneidezähne, gleich groß
-/// und auf gleicher Höhe (`PairPlacement`). Die Farben bleiben, wie sie fotografiert wurden. Der Tag steht darunter und verdeckt nichts.
-struct PhotoPair: View {
+/// Die Reihe bis zum Vergleich in einer Zeile: die Fotos, die zählen, klein mit Datum, der gestrichelte Platz für das nächste und was noch fehlt.
+struct SeriesRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Älteste zuerst, höchstens drei.
+    let photos: [SmileCheck]
+    /// „Noch 1 gutes Foto bis zum Vergleich“
+    let title: String
+    /// „Nächstes Foto: Samstag, 9. Januar“, nur vorgelesen: Zu sehen ist der Tag unter dem Platz.
+    let due: String?
+    /// „Heute“ oder „9. Jan.“
+    let day: String
+    let onScan: () -> Void
+
+    nonisolated static let spacing: CGFloat = 6
+    nonisolated static let textGap: CGFloat = 12
+    nonisolated static let slotWidth: CGFloat = 52
+
+    /// Breite, die neben `photos` Fotos und dem freien Platz für den Text bleibt (getestet).
+    nonisolated static func textWidth(row: CGFloat, photos: Int) -> CGFloat {
+        row - CGFloat(photos + 1) * slotWidth - CGFloat(photos) * spacing - textGap
+    }
+
+    /// Bei größerer Schrift steht der Text über den Fotos.
+    private var isStacked: Bool { typeSize > .large }
+    private var width: CGFloat { typeSize.isAccessibilitySize ? 72 : Self.slotWidth }
+    private var height: CGFloat { typeSize.isAccessibilitySize ? 56 : 40 }
+
+    var body: some View {
+        let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: Self.textGap))
+        layout {
+            if isStacked { text }
+            series
+            if !isStacked { text }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    private var text: some View {
+        Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
+            .lineLimit(isStacked ? nil : 4)
+            .minimumScaleFactor(isStacked ? 1 : 0.75)
+            .fixedSize(horizontal: false, vertical: isStacked)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var series: some View {
+        HStack(alignment: .top, spacing: Self.spacing) {
+            ForEach(photos, id: \.persistentModelID) { check in
+                VStack(spacing: 3) {
+                    CheckHero(check: check, height: height).frame(width: width)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    date(check.isGone ? "" : TodayResult<EmptyView>.label(check.date), isNext: false)
+                }
+            }
+            next
+        }
+        .fixedSize()
+    }
+
+    /// Ein Tipp auf das Plus öffnet dieselbe Kamera wie der Hauptknopf.
+    private var next: some View {
+        Button {
+            Haptics.tap()
+            onScan()
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: "plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(Smile.accent)
+                    .frame(width: width, height: height)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(Smile.accent, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                    }
+                date(day, isNext: true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func date(_ text: String, isNext: Bool) -> some View {
+        Text(text).font(.caption.weight(isNext ? .semibold : .regular)).foregroundStyle(Smile.ink)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .frame(width: width)
+    }
+
+    /// Was fehlt, die Tage der Fotos und wann das nächste dran ist.
+    private var spoken: String {
+        let days: [String] = photos.filter { !$0.isGone }.map { Day.long($0.date) }
+        return [title, days.joined(separator: ", "), due ?? T("today.photo.due")].filter { !$0.isEmpty }.joined(separator: ". ")
+    }
+}
+
+/// Was verglichen wird: links das frühere Foto, rechts das neueste, Kante an Kante bis unter die Uhr. Beide zeigen denselben Ausschnitt der
+/// Schneidezähne, gleich groß und auf gleicher Höhe (`PairPlacement`). Die Farben der Zähne bleiben, wie sie fotografiert wurden.
+struct PhotoPair: View {
     let before: SmileCheck
     let after: SmileCheck
-    /// Höhe jedes Fotos.
+    /// Höhe jedes Fotos samt Streifen hinter der Uhr.
     let height: CGFloat
+    var clock: CGFloat = 0
+    var isUnderClock = false
     @State private var old: SmilePicture?
     @State private var new: SmilePicture?
 
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var oldPicture: SmilePicture? { SmileAlbum.cached(before.id.uuidString) ?? old }
     private var newPicture: SmilePicture? { SmileAlbum.cached(after.id.uuidString) ?? new }
 
     /// Gerade gelöscht: Bis die Liste ohne das Foto dasteht, bleibt nur der Platz.
     var body: some View {
         if before.isGone || after.isGone {
-            Color.clear.frame(height: height + TodaySize.pairDate)
+            Color.clear.frame(height: height)
         } else {
             pair
         }
     }
 
     private var pair: some View {
-        HStack(alignment: .top, spacing: TodaySize.pairGap) {
+        HStack(alignment: .top, spacing: LeadScreen.gap) {
             side(before, isOld: true)
             side(after, isOld: false)
         }
+        .lightClock(isUnderClock && clock > 0 && oldPicture != nil && newPicture != nil)
         .task(id: before.id) { await SmileAlbum.load(before, hasPreview: true) { old = $0 } }
         .task(id: after.id) { await SmileAlbum.load(after, hasPreview: true) { new = $0 } }
         .accessibilityElement(children: .ignore)
@@ -447,39 +475,36 @@ struct PhotoPair: View {
     }
 
     private func side(_ check: SmileCheck, isOld: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { geo in photo(isOld: isOld, strip: geo.size) }
-                .frame(height: height)
-                .frame(maxWidth: .infinity)
-                .background(Smile.soft)
-                .clipped()
-            Text(Self.label(check, other: isOld ? after : before))
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
-                .lineLimit(isLarge ? 3 : 1).minimumScaleFactor(0.7)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .padding(.leading, isOld ? Smile.margin : 10)
-                .padding(.trailing, 6)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        GeometryReader { geo in photo(isOld: isOld, strip: geo.size) }
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .background(Smile.soft)
+            .clipped()
+            .overlay(alignment: .bottomLeading) {
+                CornerDate(text: Self.label(check, other: isOld ? after : before), leading: isOld ? Smile.margin : 10)
+            }
     }
 
     /// Erst wenn beide da sind: Die Lage des einen hängt vom anderen ab.
     @ViewBuilder
     private func photo(isOld: Bool, strip: CGSize) -> some View {
-        if let oldPicture, let newPicture, strip.width > 0 {
-            let place = PairPlacement(old: oldPicture, new: newPicture, strip: strip, isClose: true)
+        if let oldPicture, let newPicture, strip.width > 0, strip.height > 0 {
+            let place = PairPlacement(old: oldPicture, new: newPicture, strip: strip, isClose: true, clock: clock)
             let picture: SmilePicture = isOld ? oldPicture : newPicture
             let size: CGSize = isOld ? place.oldSize : place.newSize
-            Color.clear
-                .overlay(alignment: .topLeading) {
+            let turn: CGAffineTransform = isOld ? place.old : place.new
+            let mouth: CGRect? = StripCrop.mouth(of: picture)
+            let lipTop: CGFloat? = mouth.map { CGPoint(x: $0.midX * size.width, y: $0.minY * size.height).applying(turn).y }
+            UnderClock(clock: clock, lipTop: lipTop, shade: mouth == nil ? 0.6 : 0.45) {
+                Color.clear.overlay(alignment: .topLeading) {
                     Image(uiImage: picture.image)
                         .resizable()
                         .frame(width: size.width, height: size.height)
                         .scaleEffect(x: picture.look.isMirrored ? -1 : 1, y: 1)
-                        .transformEffect(isOld ? place.old : place.new)
+                        .transformEffect(turn)
                 }
-                .clipped()
-                .allowsHitTesting(false)
+            }
+            .allowsHitTesting(false)
         }
     }
 

@@ -6,13 +6,14 @@ import PhotoCore
 /// zum ersten Foto ist nur eine kleine Zeile. Ist heute kein Foto dran, zeigt die Seite stattdessen das Ergebnis: erstes und
 /// neuestes Foto untereinander, der nächste Termin steht am Knopf.
 struct TodayView: View {
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Query(sort: \SmileCheck.date, order: .reverse) private var checks: [SmileCheck]
     let onScan: () -> Void
     let onDentist: () -> Void
 
     var body: some View {
         if checks.isEmpty {
-            FirstDayView(onScan: onScan)
+            if LookVariant.shown(lookRaw) == .bold { FirstDayLead(onScan: onScan) } else { FirstDayView(onScan: onScan) }
         } else {
             ComparisonToday(checks: checks, onScan: onScan, onDentist: onDentist)
         }
@@ -55,24 +56,31 @@ private struct ComparisonToday: View {
     private var shown: SmileCheck? { comparable.first ?? checks.first }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            ScreenReader {
-                ScrollView {
-                    if isBold { resultPage } else if isLarge { largePage } else { page }
+        content
+            .bottomActions(isShown: !isLarge) {
+                if isBold {
+                    TodayActions(isDue: TodayResult<EmptyView>.isDue(checks, nextDay: nextDay),
+                                 number: TodayResult<EmptyView>.dueNumber(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
+                } else {
+                    photoButton
                 }
             }
-            StatusCover()
-        }
-        .background(Smile.page.ignoresSafeArea())
-        .bottomActions(isShown: !isLarge) {
-            if isBold {
-                TodayActions(isDue: TodayResult<EmptyView>.isDue(checks, nextDay: nextDay),
-                             number: TodayResult<EmptyView>.dueNumber(checks, comparable: comparable, nextDay: nextDay),
-                             due: TodayResult<EmptyView>.dueLine(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
-                    .padding(.top, -TodayActions.lift)
-            } else {
-                photoButton
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if isBold {
+            resultPage
+        } else {
+            ZStack(alignment: .top) {
+                ScreenReader {
+                    ScrollView {
+                        if isLarge { largePage } else { page }
+                    }
+                }
+                StatusCover()
             }
+            .background(Smile.page.ignoresSafeArea())
         }
     }
 
@@ -316,4 +324,43 @@ struct FirstDayView: View {
         }
         .buttonStyle(PillStyle())
     }
+}
+
+/// Erster Tag in der neuen Gestaltung: dasselbe, aber randlos mit dem Beispielfoto bis unter die Uhr wie „Heute“ danach.
+struct FirstDayLead: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let onScan: () -> Void
+    @State private var picture: SmilePicture?
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        PhotoLeadPage(kind: .paper) { slot in
+            HeroPhoto(picture: picture, height: slot.height, style: .alone, clock: slot.screen.clock, label: T("sample.label"))
+                .lightClock(slot.isUnderClock && picture != nil)
+                .onAppear { if picture == nil { picture = Sample.firstDay.picture } }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("first.photo.a11y"))
+        } main: { screen in
+            LeadTitle(text: T("first.title"), isSmall: screen.isSmall)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, screen.isSmall ? 10 : 18)
+            if isLarge { actions.padding(.horizontal, Smile.margin).padding(.top, 14) }
+        } row: { screen in
+            VStack(alignment: .leading, spacing: screen.isSmall ? 8 : 18) {
+                Fact(title: T("first.1.title"), detail: T("first.1.detail"))
+                Fact(title: T("first.2.title"), detail: T("first.2.detail"))
+                Fact(title: T("first.3.title"), detail: T("first.3.detail"))
+            }
+            .padding(.horizontal, Smile.margin)
+            .padding(.top, screen.isSmall ? 10 : 20)
+            .padding(.bottom, 16)
+        } more: { _ in
+            EmptyView()
+        }
+        .bottomActions(isShown: !isLarge) { actions }
+    }
+
+    private var actions: some View { TodayActions(isDue: true, number: nil, onScan: onScan) }
 }

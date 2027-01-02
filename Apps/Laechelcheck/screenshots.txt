@@ -162,7 +162,7 @@ light
 22b-vergleich-zu-frueh -shotStage 2 -seedDemo YES -startTab history -startPage compare
 22c-verlauf-zu-frueh-gross -shotStage 2 -seedDemo YES -startTab history -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 22d-ergebnis-zweites-foto -shotStage 2 -seedDemo YES -seedOne YES -shotScan YES
-# Neue Gestaltung von „Heute“ (Ergebnis zuerst, Runde 17), „n“ = nur Testversionen; dieselben Zeilen gelten für das kleine iPhone.
+# Neue Gestaltung von „Heute“ (Foto randlos bis unter die Uhr), „n“ = nur Testversionen; dieselben Zeilen gelten für das kleine iPhone.
 light
 02n-heute-neu -shotStage 2 -seedDemo YES -lookVariant bold
 02n-heute-neu-licht-taeuscht -shotStage 2 -seedDemo YES -seedLamp YES -lookVariant bold
@@ -175,6 +175,8 @@ light
 02n-heute-neu-erstes-heute -shotStage 2 -seedDemo YES -seedOne YES -seedToday YES -lookVariant bold
 02n-heute-neu-nur-lampe -shotStage 2 -seedDemo YES -seedOne YES -seedLamp YES -lookVariant bold
 02n-heute-neu-kontrolle -shotStage 2 -seedDemo YES -seedDentistDue YES -lookVariant bold
+11n-erster-tag-neu -shotStage 2 -seedEmpty YES -lookVariant bold
+11n-erster-tag-neu-gross -shotStage 2 -seedEmpty YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 09n-tagebuch-neu -shotStage 2 -seedDemo YES -startTab diary -lookVariant bold
 07n-heute-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07n-heute-gross-neu-licht-taeuscht -shotStage 2 -seedDemo YES -seedLamp YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

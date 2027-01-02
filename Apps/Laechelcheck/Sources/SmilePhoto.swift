@@ -46,22 +46,33 @@ enum StripCrop {
         return CGRect(x: x, y: y, width: size.width, height: size.height)
     }
 
-    /// Nah (neue Seite „Heute“): Der Mund füllt die Breite, vom Blatt bleibt links ein schmaler Rand zum Farbvergleich.
-    static let closeShare: CGFloat = 0.82
-    static let closeX: CGFloat = 0.55
+    /// Randlos (neue Seite „Heute“): Der Mund reicht von Rand zu Rand. So fällt das Blatt neben der Wange ganz weg, kein weißer Streifen bleibt.
+    static let heroShare: CGFloat = 1
 
-    /// Ist der Streifen niedriger als der Mund, fehlt eher etwas von der Unterlippe als von den Schneidezähnen. Ist er höher,
-    /// rückt der Mund etwas nach oben: lieber Kinn im Bild als Nase.
-    static func closeFrame(image: CGSize, mouth: CGRect?, strip: CGSize, share: CGFloat = StripCrop.closeShare,
-                           middleX: CGFloat = StripCrop.closeX) -> CGRect {
-        var anchorY: CGFloat = 0.5
-        if let mouth, mouth.width > 0.05, image.width > 0, strip.height > 0 {
-            let ratio: CGFloat = (mouth.height * image.height) / (mouth.width * image.width)
-            let hidden: CGFloat = strip.width * share * ratio - strip.height
-            let shift: CGFloat = hidden > 0 ? 0.15 : 0.1
-            anchorY += shift * hidden / strip.height
+    /// Ein Foto, das schon auf Mund und Blatt beschnitten ist und in dem kein Gesicht zu finden war: die übliche Lage.
+    static let usualMouth = CGRect(x: 0.31, y: 0.32, width: 0.62, height: 0.46)
+
+    static func mouth(of picture: SmilePicture) -> CGRect? {
+        if let found = picture.look.mouth ?? picture.look.lips?.box { return found }
+        let size: CGSize = picture.image.size
+        return picture.look.hasPaper && size.width > size.height * 1.5 ? usualMouth : nil
+    }
+
+    /// Lage des ganzen Fotos im Streifen, dessen oberste `clock` Punkte hinter der Uhr liegen. Der Mund steht in der Mitte darunter, aber nah
+    /// genug an der Uhr, dass die Nase dahinter verschwindet. Ist der Streifen niedriger als der Mund, fehlt eher etwas von der Unterlippe
+    /// als von den Schneidezähnen. Hoch- und Querformat, nie verzerrt, nie ein leerer Rand.
+    static func heroFrame(image: CGSize, mouth: CGRect?, strip: CGSize, clock: CGFloat = 0, share: CGFloat = StripCrop.heroShare,
+                          middleX: CGFloat = 0.5) -> CGRect {
+        guard let mouth, mouth.width > 0.05, image.width > 0, image.height > 0, strip.width > 0, strip.height > 0 else {
+            return frame(image: image, mouth: nil, strip: strip)
         }
-        return frame(image: image, mouth: mouth, strip: strip, anchorY: anchorY, share: share, middleX: middleX)
+        let size: CGSize = frame(image: image, mouth: mouth, strip: strip, share: share, middleX: middleX).size
+        let mouthWidth: CGFloat = mouth.width * size.width
+        let mouthHeight: CGFloat = mouth.height * size.height
+        let slack: CGFloat = strip.height - clock - mouthHeight
+        let above: CGFloat = slack > 0 ? min(slack / 2, mouthWidth * 0.09) : slack * 0.35
+        let middle: CGFloat = clock + above + mouthHeight / 2
+        return frame(image: image, mouth: mouth, strip: strip, anchorY: middle / strip.height, share: share, middleX: middleX)
     }
 
     /// Zwei Fotos nebeneinander („Heute“, Vergleich): Der Mund ist breiter als das Bild, die Schneidezähne füllen es. Mundwinkel und Blatt
@@ -271,10 +282,6 @@ struct SmileStrip: View {
     var labelY: CGFloat = 0.5
     /// Kamera: gleiches weißes Schild wie „Jetzt“ darunter, auch wenn das Datum auf dem Blatt stünde.
     var hasTag = false
-    /// Neue Seite „Heute“: Datum als kleines Schild unten links im Foto statt auf dem Blatt.
-    var hasCornerDate = false
-    /// Der Mund füllt die Breite (`StripCrop.closeFrame`).
-    var isClose = false
 
     var body: some View {
         photo
@@ -282,22 +289,17 @@ struct SmileStrip: View {
             .frame(maxWidth: .infinity)
             .clipped()
             .overlay(alignment: .leading) {
-                if let label, !hasCornerDate {
+                if let label {
                     caption(label)
                         .offset(y: (labelY - 0.5) * height)
                         .padding(.leading, needsGround || picture == nil ? 12 : Smile.margin)
                 }
             }
-            .overlay(alignment: .bottomLeading) {
-                if let label, hasCornerDate { CornerDate(text: label) }
-            }
             .contentShape(Rectangle())
     }
 
     private func place(_ picture: SmilePicture, in strip: CGSize) -> CGRect {
-        let size: CGSize = picture.image.size
-        guard isClose else { return StripCrop.frame(image: size, mouth: picture.look.mouth, strip: strip, anchorY: anchorY) }
-        return StripCrop.closeFrame(image: size, mouth: picture.look.mouth ?? picture.look.lips?.box, strip: strip)
+        StripCrop.frame(image: picture.image.size, mouth: picture.look.mouth, strip: strip, anchorY: anchorY)
     }
 
     @ViewBuilder
@@ -336,21 +338,24 @@ struct SmileStrip: View {
     private var needsGround: Bool { picture.map { hasTag || !$0.look.hasPaper } ?? false }
 }
 
-/// Datum als kleines Schild unten links im Foto. Dunkel, weil es halb auf dem weißen Blatt und halb auf der Haut liegt.
+/// Datum als kleines Schild unten links im Foto. Dunkel, weil es auf weißem Blatt wie auf Haut lesbar sein muss.
 struct CornerDate: View {
     let text: String
+    var leading: CGFloat = Smile.margin
 
     var body: some View {
         Text(text)
             .font(Font.subheadline.weight(.semibold))
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .foregroundStyle(Color.white)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Smile.paperInk, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .padding(.leading, Smile.margin)
+            .padding(.leading, leading)
+            .padding(.trailing, 6)
             .padding(.bottom, 10)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -462,6 +467,12 @@ extension SmileCheck {
     var shadeSide: ShadeSteps.Side {
         ShadeSteps.Side(label: Day.short(date), stage: stage, range: shadeRange)
     }
+
+    /// Vorgelesen statt des Fotos: Tag, Spanne und Vergleichbarkeit.
+    var spokenPhoto: String {
+        let value = countsInTrend ? T("strip.a11y.range", lowStage, highStage) : T("history.notCounted")
+        return [Day.long(date), value, T("comparability.\(comparability.rawValue)")].joined(separator: ", ")
+    }
 }
 
 /// Umriss eines lächelnden Mundes, zum Ausrichten über dem laufenden Bild: spitze Mundwinkel und Lippenbogen wie beim Lächeln.
@@ -491,9 +502,6 @@ struct CheckStrip: View {
     var anchorY: CGFloat = 0.5
     var labelY: CGFloat = 0.5
     var hasTag = false
-    /// Neue Seite „Heute“: kleines Schild unten links und sofort eine Vorschau.
-    var hasCornerDate = false
-    var isClose = false
     /// Nur bei Bedienungshilfe-Schriften, neben dem Datum.
     var value: String?
     @State private var picture: SmilePicture?
@@ -511,23 +519,13 @@ struct CheckStrip: View {
                 StripDate(title, value: value).padding(.horizontal, Smile.margin)
             }
             SmileStrip(picture: SmileAlbum.cached(check.id.uuidString) ?? picture, height: height,
-                       label: typeSize.isAccessibilitySize ? nil : title, note: note, isSmall: isSmall, anchorY: anchorY, labelY: labelY, hasTag: hasTag,
-                       hasCornerDate: hasCornerDate, isClose: isClose)
+                       label: typeSize.isAccessibilitySize ? nil : title, note: note, isSmall: isSmall, anchorY: anchorY, labelY: labelY, hasTag: hasTag)
         }
         .task(id: check.id) {
-            await SmileAlbum.load(check, hasPreview: hasCornerDate) { found in
-                // Von der Vorschau zum gefundenen Mund gleitet das Bild, statt zu springen.
-                let isFirst: Bool = picture == nil
-                withAnimation(isFirst || UIAccessibility.isReduceMotionEnabled ? nil : .smooth(duration: 0.35)) { picture = found }
-            }
+            await SmileAlbum.load(check, hasPreview: false) { picture = $0 }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-    }
-
-    private var spoken: String {
-        let value = check.countsInTrend ? T("strip.a11y.range", check.lowStage, check.highStage) : T("history.notCounted")
-        return [Day.long(check.date), value, T("comparability.\(check.comparability.rawValue)")].joined(separator: ", ")
+        .accessibilityLabel(check.spokenPhoto)
     }
 }
 

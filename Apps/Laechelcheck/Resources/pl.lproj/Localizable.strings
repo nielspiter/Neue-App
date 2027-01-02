@@ -450,7 +450,9 @@
 "look.bold" = "Nowy";
 "photo.number" = "Zdjęcie %d";
 "today.estimate" = "Szacunek na podstawie zdjęć z telefonu, nie przyrząd pomiarowy. Nie zastępuje dentysty.";
-"today.shade.sub" = "Szacowany kolor zębów na tym zdjęciu.";
+"today.shade.sub" = "Szacowany kolor zębów na tym zdjęciu";
+"today.shade.range" = "%@, stopień %d–%d";
+"today.shade.one" = "%@, stopień %d";
 "today.shade.new" = "Szacowany kolor zębów na nowym zdjęciu";
 "today.shade.both" = "Szacowany kolor zębów na obu zdjęciach";
 "today.shade.noPaper" = "Bez kartki na zdjęciu, dlatego szacunek jest mniej dokładny.";
