@@ -34,6 +34,9 @@ enum FreeStartPlan {
         return least...(alone ? 460 : 390)
     }
 
+    /// Luft zwischen Kachelrand und Inhalt der kleinen Teile.
+    static let inset: CGFloat = 8
+
     static func smallHeight(short: Bool) -> CGFloat { short ? 70 : 100 }
 
     static func rows<Item>(_ items: [Item], columns: Int) -> [[Item]] {
@@ -104,12 +107,23 @@ struct FreeStep: Equatable {
             return step(T("show.state.started"), T("show.publish.continue.short"))
         }
         let missing = MissingCount.fields(item)
-        switch ask(missing, priceOpen: content.priceOpen) {
-        case .size?: return step(T("show.line.size"), T("size.question.add"))
-        case .price?: return step(T("price.step.open"), T("price.step.title"))
-        case let field?: return step(FreeLine.text(field, item: item), T("show.offer.complete"))
+        let asked: BoerseField? = ask(missing, priceOpen: content.priceOpen)
+        // Kommt danach noch mehr, steht es gleich dabei: Mit der Größe allein ist das Inserat nicht fertig.
+        let more: String? = asked.flatMap { also($0, missing: missing) }
+        switch asked {
+        case .size?: return step(more ?? T("show.line.size"), T("size.question.add"))
+        case .price?: return step(more ?? T("price.step.open"), T("price.step.title"))
+        case let field?: return step(more ?? FreeLine.text(field, item: item), T("show.offer.complete"))
         case nil: return step(content.nextTask ?? content.status, T("missing.next"))
         }
+    }
+
+    /// „Größe und 5 weitere Angaben fehlen“; `nil`, wenn nur diese eine fehlt.
+    static func also(_ field: BoerseField, missing: [BoerseField]) -> String? {
+        let others: Int = missing.filter { $0 != field }.count
+        guard others > 0 else { return nil }
+        let name: String = BoerseAssistant.fieldName(field)
+        return others == 1 ? T("free.missing.one", name) : T("free.missing.many", name, others)
     }
 
     /// Die Größe zuerst, dann der noch offene Preis, dann die übrigen Angaben.
@@ -296,9 +310,7 @@ struct FreeSmall: View {
             .padding(.bottom, 9)
             Text(Self.title(content)).font(.callout.weight(.semibold)).foregroundStyle(style.primaryText.color)
                 .lineLimit(3)
-            Text(FreeLine.short(line, item: item)).font(.callout.weight(line.open ? .medium : .regular))
-                .foregroundStyle(line.open ? style.accentText.color : style.primaryText.color)
-                .lineLimit(3)
+            state(line)
             if let weakness, weak != nil {
                 Text(weakness.text).font(.footnote.weight(.medium)).foregroundStyle(style.accentText.color)
             }
@@ -306,11 +318,27 @@ struct FreeSmall: View {
         .minimumScaleFactor(0.8)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .top)
+        .padding(FreeStartPlan.inset)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(FreeWords.spoken([Self.title(content), line.text, weak]))
         .accessibilityHint(T("stack.row.menuHint"))
+    }
+
+    /// „Online“ trägt einen vollen Haken, „Begonnen“ einen leeren Kreis und leise Schrift: auch ohne Farbe zu unterscheiden.
+    private func state(_ line: WareLine) -> some View {
+        let style = SurfaceStyle.current
+        let isLive: Bool = item.stage >= .listed
+        let color: Color = line.open ? style.accentText.color : isLive ? style.primaryText.color : style.secondaryText.color
+        let words: Text = Text(FreeLine.short(line, item: item))
+        let sign: Text = Text(Image(systemName: isLive ? "checkmark.circle.fill" : "circle.dotted")) + Text(verbatim: " ")
+        let shown: Text = line.open || item.stage.isSold ? words : sign + words
+        return shown.font(.callout.weight(line.open || isLive ? .medium : .regular))
+            .foregroundStyle(color)
+            .lineLimit(3)
     }
 }
 

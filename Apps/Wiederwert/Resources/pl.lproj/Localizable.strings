@@ -1789,6 +1789,9 @@
 "free.count.many" = "Rzeczy: %d";
 "free.total.all" = "%@, razem %@";
 "free.total.sofar" = "%@, na razie %@";
+"free.others" = "Pozostałe przedmioty";
+"free.missing.one" = "Brakuje: %@ i jeszcze 1";
+"free.missing.many" = "Brakuje: %1$@ i jeszcze %2$d";
 "draft.ask.size" = "Jaki rozmiar?";
 "draft.size.later" = "Bez rozmiaru uzupełnisz go tam samodzielnie.";
 "draft.ask.condition" = "Jaki stan?";

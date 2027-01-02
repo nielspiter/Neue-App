@@ -80,6 +80,12 @@ enum BoldDraftRule {
         return (lead, T(rest.isEmpty ? "draft.gap.go" : "draft.gap.below"))
     }
 
+    /// Wohin die Zeile über dem Knopf führt: zur ersten Angabe, nach der die Überschrift nicht ohnehin schon fragt.
+    static func gapTarget(_ fields: [BoerseField], focus: DraftFocus) -> BoerseField? {
+        let asked = askedField(focus)
+        return fields.first { $0 != asked }
+    }
+
     static func askedField(_ focus: DraftFocus) -> BoerseField? {
         switch focus {
         case .size: return .size
@@ -529,8 +535,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         BottomArea {
             if let share {
                 if !large, let hint = BoldDraftRule.gapHint(share.gaps, focus: shownFocus) {
-                    let words: Text = Text(hint.lead).fontWeight(.semibold) + Text(verbatim: " " + hint.way)
-                    gapLine(words).padding(.bottom, 6)
+                    gapRow(hint, target: BoldDraftRule.gapTarget(share.gaps, focus: shownFocus)).padding(.bottom, PhoneSize.isShort ? 6 : 10)
                 }
                 shareButton(share)
             } else {
@@ -560,11 +565,37 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
         }
     }
 
+    /// Was noch fehlt, als ruhige Zeile wie die darüber. Der Pfeil führt zur ersten offenen Angabe; fragt die Überschrift schon danach,
+    /// ist es nur ein Hinweis.
+    @ViewBuilder
+    private func gapRow(_ hint: (lead: String, way: String), target: BoerseField?) -> some View {
+        let style = SurfaceStyle.current
+        let lead: Text = Text(hint.lead).foregroundColor(style.primaryText.color)
+        let way: Text = Text(verbatim: " " + hint.way).foregroundColor(style.secondaryText.color)
+        if let target {
+            Button {
+                Haptics.tick()
+                if target == .size { typesSize = true } else { onAsk(target) }
+            } label: {
+                HStack(spacing: 8) {
+                    gapLine(lead + way)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            gapLine(lead + way)
+        }
+    }
+
     private func gapLine(_ text: Text) -> some View {
         text.font(.subheadline).foregroundStyle(SurfaceStyle.current.primaryText.color)
-            .multilineTextAlignment(large ? .leading : .center)
+            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("draft.gap")
     }
 

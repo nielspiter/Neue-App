@@ -648,19 +648,33 @@ struct StackView: View {
             VStack(alignment: .leading, spacing: 0) {
                 freeButton(step, item: item)
                     .padding(.horizontal, 20).padding(.top, PhoneSize.isShort ? 14 : 20)
-                if let row = rows.first { freeRow(row, of: rows).padding(.top, PhoneSize.isShort ? 14 : 24) }
+                if let row = rows.first {
+                    freeOthersTitle.padding(.top, PhoneSize.isShort ? 14 : 22)
+                    freeRow(row, of: rows).padding(.top, 8)
+                }
             }
             .padding(.bottom, 14)
         }
         ForEach(Array(rows.dropFirst().enumerated()), id: \.offset) { _, row in
-            freeRow(row, of: rows).padding(.top, 14)
+            freeRow(row, of: rows).padding(.top, FreeStartPlan.gap)
         }
-        if large {
+        if large, !others.isEmpty {
+            freeOthersTitle.padding(.top, 20)
             ForEach(others) { item in
                 showcaseLink(item) { WareRow(item: item, content: $0, cutout: true) }
                     .padding(.horizontal, 20).padding(.top, 20)
             }
         }
+    }
+
+    /// Trennt das große Teil von den übrigen.
+    private var freeOthersTitle: some View {
+        Text(T("free.others")).font(.headline).foregroundStyle(SurfaceStyle.current.primaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func freeHero(_ shown: [ClosetItem]) -> Int {
@@ -676,7 +690,8 @@ struct StackView: View {
     private func freeRows(_ others: [ClosetItem]) -> [[ClosetItem]] {
         let titles: [String] = others.map { FreeSmall.title(cache.content(for: $0, showPrice: showPrice)) }
         let widest = WordWidth.widest(titles, style: .callout, weight: .semibold, type: stackTypeSize)
-        let columns = FreeStartPlan.columns(count: others.count, width: PhoneSize.size.width - 40, widest: widest)
+        let columns = FreeStartPlan.columns(count: others.count, width: PhoneSize.size.width - 40,
+                                             widest: widest + 2 * FreeStartPlan.inset)
         return FreeStartPlan.rows(others, columns: columns)
     }
 
@@ -689,6 +704,8 @@ struct StackView: View {
             }
             ForEach(0..<max(empty, 0), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity).frame(height: 1) }
         }
+        // Alle Kacheln einer Reihe gleich hoch.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 20)
     }
 
@@ -719,13 +736,13 @@ struct StackView: View {
                     if earned {
                         SoldHeader(items: items, period: $soldPeriod)
                     } else {
-                        // Leise: Die Überschrift der Seite ist das Teil darunter.
+                        // Klein, aber in kräftiger Schrift: Die Überschrift der Seite ist das Teil darunter.
                         VStack(alignment: .leading, spacing: 1) {
                             Text(items.isEmpty ? AppName.display
                                  : FreeWords.total(open: items.count - sold, sold: sold, money: showPrice ? confirmedTotal : nil,
                                                    pricesOpen: cache.current.openPriceCount > 0))
-                                .font(items.isEmpty ? Font.body.weight(.semibold) : Font.subheadline)
-                                .foregroundStyle(items.isEmpty ? style.primaryText.color : style.secondaryText.color)
+                                .font((items.isEmpty ? Font.body : Font.subheadline).weight(.semibold))
+                                .foregroundStyle(style.primaryText.color)
                             // Sehr große Schrift: Das steht dann unter den Teilen, damit diese oben bleiben.
                             if !items.isEmpty, !large, !core.purchases.hasAccess {
                                 Text(T("stack.free", core.gate.freeScansLeft)).foregroundStyle(style.secondaryText.color)

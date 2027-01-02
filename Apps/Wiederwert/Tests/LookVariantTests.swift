@@ -325,6 +325,24 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(step.spoken.hasPrefix(content.title))
     }
 
+    /// Mit der Größe allein ist das Inserat nicht fertig: Die Startseite nennt, wie viele Angaben danach noch fehlen.
+    @MainActor
+    func testStartSaysHowMuchIsStillMissing() {
+        let size = BoerseAssistant.fieldName(.size)
+        XCTAssertNil(FreeStep.also(.size, missing: [.size]))
+        XCTAssertEqual(FreeStep.also(.size, missing: [.size, .brand]), T("free.missing.one", size))
+        XCTAssertEqual(FreeStep.also(.size, missing: [.brand, .size, .shipping]), T("free.missing.many", size, 2))
+        XCTAssertEqual(FreeStep.also(.price, missing: [.brand, .shipping]), T("free.missing.many", BoerseAssistant.fieldName(.price), 2))
+    }
+
+    /// Der Pfeil über dem Knopf führt zur ersten Angabe, nach der noch nicht gefragt wird.
+    func testGapRowLeadsToTheNextOpenDetail() {
+        XCTAssertEqual(BoldDraftRule.gapTarget([.size, .shipping, .location], focus: .size(["M"])), .shipping)
+        XCTAssertEqual(BoldDraftRule.gapTarget([.size, .shipping], focus: .ready), .size)
+        XCTAssertNil(BoldDraftRule.gapTarget([.size], focus: .size(["M"])))
+        XCTAssertNil(BoldDraftRule.gapTarget([], focus: .ready))
+    }
+
     /// Solange eine Frage offen ist und etwas fehlt, ist die Antwort die Hauptsache, nicht der Knopf.
     func testShareStepsBackWhileSomethingIsMissing() {
         XCTAssertTrue(BoldDraftRule.sharesQuietly(focus: .size(["M"]), gaps: [.size]))

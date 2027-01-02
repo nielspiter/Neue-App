@@ -1789,6 +1789,9 @@
 "free.count.many" = "%d artículos";
 "free.total.all" = "%@, %@ en total";
 "free.total.sofar" = "%@, %@ por ahora";
+"free.others" = "Otros artículos";
+"free.missing.one" = "Faltan: %@ y 1 dato más";
+"free.missing.many" = "Faltan: %1$@ y %2$d datos más";
 "draft.ask.size" = "¿Qué talla?";
 "draft.size.later" = "Sin talla, la añades allí tú mismo.";
 "draft.ask.condition" = "¿En qué estado?";
