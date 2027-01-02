@@ -88,6 +88,7 @@
 "health.write.denied" = "TensiNote nie ma zgody na zapis ciśnienia w Apple Health. Można to zmienić w: Zdrowie, zdjęcie profilowe, Aplikacje, TensiNote.";
 "history.chart" = "Wykres, od %1$@ do %2$@";
 "history.chart.over" = "Poza celem: %@";
+"history.chart.single" = "Bez uśredniania, tak jak zmierzono: %@";
 "history.edit" = "Otwiera pomiar do edycji";
 "history.empty.message" = "Brak pomiarów w tym wyborze.";
 "history.empty.title" = "Brak wyników";
@@ -281,6 +282,7 @@
 "veryhigh.emergency" = "Od razu dzwonić pod %@ przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
 "veryhigh.emergency.local" = "Od razu dzwonić pod lokalny numer alarmowy przy duszności, silnym ucisku w klatce, splątaniu, niedowładzie, zaburzeniach widzenia lub mowy.";
 "veryhigh.emergency.place" = "Numer alarmowy, %@: %@. Za granicą: lokalny numer alarmowy.";
+"veryhigh.call" = "Zadzwoń pod %@";
 "veryhigh.close" = "Przeczytane, zamknij";
 "veryhigh.text" = "Proszę spokojnie posiedzieć i zmierzyć ponownie po około 30 minutach. Jeśli wynik się nie poprawi, zadzwonić do lekarza. W ciąży od razu szukać pomocy lekarskiej.";
 "veryhigh.title" = "Bardzo wysoki wynik";

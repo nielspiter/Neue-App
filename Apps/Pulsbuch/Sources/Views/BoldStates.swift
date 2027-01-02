@@ -202,6 +202,117 @@ struct BoldVeryHighPage: View {
     private static func time(_ date: Date) -> String { date.shown(date: .omitted, time: .shortened) }
 }
 
+/// Verlauf, solange der Hinweis zu einem sehr hohen Wert offen ist: die Messung groß, die Anzeichen für den Notruf mit dem Knopf zum
+/// Anrufen, dann Schritt für Schritt der Rest. Derselbe Inhalt wie `VeryHighNotice`, eine Fläche ohne Rahmen, nichts eingeklappt.
+/// Größte Schrift: Der Notruf steht vor der Zahl.
+struct BoldVeryHighCard: View {
+    let reading: ReadingValue
+    let target: TargetRange?
+    let now: Date
+    let onClose: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openURL) private var openURL
+
+    private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
+    /// iPhone SE: enger, damit die ganze Karte samt „Hinweis schließen“ in den ersten Blick passt.
+    private var isSmall: Bool { UIScreen.main.bounds.height < 740 }
+    private var when: String { TodayView.when(reading.date, now: now) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: isSmall ? 10 : 14) {
+            if isLarge {
+                emergency
+                figure
+            } else {
+                figure
+                emergency
+            }
+            Rectangle().fill(Praxis.line).frame(height: 1).accessibilityHidden(true)
+            steps
+            closeButton
+        }
+        .foregroundStyle(Praxis.ink)
+        .padding(.horizontal, 16)
+        .padding(.vertical, isSmall ? 12 : 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Praxis.card, in: RoundedRectangle(cornerRadius: Praxis.radius))
+    }
+
+    /// „184/100“ groß, daneben „Sehr hoher Wert“ und wann.
+    private var figure: some View {
+        let value = Average(systolic: reading.systolic, diastolic: reading.diastolic)
+        let shown = value.shown(nil)
+        let size: CGFloat = InkMetrics.fitting([shown.text], size: 48, width: 150)
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+        return layout {
+            InkNumber(shown, size: size, check: VeryHighSteps.check(reading, target: target))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(T("veryhigh.title")).font(Praxis.text(17, .semibold))
+                Text(when).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityLabel(T("veryhigh.title") + ". " + Spoken.mean(value, target: target, meta: when))
+        .accessibilityIdentifier("veryhigh.value")
+    }
+
+    private var emergency: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            line(EmergencyCall.text(), .semibold).accessibilityIdentifier("veryhigh.emergency")
+            if let number = EmergencyCall.number(region: Locale.current.region?.identifier), let url = EmergencyCall.url() {
+                Button { openURL(url) } label: { callLabel(number) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("veryhigh.call")
+            }
+            if let place = EmergencyCall.place() {
+                Text(place).font(Praxis.text(15, relativeTo: .footnote)).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func callLabel(_ number: String) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: "phone.fill").font(Praxis.text(17, .semibold, max: 28)).accessibilityHidden(true)
+            Text(T("veryhigh.call", number)).font(Praxis.text(18, .semibold, max: 30)).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .foregroundStyle(Praxis.paper)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(Praxis.ink, in: Capsule())
+        .contentShape(Capsule())
+    }
+
+    private var steps: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            line(T("veryhigh.step.1"), .semibold)
+            line(T("veryhigh.step.2"), .semibold)
+            line(T("veryhigh.step.3"))
+            line(T("veryhigh.pregnancy"))
+        }
+    }
+
+    private func line(_ text: String, _ weight: Praxis.Weight = .regular) -> some View {
+        Text(text).font(Praxis.text(17, weight)).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var closeButton: some View {
+        Button(action: onClose) {
+            Text(T("veryhigh.close")).font(Praxis.text(17, .semibold, max: 30))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Praxis.soft, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("veryhigh.close")
+    }
+}
+
 private struct WaitBar: View {
     let share: Double
 

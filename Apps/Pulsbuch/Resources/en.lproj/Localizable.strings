@@ -88,6 +88,7 @@
 "health.write.denied" = "TensiNote is not allowed to save blood pressure to Apple Health. You can change this under: Health, your picture, Apps, TensiNote.";
 "history.chart" = "Chart, %1$@ to %2$@";
 "history.chart.over" = "Not in target: %@";
+"history.chart.single" = "Not averaged, shown as measured: %@";
 "history.edit" = "Opens the reading for editing";
 "history.empty.message" = "There are no readings in this selection.";
 "history.empty.title" = "Nothing found";
@@ -281,6 +282,7 @@
 "veryhigh.emergency" = "Call %@ at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
 "veryhigh.emergency.local" = "Call your local emergency number at once for breathlessness, chest tightness, confusion, paralysis, or trouble seeing or speaking.";
 "veryhigh.emergency.place" = "Emergency number, %@: %@. Abroad: the local emergency number.";
+"veryhigh.call" = "Call %@";
 "veryhigh.close" = "I have read this, close";
 "veryhigh.text" = "Stay seated and calm, and measure again after about 30 minutes. If it is no better, call your doctor. If you are pregnant, get medical help straight away.";
 "veryhigh.title" = "Very high reading";

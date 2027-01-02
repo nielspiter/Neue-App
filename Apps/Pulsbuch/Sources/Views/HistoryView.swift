@@ -27,6 +27,8 @@ struct HistoryView: View {
     private var target: TargetRange? { people.active.homeTarget }
     private var isLarge: Bool { dynamicTypeSize.isAccessibilitySize }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// iPhone SE: Alles rückt etwas zusammen, damit zwei ganze Tage in den ersten Blick passen.
+    private var isSmall: Bool { UIScreen.main.bounds.height < 740 }
     private var isFiltered: Bool { daypart != nil || tag != nil }
 
     private var selected: [ReadingValue] {
@@ -53,8 +55,8 @@ struct HistoryView: View {
         }
     }
 
-    /// Neue Gestaltung: dieselbe Liste, darüber, wie oft es im Ziel war, das Bild der Tage und die zwei Mittel. Die Legende zum roten Punkt
-    /// steht unter der Liste, ohne Bild gleich unter der Überschrift.
+    /// Neue Gestaltung: dieselbe Liste, darüber, wie oft es im Ziel war, das Bild der Tage und die zwei Mittel. Was Himbeere heißt,
+    /// steht immer direkt unter dem Bild, ohne Bild gleich unter der Überschrift.
     private var page: some View {
         let shown = selected
         let hasFoot = !isBold && needsLegend(shown)
@@ -73,8 +75,7 @@ struct HistoryView: View {
                     } else {
                         if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 16) }
                         if isBold { summary(shown, bars: bars, isTight: urgent != nil) }
-                        list(shown, isTight: urgent != nil)
-                        if let target, bars != nil, needsLegend(shown) { OverKey(target: target, prefersLine: true).padding(.top, 14) }
+                        list(shown, hasBars: bars != nil, isTight: urgent != nil)
                     }
                     // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
                     if hasFoot, isLarge { legend.padding(.top, 28) }
@@ -98,19 +99,38 @@ struct HistoryView: View {
     /// - Parameter isTight: Darüber steht der Hinweis auf einen sehr hohen Wert: etwas weniger Luft, und keine Zeile endet halb an der Menüleiste.
     private func summary(_ shown: [ReadingValue], bars: HistoryBars?, isTight: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let title = HistoryDay.headline(HistoryDay.days(shown), target: target) { headline(title) }
+            if let title = HistoryDay.headline(HistoryDay.days(shown), target: target) { headline(title).endsWhole(isTight && !isLarge) }
             if let bars {
                 // Nur der Satz zu einer einzelnen sehr hohen Messung: Er erklärt die Zählung.
                 if Insights.hidesVeryHigh(shown, target: target) { SingleHighNote().endsWhole(isTight) }
                 HistoryBarsView(picture: bars, height: HistoryBarsView.height(screen: UIScreen.main.bounds.height, isTight: isTight)) { day in
                     opened = OpenDay(day: day)
                 }
+                barsKey(bars).endsWhole(true)
             } else {
-                if needsLegend(shown) { legend.endsWhole(isTight && !isLarge) }
-                if !isLarge, let target, let trend = longTrend(shown) { TrendLine(trend: trend, target: target) }
+                let trend: HistoryTrend? = isLarge ? nil : longTrend(shown)
+                if needsLegend(shown) || trend != nil { legend.endsWhole(isTight && !isLarge) }
+                if let target, let trend { TrendLine(trend: trend, target: target) }
             }
         }
-        .padding(.top, isTight ? 12 : 14)
+        .padding(.top, isTight ? 12 : (isSmall && !isLarge ? 8 : 14))
+    }
+
+    /// Direkt unter dem Bild: was Himbeere heißt, auch wenn gerade nichts darin steht, und welcher Strich kein Mittel ist.
+    @ViewBuilder
+    private func barsKey(_ bars: HistoryBars) -> some View {
+        let singles: [String] = bars.singles
+        if target != nil || !singles.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                if let target { OverKey(target: target, prefersLine: true) }
+                if !singles.isEmpty {
+                    Text(T("history.chart.single", singles.joined(separator: ", ")))
+                        .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("history.single")
+                }
+            }
+        }
     }
 
     /// Nur mit Premium, wie das Diagramm im Bericht.
@@ -126,11 +146,10 @@ struct HistoryView: View {
             .accessibilityIdentifier("history.count")
     }
 
-    /// Derselbe Hinweis wie auf „Heute“; er steht, bis er geschlossen wird.
+    /// Derselbe Inhalt wie auf „Heute“; er steht, bis er geschlossen wird.
     private func notice(_ urgent: ReadingValue) -> some View {
-        VeryHighNotice(value: "\(urgent.pressure), \(TodayView.when(urgent.date, now: AppClock.now))",
-                       onClose: { notes.close(readings.map(\.value), person: people.activeID) },
-                       hasButton: true)
+        BoldVeryHighCard(reading: urgent, target: target, now: AppClock.now,
+                         onClose: { notes.close(readings.map(\.value), person: people.activeID) })
             .padding(.top, 10)
     }
 
@@ -207,20 +226,22 @@ struct HistoryView: View {
     // MARK: Liste
 
     @ViewBuilder
-    private func list(_ shown: [ReadingValue], isTight: Bool) -> some View {
+    private func list(_ shown: [ReadingValue], hasBars: Bool, isTight: Bool) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let days = HistoryDay.days(shown)
         if isBold, !isLarge {
-            means(shown, isTight: isTight)
+            means(shown, hasBars: hasBars, isTight: isTight)
         } else {
             head(shown, isLarge: isLarge, isTight: isTight)
         }
         ForEach(days) { item in
             Button { opened = OpenDay(day: item.day) } label: {
-                HistoryRow(item: item, target: target, isFiltered: isFiltered, isLarge: isLarge, isBold: isBold, isTight: isTight)
+                HistoryRow(item: item, target: target, isFiltered: isFiltered, isLarge: isLarge, isBold: isBold)
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("history.open"))
+            // Kein Tag steht halb über der Menüleiste.
+            .endsWhole(isBold && !isLarge)
         }
     }
 
@@ -246,7 +267,7 @@ struct HistoryView: View {
     }
 
     /// Die zwei Mittel groß unter dem Bild, der Abend auf der Kante der Abendwerte in der Liste. Eine Tageszeit ohne Messung fehlt.
-    private func means(_ shown: [ReadingValue], isTight: Bool) -> some View {
+    private func means(_ shown: [ReadingValue], hasBars: Bool, isTight: Bool) -> some View {
         let found: [Daypart] = [Daypart.morning, .evening].filter { part in shown.contains { $0.daypart == part } }
         let plan = meanPlan(shown, found)
         let edge: CGFloat = HistoryRow.dayWidth + 2 * HistoryRow.mark + HistoryRow.room
@@ -256,14 +277,14 @@ struct HistoryView: View {
             if !found.isEmpty {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(found, id: \.self) { part in
-                        meanCell(part, shown, plan: plan, hasUnit: part == found.first)
+                        meanCell(part, shown, plan: plan, hasBars: hasBars, hasUnit: part == found.first)
                             .frame(width: part == found.first && found.count > 1 ? edge : nil, alignment: .leading)
                     }
                 }
             }
         }
-        .padding(.top, 12)
-        .padding(.bottom, isTight ? 10 : 14)
+        .padding(.top, isSmall ? 8 : 12)
+        .padding(.bottom, isTight || isSmall ? 10 : 14)
     }
 
     /// Breite der rechten Spalte, vom Abendwert bis zum Rand.
@@ -289,14 +310,14 @@ struct HistoryView: View {
 
     /// „Morgens im Mittel“, „134/84 mmHg“, „5 von 7 im Ziel“.
     @ViewBuilder
-    private func meanCell(_ part: Daypart, _ shown: [ReadingValue], plan: MeanPlan, hasUnit: Bool) -> some View {
+    private func meanCell(_ part: Daypart, _ shown: [ReadingValue], plan: MeanPlan, hasBars: Bool, hasUnit: Bool) -> some View {
         if let mean = Insights.average(shown, part) {
             let hits: (hits: Int, days: Int)? = target.map { Insights.daysInTarget(shown, part, target: $0) }
             let count: String = hits.map { T("history.single", $0.hits, $0.days) } ?? ""
             let short: String = hits.map { T("week.hits", $0.hits, $0.days) } ?? ""
             let spoken: String = "\(part.title), \(T("history.mean.word")), \(Spoken.mean(mean, target: target))"
             VStack(alignment: .leading, spacing: 8) {
-                meanName(part, plan: plan)
+                meanName(part, plan: plan, hasBars: hasBars)
                 HStack(alignment: .bottom, spacing: 6) {
                     InkNumber(mean.shown(target), size: plan.number, check: target?.check(mean) ?? TargetCheck())
                     if hasUnit {
@@ -313,12 +334,12 @@ struct HistoryView: View {
         }
     }
 
-    private func meanName(_ part: Daypart, plan: MeanPlan) -> some View {
+    private func meanName(_ part: Daypart, plan: MeanPlan, hasBars: Bool) -> some View {
         let name = Text(part.title).font(.system(size: plan.name, weight: .semibold)).foregroundColor(Praxis.ink)
         let word = Text(T("history.mean.word")).font(.system(size: plan.name)).foregroundColor(Praxis.mute)
         return VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 7) {
-                DotMark(color: part.color)
+                if hasBars { StrokeMark(part: part) } else { DotMark(color: part.color) }
                 if plan.isOneLine { name + Text(verbatim: " ") + word } else { name }
             }
             if !plan.isOneLine { word }
@@ -594,8 +615,6 @@ struct HistoryRow: View {
     let isLarge: Bool
     /// Neue Gestaltung: sagt unter der Zeile, wenn eine sehr hohe Messung in einem Mittel steckt.
     var isBold = false
-    /// Über der Liste steht der Hinweis auf einen sehr hohen Wert.
-    var isTight = false
 
     private var isToday: Bool { Calendar.current.isDate(item.day, inSameDayAs: AppClock.now) }
 
@@ -651,7 +670,6 @@ struct HistoryRow: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .endsWhole(isTight && !isLarge)
                 }
             }
         }

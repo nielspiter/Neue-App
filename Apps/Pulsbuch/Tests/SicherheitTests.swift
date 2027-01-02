@@ -173,9 +173,11 @@ final class SicherheitTests: XCTestCase {
         for (region, number) in expected {
             XCTAssertEqual(EmergencyCall.number(region: region), number, region)
             XCTAssertEqual(EmergencyCall.text(region: region), T("veryhigh.emergency", number), region)
+            XCTAssertEqual(EmergencyCall.url(region: region)?.absoluteString, "tel:" + number, region)
         }
         for region in ["JP", "TR", "XX", ""] {
             XCTAssertNil(EmergencyCall.number(region: region), region)
+            XCTAssertNil(EmergencyCall.url(region: region), region)
             XCTAssertEqual(EmergencyCall.text(region: region), T("veryhigh.emergency.local"))
         }
         XCTAssertNil(EmergencyCall.number(region: nil))
@@ -186,8 +188,9 @@ final class SicherheitTests: XCTestCase {
         for code in LanguageChoice.codes {
             let texts = try table(code)
             XCTAssertTrue(try XCTUnwrap(texts["veryhigh.emergency"]).contains("%@"), code)
+            XCTAssertTrue(try XCTUnwrap(texts["veryhigh.call"]).contains("%@"), code)
             XCTAssertEqual(try XCTUnwrap(texts["veryhigh.emergency.place"]).components(separatedBy: "%@").count, 3, "\(code): Land und Nummer")
-            for key in ["veryhigh.emergency", "veryhigh.emergency.local", "veryhigh.emergency.place"] {
+            for key in ["veryhigh.emergency", "veryhigh.emergency.local", "veryhigh.emergency.place", "veryhigh.call"] {
                 XCTAssertNil(try XCTUnwrap(texts[key]).rangeOfCharacter(from: .decimalDigits), "\(code) \(key)")
             }
         }

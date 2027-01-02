@@ -73,8 +73,6 @@ struct VeryHighNotice: View {
     var value: String?
     /// Nur auf „Heute“: Dort bleibt der Hinweis stehen, bis er hiermit geschlossen wird.
     var onClose: (() -> Void)?
-    /// Neue Gestaltung: Schließen als Knopf mit Rand über die ganze Breite statt als fettes Wort.
-    var hasButton = false
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Abstand des dunklen Felds vom Rand. Seine Ecken folgen denen der Karte, sein Text steht auf derselben Kante wie der übrige.
@@ -84,13 +82,7 @@ struct VeryHighNotice: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             message
-            if let onClose, hasButton {
-                Button(T("veryhigh.close"), action: onClose).buttonStyle(ActionButtonStyle(isPrimary: false))
-                    .overlay { Capsule().strokeBorder(Praxis.ink, lineWidth: 1.5).allowsHitTesting(false) }
-                    .accessibilityIdentifier("veryhigh.close")
-                    .padding(.horizontal, Self.edge)
-                    .padding(.bottom, Self.edge)
-            } else if let onClose {
+            if let onClose {
                 Button(T("veryhigh.close"), action: onClose).buttonStyle(QuietButtonStyle())
                     .accessibilityIdentifier("veryhigh.close")
                     .padding(.horizontal, Self.edge)

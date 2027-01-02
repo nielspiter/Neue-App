@@ -34,6 +34,11 @@ enum EmergencyCall {
         return T("veryhigh.emergency.place", country, number)
     }
 
+    /// Ruft die Nummer des eingestellten Landes an; iOS fragt vorher nach. `nil`, wenn der Hinweis keine Nummer nennt.
+    static func url(region: String? = Locale.current.region?.identifier) -> URL? {
+        number(region: region).flatMap { URL(string: "tel:" + $0) }
+    }
+
     static func text(region: String? = Locale.current.region?.identifier) -> String {
         number(region: region).map { T("veryhigh.emergency", $0) } ?? T("veryhigh.emergency.local")
     }

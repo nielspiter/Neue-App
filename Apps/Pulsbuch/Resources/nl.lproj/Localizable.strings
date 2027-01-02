@@ -88,6 +88,7 @@
 "health.write.denied" = "TensiNote mag geen bloeddruk opslaan in Apple Health. U wijzigt dit onder: Gezondheid, uw foto, Apps, TensiNote.";
 "history.chart" = "Grafiek, %1$@ tot en met %2$@";
 "history.chart.over" = "Buiten doel: %@";
+"history.chart.single" = "Niet gemiddeld, zoals gemeten: %@";
 "history.edit" = "Opent de meting om te wijzigen";
 "history.empty.message" = "Geen metingen in deze selectie.";
 "history.empty.title" = "Niets gevonden";
@@ -281,6 +282,7 @@
 "veryhigh.emergency" = "Bel meteen %@ bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
 "veryhigh.emergency.local" = "Bel meteen het lokale alarmnummer bij benauwdheid, een zwaar drukkend gevoel op de borst, verwardheid, verlamming of problemen met zien of praten.";
 "veryhigh.emergency.place" = "Alarmnummer, %@: %@. In het buitenland: het lokale alarmnummer.";
+"veryhigh.call" = "%@ bellen";
 "veryhigh.close" = "Gelezen, melding sluiten";
 "veryhigh.text" = "Blijf rustig zitten en meet na ongeveer 30 minuten opnieuw. Is de waarde niet beter, bel dan uw arts. Bent u zwanger, zoek dan meteen medische hulp.";
 "veryhigh.title" = "Zeer hoge waarde";

@@ -88,6 +88,7 @@
 "health.write.denied" = "TensiNote no tiene permiso para guardar la tensión en Apple Health. Puede cambiarlo en: Salud, su foto, Apps, TensiNote.";
 "history.chart" = "Gráfico, del %1$@ al %2$@";
 "history.chart.over" = "Fuera del objetivo: %@";
+"history.chart.single" = "Sin promediar, tal como se midió: %@";
 "history.edit" = "Abre la medición para editarla";
 "history.empty.message" = "No hay mediciones en esta selección.";
 "history.empty.title" = "Nada encontrado";
@@ -281,6 +282,7 @@
 "veryhigh.emergency" = "Llame enseguida al %@ si tiene falta de aire, opresión fuerte en el pecho, confusión, parálisis o problemas para ver o hablar.";
 "veryhigh.emergency.local" = "Llame enseguida al número de emergencias local si tiene falta de aire, opresión fuerte en el pecho, confusión, parálisis o problemas para ver o hablar.";
 "veryhigh.emergency.place" = "Emergencias, %@: %@. En el extranjero: el número de emergencias local.";
+"veryhigh.call" = "Llamar al %@";
 "veryhigh.close" = "Leído, cerrar el aviso";
 "veryhigh.text" = "Quédese sentado y tranquilo y vuelva a medir al cabo de unos 30 minutos. Si no mejora, llame a su médico. En el embarazo, busque ayuda médica enseguida.";
 "veryhigh.title" = "Valor muy alto";

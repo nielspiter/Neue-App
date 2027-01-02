@@ -5,24 +5,25 @@ import PhotoCore
 // zum unteren Wert in echter Skala, dazu die zwei Grenzen des eigenen Ziels. Ob eine Tageszeit im Ziel ist, entscheidet wie überall
 // `Insights.isInTarget`; ohne verglichenes Ziel gibt es keine Linien und kein Himbeere. Eine fehlende Messung ist einfach kein Strich.
 
-/// Was das Bild zeigt: je Tag und Tageszeit das Mittel, dieselben Zahlen wie in der Liste darunter.
+/// Was das Bild zeigt: je Tag und Tageszeit das Mittel, dieselben Zahlen wie in der Liste darunter. War eine Messung darin sehr hoch, zeigt
+/// der Strich genau diese Messung, oben und unten: Nie gehört ein Ende zu einer Messung und das andere zu einem Mittel.
 struct HistoryBars: Equatable {
     struct Bar: Equatable {
         /// Tag ab `first`.
         let day: Int
         let part: Daypart
-        let mean: Average
+        /// Das Mittel, oder die eine sehr hohe Messung (`isSingle`). Beide Enden des Strichs kommen von hier.
+        let value: Average
         let check: TargetCheck
         /// Nicht im Ziel. Ohne verglichenes Ziel immer `false`.
         let isOver: Bool
-        /// Oberer Wert einer sehr hohen Messung, wenn der Strich ein Mittel aus mehreren ist und deshalb tiefer endet.
-        let peak: Int?
-        /// Ebenso der untere Wert einer sehr hohen Messung; steht als Zahl am unteren Ende.
-        let lowPeak: Int?
+        /// Aus mehreren Messungen steht hier die sehr hohe allein, nicht das Mittel.
+        let isSingle: Bool
         /// Abstand von der Mitte des Tages, in Plätzen: morgens −0,5, abends 0,5.
         let place: Double
 
-        var top: Double { max(mean.exactSystolic, Double(peak ?? 0)) }
+        /// Abends hohl, sonst gefüllt: Morgens und abends unterscheiden sich nicht nur in der Farbe.
+        var isHollow: Bool { part == .evening }
     }
 
     /// Bis zu so vielen Tagen sind zwei Striche je Tag zu unterscheiden.
@@ -66,12 +67,13 @@ struct HistoryBars: Equatable {
 
     private static func make(_ sitting: [ReadingValue], part: Daypart, day: Int, place: Double, target: TargetRange?) -> Bar? {
         guard let mean = Insights.average(sitting) else { return nil }
+        // Die neueste sehr hohe Messung, dieselbe wie im Hinweis über dem Bild.
+        let high: ReadingValue? = sitting.count > 1
+            ? sitting.filter { Insights.isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) }.max { $0.instant < $1.instant } : nil
+        let value: Average = high.map { Average(systolic: $0.systolic, diastolic: $0.diastolic) } ?? mean
         let isOver: Bool = target.map { !Insights.isInTarget(sitting, target: $0) } ?? false
-        let high: [Int] = sitting.map(\.systolic).filter { Insights.isVeryHigh(systolic: $0, diastolic: 0) }
-        let peak: Int? = sitting.count > 1 ? high.max() : nil
-        let highLow: [Int] = sitting.map(\.diastolic).filter { Insights.isVeryHigh(systolic: 0, diastolic: $0) }
-        let lowPeak: Int? = sitting.count > 1 ? highLow.max() : nil
-        return Bar(day: day, part: part, mean: mean, check: target?.check(mean) ?? TargetCheck(), isOver: isOver, peak: peak, lowPeak: lowPeak, place: place)
+        return Bar(day: day, part: part, value: value, check: target?.check(value) ?? TargetCheck(), isOver: isOver,
+                   isSingle: high != nil, place: place)
     }
 
     /// Der Strich, an dem beide Zahlen stehen: der höhere von heute, sonst vom letzten gemessenen Tag. So sieht man, dass er vom oberen zum
@@ -79,21 +81,22 @@ struct HistoryBars: Equatable {
     var named: Int? {
         guard isWeek, let latest = bars.map(\.day).max() else { return nil }
         let own: [Int] = bars.indices.filter { bars[$0].day == latest }
-        return own.max { bars[$0].top < bars[$1].top }
+        return own.max { bars[$0].value.exactSystolic < bars[$1].value.exactSystolic }
     }
+
+    /// „184/100“: die Striche, die eine einzelne Messung zeigen. Unter dem Bild steht, dass es keine Mittel sind.
+    var singles: [String] { bars.filter(\.isSingle).map { $0.value.shown(target).text } }
 
     /// Zahl am oberen Ende: nicht im Ziel, sehr hoch oder heute.
     func upperText(_ index: Int) -> Int? {
         let bar = bars[index]
-        if let peak = bar.peak { return peak }
-        return bar.check.isUpperOver || index == named ? bar.mean.shown(target).systolic : nil
+        return bar.isSingle || bar.check.isUpperOver || index == named ? bar.value.shown(target).systolic : nil
     }
 
     /// Zahl am unteren Ende: nicht im Ziel oder heute.
     func lowerText(_ index: Int) -> Int? {
         let bar = bars[index]
-        if let peak = bar.lowPeak { return peak }
-        return bar.check.isLowerOver || index == named ? bar.mean.shown(target).diastolic : nil
+        return bar.isSingle || bar.check.isLowerOver || index == named ? bar.value.shown(target).diastolic : nil
     }
 
     func date(_ index: Int, calendar: Calendar = TextLanguage.calendar) -> Date {
@@ -128,7 +131,7 @@ struct HistoryBarsLayout {
     static let foot: CGFloat = 18
     /// So viele mmHg sind über und unter den Ziellinien mindestens zu sehen.
     static let leastAbove: Double = 5
-    static let leastBelow: Double = 10
+    static let leastBelow: Double = 6
     private static let gap: CGFloat = 4
 
     let picture: HistoryBars
@@ -148,8 +151,8 @@ struct HistoryBarsLayout {
         self.height = height
         self.size = size
         self.measure = measure
-        let highest: Double = picture.bars.map(\.top).max() ?? 140
-        let lowest: Double = picture.bars.map(\.mean.exactDiastolic).min() ?? 80
+        let highest: Double = picture.bars.map(\.value.exactSystolic).max() ?? 140
+        let lowest: Double = picture.bars.map(\.value.exactDiastolic).min() ?? 80
         if let target = picture.target {
             high = max(highest, Double(target.systolicBelow) + Self.leastAbove)
             low = min(lowest, Double(target.diastolicBelow) - Self.leastBelow)
@@ -170,7 +173,9 @@ struct HistoryBarsLayout {
 
     private var unit: CGFloat { max(height - top - Self.foot, 1) / CGFloat(high - low) }
     var cell: CGFloat { plot / CGFloat(max(picture.count, 1)) }
-    var barWidth: CGFloat { picture.isWeek ? min(9, cell * 0.22) : max(min(cell * 0.3, 6), 1.5) }
+    var barWidth: CGFloat { picture.isWeek ? min(9, cell * 0.22) : max(min(cell * 0.33, 6), 1.5) }
+    /// Rand eines hohlen Strichs. Innen bleibt immer ein heller Spalt.
+    var rim: CGFloat { min(barWidth * 0.28, 2.2) }
 
     func y(_ value: Double) -> CGFloat { top + CGFloat(high - value) * unit }
     func middle(_ day: Int) -> CGFloat { (CGFloat(day) + 0.5) * cell }
@@ -187,17 +192,9 @@ struct HistoryBarsLayout {
 
     /// Der Strich vom oberen zum unteren Wert. Seine Enden sind die Werte.
     func rect(_ bar: HistoryBars.Bar) -> CGRect {
-        let from = y(bar.mean.exactSystolic)
-        let to = y(bar.mean.exactDiastolic)
+        let from = y(bar.value.exactSystolic)
+        let to = y(bar.value.exactDiastolic)
         return CGRect(x: x(bar) - barWidth / 2, y: from, width: barWidth, height: max(to - from, barWidth))
-    }
-
-    /// Der Strich samt Punkt einer sehr hohen Messung darüber.
-    func reach(_ bar: HistoryBars.Bar) -> CGRect {
-        let body = rect(bar)
-        guard let peak = bar.peak else { return body }
-        let from = min(y(Double(peak)) - barWidth / 2, body.minY)
-        return CGRect(x: body.minX, y: from, width: body.width, height: body.maxY - from)
     }
 
     var lines: [CGFloat] {
@@ -219,8 +216,8 @@ struct HistoryBarsLayout {
 
     /// Erst die höchsten. In der Woche weicht eine Zahl einer anderen oder einem Strich aus; im Monat fehlt sie dann, in der Liste steht jede.
     private func makeLabels() -> [Label] {
-        let bodies: [CGRect] = picture.bars.map { reach($0) }
-        let order: [Int] = picture.bars.indices.sorted { picture.bars[$0].top > picture.bars[$1].top }
+        let bodies: [CGRect] = picture.bars.map { rect($0) }
+        let order: [Int] = picture.bars.indices.sorted { picture.bars[$0].value.exactSystolic > picture.bars[$1].value.exactSystolic }
         var result: [Label] = []
         for index in order {
             guard let value = picture.upperText(index) else { continue }
@@ -228,8 +225,7 @@ struct HistoryBarsLayout {
             var rect = box(text, size: size, x: bodies[index].midX, top: 0)
             rect.origin.y = bodies[index].minY - Self.gap - rect.height
             guard let free = cleared(rect, bodies: bodies, own: index, taken: result.map(\.rect), isUp: true) else { continue }
-            let bar = picture.bars[index]
-            let isOver: Bool = bar.peak == nil ? bar.check.isUpperOver : bar.isOver
+            let isOver: Bool = picture.bars[index].check.isUpperOver
             result.append(Label(text: text, rect: free, size: size, isOver: isOver, crossesLine: crosses(free)))
         }
         let small: CGFloat = size * 0.88
@@ -242,8 +238,7 @@ struct HistoryBarsLayout {
             // Knapp über der Grenze liefe die Linie durch die Ziffern: dann darunter.
             if let line = lines.last, line > rect.minY - 3, line < rect.maxY + 3 { rect.origin.y = line + Self.gap }
             guard let free = cleared(rect, bodies: bodies, own: index, taken: result.map(\.rect), isUp: false) else { continue }
-            let bar = picture.bars[index]
-            let isOver: Bool = bar.lowPeak == nil ? bar.check.isLowerOver : bar.isOver
+            let isOver: Bool = picture.bars[index].check.isLowerOver
             result.append(Label(text: text, rect: free, size: small, isOver: isOver, crossesLine: crosses(free)))
         }
         return result
@@ -275,10 +270,10 @@ struct HistoryBarsView: View {
     private static var smallSize: CGFloat { Praxis.size(13, relativeTo: .footnote, max: 17) }
     private static let nameGap: CGFloat = 6
 
-    /// Kleines iPhone: niedriger, damit darunter noch zwei Tage zu lesen sind. Steht der Hinweis auf einen sehr hohen Wert darüber, auch.
+    /// Kleines iPhone: niedriger, damit darunter noch zwei ganze Tage zu lesen sind. Steht der Hinweis auf einen sehr hohen Wert darüber, auch.
     static func height(screen: CGFloat, isTight: Bool) -> CGFloat {
-        if isTight { return 150 }
-        return screen < 740 ? 166 : 244
+        if isTight { return screen < 740 ? 140 : 150 }
+        return screen < 740 ? 140 : 244
     }
 
     private var namesHeight: CGFloat {
@@ -317,7 +312,7 @@ struct HistoryBarsView: View {
         if picture.isWeek, !over.isEmpty {
             let named: [String] = over.map { bar in
                 let day = picture.date(bar.day)
-                return "\(day.weekdayShort) \(day.dayMonth()), \(bar.part.title) \(bar.mean.shown(picture.target).text)"
+                return "\(day.weekdayShort) \(day.dayMonth()), \(bar.part.title) \(bar.value.shown(picture.target).text)"
             }
             parts.append(T("history.chart.over", named.joined(separator: "; ")))
         }
@@ -355,14 +350,16 @@ struct HistoryBarsView: View {
     private func drawBar(_ bar: HistoryBars.Bar, layout: HistoryBarsLayout, in context: GraphicsContext) {
         let color: Color = bar.isOver ? Praxis.over : bar.part.color
         let body = layout.rect(bar)
-        if let peak = bar.peak {
-            // Die sehr hohe Messung im Mittel: ein Punkt auf ihrer Höhe, dünn mit dem Strich verbunden.
-            let y = layout.y(Double(peak))
-            let stem = CGRect(x: body.midX - 0.75, y: y, width: 1.5, height: max(body.minY - y, 0))
-            context.fill(Path(stem), with: .color(color))
-            context.fillDot(x: body.midX, y: y, radius: layout.barWidth / 2, color: color)
+        let shape = Path(roundedRect: body, cornerRadius: layout.barWidth / 2)
+        guard bar.isHollow else {
+            context.fill(shape, with: .color(color))
+            return
         }
-        context.fill(Path(roundedRect: body, cornerRadius: layout.barWidth / 2), with: .color(color))
+        // Innen der Grund: Sonst liefen die Ziellinien durch den hohlen Strich. Der Rand liegt innen, damit die Enden die Werte bleiben.
+        context.fill(shape, with: .color(bar.day == picture.today ? Praxis.card : Praxis.paper))
+        let rim: CGFloat = layout.rim
+        let inner: CGRect = body.insetBy(dx: rim / 2, dy: rim / 2)
+        context.stroke(Path(roundedRect: inner, cornerRadius: inner.width / 2), with: .color(color), lineWidth: rim)
     }
 
     private func drawLabel(_ label: HistoryBarsLayout.Label, layout: HistoryBarsLayout, in context: GraphicsContext) {
@@ -414,6 +411,25 @@ struct HistoryBarsView: View {
             context.draw(text, at: CGPoint(x: left + width / 2, y: height + Self.nameGap), anchor: .top)
             limit = left - 8
         }
+    }
+}
+
+/// Zeichen einer Tageszeit unter dem Bild: ihr Strich im Kleinen, morgens gefüllt, abends hohl.
+struct StrokeMark: View {
+    let part: Daypart
+    @ScaledMetric(relativeTo: .footnote) private var length: CGFloat = 15
+
+    var body: some View {
+        let width: CGFloat = length * 0.53
+        Group {
+            if part == .evening {
+                Capsule().strokeBorder(part.color, lineWidth: width * 0.26)
+            } else {
+                Capsule().fill(part.color)
+            }
+        }
+        .frame(width: width, height: length)
+        .accessibilityHidden(true)
     }
 }
 

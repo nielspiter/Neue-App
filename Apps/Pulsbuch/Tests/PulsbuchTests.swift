@@ -1209,19 +1209,38 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertNil(picture(few, period: .quarter, isUnlocked: true))
     }
 
-    /// Steckt eine sehr hohe Messung in einem Mittel, wächst die Skala bis zu ihr, und ihre Zahl steht da.
+    /// Steckt eine sehr hohe Messung in einem Mittel, zeigt der Strich genau diese Messung: 184/100 wie im Hinweis, nie 184 über dem
+    /// unteren Wert des Mittels.
     @MainActor
     func testThePictureNamesAVeryHighReading() throws {
         let shown = try XCTUnwrap(picture([r(13, 7, 130, 80), r(14, 7, 133, 84), r(14, 7, 131, 82), r(14, 9, 184, 100)]))
-        XCTAssertEqual(shown.bars.last?.peak, 184)
+        XCTAssertEqual(shown.bars.last?.value.shown(Self.home).text, "184/100")
+        XCTAssertEqual(shown.singles, ["184/100"])
+        XCTAssertEqual(shown.upperText(1), 184)
+        XCTAssertEqual(shown.lowerText(1), 100)
+        XCTAssertTrue(HistoryBarsView.spoken(shown).contains("184/100"))
         let plan = layout(shown)
         XCTAssertEqual(plan.high, 184)
         XCTAssertTrue(plan.labels.contains { $0.text == "184" && $0.isOver })
+        XCTAssertTrue(plan.labels.contains { $0.text == "100" && $0.isOver })
         let low = try XCTUnwrap(picture([r(14, 7, 130, 112), r(14, 7, 110, 60), r(14, 7, 110, 60)]))
-        XCTAssertEqual(low.bars.first?.lowPeak, 112, "auch ein sehr hoher unterer Wert steht da")
+        XCTAssertEqual(low.singles, ["130/112"], "auch ein sehr hoher unterer Wert steht mit seinem oberen da")
         XCTAssertEqual(low.lowerText(0), 112)
-        XCTAssertNil(low.bars.first?.peak)
-        XCTAssertNil(picture([r(14, 7, 184, 100)])?.bars.first?.peak, "eine einzelne Messung ist selbst der Strich")
+        XCTAssertEqual(low.upperText(0), 130)
+        let two = try XCTUnwrap(picture([r(14, 7, 190, 100), r(14, 9, 184, 98)]))
+        XCTAssertEqual(two.singles, ["184/98"], "die neueste, wie im Hinweis")
+        XCTAssertEqual(picture([r(14, 7, 184, 100)])?.singles, [], "nur eine Messung: da ist nichts zu erklären")
+        XCTAssertEqual(picture([r(14, 7, 140, 88), r(14, 7, 138, 86)])?.singles, [])
+    }
+
+    /// Abends hohl, morgens gefüllt. Innen bleibt auch im Monat auf dem kleinen iPhone ein Spalt.
+    @MainActor
+    func testEveningStrokesAreHollow() throws {
+        let days = [r(13, 7, 130, 80), r(13, 19, 129, 82)]
+        XCTAssertEqual(try XCTUnwrap(picture(days)).bars.map(\.isHollow), [false, true])
+        let month = HistoryBarsLayout(try XCTUnwrap(picture(days, period: .month)), plot: 290, height: 140, size: 15,
+                                      measure: { text, size in CGFloat(text.count) * size * 0.6 })
+        XCTAssertGreaterThan(month.barWidth - 2 * month.rim, 1)
     }
 
     /// Keine Zahl verdeckt eine andere oder verlässt das Bild, auch wenn morgens und abends jeden Tag nicht im Ziel sind.

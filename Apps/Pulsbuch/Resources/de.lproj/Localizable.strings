@@ -88,6 +88,7 @@
 "health.write.denied" = "TensiNote darf in Apple Health keinen Blutdruck ablegen. Ändern können Sie das unter: Health, Ihr Bild, Apps, TensiNote.";
 "history.chart" = "Diagramm, %1$@ bis %2$@";
 "history.chart.over" = "Nicht im Ziel: %@";
+"history.chart.single" = "Kein Mittel, sondern einzeln gemessen: %@";
 "history.edit" = "Öffnet die Messung zum Ändern";
 "history.empty.message" = "In dieser Auswahl gibt es keine Messungen.";
 "history.empty.title" = "Nichts gefunden";
@@ -281,6 +282,7 @@
 "veryhigh.emergency" = "Sofort Notruf %@ bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
 "veryhigh.emergency.local" = "Sofort den örtlichen Notruf rufen bei Atemnot, starker Brustenge, Verwirrtheit, Lähmung, Seh- oder Sprechstörung.";
 "veryhigh.emergency.place" = "Notruf %@: %@. Im Ausland: örtlicher Notruf.";
+"veryhigh.call" = "%@ anrufen";
 "veryhigh.close" = "Gelesen, Hinweis schließen";
 "veryhigh.text" = "Bleiben Sie ruhig sitzen und messen Sie nach etwa 30 Minuten noch einmal. Ist der Wert dann nicht besser, rufen Sie Ihre Arztpraxis an. In der Schwangerschaft gleich ärztliche Hilfe holen.";
 "veryhigh.title" = "Sehr hoher Wert";
