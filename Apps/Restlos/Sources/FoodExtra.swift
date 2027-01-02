@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Weitere Lebensmittelfotos nur für die neue Gestaltung (`photo_mushroom` usw.). `FoodArt`, die Zeichnungen und „Bisher“ bleiben, wie sie sind.
 enum FoodExtra: String, CaseIterable {
