@@ -86,6 +86,8 @@
 "health.read" = "Pobieraj ciśnienie";
 "health.write" = "Zapisuj tam moje wpisy";
 "health.write.denied" = "TensiNote nie ma zgody na zapis ciśnienia w Apple Health. Można to zmienić w: Zdrowie, zdjęcie profilowe, Aplikacje, TensiNote.";
+"history.chart" = "Wykres, od %1$@ do %2$@";
+"history.chart.over" = "Poza celem: %@";
 "history.edit" = "Otwiera pomiar do edycji";
 "history.empty.message" = "Brak pomiarów w tym wyborze.";
 "history.empty.title" = "Brak wyników";
@@ -98,6 +100,8 @@
 "history.filter.reset" = "Pokaż wszystkie";
 "history.filter.tag" = "Znacznik";
 "history.filter.two" = "2 filtry";
+"history.goal" = "Cel";
+"history.mean.word" = "średnio";
 "history.mean" = "średnio %@";
 "history.meanof" = "Średnia z %d";
 "history.none" = "Od pierwszego pomiaru widać tu każdy dzień z wynikami.";

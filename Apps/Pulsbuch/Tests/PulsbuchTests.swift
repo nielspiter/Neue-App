@@ -1118,7 +1118,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertNil(HistoryDay.peak([]))
     }
 
-    /// Die kleine Linie erst ab drei gemessenen Tagen einer Tageszeit, nie bei einer sehr hohen Messung und nur in den freien Zeiträumen.
+    /// Die Linie erst ab drei gemessenen Tagen einer Tageszeit, nie bei einer sehr hohen Messung, über 30 Tage nur mit Premium.
     func testTheTrendNeedsThreeDays() {
         let now = date(14, 12)
         let three = [r(12, 7, 130, 80), r(13, 7, 132, 81), r(14, 7, 134, 82), r(14, 7, 136, 84), r(13, 19, 128, 79)]
@@ -1129,6 +1129,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertNil(HistoryTrend.of(Array(three.prefix(2)), period: .week, now: now, calendar: calendar))
         XCTAssertNil(HistoryTrend.of(three + [r(14, 9, 184, 100)], period: .week, now: now, calendar: calendar))
         XCTAssertNil(HistoryTrend.of(three, period: .quarter, now: now, calendar: calendar))
+        XCTAssertEqual(HistoryTrend.of(three, period: .quarter, isUnlocked: true, now: now, calendar: calendar)?.count, 90)
         XCTAssertNil(HistoryTrend.of([], period: .week, now: now, calendar: calendar))
     }
 
@@ -1143,7 +1144,7 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(WholeLine.opacity(height: 40, edge: nil, page: 0), 1)
     }
 
-    /// „Im Ziel: 5 von 7“ bleibt in einer Zeile: erst voll, dann etwas kleiner, zuletzt nur die Zahlen in voller Größe.
+    /// „5 von 7 im Ziel“ bleibt in einer Zeile: erst voll, dann etwas kleiner, zuletzt nur die Zahlen in voller Größe.
     @MainActor
     func testTheCountStaysOnOneLine() {
         let hits: [(hits: Int, days: Int)] = [(hits: 5, days: 7), (hits: 5, days: 5)]
@@ -1155,8 +1156,108 @@ final class PulsbuchTests: XCTestCase {
         let short = HistoryView.countPlan(hits, room: 80, full: 15, width: wide)
         XCTAssertEqual(short.size, 15)
         XCTAssertTrue(short.isShort)
-        XCTAssertEqual(HistoryRow.meanWidth(room: 109), 99)
-        XCTAssertEqual(HistoryRow.meanWidth(room: 130), 110)
+    }
+
+    // MARK: Das Bild über der Liste
+
+    private static let home = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+
+    @MainActor
+    private func picture(_ readings: [ReadingValue], period: Period = .week, target: TargetRange? = PulsbuchTests.home,
+                         isUnlocked: Bool = false) -> HistoryBars? {
+        HistoryBars.of(readings, period: period, target: target, isUnlocked: isUnlocked, now: date(14, 12), calendar: calendar)
+    }
+
+    @MainActor
+    private func layout(_ picture: HistoryBars) -> HistoryBarsLayout {
+        HistoryBarsLayout(picture, plot: 336, height: 244, size: 15, measure: { text, size in CGFloat(text.count) * size * 0.6 })
+    }
+
+    /// Mehrere Messungen einer Tageszeit sind ein Strich, eine fehlende ist keiner. Himbeere genau dort, wo auch die Liste ihren Punkt hat.
+    @MainActor
+    func testThePictureShowsOneStrokePerSitting() throws {
+        let week = [r(13, 7, 140, 88), r(13, 19, 129, 82), r(14, 7, 134, 84), r(14, 7, 132, 84)]
+        let shown = try XCTUnwrap(picture(week))
+        XCTAssertEqual(shown.count, 7)
+        XCTAssertEqual(shown.today, 6)
+        XCTAssertEqual(shown.bars.map(\.day), [5, 5, 6])
+        XCTAssertEqual(shown.bars.map(\.isOver), [true, false, false])
+        XCTAssertEqual(shown.bars.map(\.place), [-0.5, 0.5, -0.5])
+        XCTAssertEqual([0, 1, 2].map { shown.upperText($0) }, [140, nil, 133], "nicht im Ziel und heute")
+        XCTAssertEqual([0, 1, 2].map { shown.lowerText($0) }, [88, nil, 84])
+        XCTAssertEqual(try XCTUnwrap(picture([r(14, 7, 130, 80)])).bars.map(\.place), [0], "nur morgens: in der Mitte")
+        XCTAssertNil(picture([]))
+    }
+
+    /// Ohne verglichenes Ziel keine Linien und kein Himbeere.
+    @MainActor
+    func testThePictureWithoutATargetJudgesNothing() throws {
+        let shown = try XCTUnwrap(picture([r(13, 7, 160, 98), r(14, 7, 133, 84)], target: nil))
+        XCTAssertFalse(shown.bars.contains { $0.isOver })
+        let plan = layout(shown)
+        XCTAssertTrue(plan.lines.isEmpty)
+        XCTAssertFalse(plan.labels.contains { $0.isOver })
+    }
+
+    /// 7 und 30 Tage sind frei, mehr gehört wie im Bericht zu Premium. Ab 46 Tagen gibt es keine einzelnen Striche.
+    @MainActor
+    func testThePictureKeepsTheFreePeriods() {
+        let few = [r(13, 7, 130, 80), r(14, 7, 131, 81)]
+        XCTAssertEqual(picture(few, period: .month)?.count, 30)
+        XCTAssertNil(picture(few, period: .all))
+        XCTAssertEqual(picture(few, period: .all, isUnlocked: true)?.count, 2)
+        XCTAssertNil(picture(few, period: .quarter, isUnlocked: true))
+    }
+
+    /// Steckt eine sehr hohe Messung in einem Mittel, wächst die Skala bis zu ihr, und ihre Zahl steht da.
+    @MainActor
+    func testThePictureNamesAVeryHighReading() throws {
+        let shown = try XCTUnwrap(picture([r(13, 7, 130, 80), r(14, 7, 133, 84), r(14, 7, 131, 82), r(14, 9, 184, 100)]))
+        XCTAssertEqual(shown.bars.last?.peak, 184)
+        let plan = layout(shown)
+        XCTAssertEqual(plan.high, 184)
+        XCTAssertTrue(plan.labels.contains { $0.text == "184" && $0.isOver })
+        let low = try XCTUnwrap(picture([r(14, 7, 130, 112), r(14, 7, 110, 60), r(14, 7, 110, 60)]))
+        XCTAssertEqual(low.bars.first?.lowPeak, 112, "auch ein sehr hoher unterer Wert steht da")
+        XCTAssertEqual(low.lowerText(0), 112)
+        XCTAssertNil(low.bars.first?.peak)
+        XCTAssertNil(picture([r(14, 7, 184, 100)])?.bars.first?.peak, "eine einzelne Messung ist selbst der Strich")
+    }
+
+    /// Keine Zahl verdeckt eine andere oder verlässt das Bild, auch wenn morgens und abends jeden Tag nicht im Ziel sind.
+    @MainActor
+    func testTheNumbersInThePictureNeverOverlap() throws {
+        let days: [ReadingValue] = (8...14).flatMap { [r($0, 7, 141, 90), r($0, 19, 138, 87)] }
+        let plan = layout(try XCTUnwrap(picture(days)))
+        XCTAssertEqual(plan.labels.count, 28)
+        for (index, label) in plan.labels.enumerated() {
+            XCTAssertGreaterThanOrEqual(label.rect.minY, 0)
+            XCTAssertLessThanOrEqual(label.rect.maxY, 244)
+            XCTAssertFalse(plan.labels.dropFirst(index + 1).contains { $0.rect.intersects(label.rect) })
+        }
+    }
+
+    @MainActor
+    func testATapFindsItsDay() throws {
+        let week = try XCTUnwrap(picture([r(13, 7, 130, 80), r(14, 7, 131, 81)]))
+        XCTAssertEqual(week.day(at: 69, plot: 70), 6)
+        XCTAssertEqual(week.day(at: 51, plot: 70), 5)
+        XCTAssertNil(week.day(at: 5, plot: 70), "an diesem Tag wurde nicht gemessen")
+        XCTAssertNil(week.day(at: 75, plot: 70), "neben dem Bild")
+        let month = try XCTUnwrap(picture([r(13, 7, 130, 80)], period: .month))
+        XCTAssertEqual(month.day(at: 265, plot: 300), 28, "der nächste Tag mit einer Messung")
+        XCTAssertNil(month.day(at: 10, plot: 300))
+    }
+
+    /// Vorgelesen werden Zeitraum, Ziel und was nicht im Ziel war.
+    @MainActor
+    func testThePictureIsSpoken() throws {
+        let shown = try XCTUnwrap(picture([r(13, 7, 140, 88), r(14, 7, 131, 81)]))
+        let text = HistoryBarsView.spoken(shown)
+        XCTAssertTrue(text.contains("140/88"))
+        XCTAssertFalse(text.contains("131/81"))
+        XCTAssertTrue(text.contains(T("goal.limit", 135)))
+        XCTAssertLessThan(HistoryBarsView.height(screen: 667, isTight: false), HistoryBarsView.height(screen: 852, isTight: false))
     }
 
     /// Eine sehr hohe Messung zählt nie als im Ziel, auch wenn das Mittel darunter liegt.

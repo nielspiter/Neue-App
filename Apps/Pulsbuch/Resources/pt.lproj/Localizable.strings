@@ -86,6 +86,8 @@
 "health.read" = "Importar a tensão";
 "health.write" = "Guardar lá os meus registos";
 "health.write.denied" = "O TensiNote não tem permissão para guardar a tensão no Apple Health. Pode alterar em: Saúde, a sua fotografia, Apps, TensiNote.";
+"history.chart" = "Gráfico, de %1$@ a %2$@";
+"history.chart.over" = "Fora do objetivo: %@";
 "history.edit" = "Abre a medição para editar";
 "history.empty.message" = "Não há medições nesta seleção.";
 "history.empty.title" = "Nada encontrado";
@@ -98,6 +100,8 @@
 "history.filter.reset" = "Mostrar todas";
 "history.filter.tag" = "Etiqueta";
 "history.filter.two" = "2 filtros";
+"history.goal" = "Objetivo";
+"history.mean.word" = "em média";
 "history.mean" = "média %@";
 "history.meanof" = "Média de %d";
 "history.none" = "A partir da primeira medição, verá aqui cada dia com os seus valores.";

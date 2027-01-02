@@ -86,6 +86,8 @@
 "health.read" = "Importer la tension";
 "health.write" = "Y enregistrer mes saisies";
 "health.write.denied" = "TensiNote n’est pas autorisé à enregistrer la tension dans Apple Health. À modifier sous : Santé, votre photo, Apps, TensiNote.";
+"history.chart" = "Graphique, du %1$@ au %2$@";
+"history.chart.over" = "Hors objectif : %@";
 "history.edit" = "Ouvre la mesure pour la modifier";
 "history.empty.message" = "Aucune mesure dans cette sélection.";
 "history.empty.title" = "Aucun résultat";
@@ -98,6 +100,8 @@
 "history.filter.reset" = "Afficher toutes les mesures";
 "history.filter.tag" = "Mot-clé";
 "history.filter.two" = "2 filtres";
+"history.goal" = "Objectif";
+"history.mean.word" = "en moyenne";
 "history.mean" = "en moyenne %@";
 "history.meanof" = "Moyenne de %d";
 "history.none" = "Dès la première mesure, chaque jour s’affiche ici avec ses valeurs.";

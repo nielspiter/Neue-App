@@ -86,6 +86,8 @@
 "health.read" = "Import blood pressure";
 "health.write" = "Save my entries there";
 "health.write.denied" = "TensiNote is not allowed to save blood pressure to Apple Health. You can change this under: Health, your picture, Apps, TensiNote.";
+"history.chart" = "Chart, %1$@ to %2$@";
+"history.chart.over" = "Not in target: %@";
 "history.edit" = "Opens the reading for editing";
 "history.empty.message" = "There are no readings in this selection.";
 "history.empty.title" = "Nothing found";
@@ -98,6 +100,8 @@
 "history.filter.reset" = "Show all readings";
 "history.filter.tag" = "Tag";
 "history.filter.two" = "2 filters";
+"history.goal" = "Target";
+"history.mean.word" = "average";
 "history.mean" = "average %@";
 "history.meanof" = "Average of %d";
 "history.none" = "From your first reading on, every day appears here with its values.";

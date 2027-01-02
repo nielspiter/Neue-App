@@ -86,6 +86,8 @@
 "health.read" = "Importa la pressione";
 "health.write" = "Salva lì i miei inserimenti";
 "health.write.denied" = "TensiNote non può salvare la pressione in Apple Health. Può modificarlo in: Salute, la Sua foto, App, TensiNote.";
+"history.chart" = "Grafico, dal %1$@ al %2$@";
+"history.chart.over" = "Fuori obiettivo: %@";
 "history.edit" = "Apre la misurazione per modificarla";
 "history.empty.message" = "Nessuna misurazione in questa selezione.";
 "history.empty.title" = "Nessun risultato";
@@ -98,6 +100,8 @@
 "history.filter.reset" = "Mostra tutte";
 "history.filter.tag" = "Etichetta";
 "history.filter.two" = "2 filtri";
+"history.goal" = "Obiettivo";
+"history.mean.word" = "in media";
 "history.mean" = "in media %@";
 "history.meanof" = "Media di %d";
 "history.none" = "Dalla prima misurazione troverà qui ogni giorno con i suoi valori.";

@@ -86,6 +86,8 @@
 "health.read" = "Blutdruck übernehmen";
 "health.write" = "Eigene Einträge dort ablegen";
 "health.write.denied" = "TensiNote darf in Apple Health keinen Blutdruck ablegen. Ändern können Sie das unter: Health, Ihr Bild, Apps, TensiNote.";
+"history.chart" = "Diagramm, %1$@ bis %2$@";
+"history.chart.over" = "Nicht im Ziel: %@";
 "history.edit" = "Öffnet die Messung zum Ändern";
 "history.empty.message" = "In dieser Auswahl gibt es keine Messungen.";
 "history.empty.title" = "Nichts gefunden";
@@ -98,6 +100,8 @@
 "history.filter.reset" = "Alle Messungen zeigen";
 "history.filter.tag" = "Stichwort";
 "history.filter.two" = "2 Filter";
+"history.goal" = "Ziel";
+"history.mean.word" = "im Mittel";
 "history.mean" = "im Mittel %@";
 "history.meanof" = "Mittel aus %d";
 "history.none" = "Ab der ersten Messung steht hier jeder Tag mit seinen Werten.";
