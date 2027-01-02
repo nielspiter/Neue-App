@@ -102,7 +102,7 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops([388, 260, 40], fold: 660, most: 0.75), [0, 388, 660])
         XCTAssertEqual(FoldStack.spread([390, 260, 40], fold: 660), [660, 260, 40])
         XCTAssertEqual(FoldStack.spread([700, 260], fold: 660), [700, 260])
-        // Ohne Skripte füllt die offene Frage das Bild.
+        // iPhone SE: Die offene Frage steht allein im Bild, auch wenn die Skripte noch passten.
         XCTAssertEqual(FoldStack.spread([320, 260, 40], fold: 660, shelf: 0), [660, 260, 40])
         // Zwei Reihen Skripte, sonst wenigstens eine; die zweite beginnt dann ganz darunter.
         XCTAssertEqual(FoldStack.spread([460, 104, 62, 200], fold: 656, shelf: 2), [478, 104, 62, 200])
@@ -110,11 +110,24 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops([540, 104, 62, 200], fold: 656, most: 0.75), [0, 540, 656, 718])
         XCTAssertEqual(FoldStack.spread([560, 104, 62], fold: 656, shelf: 2), [656, 104, 62])
         XCTAssertEqual(FoldStack.spread([300], fold: 656, shelf: 2), [656])
-        // iPhone SE: Neben einer langen Frage steht wenigstens die Überschrift der Skripte, neben einer kurzen auch die erste Reihe.
-        XCTAssertEqual(FoldStack.spread([405, 44, 44, 52], fold: 493, shelf: 2), [437, 44, 44, 52])
-        XCTAssertEqual(FoldStack.spread([330, 44, 44, 52], fold: 493, shelf: 2), [393, 44, 44, 52])
-        // Große iPhones: mehr Luft zwischen der letzten Reihe und dem Knopf.
-        XCTAssertEqual(FoldStack.spread([460, 92, 52, 200], fold: 656, shelf: 2, gap: DeckShelf.air), [488, 92, 52, 200])
+    }
+
+    /// Das kleine Bild zeigt die erste gefragte Zeile im unteren Teil, darüber ihre Überschrift, und bleibt immer ganz auf der Seite.
+    func testThumbShowsTheFirstAskedLine() {
+        let height: CGFloat = DeckShelf.page * PageTile.ratio
+        for y in [CGFloat(0), 0.15, 0.5, 0.97] {
+            for x in [CGFloat(0), 0.1, 0.7] {
+                let line = CGRect(x: x, y: y, width: 0.3, height: 0.02)
+                let corner: CGPoint = DeckShelf.corner(line: line)
+                XCTAssertTrue(corner.x >= 0 && corner.x + DeckShelf.thumb <= DeckShelf.page, "\(x)")
+                XCTAssertTrue(corner.y >= 0 && corner.y + DeckShelf.side <= height, "\(y)")
+                let middle: CGFloat = line.midY * height - corner.y
+                XCTAssertTrue(middle >= 0 && middle <= DeckShelf.side, "\(y)")
+            }
+        }
+        let free: CGPoint = DeckShelf.corner(line: CGRect(x: 0.1, y: 0.5, width: 0.3, height: 0.02))
+        XCTAssertEqual(0.51 * height - free.y, DeckShelf.side * 0.68, accuracy: 0.01)
+        XCTAssertGreaterThan(DeckShelf.page, DeckShelf.thumb * 1.7, "näher heran als früher")
     }
 
     /// Alles fertig: Gezeigt wird die zuletzt geübte Stelle von heute, sonst die, die als Nächstes kommt; die Zeile darüber nennt ihre Frage.

@@ -152,12 +152,12 @@ enum QuestionFit {
         return note + noteGap + height(line, font: .preferredFont(forTextStyle: .subheadline), width: width)
     }
 
-    /// So hoch ist das Bild ohne Leiste auf einem hohen iPhone mindestens. Dort stehen die Skripte mit im ersten Bild, auf dem SE wenigstens ihre Überschrift mit Zahl und Pfeil.
+    /// So hoch ist das Bild ohne Leiste auf einem hohen iPhone mindestens. Dort stehen die Skripte mit im ersten Bild, auf dem SE steht die Frage allein.
     static let tallScreen: CGFloat = 620
 
     /// Platz für „Deine Skripte“ mit der ersten Reihe, samt Abständen.
     static var shelfHeight: CGFloat {
-        DeckShelf.top + UIFont.preferredFont(forTextStyle: .headline).lineHeight + DeckShelf.gap + DeckShelf.row + DeckShelf.air + 6
+        DeckShelf.top + UIFont.preferredFont(forTextStyle: .headline).lineHeight + DeckShelf.gap + DeckShelf.side + 20
     }
 
     /// Passt der Hinweis mit Frage und Ausschnitt sicher ins erste Bild? Sonst bleibt er über dem Knopf. `room` ist die Höhe über dem Knopf.
@@ -205,14 +205,54 @@ struct FreeSpace: View {
     }
 }
 
-/// Maße von „Deine Skripte“ auf dem Start: zwei Skripte je Reihe, nur Name und Termin. Kleine Bilder ganzer Seiten waren dort nicht zu lesen.
+/// Maße des Regals „Deine Skripte“ auf dem Start: zwei Skripte je Reihe.
 enum DeckShelf {
     static let top: CGFloat = 18
     static let gap: CGFloat = 8
-    static let row: CGFloat = 44
-    static let column: CGFloat = 24
-    /// Luft zwischen der letzten Reihe und dem Knopf.
-    static let air: CGFloat = 24
+    /// Höhe des kleinen Bilds.
+    static let side: CGFloat = 54
+    static let thumb: CGFloat = 48
+    static let column: CGFloat = 16
+    /// So breit wäre die ganze Seite im kleinen Bild: nah genug, dass Überschrift und Markierung zu erkennen sind.
+    static let page: CGFloat = 124
+
+    /// Linke obere Ecke des Ausschnitts auf der Seite: Die erste gefragte Zeile steht im unteren Teil, darüber ihre Überschrift. Nie über den Rand hinaus.
+    static func corner(line: CGRect?) -> CGPoint {
+        let height: CGFloat = page * PageTile.ratio
+        // Ohne Fundstelle: der Anfang der Seite ohne den Rand des Tischs.
+        guard let line else { return CGPoint(x: page * 0.08, y: page * 0.08) }
+        let x: CGFloat = line.minX * page - 3
+        let y: CGFloat = line.midY * height - side * 0.68
+        return CGPoint(x: min(max(x, 0), page - thumb), y: min(max(y, 0), height - side))
+    }
+}
+
+/// Das Skript als kleines Bild: ein naher Ausschnitt seiner ersten Seite um die erste gefragte Zeile, damit man Überschrift, Markierung und Schrift erkennt.
+struct DeckThumb: View {
+    let deck: Deck
+
+    private func firstLine(_ number: Int) -> CGRect? {
+        let own = deck.cards.filter { $0.sourcePhoto == number && $0.fromMaterial && !$0.isOwn }
+        return own.compactMap { $0.place?.line }.min { $0.minY < $1.minY }
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        Group {
+            if let number = deck.pageNumbers.first {
+                let corner: CGPoint = DeckShelf.corner(line: firstLine(number))
+                PageTile(page: deck.page(number), marks: deck.marks(page: number))
+                    .frame(width: DeckShelf.page, height: DeckShelf.page * PageTile.ratio)
+                    .offset(x: -corner.x, y: -corner.y)
+            } else {
+                DeckPreview(deck: deck, textSize: 6)
+            }
+        }
+        .frame(width: DeckShelf.thumb, height: DeckShelf.side, alignment: .topLeading)
+        .clipShape(shape)
+        .overlay(shape.stroke(Palette.line, lineWidth: 1))
+        .accessibilityHidden(true)
+    }
 }
 
 /// Großer Ausschnitt als Blatt mit klaren Kanten: der Abschnitt mit der gefragten Zeile, höchstens `target` hoch. Das Blatt ragt links und rechts
