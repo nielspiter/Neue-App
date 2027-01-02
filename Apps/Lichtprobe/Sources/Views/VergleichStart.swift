@@ -85,13 +85,13 @@ struct VergleichStart: View {
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                     // Den Platz für die Luft gibt das Foto her.
-                    VStack(spacing: niedrig ? 6 : 16) {
+                    VStack(spacing: niedrig ? 4 : 8) {
                         knoepfe
                         privat
                     }
                     .padding(.horizontal, 20)
-                    .padding(.top, niedrig ? 20 : 40)
-                    .padding(.bottom, niedrig ? 20 : 36)
+                    .padding(.top, niedrig ? 20 : 24)
+                    .padding(.bottom, 16)
                 }
             }
         }
@@ -119,42 +119,49 @@ struct VergleichStart: View {
         stand.eigen ? (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")) : (links: T("streifen.original"), rechts: T("streifen.mitte"))
     }
 
-    /// Ruhige Bildunterschrift: was am Original nicht stimmt, dann, was danach anders ist. Zwei farbige Sätze nebeneinander sahen aus
-    /// wie ein Umschalter. Beim eigenen Foto steht nur der erste Satz da, links unter „Vorher“.
+    /// Jeder Satz steht mittig unter seiner Hälfte: links, was am Original nicht stimmt, rechts, was danach anders ist.
+    /// Beide in derselben dunklen Farbe: Blau sah aus wie ein Link.
+    /// Fehlt rechts der Satz (eigenes Foto), bleibt die Hälfte leer, damit der linke nicht unter das ganze Foto rückt.
     @ViewBuilder
     private func worte(_ niedrig: Bool) -> some View {
         if gross {
             VStack(alignment: .leading, spacing: 10) {
                 if !stand.fehler.isEmpty { wort(marken.links, BefundText.satz(stand.fehler), Farbe.tinte, .textStark) }
-                if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.akzent, .textStark) }
+                if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.tinte, .textStark) }
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
-        } else if let text = Self.unterschrift(fehler: stand.fehler, ergebnis: stand.ergebnis) {
-            Text(text)
-                .schrift(.neben)
-                .foregroundStyle(Farbe.leise)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.top, niedrig ? 10 : 12)
+        } else if !stand.fehler.isEmpty || stand.ergebnis != nil {
+            // Auf dem SE eine Stufe kleiner: So bleibt jeder Satz auf Deutsch in einer Zeile.
+            let stufe: Schrift = niedrig ? .nebenStark : .textStark
+            HStack(alignment: .top, spacing: 0) {
+                haelfte { if !stand.fehler.isEmpty { wort(marken.links, BefundText.satz(stand.fehler), Farbe.tinte, stufe) } }
+                haelfte { if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.tinte, stufe) } }
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, niedrig ? 14 : 16)
         }
     }
 
-    /// „Zu dunkel und schief. Jetzt hell und gerade.“; nil, wenn es nichts zu sagen gibt.
-    nonisolated static func unterschrift(fehler: [BefundArt], ergebnis: String?) -> String? {
-        let saetze: [String] = [fehler.isEmpty ? nil : BefundText.satz(fehler), ergebnis].compactMap { $0 }
-        return saetze.isEmpty ? nil : saetze.map { $0 + "." }.joined(separator: " ")
+    /// Genau so breit wie eine Bildhälfte.
+    private func haelfte<Inhalt: View>(@ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        ZStack(alignment: .top) {
+            Color.clear.frame(height: 1)
+            inhalt()
+        }
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity)
     }
 
     /// Bei sehr großer Schrift zeigt `VergleichFoto` keine Wörter im Bild: Dann stehen sie hier darüber.
     private func wort(_ seite: String, _ satz: String, _ farbe: Color, _ stufe: Schrift) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(seite).schrift(.neben).foregroundStyle(Farbe.leise)
+        VStack(alignment: gross ? .leading : .center, spacing: 1) {
+            if gross { Text(seite).schrift(.neben).foregroundStyle(Farbe.leise) }
             Text(satz).schrift(stufe).foregroundStyle(farbe)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: gross ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(seite): \(satz)")
     }

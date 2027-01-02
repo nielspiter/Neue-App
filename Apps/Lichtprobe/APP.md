@@ -21,12 +21,12 @@ Aufbau-Variante: eigene (Foto randlos, Vergleichslinie und fünf Streifen, kein 
 
 ## Neue Gestaltung des Starts (nur zum Testen)
 - `VergleichStart` (`LookVariant.bold`): eine Frage, darunter das Foto mit einem Schnitt zwischen Original und Vorschlag (`VergleichFoto`), derselbe runde Schieber (`Schieber`) wie im neuen Befund. Das Beispiel trägt die Marke „Beispiel“.
-- Darunter eine ruhige Bildunterschrift: was am Original nicht stimmt, was danach anders ist (zwei farbige Sätze nebeneinander sahen aus wie ein Umschalter). Beim eigenen Foto heißen die Marken „Vorher“ und „Nachher“, und der zweite Satz fehlt, weil die Restneigung nicht gespeichert ist.
+- Unter jeder Hälfte ihr Satz, beide gleich dunkel: was am Original nicht stimmt, was danach anders ist (blau sah der rechte aus wie ein Link; eine graue Zeile verlor am 2.1.2027 0:3). Beim eigenen Foto heißen die Marken „Vorher“ und „Nachher“, und rechts steht kein Satz, weil die Restneigung nicht gespeichert ist.
 - 1.1.2027: Fünf gestaffelte Stufen auf dem Start wieder entfernt: Beide Prüfer hielten sie für einen Bildfehler.
 - Im neuen Befund heißt das Entzerren über vier Ecken „Perspektive korrigieren“ statt „Schräg richten“ (klang wie das Gegenteil von „Gerade drehen“).
-- Horizont: nur links eine feine Linie mit weichen Enden und dem Wort „schief“; zwei harte weiße Linien wirkten wie Kratzer.
-- Der Befund nennt zusätzlich „Dein Original bleibt, wie es war.“ „Perspektive korrigieren“ ist die letzte Zeile der Liste, ohne Haken: Gradino misst sie nicht. Sonst bleibt er unverändert (gewann im Blindvergleich).
+- Horizont: nur links eine feine Linie mit weichen Enden, ohne Wort („schief“ steht schon in der Überschrift); zwei harte weiße Linien wirkten wie Kratzer.
+- Der Befund nennt zusätzlich „Dein Original bleibt, wie es war.“ „Perspektive korrigieren“ ist ein nachrangiger Link unter dem Hauptknopf (als dritte Zeile ohne Haken verlor es 1:2). Sonst bleibt er unverändert (gewann im Blindvergleich).
 - Kein Kamera-Zeichen im Knopf: Gradino nimmt keine Fotos auf.
 - Umschalten: Profil, letzte Zeile unter „App“, nur in Testversionen; voreingestellt „Bisher“, Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
-- 1.1.2027: Eigenes Beispielfoto `meer-satt` (`AppRecipe.beispielFotoNeu`): Auf dem alten lag kein Schleier, die Datei selbst war gleichmäßig abgedunkelt und darum grau. „Beispiel“ dunkel auf Weiß.
+- 1.1.2027: Eigenes Beispielfoto `meer-satt` (`AppRecipe.beispielFotoNeu`): Auf dem alten lag kein Schleier, die Datei selbst war gleichmäßig abgedunkelt und darum grau. Die Sätze stehen mittig unter ihrer Hälfte, „Beispiel“ dunkel auf Weiß.
 - 1.1.2027: Die Seite „Jetzt hell und gerade“ verlor am Gerät 0:3 (7,6:7,8) gegen den Vorher-Nachher-Schieber und wurde zurückgenommen.

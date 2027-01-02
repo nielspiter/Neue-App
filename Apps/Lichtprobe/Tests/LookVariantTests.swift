@@ -55,27 +55,25 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Die Bildunterschrift sagt beides, auch beim eigenen Foto bleibt der Befund stehen.
+    /// Unter dem Foto stehen zwei verschiedene Sätze; beim eigenen Foto nur der linke.
     func testUnterschriftSagtAlles() throws {
-        let anfang = VergleichStart.Stand.anfang, ergebnis = try XCTUnwrap(anfang.ergebnis)
-        let text = try XCTUnwrap(VergleichStart.unterschrift(fehler: anfang.fehler, ergebnis: ergebnis))
-        XCTAssertEqual(text, BefundText.satz(anfang.fehler) + ". " + ergebnis + ".")
-        XCTAssertFalse(text.contains(".."))
-        XCTAssertEqual(VergleichStart.unterschrift(fehler: [.horizont], ergebnis: nil), BefundText.satz([.horizont]) + ".")
-        XCTAssertNil(VergleichStart.unterschrift(fehler: [], ergebnis: nil))
+        var stand = VergleichStart.Stand.anfang
+        let ergebnis = try XCTUnwrap(stand.ergebnis)
+        XCTAssertFalse(stand.fehler.isEmpty)
+        XCTAssertFalse(ergebnis.isEmpty)
+        XCTAssertNotEqual(BefundText.satz(stand.fehler), ergebnis)
+        stand.eigen = true
+        XCTAssertNil(stand.ergebnis, "die Restneigung ist nicht gespeichert")
+        XCTAssertFalse(BefundText.satz(stand.fehler).isEmpty)
     }
 
-    /// Das Wort „schief“ liegt nie auf der Linie und nie unter der Uhr.
-    func testWortStehtNebenDerLinie() {
-        for linie in stride(from: CGFloat(0), through: 400, by: 10) {
-            let y = VergleichFoto.wortHoehe(linie: linie, oben: 62)
-            XCTAssertEqual(abs(y - linie), 24)
-            XCTAssertTrue(y > linie || y - 16 >= 62, "\(linie)")
-        }
-    }
-
-    func testPerspektiveHatEinZeichen() {
-        XCTAssertNotNil(UIImage(systemName: PerspektiveZeile.symbol))
+    /// Die Horizontlinie läuft an beiden Enden weich aus, sonst sieht sie aus wie ein Kratzer.
+    func testHorizontlinieHatWeicheEnden() {
+        let enden = VergleichFoto.weicheEnden
+        XCTAssertEqual(enden.first?.deckung, 0)
+        XCTAssertEqual(enden.last?.deckung, 0)
+        XCTAssertEqual(enden.map(\.ort), enden.map(\.ort).sorted())
+        XCTAssertEqual(enden.map(\.deckung).max(), 1)
     }
 
     /// „Schräg richten“ klang wie das Gegenteil von „Gerade drehen“.
