@@ -66,8 +66,9 @@ Aus den Protokollen auf GitHub ausgelesen, nicht von Hand geschätzt. Uhrzeiten 
 | Zutatenklar | 355 (02.01., 07:40) | 89cc0948b | 12:55 |
 | Zyklus | 195 (02.01., 08:38) | bd7238592 | 11:40 |
 
-**Berichtigung:** Heute sind 55 Testversionen hochgeladen, nicht 56. Hausakte und Wegbuch hatte GitHub vor dem Bau verworfen (kein Mac frei), Restitu wurde zuletzt am 31.12. hochgeladen. Alle drei sind um 20:25 Uhr neu angestoßen, Hausrunde um 20:15 Uhr.
+**Nachträge vom 1.1.:** Heute sind 55 Testversionen hochgeladen, nicht 56. Hausakte und Wegbuch hatte GitHub vor dem Bau verworfen (kein Mac frei), Restitu wurde zuletzt am 31.12. hochgeladen. Alle drei sind um 20:25 Uhr neu angestoßen, Hausrunde um 20:15 Uhr.
 
 **Offen:** Zeilenweise hat auf dem App-Zweig den Stand vom 31.12. (185 Tests); die Korrekturen vom 1.1. liegen auf claude/pruef2-zeilenweise und werden gerade getestet. Spurenfrei und Restlos: Der gültige Stand liegt auf claude/pruef2-spurenfrei (1ac2cf09d, 373 Tests laut ABLAUF vom 1.1., Fehlersuche 3ce773290) und claude/pruef2-restlos (cfed95867, Fehlersuche f192a8d29), von dort kommen auch die Testversionen. Die Zweige -leitbild der beiden Apps sind eine ältere, getrennte Linie vom 26.12. und dürfen nicht hochgeladen werden. Zum heutigen Stand beider Apps läuft ein neuer Test (Runde 111).
 
 **Nachtrag 21:40 Uhr:** Auch Hausakte, Wegbuch, Restitu und Hausrunde sind durch. Damit haben am 1.1. alle 59 Apps eine neue interne Testversion bekommen. Seit 20:35 Uhr neu ohne Fehler getestet und übernommen: Menuewahl 156, Habgut 137, Astrologie 157, Haarbild 180, Zeilenweise 187 Tests. Handfest 313 Tests ohne Fehler.
+- Autolupe (neue Hauptseite, 227 Tests): Testversion erst am 3.1., heute war schon eine oben.
