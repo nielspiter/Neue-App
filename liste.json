@@ -1,9 +1,58 @@
 [
  {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
+  "app": "Heimtunnel",
+  "zweig": "claude/pruef2-heimtunnel",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-karte-viele-sitze-neu,02-karte-pl-neu,02-karte-dunkel-neu"
+  "namen": "1d2-ursache-neu"
+ },
+ {
+  "app": "Pfotencheck",
+  "zweig": "claude/pruef2-pfotencheck",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "ergebnis-neu,ergebnis-sofort-neu,ergebnis-unsicher-neu"
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-nicht-dran,02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-pl,08n-heute-dunkel-neu-nach-foto"
+ },
+ {
+  "app": "Ketoblick",
+  "zweig": "claude/pruef2-ketoblick",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-pl,05n-verlauf-neu,05n-verlauf-neu-pl,05n-verlauf-neu-dunkel"
+ },
+ {
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "3n-depot-neu,3n-depot-neu-viele-rest,3n-depot-neu-dunkel,5n-ertraege-neu,5n-ertraege-neu-pl"
+ },
+ {
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,02n-start-fehlt-neu,dunkel-start-fehlt-neu,pl-start-fehlt-neu,fr-start-fehlt-neu"
+ },
+ {
+  "app": "Vorfahrt",
+  "zweig": "claude/pruef2-vorfahrt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04-rueckmeldung,22-falsch-gewaehlt,05-schildfrage"
+ },
+ {
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "privat-w01n-start-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w01n-start-12-teile-polnisch-neu,privat-w03n-entwurf-neu"
  }
 ]
