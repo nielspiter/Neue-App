@@ -144,7 +144,15 @@ struct SummaryPage: View {
                 VStack(alignment: .leading, spacing: 0) {
                     // „Alles erledigt“ steht schon groß oben.
                     if plan.lead != nil { kicker(T("summary.done")).accessibilityAddTraits(.isHeader) }
-                    ForEach(Array(plan.done.enumerated()), id: \.offset) { _, task in doneRow(task) }
+                    ForEach(Array(plan.done.enumerated()), id: \.offset) { _, task in
+                        doneRow(task)
+                        if plan.lead == nil, let quote = SummaryQuote.find(task, in: segments, limit: SummaryQuote.narrowLimit) {
+                            DoneQuote(quote: quote, player: player) { onJump(quote.segment.start) }
+                                .padding(.leading, typeSize.isAccessibilitySize ? 0 : rowInset)
+                                .padding(.top, 2)
+                                .padding(.bottom, 10)
+                        }
+                    }
                 }
                 .padding(.top, plan.lead == nil ? 10 : isNarrow ? 14 : 22)
             }
@@ -159,7 +167,8 @@ struct SummaryPage: View {
     /// Der Rat trennt keine Aufgabenliste; er folgt auf sie, solange er sicher im ersten Bild bleibt.
     private var noteFollowsTasks: Bool {
         guard !typeSize.isAccessibilitySize, plan.moreOpen.isEmpty else { return false }
-        return plan.done.count <= (plan.lead == nil ? 4 : isNarrow ? 1 : 2)
+        // Sind alle erledigt, steht unter jeder Aufgabe ihr Satz: Dann passen weniger darüber.
+        return plan.done.count <= (plan.lead != nil && isNarrow ? 1 : 2)
     }
 
     /// Kleine Zeile über dem, was sie benennt: „Noch zu erledigen“, „Erledigt“.
@@ -287,17 +296,106 @@ struct SummaryPage: View {
         return layout { content() }
     }
 
-    /// Die Uhrzeit springt zur Stelle; ohne eindeutige Stelle steht keine da.
+    /// Spielt die Stelle ab; ohne eindeutige Stelle steht kein Knopf da.
     @ViewBuilder private func placeKey(_ text: String) -> some View {
-        if let time = SummaryLine.time(of: text, in: segments) {
-            Button { onJump(time) } label: {
-                Text(TimeText.clock(time)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
-                    .fixedSize()
-                    .quietText()
-                    .largerTapArea()
+        if let segment = SummaryLine.source(of: text, in: segments) {
+            PassageKey(segment: segment, player: player) { onJump(segment.start) }
+        }
+    }
+}
+
+/// Zeit als Abspielknopf in der Akzentfarbe: spielt nur diese Stelle. Langer Druck führt zu ihr in die Abschrift. Ohne Ton führt schon der
+/// Tipp dorthin; dann steht ein Pfeil statt des Abspielzeichens. Eigene Ansicht, damit beim Abspielen nur sie neu gezeichnet wird.
+struct PassageKey: View {
+    let segment: Segment
+    let player: Player
+    let onJump: () -> Void
+    private typealias P = AppRecipe.Palette
+
+    private var clock: String { TimeText.clock(segment.start) }
+
+    /// Läuft gerade genau diese Stelle?
+    nonisolated static func isOn(playsPassage: Bool, at time: Double, start: Double, end: Double) -> Bool {
+        playsPassage && time >= start - 0.05 && time < max(start + 1, end)
+    }
+
+    @MainActor static func isOn(_ player: Player, _ segment: Segment) -> Bool {
+        player.playsPassage && isOn(playsPassage: true, at: player.currentTime, start: segment.start, end: segment.end)
+    }
+
+    var body: some View {
+        let isOn: Bool = Self.isOn(player, segment)
+        let hasAudio: Bool = player.hasAudio
+        Button {
+            guard hasAudio else { return onJump() }
+            Haptics.tap()
+            if isOn { player.pause() } else { player.play(from: segment.start, until: segment.end) }
+        } label: {
+            HStack(spacing: 6) {
+                if hasAudio {
+                    Image(systemName: isOn ? "pause.fill" : "play.fill").font(.system(size: 11, weight: .semibold)).frame(width: 12)
+                }
+                Text(clock).font(.subheadline.weight(.semibold)).monospacedDigit().fixedSize()
+                if !hasAudio {
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                }
+            }
+            .foregroundStyle(P.brick)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(P.marker, in: Capsule())
+            // Die Kapsel macht die Zeile nicht höher.
+            .padding(.vertical, -6)
+            .quietText()
+            .largerTapArea()
+        }
+        .buttonStyle(.plain)
+        .contextMenu { Button(T("summary.jump", clock), action: onJump) }
+        .accessibilityLabel(hasAudio ? (isOn ? T("player.pause") : T("summary.listen") + ", " + clock) : T("summary.jump", clock))
+        .accessibilityAction(named: Text(T("summary.jump", clock))) { onJump() }
+    }
+}
+
+/// Der Satz zu einer erledigten Aufgabe, leiser als die Blase: Linie in der Akzentfarbe, Wortlaut, darunter Abspielen und Name. Antippen des
+/// Satzes führt zur Stelle in der Abschrift.
+struct DoneQuote: View {
+    let quote: SummaryQuote
+    let player: Player
+    let onJump: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private typealias P = AppRecipe.Palette
+
+    private var name: String? {
+        guard let speaker = quote.segment.speaker, !speaker.isEmpty else { return nil }
+        return Speaker.display(speaker)
+    }
+
+    private var inset: CGFloat { (typeSize.isAccessibilitySize ? 0 : TaskBox.side(typeSize) + TaskBox.gap) + 15 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: onJump) {
+                FitText(text: quote.text, isStyleSize: true, inset: inset)
+                    .foregroundStyle(P.ink)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("summary.jump", TimeText.clock(time)))
+            .accessibilityLabel(name.map { $0 + ": " + quote.text } ?? quote.text)
+            .accessibilityHint(T("summary.jump", TimeText.clock(quote.segment.start)))
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                PassageKey(segment: quote.segment, player: player, onJump: onJump)
+                if let name {
+                    Text(name).font(.subheadline).foregroundStyle(P.muted).lineLimit(1).minimumScaleFactor(0.8)
+                        .quietText()
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.bottom, 6)
+        }
+        .padding(.leading, 15)
+        .overlay(alignment: .leading) {
+            Capsule().fill(P.brick).frame(width: 3).accessibilityHidden(true)
         }
     }
 }
@@ -388,7 +486,7 @@ struct SpokenQuote: View {
     }
 
     private var bubble: some View {
-        VStack(alignment: .leading, spacing: isNarrow ? 8 : 12) {
+        VStack(alignment: .leading, spacing: isNarrow ? 4 : 12) {
             Button {
                 if quote.isExcerpt { showsWhole.toggle() } else { onJump() }
             } label: {
@@ -409,7 +507,7 @@ struct SpokenQuote: View {
         }
         .foregroundStyle(Color.white)
         .padding(.horizontal, SpeechBubble.inset)
-        .padding(.top, isNarrow ? 12 : 15).padding(.bottom, isNarrow ? 10 : 14)
+        .padding(.top, isNarrow ? 10 : 15).padding(.bottom, isNarrow ? 7 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             GeometryReader { geo in
@@ -430,7 +528,7 @@ struct SpokenQuote: View {
 
     /// Spielt nur diese Stelle. Läuft gerade das ganze Gespräch, springt es hierher und endet mit der Stelle.
     private var playKey: some View {
-        let isOn: Bool = player.playsPassage
+        let isOn: Bool = PassageKey.isOn(player, quote.segment)
         return Button {
             Haptics.tap()
             if isOn { player.pause() } else { player.play(from: quote.segment.start, until: quote.segment.end) }

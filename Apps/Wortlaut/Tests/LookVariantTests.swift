@@ -256,6 +256,33 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// „Alles erledigt“: In jeder Sprache hat jede Aufgabe des Beispiels ihren Satz darunter, kurz und wörtlich.
+    func testEveryDoneTaskHasItsSentence() throws {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let segments: [Segment] = DemoData.appointment()
+            let lines: [SummaryLine] = SummaryLine.parse(T("demo.1.summary"))
+            let plan = SummaryPlan(lines, done: lines.filter(\.isTask).map(\.text))
+            XCTAssertTrue(plan.isAllDone, code)
+            let quotes: [SummaryQuote] = plan.done.compactMap { SummaryQuote.find($0, in: segments, limit: SummaryQuote.narrowLimit) }
+            XCTAssertFalse(quotes.isEmpty, code)
+            for quote in quotes {
+                let shown: String = quote.text.replacingOccurrences(of: " …", with: "")
+                XCTAssertTrue(quote.whole.contains(shown), "\(code): \(quote.text)")
+                XCTAssertLessThanOrEqual(quote.text.count, SummaryQuote.wholeLimit, "\(code): \(quote.text)")
+            }
+        }
+    }
+
+    /// Nur die Stelle, die gerade läuft, zeigt das Pausenzeichen, nicht alle Zeitknöpfe der Seite.
+    func testOnlyThePlayingPassageShowsPause() {
+        XCTAssertTrue(PassageKey.isOn(playsPassage: true, at: 366, start: 366, end: 392))
+        XCTAssertTrue(PassageKey.isOn(playsPassage: true, at: 391, start: 366, end: 392))
+        XCTAssertFalse(PassageKey.isOn(playsPassage: true, at: 392, start: 366, end: 392))
+        XCTAssertFalse(PassageKey.isOn(playsPassage: true, at: 67, start: 366, end: 392))
+        XCTAssertFalse(PassageKey.isOn(playsPassage: false, at: 370, start: 366, end: 392), "das ganze Gespräch läuft")
+    }
+
     func testNoQuoteWithoutOneClearPlace() {
         let place = Segment(start: 9, end: 20, text: "Den Eisenwert kontrollieren wir im Januar noch einmal.")
         let twin = Segment(start: 30, end: 40, text: place.text)
