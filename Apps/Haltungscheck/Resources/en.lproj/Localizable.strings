@@ -836,6 +836,7 @@
 "me.total.kg" = "%1$@ moved in %2$d workouts";
 "me.total.kg.one" = "%@ moved in one workout";
 "more.by" = "%@ more";
+"less.by" = "%@ less";
 "next.due" = "Up today";
 "next.due.minutes" = "Up today, about %d minutes";
 "paywall.price.year" = "%@ a year";
@@ -991,5 +992,3 @@
 "lift.than.before" = "than the workout before";
 "lift.same.day" = "same as on %@";
 "lift.same.before" = "same as the workout before";
-"lift.was.day" = "on %1$@: %2$@";
-"lift.was.before" = "the workout before: %@";

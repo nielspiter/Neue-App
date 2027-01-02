@@ -836,6 +836,7 @@
 "me.total.kg" = "%1$@ verplaatst in %2$d trainingen";
 "me.total.kg.one" = "%@ verplaatst in één training";
 "more.by" = "%@ meer";
+"less.by" = "%@ minder";
 "next.due" = "Vandaag aan de beurt";
 "next.due.minutes" = "Vandaag aan de beurt, ongeveer %d minuten";
 "paywall.price.year" = "%@ per jaar";
@@ -991,5 +992,3 @@
 "lift.than.before" = "dan in de training ervoor";
 "lift.same.day" = "net als op %@";
 "lift.same.before" = "net als in de training ervoor";
-"lift.was.day" = "op %1$@: %2$@";
-"lift.was.before" = "in de training ervoor: %@";

@@ -836,6 +836,7 @@
 "me.total.kg" = "%1$@ sollevati in %2$d allenamenti";
 "me.total.kg.one" = "%@ sollevati in un allenamento";
 "more.by" = "%@ in più";
+"less.by" = "%@ in meno";
 "next.due" = "In programma oggi";
 "next.due.minutes" = "In programma oggi, circa %d minuti";
 "paywall.price.year" = "%@ all’anno";
@@ -991,5 +992,3 @@
 "lift.than.before" = "rispetto all’allenamento prima";
 "lift.same.day" = "come il %@";
 "lift.same.before" = "come nell’allenamento prima";
-"lift.was.day" = "il %1$@: %2$@";
-"lift.was.before" = "nell’allenamento prima: %@";

@@ -28,7 +28,11 @@ final class BoldLiftPageTests: XCTestCase {
         XCTAssertEqual(less.change, .less)
         XCTAssertFalse(less.isMore, "ohne mehr kein Orange")
         XCTAssertNil(less.lines.more)
-        XCTAssertTrue(less.lines.note.contains(WeightUnit.kg.format(70)))
+        XCTAssertEqual(less.lessLine, T("less.by", WeightUnit.kg.format(5)))
+        XCTAssertTrue(less.spoken.contains(T("less.by", WeightUnit.kg.format(5))))
+        XCTAssertTrue(less.spoken.contains(WeightUnit.kg.format(70)), "der Wert von damals bleibt hörbar, sichtbar ist er auf der Stufe")
+        XCTAssertNil(more.lessLine)
+        XCTAssertNil(same.lessLine)
     }
 
     func testOnlyTheLastTrainingsStandOnTheStairs() throws {
@@ -57,9 +61,38 @@ final class BoldLiftPageTests: XCTestCase {
 
     /// Die Vorlage: 60, 60, 65, 70 kg.
     func testHeightsMatchTheDesign() {
-        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 1), [54, 54, 98, 142])
-        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 0), [46, 46, 80, 114])
-        XCTAssertEqual(BoldStairs.heights([60], share: 1), [142])
+        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 1), [86, 86, 108, 130])
+        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 0), [72, 72, 88, 104])
+        XCTAssertEqual(BoldStairs.heights([60], share: 1), [130])
+    }
+
+    /// Die letzte Stufe und damit die Figur sind immer gleich hoch, und kein Unterschied wirkt doppelt so groß.
+    func testLeadStaysAndStepsAreMild() throws {
+        for share: CGFloat in [0, 0.5, 1] {
+            let lead: [CGFloat?] = [[60, 60, 65, 70], [60, 60, 65, 60], [60, 60], [60]].map { BoldStairs.heights($0, share: share).last }
+            XCTAssertEqual(Set(lead).count, 1)
+            let heights = BoldStairs.heights([60, 60, 65, 70], share: share)
+            XCTAssertLessThan(heights[3] / heights[0], 1.6)
+            XCTAssertGreaterThan(heights[2] - heights[1], 12, "der Anstieg bleibt sichtbar")
+        }
+    }
+
+    /// Ohne Figur liegt die ganze Hantel auf der letzten Stufe.
+    func testWholeBarbellLiesOnTheStep() throws {
+        let lift = LiftLibrary.lift("front_squat")
+        XCTAssertTrue(BoldBarbell.shows(lift, kg: 70))
+        XCTAssertFalse(BoldBarbell.shows(LiftLibrary.lift("goblet_squat"), kg: 20))
+        for kg in [20.0, 70, 180] {
+            let story = try XCTUnwrap(BoldLiftStory.of(lift, workouts: [workout(7, "front_squat", kg: kg), workout(1, "front_squat", kg: kg)], unit: .kg))
+            for size in [CGSize(width: 375, height: 285), CGSize(width: 375, height: 354), CGSize(width: 440, height: 560)] {
+                let look = BoldLiftLook.of(lift: lift, story: story, size: size)
+                let lead = try XCTUnwrap(look.stairs.lead)
+                XCTAssertGreaterThanOrEqual(look.motif.minX, lead.x)
+                XCTAssertLessThanOrEqual(look.motif.maxX, size.width)
+                let low = look.motif.midY + BoldBarbell.bar(lift, kg: kg).radius(in: look.motif.size)
+                XCTAssertEqual(low, size.height - lead.height - 4, accuracy: 0.5)
+            }
+        }
     }
 
     func testStairsGoDownWhenItWasLess() throws {

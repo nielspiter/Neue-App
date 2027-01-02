@@ -414,6 +414,24 @@ struct LoadArc {
     static let closeSize = CGSize(width: 393, height: 250)
     private var lean: CGFloat { isClose ? 0.6 : 0.42 }
 
+    /// Länge eines Millimeters im Bild. Viele Scheiben werden kleiner, damit in der Mitte Stange zu sehen bleibt.
+    private func unit(in size: CGSize) -> CGFloat {
+        let whole = isClose ? Self.closeSize : Self.size
+        let scale = min(size.width / whole.width, size.height / whole.height)
+        let along = (1 - lean * lean).squareRoot()
+        let u = (isClose ? 236 : 172) * scale / 450
+        let load = plates.reduce(CGFloat(0)) { $0 + LoadBarMath.width($1.size) * along + 3 }
+        let widest = isClose ? size.width * 0.6 : (size.width - 48 * size.width / whole.width) * 0.4
+        let side = load + 52 * along + 30
+        return side * u > widest ? widest / side : u
+    }
+
+    /// Halber Durchmesser des größten Teils: So tief unter der Mitte liegt die Hantel auf; ohne Scheiben auf dem Bund.
+    func radius(in size: CGSize) -> CGFloat {
+        let largest: CGFloat = plates.map { LoadBarMath.diameter($0.size) / 2 }.max() ?? 42
+        return largest * unit(in: size)
+    }
+
     func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
         guard size.width > 12, size.height > 6 else { return }
         let whole = isClose ? Self.closeSize : Self.size
@@ -426,12 +444,8 @@ struct LoadArc {
         let base = size.height / 2 + sag * (isClose ? 0.26 : plates.isEmpty ? 0.5 : 0)
         let curve = LoadBarCurve(left: left, right: right, base: base, rise: sag)
         let along = (1 - lean * lean).squareRoot()
-        var u = (isClose ? 236 : 172) * scale / 450
+        let u = unit(in: size)
         let load = plates.reduce(CGFloat(0)) { $0 + LoadBarMath.width($1.size) * along + 3 }
-        // Viele Scheiben werden kleiner, damit in der Mitte Stange zu sehen bleibt.
-        let widest = isClose ? size.width * 0.6 : (right - left) * 0.4
-        let side = load + 52 * along + 30
-        if side * u > widest { u = widest / side }
         let tail = 52 * u * along
         let sleeve = 25 * u
         let straight = LoadPainter(context: context, colors: colors, lean: lean, unit: u)

@@ -24,13 +24,15 @@ struct BoldLiftStory: Equatable {
         /// Mehr als im Training davor, und nur dann wird etwas orange.
         case more(String)
         case same
-        /// Weniger: nur die Zahl vom letzten Mal, ohne Wertung.
+        /// Weniger: gesagt wird es wie „mehr“, aber ohne Farbe und ohne Wertung.
         case less
     }
 
     /// Älteste zuerst, höchstens `BoldStep.most`.
     let steps: [BoldStep]
     let change: Change
+    /// „5 kg“, um so viel war es weniger als im Training davor; sonst `nil`.
+    var drop: String?
     /// Große Zahl und Einheit des letzten Trainings.
     let number: String
     let unit: String
@@ -77,19 +79,23 @@ struct BoldLiftStory: Equatable {
         }
 
         var change = Change.first
+        var drop: String?
         if let before {
             let now: Double = usesWeight ? last.kg : Double(last.reps)
             let then: Double = usesWeight ? before.kg : Double(before.reps)
             if now > then + 0.01 {
                 change = .more(usesWeight ? LoadText.difference(from: before.kg, to: last.kg, unit: unit) : amount(last.reps - before.reps, lift: lift))
+            } else if now < then - 0.01 {
+                change = .less
+                drop = usesWeight ? LoadText.difference(from: last.kg, to: before.kg, unit: unit) : amount(before.reps - last.reps, lift: lift)
             } else {
-                change = now < then - 0.01 ? .less : .same
+                change = .same
             }
         }
         let isTime = lift.measure == .time
         let number: String = usesWeight ? unit.number(last.kg) : (isTime ? amount(last.reps, lift: lift) : "\(last.reps)")
         let sign: String = usesWeight ? unit.symbol : (isTime ? "" : T("set.col.reps"))
-        return BoldLiftStory(steps: steps, change: change, number: number, unit: sign, kg: usesWeight ? last.kg : nil,
+        return BoldLiftStory(steps: steps, change: change, drop: drop, number: number, unit: sign, kg: usesWeight ? last.kg : nil,
                              kgBefore: usesWeight ? before?.kg : nil, sets: last.sets, reps: last.reps, trainings: trainings)
     }
 
@@ -102,6 +108,9 @@ struct BoldLiftStory: Equatable {
         guard lift.measure == .time else { return "\(reps)" }
         return reps < 120 ? SetText.time(reps) : LogMath.clock(TimeInterval(reps))
     }
+
+    /// „5 kg weniger“, die Zeile über „als am 25. Dezember“.
+    var lessLine: String? { drop.map { T("less.by", $0) } }
 
     /// Die beiden Zeilen unter der Zahl; die erste nur bei „mehr“.
     var lines: (more: String?, note: String) {
@@ -118,7 +127,8 @@ struct BoldLiftStory: Equatable {
         switch change {
         case .more(let more): return (T("more.by", more), isSameDay ? T("lift.than.before") : T("lift.than.day", day))
         case .same: return (nil, isSameDay ? T("lift.same.before") : T("lift.same.day", day))
-        case .less, .first: return (nil, isSameDay ? T("lift.was.before", before.full) : T("lift.was.day", day, before.full))
+        // Wie viel es damals war, steht auf der Stufe davor.
+        case .less, .first: return (nil, isSameDay ? T("lift.than.before") : T("lift.than.day", day))
         }
     }
 
@@ -130,7 +140,7 @@ struct BoldLiftStory: Equatable {
     /// Alles in Worten, für VoiceOver.
     var spoken: String {
         let lines = self.lines
-        let first = ([unit.isEmpty ? number : number + " " + unit, lines.more].compactMap { $0 }).joined(separator: ", ")
+        let first = ([unit.isEmpty ? number : number + " " + unit, lines.more ?? lessLine].compactMap { $0 }).joined(separator: ", ")
         let row = steps.map { $0.date.dayMonth + ": " + $0.full }.joined(separator: ", ")
         return first + " " + lines.note + ". " + T("lift.latest") + ": " + row
     }
@@ -154,28 +164,27 @@ struct BoldStairs: Equatable {
     /// Anteil zwischen kleinster (0) und großer Vorlage (1) aus der Höhe der Szene.
     static func share(_ height: CGFloat) -> CGFloat { min(max((height - 354) / 109, 0), 1) }
 
-    /// Eine Stufe mehr oder weniger ist die halbe Spanne hoch; erst bei drei verschiedenen Werten wird die ganze genutzt. So sieht ein
-    /// kleiner Unterschied nie wie ein Sprung aus.
+    /// Die letzte Stufe ist immer gleich hoch, darum ist auch die Figur immer gleich groß; die anderen liegen darunter oder darüber. Eine
+    /// Stufe Unterschied ist die halbe Spanne, erst bei drei verschiedenen Werten wird die ganze genutzt: 70 statt 60 kg sieht man klar,
+    /// es wirkt aber nie doppelt so hoch.
     /// `room`: höher dürfen die Stufen links nicht werden, darüber steht Text.
     static func heights(_ values: [Double], share: CGFloat, room: CGFloat = .infinity) -> [CGFloat] {
-        let base: CGFloat = 46 + 8 * share
-        let span: CGFloat = 68 + 20 * share
+        let top: CGFloat = 104 + 26 * share
+        let span: CGFloat = 32 + 12 * share
         /// So viel braucht die Beschriftung der letzten Stufe.
         let least: CGFloat = 76 + 6 * share
-        guard values.count > 1, let low = values.min(), let high = values.max() else { return values.map { _ in base + span } }
+        guard let low = values.min(), let high = values.max(), let last = values.last else { return [] }
         var kinds: [Double] = []
         for value in values where !kinds.contains(where: { abs($0 - value) < 0.01 }) { kinds.append(value) }
-        guard kinds.count > 1 else { return values.map { _ in base + span / 2 } }
+        guard kinds.count > 1 else { return values.map { _ in top } }
         var used: CGFloat = kinds.count == 2 ? span / 2 : span
-        func scaled() -> [CGFloat] { values.map { base + CGFloat(($0 - low) / (high - low)) * used } }
-        var heights = scaled()
-        let first: CGFloat = heights.dropLast().max() ?? 0
-        if first + max(least - (heights.last ?? least), 0) > room {
-            used = min(used, max(room - least, 16))
-            heights = scaled()
+        var lead: CGFloat = top
+        let above = CGFloat((high - last) / (high - low))
+        if above > 0, lead + above * used > room {
+            lead = min(top, max(room - above * used, least))
+            used = min(used, max(room - lead, 12) / above)
         }
-        let raise: CGFloat = max(least - (heights.last ?? least), 0)
-        return heights.map { $0 + raise }
+        return values.map { lead + CGFloat(($0 - last) / (high - low)) * used }
     }
 
     /// `leadX`: linke Kante der letzten Stufe. Weniger als vier Trainings lassen links Platz.
@@ -261,6 +270,30 @@ enum BoldGearStand {
         case .mat: return middle + high(1.28) * 0.30
         case .watch: return middle + high(0.6) * 0.5
         }
+    }
+}
+
+/// Übungen mit der Langhantel, zu denen es keine Figur gibt: die ganze Hantel liegt auf der Stufe, was dazukam orange. Ein Ende allein sähe aus,
+/// als fehlte der Rest.
+struct BoldBarbell: View {
+    @Environment(\.colorScheme) private var scheme
+    let lift: Lift
+    let kg: Double?
+    var previous: Double?
+
+    static let aspect: CGFloat = LoadArc.size.height / LoadArc.size.width
+
+    static func shows(_ lift: Lift, kg: Double?) -> Bool { Gear.of(lift, kg: kg) == .barbell }
+
+    static func bar(_ lift: Lift, kg: Double?, previous: Double? = nil) -> LoadArc {
+        LoadArc(plates: LiftLoad.plates(kg: kg, previous: previous, equipment: lift.equipment), bend: 0)
+    }
+
+    var body: some View {
+        let colors = LoadColors.of(scheme)
+        let bar = Self.bar(lift, kg: kg, previous: previous)
+        Canvas { context, size in bar.draw(in: context, size: size, colors: colors) }
+            .accessibilityHidden(true)
     }
 }
 
@@ -399,6 +432,10 @@ struct BoldLiftScene: View {
                 .interpolation(.high)
                 .frame(width: look.motif.width, height: look.motif.height)
                 .offset(x: look.motif.minX, y: look.motif.minY)
+        } else if BoldBarbell.shows(lift, kg: story?.kg) {
+            BoldBarbell(lift: lift, kg: story?.kg, previous: story?.isMore == true ? story?.kgBefore : nil)
+                .frame(width: look.motif.width, height: look.motif.height)
+                .offset(x: look.motif.minX, y: look.motif.minY)
         } else {
             ArrivingImage(lift: lift, kg: story?.kg, previous: story?.isMore == true ? story?.kgBefore : nil, place: .alone)
                 .frame(width: look.motif.width, height: look.motif.height)
@@ -445,6 +482,8 @@ struct BoldLiftScene: View {
                 VStack(alignment: .leading, spacing: 1) {
                     if let more = lines.more {
                         Text(more).font(Brand.fixed(20, medium: true)).foregroundStyle(Brand.accent)
+                    } else if let less = story.lessLine {
+                        Text(less).font(Brand.fixed(20, medium: true)).foregroundStyle(Brand.ink)
                     }
                     Text(lines.note)
                         .font(Brand.fixed(story.change == .first ? 17 : 15))
@@ -536,6 +575,15 @@ struct BoldLiftLook: Equatable {
             leadX = place.leadX
             left = frame.minX + stand.left * frame.width
             top = frame.minY + stand.top * frame.height
+        } else if BoldBarbell.shows(lift, kg: story?.kg) {
+            // Die ganze Hantel ist breit: Die letzte Stufe beginnt weiter links, damit beide Enden auf ihr liegen.
+            leadX = size.width * 0.46
+            let wide: CGFloat = min(size.width - leadX - 2, (floor - 40) / BoldBarbell.aspect)
+            let box = CGSize(width: wide, height: wide * BoldBarbell.aspect)
+            let radius: CGFloat = BoldBarbell.bar(lift, kg: story?.kg).radius(in: box)
+            frame = CGRect(x: leadX + (size.width - leadX - wide) / 2, y: floor - box.height / 2 - radius, width: wide, height: box.height)
+            left = frame.minX + 8
+            top = frame.midY - radius
         } else {
             leadX = size.width * 0.54
             let wide: CGFloat = min(size.width - leadX - 4, (floor - 40) / BoldGearStand.aspect)
@@ -706,6 +754,7 @@ struct BoldLiftPage<Sets: View, Records: View, HowTo: View, Technique: View>: Vi
                     NumberUnit(value: story.number, unit: story.unit, size: 72)
                     let lines = story.lines
                     if let more = lines.more { Text(more).font(Brand.font(.title3, weight: .medium)).foregroundStyle(Brand.accent) }
+                    if let less = story.lessLine { Text(less).font(Brand.font(.title3, weight: .medium)).foregroundStyle(Brand.ink) }
                     Text(lines.note).font(Brand.font(.body)).foregroundStyle(Brand.muted)
                 } else {
                     Text(T("empty.title")).font(Brand.heading(.title2)).foregroundStyle(Brand.ink)
@@ -740,6 +789,11 @@ struct BoldLiftPage<Sets: View, Records: View, HowTo: View, Technique: View>: Vi
             let ratio = BodyFigure.aspect([figure])
             BodyFigureView(figure: figure)
                 .frame(height: min(220, 300 / ratio))
+                .frame(maxWidth: .infinity)
+        } else if BoldBarbell.shows(lift, kg: story?.kg) {
+            BoldBarbell(lift: lift, kg: story?.kg, previous: story?.isMore == true ? story?.kgBefore : nil)
+                .frame(maxWidth: 300)
+                .frame(height: 150)
                 .frame(maxWidth: .infinity)
         } else {
             ArrivingImage(lift: lift, kg: story?.kg, previous: story?.isMore == true ? story?.kgBefore : nil, place: .alone)

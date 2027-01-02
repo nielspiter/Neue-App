@@ -836,6 +836,7 @@
 "me.total.kg" = "%1$@ soulevés en %2$d séances";
 "me.total.kg.one" = "%@ soulevés en une séance";
 "more.by" = "%@ de plus";
+"less.by" = "%@ de moins";
 "next.due" = "Au programme aujourd’hui";
 "next.due.minutes" = "Au programme aujourd’hui, environ %d minutes";
 "paywall.price.year" = "%@ par an";
@@ -991,5 +992,3 @@
 "lift.than.before" = "qu’à la séance précédente";
 "lift.same.day" = "comme le %@";
 "lift.same.before" = "comme à la séance précédente";
-"lift.was.day" = "le %1$@ : %2$@";
-"lift.was.before" = "à la séance précédente : %@";
