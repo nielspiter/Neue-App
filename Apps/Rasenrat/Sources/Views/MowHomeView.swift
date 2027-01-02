@@ -182,8 +182,10 @@ struct MowHomeView: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         let lead = page.lead(place: place(page, hero))
+        // Die Giftwarnung steht direkt unter der Arbeit, vor allem anderen Text.
+        if current.isAlarm { notes(current, isLater: false) }
         if !lead.isEmpty { paragraph(lead).wholeLine() }
-        notes(current, isLater: false)
+        if !current.isAlarm { notes(current, isLater: false) }
         if let hold = page.hold { holdBlock(hold).padding(.top, 4) }
     }
 
@@ -406,13 +408,19 @@ struct MowHomeView: View {
             if page.isResting {
                 // Das Bild steht schon oben; ohne gespeichertes Foto und bei größter Schrift klein daneben.
                 if hero == nil { restingPhoto.wholeLine() } else { findingLink(size: nil).wholeLine() }
-            } else if hero?.isPlant ?? true {
+            } else if showsFinding(page, hero) {
                 findingRow.wholeLine()
             }
             if let next = page.next { nextMonth(next) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, isLarge ? 28 : 4)
+    }
+
+    /// Zeigt das Foto die Pflanze, vor der gewarnt wird, und gehört der jüngste Befund zur selben Arbeit, wäre „Am Zaun, Unkraut“ nur doppelt.
+    private func showsFinding(_ page: MowPage, _ hero: Hero?) -> Bool {
+        guard let hero else { return true }
+        return hero.isPlant && !page.showsPhoto
     }
 
     /// Ohne gespeichertes Foto und bei größter Schrift: klein neben dem Befund, mit dem Tag als Überschrift.
