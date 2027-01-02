@@ -97,6 +97,29 @@ final class BoldFridgeTests: XCTestCase {
         }
     }
 
+    /// Wenige Sachen und sonst nichts auf der Seite: Die Kacheln füllen die Fläche und lassen Platz für Überschrift, Hinweis und Knopf;
+    /// kein Foto wird kleiner als vorher.
+    func testFewThingsFillThePage() {
+        let gap: CGFloat = BoldFridgeMath.tileGap
+        for height in [CGFloat(583), 598, 761, 850] {
+            let isShort: Bool = BoldFridgeMath.isShort(height)
+            for count in 1...4 {
+                let perRow: Int = BoldFridgeMath.fillPerRow(count)
+                let rows: Int = BoldFridgeMath.stage(count: count, perRow: perRow).rows.count
+                let picture: CGFloat = BoldFridgeMath.fillPicture(viewport: height, count: count)
+                let before: CGFloat = BoldFridgeMath.tilePicture(viewport: height, rows: count > 2 ? 2 : 1, isAlone: true)
+                XCTAssertGreaterThanOrEqual(picture, before, "\(height) \(count)")
+                // Text neben dem Foto braucht keine eigene Höhe, sonst rund 80.
+                let tile: CGFloat = picture + 2 * BoldTile.inset + (count == 2 ? 0 : 80)
+                let all: CGFloat = tile * CGFloat(rows) + gap * CGFloat(rows - 1)
+                XCTAssertLessThanOrEqual(all, height - (isShort ? 250 : 255), "\(height) \(count)")
+                if count <= 2 { XCTAssertGreaterThan(all, height * 0.48, "\(height) \(count)") }
+            }
+        }
+        XCTAssertGreaterThan(BoldTile.pictureWidth(380, isWide: true, share: BoldTile.largeShare), BoldTile.pictureWidth(185, isWide: false))
+        XCTAssertGreaterThan(BoldTile.textWidth(335, isWide: true, share: BoldTile.largeShare), 110)
+    }
+
     /// Zwei Böden für das Spätere: nichts verschwindet, jeder Boden hat höchstens vier Sachen und kein Name bricht.
     func testLaterUsesTwoShelvesWhenThereIsRoom() {
         let font = UIFont.systemFont(ofSize: 13, weight: .semibold)
