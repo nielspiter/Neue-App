@@ -316,6 +316,7 @@
 "result.over.before" = "Already over today";
 "result.left.after" = "Left after this";
 "result.on.estimate" = "%@, estimated";
+"result.on.meal" = "This meal";
 "result.on.label" = "%@, from label";
 "result.instead" = "%@ instead of %@";
 "result.insteadOf" = "instead of %@";

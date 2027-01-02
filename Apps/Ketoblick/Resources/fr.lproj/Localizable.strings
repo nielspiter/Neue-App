@@ -316,6 +316,7 @@
 "result.over.before" = "Déjà dépassé aujourd’hui";
 "result.left.after" = "Encore libres ensuite";
 "result.on.estimate" = "%@, estimé";
+"result.on.meal" = "Ce repas";
 "result.on.label" = "%@, d’après l’étiquette";
 "result.instead" = "%@ au lieu de %@";
 "result.insteadOf" = "au lieu de %@";

@@ -316,6 +316,7 @@
 "result.over.before" = "Vandaag al meer";
 "result.left.after" = "Hierna nog vrij";
 "result.on.estimate" = "%@, geschat";
+"result.on.meal" = "Deze maaltijd";
 "result.on.label" = "%@, van het etiket";
 "result.instead" = "%@ in plaats van %@";
 "result.insteadOf" = "in plaats van %@";

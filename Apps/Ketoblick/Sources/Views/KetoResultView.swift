@@ -417,7 +417,7 @@ struct KetoResultView: View {
         LunchBox(tiles: tiles, budget: boxBudget, style: BoxStyle(rim: 10, radius: 38, tileRadius: 16)) { tile, size in
             if tile.id == "new" { caption(size, onPhoto: tile.image != nil) }
         } free: { size in
-            if isSettled, size.width >= 60 { freeLabel }
+            if isSettled, size.width >= 60 { if restLeads { leadLabel(size) } else { freeLabel } }
         }
         // „Bewegung reduzieren“: überblenden statt schrumpfen.
         .id(reduceMotion ? total.netCarbs : 0)
@@ -464,6 +464,28 @@ struct KetoResultView: View {
         return parts.joined(separator: ", ")
     }
 
+    /// Neue Gestaltung: Passt die Mahlzeit, ist der Rest des Tages die Hauptzahl wie auf „Heute“, die Menge der Mahlzeit steht klein und benannt im Fach.
+    private var restLeads: Bool { isBold && !isLarge && isSettled && !check.isOver && RestLead.applies(rest: remaining, limit: check.limit ?? 0) }
+
+    private func leadLabel(_ size: CGSize) -> some View {
+        let big: CGFloat = RestLead.size(in: size)
+        return VStack(spacing: -big * 0.04) {
+            HStack(alignment: .firstTextBaseline, spacing: big * 0.06) {
+                Text("≈").font(.system(size: big * 0.42, weight: .medium))
+                Text(max(remaining, 0).whole)
+                    .font(.system(size: big, weight: .light))
+                    .tracking(-big * 0.03)
+                    .monospacedDigit()
+                Text("g").font(.system(size: big * 0.42, weight: .medium))
+            }
+            Text(T("box.free.word")).font(.system(size: max(big * 0.27, 17), weight: .semibold))
+        }
+        .foregroundStyle(Tone.ink)
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .padding(.horizontal, 6)
+    }
+
     private var freeLabel: some View {
         VStack(spacing: 1) {
             Text(T("unit.g.approx", max(remaining, 0).whole)).font(.title3.weight(.semibold))
@@ -479,7 +501,9 @@ struct KetoResultView: View {
 
     @ViewBuilder
     private func caption(_ size: CGSize, onPhoto: Bool) -> some View {
-        if size.width >= 80, size.height >= 90 {
+        if restLeads {
+            if size.width >= 60, size.height >= 70 { smallCaption(size, onPhoto: onPhoto) }
+        } else if size.width >= 80, size.height >= 90 {
             let isWide = size.width >= 210
             TileCaption(padding: isWide ? 16 : 12, onPhoto: onPhoto) {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -496,6 +520,16 @@ struct KetoResultView: View {
             }
             .minimumScaleFactor(0.4)
         }
+    }
+
+    /// „Mahlzeit“, darunter klein ihre Menge.
+    private func smallCaption(_ size: CGSize, onPhoto: Bool) -> some View {
+        TileCaption(padding: size.width >= 210 ? 16 : 10, onPhoto: onPhoto) {
+            Text(T("result.on.meal")).font(.footnote.weight(.medium))
+            Text(T("unit.g", rangeText)).font(.headline).monospacedDigit()
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     /// „statt Spaghetti“ als Zeile unter dem Namen; das Foto im Beispiel ist als Beispielfoto benannt.
@@ -931,4 +965,13 @@ struct CheckMark: View {
 struct IndexedSwap: Identifiable {
     let id: Int
     let swap: KetoSwap
+}
+
+/// Wann und wie groß der Rest des Tages am Ergebnis als Hauptzahl in der Dose steht.
+enum RestLead {
+    /// Darunter ist die Leere zu schmal; dann steht „Danach noch frei“ unter der Dose.
+    static func applies(rest: Double, limit: Double) -> Bool { limit > 0 && rest / limit >= 0.21 }
+
+    /// Ziffernhöhe: an der schmalen Leere ausgerichtet, nie größer als auf „Heute“ in schmaler Dose üblich.
+    static func size(in room: CGSize) -> CGFloat { min(max(room.width * 0.44, 28), room.height * 0.42, 84) }
 }

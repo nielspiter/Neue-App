@@ -96,9 +96,22 @@ final class WeakStatesTests: XCTestCase {
     }
 
     func testCompactBoxLeavesRoomForTheList() {
-        XCTAssertEqual(CompactBox.height(header: 63), 244)
-        XCTAssertEqual(CompactBox.height(header: 104), 203)
-        XCTAssertEqual(CompactBox.height(header: 200), 190)
+        XCTAssertEqual(CompactBox.height(header: 63), 208)
+        XCTAssertEqual(CompactBox.height(header: 90), 181)
+        XCTAssertEqual(CompactBox.height(header: 200), 168)
+        // iPhone SE, gemessen: 468 Punkte über dem Auslauf der Knöpfe; zwei Einträge 102, Eiweiß und Fett 50, Abstände 16, 14 und 10.
+        for header in [CGFloat(63), 104] {
+            XCTAssertLessThanOrEqual(header + 16 + CompactBox.height(header: header) + 14 + 102 + 10 + 50, 468, "\(header)")
+        }
+    }
+
+    /// Am Ergebnis ist der Rest die größte Zahl, solange die Leere breit genug ist.
+    func testRestLeadsWhereItFits() {
+        XCTAssertTrue(RestLead.applies(rest: 14, limit: 30))
+        XCTAssertFalse(RestLead.applies(rest: 4, limit: 30))
+        XCTAssertFalse(RestLead.applies(rest: 10, limit: 0))
+        XCTAssertGreaterThan(RestLead.size(in: CGSize(width: 150, height: 180)), 56)
+        XCTAssertLessThanOrEqual(RestLead.size(in: CGSize(width: 340, height: 250)), 84)
     }
 
     func testExamplesAreCounted() {

@@ -21,13 +21,76 @@ struct TodayView: View {
     private var now: Date { DayClock.shared.now }
     private var today: [KetoMeal] { meals.on(max(now, .now)) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
-    /// Neue Gestaltung auf kleinen iPhones: Die Dose ist niedriger, damit zwei Einträge ganz über den Knöpfen stehen.
+    /// Neue Gestaltung auf kleinen iPhones: Die Dose ist niedriger, damit zwei Einträge samt Eiweiß und Fett ganz über den Knöpfen stehen.
     private var isCompact: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge && SmallPhone.isCurrent }
     @State private var headerHeight: CGFloat = 63
+    /// Sichtbare Höhe ohne die Leiste „Rückgängig“ (neue Gestaltung): Kommt sie dazu, springt nichts.
+    @State private var viewport: CGFloat = 0
     /// Neue Gestaltung, solange noch nie etwas eingetragen wurde.
     private var showsFirstDay: Bool { FirstDay.shows(LookVariant.shown(lookRaw), hasMeals: !meals.isEmpty, plan: planStore.plan) }
 
+    /// Neue Gestaltung: Jede Zeile steht ganz über den Knöpfen oder beginnt erst darunter.
+    private var showsWholeRows: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge && !showsFirstDay }
+
     var body: some View {
+        Group {
+            if showsWholeRows { wholeRows } else { plainPage }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
+        .bottomActions(isFixed: !isLarge) { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto) }
+        .pageGround()
+        .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
+        .saveFailedAlert($saveFailed)
+    }
+
+    private var wholeRows: some View {
+        GeometryReader { geo in
+            ScrollView {
+                // 8 Punkte Rand oben; die letzten Punkte über den Knöpfen laufen weich aus, dort soll keine Zeile enden.
+                WholeBlocks(viewport: max((viewport > 0 ? viewport : geo.size.height) - 8 - 14, 1)) {
+                    VStack(alignment: .leading, spacing: 0) { top }
+                    eatenRows
+                    againRows
+                    notes
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Metric.margin)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+            .onChange(of: geo.size.height, initial: true) { _, height in viewport = max(viewport, height) }
+        }
+    }
+
+    @ViewBuilder
+    private var eatenRows: some View {
+        let list: [KetoMeal] = today.reversed()
+        ForEach(list) { meal in
+            let isFirst: Bool = meal.id == list.first?.id
+            VStack(spacing: 0) {
+                if !isFirst { Hairline() }
+                MealRow(meal: meal, showsSource: false) { editMeal = meal }
+            }
+            .padding(.top, isFirst ? (isCompact ? 14 : 28) : 0)
+        }
+        // Eiweiß und Fett gehören zusammen: beide oder keins.
+        if !list.isEmpty { nutrients.padding(.top, isCompact ? 10 : 16) }
+    }
+
+    @ViewBuilder
+    private var againRows: some View {
+        let list: [KetoMeal] = recent
+        ForEach(list) { meal in
+            let isFirst: Bool = meal.id == list.first?.id
+            VStack(alignment: .leading, spacing: 0) {
+                if isFirst { againTitle } else { Hairline() }
+                againRow(meal)
+            }
+            .padding(.top, isFirst ? 28 : 0)
+        }
+    }
+
+    private var plainPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if showsFirstDay, let limit = planStore.limit {
@@ -41,15 +104,11 @@ struct TodayView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { UndoBar() }
-        .bottomActions(isFixed: !isLarge) { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto) }
-        .pageGround()
-        .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
-        .saveFailedAlert($saveFailed)
     }
 
+    /// Kopf, Dose und Schutzhinweise.
     @ViewBuilder
-    private var page: some View {
+    private var top: some View {
         header
             .background {
                 GeometryReader { geo in
@@ -61,6 +120,11 @@ struct TodayView: View {
         if let plan = planStore.plan, plan.hasCaution {
             PlanCautions(plan: plan).padding(.top, 24)
         }
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        top
         if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 24) }
         eaten
         if !recent.isEmpty { again }
@@ -94,7 +158,7 @@ struct TodayView: View {
                 MealList(meals: Array(today.reversed()), showsSource: false) { editMeal = $0 }
                 nutrients.padding(.top, 16)
             }
-            .padding(.top, isCompact ? 20 : 28)
+            .padding(.top, 28)
         }
     }
 
@@ -149,24 +213,32 @@ struct TodayView: View {
 
     private var again: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("today.again")).font(.subheadline).foregroundStyle(Tone.mute).accessibilityAddTraits(.isHeader)
+            againTitle
             ForEach(recent) { meal in
                 if meal.id != recent.first?.id { Hairline() }
-                Button { repeatMeal(meal) } label: {
-                    ValueRow(meal.name) {
-                        HStack(spacing: 10) {
-                            Text(meal.netText)
-                                .font(.body.monospacedDigit())
-                                .foregroundStyle(Tone.text)
-                            Image(systemName: "plus").font(.title3.weight(.medium)).foregroundStyle(Tone.ink)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("today.again.a11y", meal.name))
+                againRow(meal)
             }
         }
         .padding(.top, 28)
+    }
+
+    private var againTitle: some View {
+        Text(T("today.again")).font(.subheadline).foregroundStyle(Tone.mute).accessibilityAddTraits(.isHeader)
+    }
+
+    private func againRow(_ meal: KetoMeal) -> some View {
+        Button { repeatMeal(meal) } label: {
+            ValueRow(meal.name) {
+                HStack(spacing: 10) {
+                    Text(meal.netText)
+                        .font(.body.monospacedDigit())
+                        .foregroundStyle(Tone.text)
+                    Image(systemName: "plus").font(.title3.weight(.medium)).foregroundStyle(Tone.ink)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("today.again.a11y", meal.name))
     }
 
     private func repeatMeal(_ meal: KetoMeal) {
@@ -195,8 +267,9 @@ struct TodayView: View {
 }
 
 /// Höhe der Dose auf kleinen iPhones. Eine zweizeilige Überschrift (Englisch, Polnisch) nimmt sie der Dose ab, nicht den Einträgen.
+/// So stehen auf dem iPhone SE zwei Einträge mit Eiweiß und Fett über den Knöpfen.
 enum CompactBox {
-    static func height(header: CGFloat) -> CGFloat { min(max(307 - header, 190), 244) }
+    static func height(header: CGFloat) -> CGFloat { min(max(271 - header, 168), 208) }
 }
 
 /// Die Dose eines Tages mit der freien Menge in der Leere. Was in der Dose keinen Platz hat, steht darunter.
