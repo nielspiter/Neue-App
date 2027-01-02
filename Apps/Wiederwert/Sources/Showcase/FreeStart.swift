@@ -313,14 +313,14 @@ struct FreeSmall: View {
         .accessibilityHint(T("stack.row.menuHint"))
     }
 
-    /// „Online“ trägt einen vollen Haken, „Begonnen“ einen leeren Kreis: auch ohne Farbe zu unterscheiden.
+    /// „Online“ trägt einen vollen Haken, „Begonnen“ nichts: auch ohne Farbe zu unterscheiden. Ein leerer Kreis sah wie ein Auswahlfeld aus (r95).
     private func state(_ line: WareLine) -> some View {
         let style = SurfaceStyle.current
         let isLive: Bool = item.stage >= .listed
         let color: Color = line.open ? style.accentText.color : style.primaryText.color
         let words: Text = Text(FreeLine.short(line, item: item))
-        let sign: Text = Text(Image(systemName: isLive ? "checkmark.circle.fill" : "circle")) + Text(verbatim: " ")
-        let shown: Text = line.open || item.stage.isSold ? words : sign + words
+        let sign: Text = Text(Image(systemName: "checkmark.circle.fill")) + Text(verbatim: " ")
+        let shown: Text = isLive && !line.open && !item.stage.isSold ? sign + words : words
         return shown.font(.callout.weight(line.open || isLive ? .medium : .regular))
             .foregroundStyle(color)
             .lineLimit(3)
