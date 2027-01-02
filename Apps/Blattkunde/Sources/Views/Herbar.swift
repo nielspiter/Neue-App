@@ -33,6 +33,9 @@ enum Herb {
     /// „leicht giftig“ im Giftfeld: im Dunkeln dunkel getönt, damit „giftig“ daneben mehr auffällt.
     static let mildField = dynamic(0xFDEBE4, 0x3B1A10)
     static let onMildField = dynamic(0x8F2A0A, 0xFFB8A0)
+    /// „leicht giftig“ im Giftfeld der neuen Gestaltung: kräftiges Gelborange, hell wie dunkel. Blass wirkte das Feld abgeschaltet.
+    static let mildStrong = Color(hex: 0xF5B041)
+    static let onMildStrong = Color(hex: 0x3A1D00)
     /// Schrift auf weißen Schildern, unabhängig vom Aussehen des iPhones.
     static let shieldInk = Color(hex: 0x121815)
     /// Abdunklung hinter weißer Schrift auf Fotos.
@@ -384,7 +387,8 @@ struct ToxicShield: View {
     }
 }
 
-/// Giftfeld über die ganze Breite: Katze, Hund, Kinder, jede Stufe in ihrer Farbe; wer im Haushalt lebt, steht zuerst mit Häuschen.
+/// Giftfeld über die ganze Breite: Katze, Hund, Kinder, jede Stufe in ihrer Farbe; wer im Haushalt lebt, steht zuerst (bisherige Gestaltung: mit
+/// Häuschen; neu nur vorgelesen, das Zeichen erklärte sich nicht).
 /// Darunter, was passiert und was zu tun ist.
 struct ToxicBand: View {
     let toxicity: Toxicity
@@ -447,13 +451,13 @@ struct ToxicBand: View {
                 if hasUnknownAtHome, let line = Household.householdLine(toxicity) {
                     Text(line).foregroundStyle(Herb.warn)
                 }
-                if detail != nil { PoisonHelpRow() }
+                if detail != nil { PoisonHelpRow(outlined: fitted).padding(.top, fitted ? 2 : 0) }
             }
             .font(HerbFont.scaled(17))
             .modifier(WholeWords(always: true))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
-            .padding(.top, detail == nil && !hasUnknownAtHome && caution == nil ? 0 : 14)
+            .padding(.top, detail == nil && !hasUnknownAtHome && caution == nil ? 0 : (fitted ? 12 : 14))
         }
         .id(householdRevision)
     }
@@ -463,7 +467,8 @@ struct ToxicBand: View {
         return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 5) {
                 Text(group.name).font(HerbFont.scaled(15))
-                if group.isHome {
+                    .accessibilityLabel(group.isHome && fitted ? group.name + ", " + T("tox.household.mark") : group.name)
+                if group.isHome, !fitted {
                     Image(systemName: "house").font(HerbFont.scaled(13, weight: .semibold)).accessibilityLabel(T("tox.household.mark"))
                 }
             }
@@ -493,12 +498,8 @@ struct ToxicBand: View {
         let label = group.level.label
         let lines: [String] = splitsWords ? label.split(separator: " ").map { String($0) } : [label]
         return VStack(alignment: .leading, spacing: 1) {
-            HStack(spacing: 5) {
-                Text(group.name).font(HerbFont.scaled(15))
-                if group.isHome {
-                    Image(systemName: "house").font(HerbFont.scaled(13, weight: .semibold)).accessibilityLabel(T("tox.household.mark"))
-                }
-            }
+            Text(group.name).font(HerbFont.scaled(15, weight: .medium))
+                .accessibilityLabel(group.isHome ? group.name + ", " + T("tox.household.mark") : group.name)
             ForEach(lines, id: \.self) { Text($0).font(HerbFont.scaled(20, weight: .semibold)) }
         }
         .lineLimit(1)
@@ -506,7 +507,7 @@ struct ToxicBand: View {
         .foregroundStyle(colors.text)
         .padding(.leading, leading)
         .padding(.trailing, 8)
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(colors.ground)
         .accessibilityElement(children: .combine)
@@ -515,7 +516,7 @@ struct ToxicBand: View {
     private func palette(_ level: ToxicLevel) -> (ground: Color, text: Color) {
         switch level {
         case .toxic: return (Herb.toxic, .white)
-        case .mild: return (Herb.mildField, Herb.onMildField)
+        case .mild: return fitted ? (Herb.mildStrong, Herb.onMildStrong) : (Herb.mildField, Herb.onMildField)
         case .safe, .unknown: return (Herb.card, Herb.ink)
         }
     }

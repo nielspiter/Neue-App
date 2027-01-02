@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 import UIKit
 import PhotoCore
 @testable import Blattkunde
@@ -110,6 +111,23 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(FairRow.widths(ideals: [80, 70, 140], total: 300), [80, 80, 140])
         XCTAssertEqual(FairRow.widths(ideals: [150, 150, 150], total: 300), [150, 150, 150])
         XCTAssertEqual(FairRow.widths(ideals: [], total: 300), [])
+    }
+
+    /// „leicht giftig“ steht auf einer klaren Fläche: Die Schrift hebt sich stark ab, und die Farbe ist weder blass noch das Rot von „giftig“.
+    func testSlightlyToxicIsAStrongField() {
+        func light(_ color: Color) -> CGFloat {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a)
+            func linear(_ c: CGFloat) -> CGFloat { c <= 0.03928 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+        }
+        func contrast(_ one: Color, _ two: Color) -> CGFloat {
+            let a: CGFloat = light(one), b: CGFloat = light(two)
+            return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+        }
+        XCTAssertGreaterThan(contrast(Herb.mildStrong, Herb.onMildStrong), 7)
+        XCTAssertGreaterThan(contrast(Herb.mildStrong, Herb.toxic), 2)
+        XCTAssertGreaterThan(contrast(Herb.mildStrong, .white), 1.6)
     }
 
     #if DEBUG
