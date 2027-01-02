@@ -1,44 +1,16 @@
 [
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-konjunktion-neu,02-heute-neu,02-heute-opposition-neu,02-heute-quadrat-neu,02-heute-konjunktion-neu-dunkel,02-heute-konjunktion-neu-pl"
+  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,l-fr-1-am-tisch-neu-fr,k2-am-tisch-klein-neu-pl,07-am-tisch-neu-groesste-schrift"
  },
  {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
-  "namen": "01n-start-neu-ergebnis,01n-start-neu-original-ergebnis,02n-befund-neu-ergebnis,04n-gerichtet-neu-ergebnis,02n-befund-neu-groesste-schrift-ergebnis,36h-befund-neu-dunkel-ergebnis,02n-befund-neu-pl-ergebnis"
- },
- {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-leer,02n-heute-neu-ein-check,02n-heute-neu-deutlich-lichter,02n-heute-neu-pl,09n-dunkel-heute-neu-leer,02n-heute-neu-groesste-schrift"
- },
- {
-  "app": "Handfest",
-  "zweig": "claude/pruef2-handfest",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-leer-neu,35-angebote-wenig-neu,35-angebote-nur-wartend-neu,35-angebote-dunkel-neu,35-angebote-pl-neu"
- },
- {
-  "app": "Vorfahrt",
-  "zweig": "claude/pruef2-vorfahrt",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "22-falsch-gewaehlt,26-alles-richtig,24-schild-falsch,25-kreuzung-falsch,03-frage-kreuzung,falsch-dunkel,gross-falsch,pl-falsch"
- },
- {
-  "app": "Blattkunde",
-  "zweig": "claude/pruef2-blattkunde",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "v1-unsicher-neu,v1-unsicher-giftig-neu,v1-unsicher-lang-neu,v1-unsicher-ohne-tiere-neu,v1-unsicher-dunkel-neu,v1-unsicher-pl-neu,v3-giftig-neu"
+  "namen": "19-foto-neu,19-foto-neu-viele,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-zwei-fragen,19-foto-neu-pl,19-foto-neu-dunkel,19-foto-neu-schon-da-groesste-schrift"
  }
 ]
