@@ -27,12 +27,16 @@ plan -shotStage 1 -seedPlan YES
 14-ich -shotStage 2 -seedDemo YES -startTab me
 15-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 22-falsch-gewaehlt -shotStage 2 -seedDemo YES -shotOpen quiz -shotID v08 -shotNumber 12 -shotFeedback wrong
+24-schild-falsch -shotStage 2 -seedDemo YES -shotOpen quiz -shotID g06 -shotNumber 9 -shotFeedback wrong
+25-kreuzung-falsch -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -shotFeedback wrong
+26-alles-richtig -shotStage 2 -seedDemo YES -shotOpen quiz -shotID v08 -shotNumber 12 -shotFeedback right
 23-pruefung-zwei-fuenfer -shotStage 2 -seedDemo YES -startTab exam -shotOpen fives
 
 # Dunkel
 dark
 16-heute-dunkel -shotStage 2 -seedDemo YES
 pruefung-dunkel -shotStage 2 -seedDemo YES -startTab exam
+falsch-dunkel -shotStage 2 -seedDemo YES -shotOpen quiz -shotID v08 -shotNumber 12 -shotFeedback wrong
 geschafft-dunkel -shotStage 2 -seedDemo YES -shotOpen legdone
 bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
@@ -42,6 +46,7 @@ light
 18-gross-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 19-gross-frage-antworten -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -shotNumber 8 -shotPick YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-falsch -shotStage 2 -seedDemo YES -shotOpen quiz -shotID v08 -shotNumber 12 -shotFeedback wrong -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-nachlesen -shotStage 2 -seedDemo YES -startTab topics -shotOpen read -shotTopic priority -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-pruefung -shotStage 2 -seedDemo YES -startTab exam -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 21-gross-bezahlseite-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll bottom -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -51,3 +56,4 @@ fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
 fr-pruefung -shotStage 2 -seedDemo YES -startTab exam -app.language fr
 pl-heute -shotStage 2 -seedDemo YES -app.language pl
 pl-themen -shotStage 2 -seedDemo YES -startTab topics -app.language pl
+pl-falsch -shotStage 2 -seedDemo YES -shotOpen quiz -shotID v08 -shotNumber 12 -shotFeedback wrong -app.language pl

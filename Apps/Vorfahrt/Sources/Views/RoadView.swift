@@ -325,7 +325,10 @@ enum CarArt {
 struct RoadStrip: View {
     let total: Int
     let done: Int
+    var tall: CGFloat = RoadStrip.height
 
+    /// Niedriger, wenn darunter noch „8 von 15“ steht.
+    static let slim: CGFloat = 26
     /// Alle Höhen für einen 34 pt hohen Balken.
     static let height: CGFloat = 34
     static let markY: CGFloat = 10
@@ -344,7 +347,7 @@ struct RoadStrip: View {
             let x = pad + step * CGFloat(min(max(0, done), count)) + (done == 0 ? 4 : 0)
             CarArt.draw(ctx, at: CGPoint(x: x, y: Self.carY * k), angle: 0, scale: k * Self.carScale)
         }
-        .frame(maxWidth: .infinity).frame(height: Self.height)
+        .frame(maxWidth: .infinity).frame(height: tall)
     }
 }
 

@@ -22,8 +22,8 @@ struct JunctionView: View {
     private var closer: CGFloat { switch size { case .normal, .solved: 3; case .large: 7 } }
     private var middle: CGFloat { switch size { case .normal, .solved: 106; case .large: 100 } }
 
-    /// Höhe der Auflösung, je nach Platz zwischen Kopf und Fuß: etwa 214 auf dem kleinen iPhone, höchstens 300.
-    static func solvedHeight(page: CGFloat) -> CGFloat { min(300, max(210, page * 0.44)) }
+    /// Höhe der Auflösung, je nach Platz zwischen Kopf und Fuß: 210 auf dem kleinen iPhone (darunter passen Begründung und Regel-Zeile), höchstens 300.
+    static func solvedHeight(page: CGFloat) -> CGFloat { min(300, max(210, page * 0.6 - 110)) }
 
     /// Wer steht wo und biegt links ab?
     static func cars(_ s: JunctionScene) -> [(car: Car, turnsLeft: Bool)] {

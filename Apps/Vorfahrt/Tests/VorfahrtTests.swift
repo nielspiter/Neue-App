@@ -887,13 +887,13 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertTrue(bank("de").contains { RuleSight.title($0) == "quiz.more.plain" }, "Faustformeln haben keine Fundstelle")
     }
 
-    /// Auf dem iPhone SE in zwei Zeilen: Vermerk und Begründung der Handy-Frage.
+    /// Auf dem iPhone SE in zwei Zeilen: jede Begründung der Handy-Frage.
     func testPhoneReasonsFitTwoLines() throws {
         let regular = try XCTUnwrap(UIFont(name: "NataSans-Regular", size: 16))
         let q = try XCTUnwrap(bank("de").first { $0.id == "v08" })
         XCTAssertEqual(RuleSight.title(q), "quiz.more")
         for answer in q.answers {
-            let text: String = "Falsch gewählt. " + (answer.why ?? "")
+            let text: String = answer.why ?? ""
             let width: CGFloat = (text as NSString).size(withAttributes: [.font: regular]).width
             XCTAssertLessThan(width, 2 * 287 * 0.94, text)
         }
@@ -902,6 +902,7 @@ final class VorfahrtTests: XCTestCase {
     /// Die Kreuzung der Auflösung nutzt den Platz großer iPhones und lässt auf dem kleinen Raum für die Sätze darunter.
     @MainActor func testSolvedJunctionFitsThePage() {
         XCTAssertEqual(JunctionView.solvedHeight(page: 460), 210)
+        XCTAssertEqual(JunctionView.solvedHeight(page: 517), 210, "iPhone SE")
         XCTAssertEqual(JunctionView.solvedHeight(page: 700), 300)
         for page in stride(from: CGFloat(300), through: 1200, by: 50) {
             XCTAssertTrue((210...300).contains(JunctionView.solvedHeight(page: page)))
@@ -1127,6 +1128,47 @@ final class VorfahrtTests: XCTestCase {
         let strip = 16.3 * RoadStrip.carScale
         XCTAssertGreaterThan(RoadStrip.carY - strip, RoadStrip.markY + 1.5 + 2)
         XCTAssertLessThan(RoadStrip.carY + strip, RoadStrip.height - 3)
+        // Niedriger Balken über „8 von 15“: Alles schrumpft mit, nur die Markierungen bleiben 3 pt dick.
+        let k: CGFloat = RoadStrip.slim / RoadStrip.height
+        XCTAssertGreaterThan((RoadStrip.carY - strip) * k, RoadStrip.markY * k + 1.5 + 2)
+        XCTAssertLessThan((RoadStrip.carY + strip) * k, RoadStrip.slim - 3)
+    }
+
+    /// „15 von 15“ passt in jeder Sprache unter den Balken des iPhone SE (375 minus Ränder, zwei runde Knöpfe, Sprachschalter, Abstände).
+    @MainActor func testCountFitsUnderTheRoad() throws {
+        let font = try XCTUnwrap(UIFont(name: "NataSans-SemiBold", size: 15))
+        let room: CGFloat = 375 - 48 - 2 * 44 - 76 - 3 * 10
+        inEveryLanguage { code in
+            let text: String = T("quiz.count", 15, 15)
+            let width: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
+            XCTAssertLessThan(width, room, code)
+        }
+    }
+
+    /// Auflösung: Falsches und Übersehenes ist immer begründet, Richtiges nach einem Tipp. Ist alles richtig, steht eine Begründung offen.
+    @MainActor func testReasonsStayInReach() {
+        let q = Question(id: "x", topic: .danger, basis: .basic, points: 4, text: "?",
+                         answers: [.init(text: "a", correct: false, why: "A"), .init(text: "b", correct: true, why: "B"),
+                                   .init(text: "c", correct: true, why: "C")],
+                         number: nil, unit: nil, explanation: "e", sign: nil)
+        func shown(_ selected: Set<Int>, _ toggled: Set<Int> = []) -> [Int] {
+            q.answers.indices.filter { QuestionBody.showsReason($0, of: q, selected: selected, toggled: toggled) }
+        }
+        XCTAssertEqual(shown([1, 2]), [1])
+        XCTAssertEqual(shown([1, 2], [0, 2]), [0, 1, 2])
+        XCTAssertEqual(shown([1, 2], [1]), [])
+        XCTAssertEqual(shown([1]), [2])
+        XCTAssertEqual(shown([0, 1]), [0, 2])
+        XCTAssertEqual(shown([0, 1], [0, 1, 2]), [0, 1, 2], "Farbige Blöcke lassen sich nicht zuklappen")
+        XCTAssertFalse(QuestionBody.showsReason(9, of: q, selected: [], toggled: [9]))
+        // Jede Antwort der Sammlung hat eine Begründung, und Vorlesehilfen hören sie auch zugeklappt.
+        for lang in ["de", "en"] {
+            for item in bank(lang) {
+                for answer in item.answers { XCTAssertFalse((answer.why ?? "").isEmpty, item.id) }
+            }
+        }
+        XCTAssertEqual(SolvedRow.spoken("a", outcome: .neutral, why: "A"), "a. A")
+        XCTAssertEqual(SolvedRow.spoken("b", outcome: .missed, why: "B"), "b. " + T("quiz.state.missed") + ". B")
     }
 
     /// „Th“ darf in keinem Schnitt zu einem Zeichen verschmelzen (die Originalschrift rückt das h unter das T).

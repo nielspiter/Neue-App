@@ -17,9 +17,9 @@ Erweiterung 20 Fragen/6 Punkte, zweimal 5 Punkte = nicht bestanden), belegter Le
   (`LaneScale`); zwei falsche 5-Punkte-Fragen halten immer davor. Autos und Asphalt sind eigene, gerechnete Bilder. Tage: `DayGrid.swift`.
 - Kauf: Einmalkauf, läuft im Code nie ab. Darum sagt die Bezahlseite „dauerhaft“, kein Ende beim Bestehen.
 - Kreuzungen mit Reihenfolge: `JunctionView.swift`. Auflösung in der Übung (`QuestionBody.solved`): Frage, Urteil, dann die Reihenfolge; Nummer und Name am Auto,
-  Zustände überall gleich (`AnswerBox`): richtig grün mit Haken, übersehen gelbbraun mit Ausrufezeichen, falsch gewählt rot mit Kreuz;
-  je Auto ein kurzer Satz, wenn die richtigen Antworten die Autos nennen (`JunctionView.reasons`, heute p35), sonst die Antworten. Darunter ein Verweis „Regel dazu“;
-  aufgeklappt folgt „Thema nachlesen“. Ist die Erklärung noch unter dem Rand, steht am Fuß „Erklärung mit Quelle“ (ohne Fundstelle nur „Erklärung“) mit Pfeil (`RuleSight`). Schrift: Nata Sans.
+  Zustände überall gleich (`AnswerBox`): in der Auflösung (`SolvedRow`) tragen nur Übersehenes (gelbbraun, Ausrufezeichen) und falsch Gewähltes (rot, Kreuz) Farbe, als Block aus Wort, Antwort, Begründung; der Rest sind ruhige Zeilen, Begründung auf Tipp (Pfeil), ist alles richtig, steht die erste offen;
+  je Auto ein kurzer Satz, wenn die richtigen Antworten die Autos nennen (`JunctionView.reasons`, heute p35), sonst die Antworten. Darunter die ganze Zeile „Regel dazu“ (`RuleRow`);
+  aufgeklappt folgt „Thema nachlesen“. Ist die Erklärung noch unter dem Rand, steht am Fuß „Erklärung mit Quelle“ (ohne Fundstelle nur „Erklärung“, unter einem Bild „Regel dazu“) mit Pfeil (`RuleSight`). Im Kopf steht „8 von 15“ unter der Straße. Schrift: Nata Sans.
 - App-Texte nur in `tools/texte.py` ändern, dann das Skript laufen lassen (nie die `.strings` von Hand).
 
 ## Fachlicher Stand (geprüft 25.12.2026)
