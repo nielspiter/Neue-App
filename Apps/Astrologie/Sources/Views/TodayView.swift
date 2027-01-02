@@ -527,7 +527,7 @@ struct DayTips: View {
     let limit: Int
     /// iPhone SE, neue Gestaltung: etwas engere Zeilen.
     var isTight = false
-    /// Neue Gestaltung: Der Tipp ist größer und dunkel, das Wort davor klein und grau, und ein Zeichen vor jedem der beiden Wörter (Haken, Kreuz). Nie nur eine Farbe.
+    /// Neue Gestaltung: Der Tipp ist größer, das Wort davor dunkel und halbfett, und ein Zeichen steht vor jedem der beiden Wörter (Haken, Kreuz). Nie nur eine Farbe.
     var isClear = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -538,7 +538,7 @@ struct DayTips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             hintRow(title: T("today.do"), symbol: "checkmark.circle.fill", hints: reading.dos)
-            if !big, !isClear { Hairline() }
+            if !big { Hairline() }
             hintRow(title: T("today.dont"), symbol: "xmark.circle", hints: reading.donts)
         }
     }
@@ -573,7 +573,7 @@ struct DayTips: View {
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: isClear ? 10 : 12))
         return layout {
             label(title, symbol: symbol)
-                .font(InkFont.text(big ? 17 : 15, weight: isClear ? .regular : .semibold)).foregroundStyle(isClear ? Ink.mute : Ink.ink)
+                .font(InkFont.text(big ? 17 : 15, weight: .semibold)).foregroundStyle(Ink.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: labelWidth, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)

@@ -101,7 +101,7 @@ final class StageTests: XCTestCase {
         return UIHostingController(rootView: whole).sizeThatFits(in: CGSize(width: room.width, height: 5000)).height
     }
 
-    /// „Gleiche Stelle“ und der ruhige Tag: alle Worte da, in jeder Sprache, und der ruhige Tag ist flach.
+    /// „Gleiche Stelle“ und der ruhige Tag: alle Worte da, in jeder Sprache, und der Mond bleibt am ruhigen Tag groß.
     func testMoonBlockSaysWhatIsGoingOn() throws {
         for option in AspektaLanguage.options {
             UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
@@ -118,24 +118,27 @@ final class StageTests: XCTestCase {
                     XCTAssertFalse(["%", "°", "stage.", "phase.", "word.", "proof."].contains { block.spoken.contains($0) }, "\(option.id): \(block.spoken)")
                 }
                 XCTAssertGreaterThanOrEqual(height(quiet, room), 104)
-                if !room.isBig { XCTAssertLessThan(height(quiet, room), 175, option.id) }
+                if !room.isBig {
+                    XCTAssertGreaterThanOrEqual(height(quiet, room), MoonBlock.quietHeight(room) - 0.5, option.id)
+                    XCTAssertLessThanOrEqual(height(quiet, room), (room.width * 0.5).rounded(), "nie im Leeren")
+                }
+                if !room.isBig, !room.isCompact { XCTAssertGreaterThan(MoonBlock.quietMoon(room), room.width * 0.34, "nicht verloren") }
             }
         }
         let wide = MoonBlock.fit("Geburtsplaneten", size: 16, weight: .semibold, width: 300), narrow = MoonBlock.fit("Geburtsplaneten", size: 16, weight: .semibold, width: 90)
         XCTAssertLessThan(narrow, wide)
     }
 
-    /// Der Geburtsplanet steht als Kugel vor dem Rand des Monds: ganz im Bild, auch Saturns Ring, und der Mond bleibt zu erkennen.
-    func testBirthPlanetTouchesTheMoon() {
+    /// „Gleiche Stelle“: Der Geburtsplanet liegt als Kugel genau mitten auf dem Mond, auch Saturns Ring ganz darin, und der Mond bleibt zu erkennen.
+    func testBirthPlanetLiesInTheMiddleOfTheMoon() {
         let square = CGRect(x: 0, y: 0, width: 160, height: 160)
         for planet in DailyReading.bodies {
             let place = MoonBlock.places(160, planet: planet)
-            let ring: CGFloat = planet == .saturn ? place.birth.radius * 0.75 : 0
             XCTAssertTrue(square.contains(place.sky.box))
-            XCTAssertTrue(square.contains(place.birth.box.insetBy(dx: -ring, dy: 0)), "\(planet)")
-            let apart: CGFloat = hypot(place.sky.center.x - place.birth.center.x, place.sky.center.y - place.birth.center.y)
-            XCTAssertLessThan(apart, place.sky.radius + place.birth.radius, "\(planet)")
-            XCTAssertGreaterThan(apart, place.sky.radius, "\(planet)")
+            XCTAssertEqual(place.sky.center, place.birth.center, "\(planet)")
+            let reach: CGFloat = place.birth.radius * (planet == .saturn ? 1.86 : 1) + 4
+            XCTAssertLessThan(reach, place.sky.radius * 0.8, "\(planet)")
+            XCTAssertGreaterThan(place.birth.radius, 20, "\(planet)")
         }
     }
 

@@ -103,10 +103,10 @@ verstanden): eine Skizze des Himmels mit Bogen über dem Horizont. Links der Him
 Linie mit „günstig“ (durchgezogen) oder „angespannt“ (gestrichelt), unter dem Horizont der ganze Satz.
 Die Abstände sind nicht maßstäblich, darum steht „Skizze“ im Bild; nur die Reihenfolge stimmt (`SkySketch`, Tests `StageTests`).
 Die gerechneten Winkel zeigt „So gerechnet“. Zwei Tage haben keine Linie und zeigen `MoonBlock` (als Skizze
-verloren sie am 2.1.2027 im Blindvergleich 0:3 und 1:2): „Gleiche Stelle“ mit großem Mond, davor der Geburtsplanet als Kugel, Name in der Legende, so hoch wie die Skizze
-(`TodayRoom.stage`); der ruhige Tag flach mit „Ruhiger Mond“ und dem Grund, dort steht das Tagebuch im ersten Ausschnitt, wenn es ganz hineinpasst (`QuietScreen`).
+verloren sie am 2.1.2027 im Blindvergleich 0:3 und 1:2): „Gleiche Stelle“ mit großem Mond, mitten darauf der Geburtsplanet als Kugel mit dunklem Rand (versetzt widersprach er den Worten), Name in der Legende, so hoch wie die Skizze
+(`TodayRoom.stage`); der ruhige Tag etwas flacher, aber so hoch, dass der Mond seine Spalte füllt (`MoonBlock.quietHeight`), mit „Ruhiger Mond“ und dem Grund, dort steht das Tagebuch im ersten Ausschnitt, wenn es ganz hineinpasst (`QuietScreen`).
 Darunter für jeden Tag dasselbe: die Aussage groß
-(„Gut für Ausdauer“), „Eher tun“ und „Eher lassen“, leise die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel „Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto
+(„Gut für Ausdauer“), „Eher tun“ und „Eher lassen“ (dunkel und halbfett, dazwischen eine feine Linie), leise die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel „Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto
 oder nur Text) und der Schutzhinweis. Tagebuch, Ausblick, „Tiefer schauen“ und Teilen beginnen erst unter der Menüleiste. Bei Bedienungshilfen-Schriftgrößen stehen die
 Tipps unter dem Knopf. Ohne Ort gibt es kein Bild, nur den Satz.
 

@@ -326,8 +326,8 @@ struct AngleStage: View {
     }
 }
 
-/// Die zwei Tage ohne Linie: der Mond groß auf dunklem Grund, daneben groß, was heute ist. Bei „gleiche Stelle“ steht der Geburtsplanet als
-/// Kugel vor dem Rand des Monds, sein Name mit derselben kleinen Kugel in der Legende. Kein Horizont, keine Linie: Hier gibt es nichts zu messen.
+/// Die zwei Tage ohne Linie: der Mond groß auf dunklem Grund, daneben groß, was heute ist. Bei „gleiche Stelle“ liegt der Geburtsplanet als
+/// Kugel mitten auf dem Mond, sein Name mit derselben kleinen Kugel in der Legende. Kein Horizont, keine Linie: Hier gibt es nichts zu messen.
 struct MoonBlock: View {
     struct Line: Hashable {
         let text: String
@@ -359,8 +359,12 @@ struct MoonBlock: View {
                   phase: T(MoonPhase(at: date).name.key), room: room)
     }
 
-    /// „Gleiche Stelle“ ist so hoch wie die Skizze; der ruhige Tag mindestens so hoch, dass der Mond groß bleibt.
-    private var least: CGFloat { isQuiet ? 104 : room.stage }
+    /// „Gleiche Stelle“ ist so hoch wie die Skizze; der ruhige Tag mindestens so hoch, dass der Mond seine ganze Spalte füllt.
+    /// Auf dem SE reicht weniger: Dort soll der Knopf ohne Rollen zu sehen sein, und der Mond wirkt auch so groß.
+    private var least: CGFloat { isQuiet ? Self.quietHeight(room) : room.stage }
+    static func quietHeight(_ room: TodayRoom) -> CGFloat { room.isCompact ? 104 : quietMoon(room) + 40 }
+    /// Durchmesser des Monds am ruhigen Tag, wenn die Höhe reicht.
+    static func quietMoon(_ room: TodayRoom) -> CGFloat { (room.width * 0.44).rounded() - Ink.gutter - gap }
     private var isQuiet: Bool { planet == nil }
     /// Spalte des Monds samt Seitenrand und Abstand zur Schrift.
     private var moonSide: CGFloat { (room.width * (isQuiet ? 0.44 : 0.53)).rounded() }
@@ -416,10 +420,11 @@ struct MoonBlock: View {
         }
     }
 
-    /// Mond und Geburtsplanet im Quadrat `side`, beide ganz darin. Saturn ist kleiner, weil sein Ring weit übersteht.
+    /// Mond und Geburtsplanet im Quadrat `side`, mit demselben Mittelpunkt: Das ist die gleiche Stelle. Saturn ist kleiner, weil sein
+    /// Ring weit übersteht.
     static func places(_ side: CGFloat, planet: Planet) -> (sky: StageDisc, birth: StageDisc) {
-        (StageDisc(center: CGPoint(x: side * 0.42, y: side * 0.42), radius: side * 0.41),
-         StageDisc(center: CGPoint(x: side * 0.74, y: side * 0.77), radius: side * (planet == .saturn ? 0.145 : 0.19)))
+        let center = CGPoint(x: side / 2, y: side / 2)
+        return (StageDisc(center: center, radius: side * 0.49), StageDisc(center: center, radius: side * (planet == .saturn ? 0.17 : 0.22)))
     }
 
     /// Ein dunkler Rand trennt die Kugel vom Mond. Die Zeichenfläche ist größer als das Bild, damit der Lichthof nicht abbricht.
@@ -431,6 +436,12 @@ struct MoonBlock: View {
             AngleStage.drawBody(layer, transiting, place.sky, look: look)
             let gap = StageDisc(center: place.birth.center, radius: place.birth.radius + 4)
             layer.fill(Path(ellipseIn: gap.box), with: .color(Ink.sky))
+            if planet == .saturn {
+                // Auch der helle Ring braucht auf dem hellen Mond einen dunklen Rand.
+                let wide: CGFloat = place.birth.radius * 1.86 + 3, high: CGFloat = place.birth.radius * 0.66 + 3
+                let turn = CGAffineTransform(translationX: place.birth.center.x, y: place.birth.center.y).rotated(by: -20 * .pi / 180)
+                layer.fill(Path(ellipseIn: CGRect(x: -wide, y: -high, width: 2 * wide, height: 2 * high)).applying(turn), with: .color(Ink.sky))
+            }
             AngleStage.drawBody(layer, planet, place.birth, look: AngleStage.full(look), hasGlow: false)
         }
         .frame(width: side * 1.5, height: side * 1.5)
