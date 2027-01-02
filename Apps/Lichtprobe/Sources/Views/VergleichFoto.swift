@@ -162,7 +162,9 @@ struct VergleichFoto: View {
     private func zeichnungen(_ r: CGRect, _ groesse: CGSize) -> some View {
         let x = kante * groesse.width
         return ZStack(alignment: .topLeading) {
-            if let horizont {
+            if let horizont, schieber {
+                schief(horizont, r, bis: x - 4)
+            } else if let horizont {
                 HorizontLinie(horizont: horizont, rahmen: r, von: unterUhr && Self.amKnopf(horizont, r) ? 72 : 0, bis: x - 4, gerade: false)
                     .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 HorizontLinie(horizont: horizont, rahmen: r, von: x + 4, bis: groesse.width, gerade: true)
@@ -181,6 +183,27 @@ struct VergleichFoto: View {
         .opacity(ruhig ? 0 : 1)
         .allowsHitTesting(false)
     }
+}
+
+extension VergleichFoto {
+    /// Neue Gestaltung: nur links, mit weichen Enden und ohne Wort: „schief“ steht schon in der Überschrift. Zwei harte weiße Linien sahen aus wie Kratzer;
+    /// dass es rechts gerade ist, zeigt das Foto selbst.
+    private func schief(_ h: Horizont, _ r: CGRect, bis: CGFloat) -> some View {
+        let von: CGFloat = unterUhr && Self.amKnopf(h, r) ? 72 : 0
+        let breite: CGFloat = max(0, bis - von)
+        let linie = HorizontLinie(horizont: h, rahmen: r, von: von, bis: bis, gerade: false)
+        return linie
+            .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+            .mask(alignment: .topLeading) {
+                LinearGradient(stops: Self.weicheEnden.map { .init(color: .black.opacity($0.deckung), location: $0.ort) },
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: breite)
+                    .offset(x: von)
+            }
+    }
+
+    /// Deckung der Linie entlang ihrer Länge: an beiden Enden läuft sie aus.
+    nonisolated static let weicheEnden: [(ort: CGFloat, deckung: Double)] = [(0, 0), (0.3, 1), (0.7, 1), (1, 0)]
 }
 
 /// Der Horizont als Linie zwischen zwei Stellen, nur dort, wo er wirklich zu sehen ist (vor Personen und Dingen bleibt eine Lücke).

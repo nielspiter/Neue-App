@@ -120,13 +120,14 @@ struct VergleichStart: View {
     }
 
     /// Jeder Satz steht mittig unter seiner Hälfte: links, was am Original nicht stimmt, rechts, was danach anders ist.
+    /// Beide in derselben dunklen Farbe: Blau sah aus wie ein Link.
     /// Fehlt rechts der Satz (eigenes Foto), bleibt die Hälfte leer, damit der linke nicht unter das ganze Foto rückt.
     @ViewBuilder
     private func worte(_ niedrig: Bool) -> some View {
         if gross {
             VStack(alignment: .leading, spacing: 10) {
                 if !stand.fehler.isEmpty { wort(marken.links, BefundText.satz(stand.fehler), Farbe.tinte, .textStark) }
-                if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.akzent, .textStark) }
+                if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.tinte, .textStark) }
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
@@ -135,7 +136,7 @@ struct VergleichStart: View {
             let stufe: Schrift = niedrig ? .nebenStark : .textStark
             HStack(alignment: .top, spacing: 0) {
                 haelfte { if !stand.fehler.isEmpty { wort(marken.links, BefundText.satz(stand.fehler), Farbe.tinte, stufe) } }
-                haelfte { if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.akzent, stufe) } }
+                haelfte { if let ergebnis = stand.ergebnis { wort(marken.rechts, ergebnis, Farbe.tinte, stufe) } }
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
