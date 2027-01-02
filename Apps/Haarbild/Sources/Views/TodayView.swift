@@ -485,7 +485,7 @@ struct TodayView: View {
                                           lead: look.lead, isUrgent: advice.isUrgent)
         montage(board, look).layoutValue(key: PageFlexKey.self, value: flex)
         caption(board, showsZones: showsZones)
-        verdict(board, width: size.width, isSmall: isSmall, hasCaption: !showsZones || ScreenshotSupport.showsSamples)
+        verdict(board, width: size.width, isSmall: isSmall, hasCaption: !showsZones || board.pair.after == nil || ScreenshotSupport.showsSamples)
         // In den größten Schriften steht der Hinweis auf die Praxis noch vor dem Knopf, damit er im ersten Bild beginnt.
         if isLarge, advice.isUrgent { urgentAdvice(advice, lead: lead, isSmall: isSmall) }
         if isLarge { buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16) }
@@ -678,7 +678,7 @@ struct TodayView: View {
         }
     }
 
-    /// Das Startbild, solange es noch kein zweites Foto gibt, oder der blasse Umriss.
+    /// Das Startbild, solange es noch kein zweites Foto gibt, oder ein Beispiel dafür.
     @ViewBuilder private func onlyPhoto(_ board: Board, _ look: PhotoLook) -> some View {
         if let only = board.pair.after {
             let day: String = only.date.dayMonth
@@ -691,17 +691,19 @@ struct TodayView: View {
             .accessibilityHint(T("timeline.open.hint"))
             .accessibilityIdentifier("today.montage")
         } else {
-            ZStack {
-                Ink.slot
-                // Die Uhr bleibt frei.
-                ZoneOutline(zone: board.zone).padding(.top, look.clock)
-            }
+            // Vor dem ersten Foto ein Beispiel, wie das Startbild aussehen soll; darunter steht, dass es mit KI erzeugt ist.
+            DatedPhoto(image: DemoArt.question(board.zone), day: board.zone.title, crop: board.zone.pair, lead: look.lead, clock: look.clock,
+                       isCompact: look.isCompact)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
     }
 
     /// Unter den Fotos: der Hinweis auf die Beispielbilder. Steht die Reihe der Bereiche nicht darunter, auch, welcher Bereich das ist.
     @ViewBuilder private func caption(_ board: Board, showsZones: Bool) -> some View {
-        if isLarge {
+        if board.pair.after == nil {
+            ExampleNote().dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        } else if isLarge {
             SampleNote()
             if !showsZones {
                 zoneName(board, font: .subheadline.weight(.medium), color: Ink.text)
