@@ -1267,6 +1267,8 @@ struct FavoriteButton: View {
     @Bindable var check: Check
     /// Ältere Prüfungen derselben Zeile in „Produkte“.
     var siblings: [Check] = []
+    /// Neue Gestaltung: als Taste mit Fläche, so viel Luft links und rechts. `nil` = Wort ohne Grund.
+    var pad: CGFloat? = nil
 
     var body: some View {
         let group: [Check] = [check] + siblings
@@ -1279,7 +1281,9 @@ struct FavoriteButton: View {
             Label(FavoriteButton.title(on: on), systemImage: FavoriteButton.symbol(on: on))
                 .labelStyle(.titleAndIcon)
                 .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, pad ?? 0)
                 .frame(minHeight: FavoriteButton.tapHeight)
+                .background { if pad != nil { Capsule().fill(BoldLook.ring) } }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1326,18 +1330,23 @@ struct PersonRow: View {
     /// Eine Zeile, wenn alles hineinpasst, sonst die Personen darunter.
     private var bold: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 8) {
-                picker
-                Spacer(minLength: 0)
-                actions
-            }
+            line(pad: 13, gap: 8)
+            line(pad: 8, gap: 4)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Spacer(minLength: 0)
-                    actions
+                    actions(pad: 13, gap: 8)
                 }
                 picker
             }
+        }
+    }
+
+    private func line(pad: CGFloat, gap: CGFloat) -> some View {
+        HStack(alignment: .center, spacing: gap) {
+            picker
+            Spacer(minLength: 0)
+            actions(pad: pad, gap: gap)
         }
     }
 
@@ -1346,15 +1355,18 @@ struct PersonRow: View {
         if people.count > 1 { BoldPersonPicker(people: people, activeID: $activeID) }
     }
 
-    private var actions: some View {
-        HStack(spacing: 18) {
-            if let check { FavoriteButton(check: check, siblings: siblings) }
+    /// „Merken“ und „Fertig“ als Tasten mit eigener Fläche, 44 Punkt hoch.
+    private func actions(pad: CGFloat, gap: CGFloat) -> some View {
+        HStack(spacing: gap) {
+            if let check { FavoriteButton(check: check, siblings: siblings, pad: pad) }
             if let onDone {
                 Button(action: onDone) {
                     Text(T("result.done"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Palette.petrol)
-                        .frame(minWidth: 44, minHeight: FavoriteButton.tapHeight, alignment: .trailing)
+                        .padding(.horizontal, pad)
+                        .frame(minWidth: 44, minHeight: FavoriteButton.tapHeight)
+                        .background(Capsule().fill(BoldLook.ring))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

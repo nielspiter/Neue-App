@@ -222,6 +222,7 @@
 "cross.status.avoid" = "nicht geeignet";
 "cross.status.traces" = "Vorsicht, Spur";
 "cross.status.unclear" = "unklar";
+"cross.none" = "Kein Treffer, keine Garantie";
 "plan.watch.custom" = "Eigene Zutaten wie Kiwi fügst du im Profil hinzu.";
 "home.recent" = "Zuletzt geprüft";
 "reason.custom" = "Steht in der Zutat: %@";

@@ -176,6 +176,63 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(SearchedFoods.sentence(mia).hasPrefix(SearchedFoods.caption))
     }
 
+    /// „Kein Treffer“ für Mia, „nicht geeignet“ für mich: gleiche Zeilen, die rote zuerst; bei Mia steht „keine Garantie“, nie ein Haken.
+    func testPeopleStandInEqualRowsTheUnsuitableFirst() {
+        let me = Person(id: Person.meID, name: "Ich", profile: AllergyProfile(allergens: [.nuts, .sesame], severity: .severe))
+        let mia = Person(id: "mia", name: "Mia", profile: AllergyProfile(allergens: [.milk]))
+        let ben = Person(id: "ben", name: "Ben", profile: AllergyProfile(allergens: [.sesame]))
+        let read = label(["Zucker", "Haselnüsse"], traces: "Kann Spuren von Sesam enthalten.")
+        let result = AllergenCheck.verdict(for: read, profile: mia.profile)
+        XCTAssertEqual(result.level, .nothingFound)
+        let checks: [CrossCheck] = [ben, me].map { CrossCheck.make(person: $0, analysis: read, theme: AppRecipe.theme) }
+        let flagged: [CrossCheck] = CrossCheck.flagged(checks, below: result.level)
+        let lines: [PersonLine] = PersonLine.list(result, personName: "Mia", flagged: flagged)
+        XCTAssertEqual(lines.count, 3)
+        XCTAssertEqual(lines.first?.id, Person.meID, "wer es meiden muss, steht oben")
+        XCTAssertEqual(lines.first?.text, T("cross.status.avoid"))
+        XCTAssertEqual(lines.first?.detail.isEmpty, false, "die Treffer stehen dabei")
+        XCTAssertEqual(lines.last?.name, "Mia")
+        XCTAssertEqual(lines.last?.text, T("cross.none"))
+        XCTAssertEqual(lines.last?.symbol, NoHitMark.symbol)
+        XCTAssertEqual(lines.filter(\.isChosen).count, 1)
+        for bad in NoHitMark.forbidden { XCTAssertFalse(lines.contains { $0.symbol.contains(bad) }, bad) }
+
+        XCTAssertTrue(PersonLine.list(result, personName: "Mia", flagged: []).isEmpty, "allein: die große Überschrift mit „keine Garantie“")
+        let mine = AllergenCheck.verdict(for: read, profile: me.profile)
+        XCTAssertTrue(PersonLine.list(mine, personName: nil, flagged: flagged).isEmpty, "mit Treffern bleibt das große Urteil")
+    }
+
+    /// In jeder Sprache nennt die neutrale Zeile beides: kein Treffer und keine Garantie.
+    func testTheNeutralRowNamesTheGuaranteeInEveryLanguage() throws {
+        for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let text: String = bundle.localizedString(forKey: "cross.none", value: nil, table: nil)
+            let parts: [String] = text.components(separatedBy: ", ")
+            XCTAssertEqual(parts.count, 2, code)
+            let headline: String = bundle.localizedString(forKey: "verdict.none.headline.for", value: nil, table: nil)
+            XCTAssertTrue(headline.hasSuffix(parts.last ?? "?"), code + ": dieselben Worte wie in der Überschrift")
+        }
+    }
+
+    func testProductNameStandsOnTop() {
+        for level in [VerdictLevel.contains, .traces, .unclear, .nothingFound] {
+            XCTAssertTrue(ProductLine.isOnTop(level, isSmallPhone: false))
+            XCTAssertEqual(ProductLine.isOnTop(level, isSmallPhone: true), level == .nothingFound)
+        }
+    }
+
+    /// Gesuchtes ist kleiner als ein Treffer und liegt ganz auf seiner Scheibe; die Erdnuss ist immer als Erdnuss zu erkennen.
+    func testSearchedFoodsStaySmallerThanHits() {
+        for plan in PlatePlan.all {
+            XCTAssertLessThan(plan.searched * SearchedPicture.share, plan.picture * 0.8)
+            XCTAssertLessThan(SearchedPicture.badge(plan.searched), plan.searched / 2)
+        }
+        XCTAssertEqual(FoodItem.image(.peanuts, trace: true), "food_peanuts")
+        XCTAssertEqual(FoodItem.image(.peanuts, trace: false), "food_peanuts")
+        XCTAssertEqual(FoodItem.image(.sesame, trace: true), "food_sesame_trace")
+    }
+
     /// Ein Hauptsatz, der Rest ruhig in der Leiste: Kein Schutzsatz fehlt, keiner ist gekürzt oder steht doppelt.
     func testEverySafetySentenceIsKept() {
         let profile = AllergyProfile(allergens: [.nuts, .sesame], severity: .severe)

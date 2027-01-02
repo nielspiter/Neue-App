@@ -169,9 +169,7 @@ struct CheckResultView: View {
             printSlot: true,
             others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: current, theme: theme) },
             onSwitchPerson: { id in activeID = id },
-            part: part,
-            showsProduct: ProductLine.isInHead,
-            isDemo: isDemo
+            part: part
         )
     }
 
@@ -225,10 +223,7 @@ struct CheckResultView: View {
         // ohne Kante am Titel (Bild 3-ergebnis-zutaten y ≈ 118–130). Gleiche Linie wie über der Knopfleiste.
         .safeAreaInset(edge: .top, spacing: 0) {
             if isBold {
-                PersonRow(people: people, activeID: $activeID, check: check, siblings: siblings, onDone: onDone)
-                    .padding(.horizontal, AppLayout.edge)
-                    .padding(.vertical, 2)
-                    .background(BoldLook.ground)
+                boldTop
             } else {
                 Rectangle()
                     .fill(Palette.dots)
@@ -245,6 +240,20 @@ struct CheckResultView: View {
     @State private var moreReasons: ReasonEdgeHint.More = .nothing
     @State private var barTop: CGFloat?
 
+    /// Fest oben: Personenwahl, „Merken“, „Fertig“ und darunter der Produktname.
+    private var boldTop: some View {
+        let level: VerdictLevel = AllergenCheck.verdict(for: current, profile: profile).level
+        return VStack(alignment: .leading, spacing: 4) {
+            PersonRow(people: people, activeID: $activeID, check: check, siblings: siblings, onDone: onDone)
+            if ProductLine.isOnTop(level, isSmallPhone: BoldLook.isSmallPhone) {
+                ProductLine(name: current.product.name, isDemo: isDemo)
+            }
+        }
+        .padding(.horizontal, AppLayout.edge)
+        .padding(.vertical, 2)
+        .background(BoldLook.ground)
+    }
+
     /// Ruhige Schutzsätze und die Produktzeile. Gemessen wird ab hier, ohne „Weiterer Inhalt ↓“: Sonst hielte die Taste sich selbst fest.
     private var boldFoot: some View {
         let verdict: Verdict = AllergenCheck.verdict(for: current, profile: profile)
@@ -252,7 +261,7 @@ struct CheckResultView: View {
         return VStack(alignment: .leading, spacing: CheckResultView.barSpacing) {
             SafetyFoot(lines: words.quiet)
             ReportRow(analysis: current, verdict: verdict, productName: current.product.name, isDemo: isDemo,
-                      showsName: !ProductLine.isInHead) { showsDetails = true }
+                      showsName: !ProductLine.isOnTop(verdict.level, isSmallPhone: BoldLook.isSmallPhone)) { showsDetails = true }
         }
         .reportsTop($barTop)
     }

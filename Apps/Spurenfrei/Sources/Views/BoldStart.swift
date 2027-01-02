@@ -21,6 +21,8 @@ enum BoldLook {
     static let foodBack = Color(uiColor: PaletteValues.dynamic(0xE4EAED, 0x3B464D))
     /// iPhone SE: Jede Zeile zählt, damit Warnung und Treffer ohne Rollen zu sehen sind.
     @MainActor static var isSmallPhone: Bool { UIScreen.main.bounds.height < 700 }
+    /// Große iPhones (Plus, Max): mehr Luft zwischen den Teilen statt eines Lochs darunter.
+    @MainActor static var isTallPhone: Bool { UIScreen.main.bounds.height > 900 }
 }
 
 /// Bild eines Lebensmittels, sonst eine neutrale Scheibe. Rein schmückend: Der Name steht immer daneben.

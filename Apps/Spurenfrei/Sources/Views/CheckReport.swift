@@ -35,9 +35,6 @@ struct CheckReport: View {
     /// bisherigen Gestaltung zeigt immer alles.
     enum Part { case answer, details }
     var part: Part = .answer
-    /// Neue Gestaltung: Produktname unter dem Urteil, mit dem Vermerk „Beispiel“.
-    var showsProduct = false
-    var isDemo = false
     @ScaledMetric(relativeTo: .footnote) private var footSize: CGFloat = ReceiptFont.footSize
 
     @State private var showTranslations = true
@@ -1379,8 +1376,10 @@ private extension CheckReport {
         let plate: ResultPlate = ResultPlate.of(verdict)
         // Ein einzelner Treffer oder keiner: Die Teile stehen luftiger, statt alles oben und unten ein Loch.
         let isLight: Bool = verdict.hits.count < 2 && !BoldLook.isSmallPhone
-        return VStack(alignment: .leading, spacing: isLight ? 20 : 12) {
-            boldHead
+        let people: [PersonLine] = PersonLine.list(verdict, personName: personName, flagged: flagged)
+        let space: CGFloat = isLight ? (BoldLook.isTallPhone ? 28 : 20) : (people.isEmpty ? 12 : 10)
+        return VStack(alignment: .leading, spacing: space) {
+            boldHead(people)
             // Mit Treffern geben die Felder die Antwort. Ohne Treffer kommen Warnungen zuerst und das Bild danach: Auf dem
             // kleinen iPhone lag „Für dich: nicht geeignet“ sonst unter der Leiste, und das Bild wirkte wie eine Entwarnung.
             if plate == .foods { FoodPlate(verdict: verdict) }
@@ -1388,8 +1387,10 @@ private extension CheckReport {
             if showsNextStep && !verdict.hits.isEmpty && verdict.level != .unclear { nextStepLine }
             if let open = CheckReport.openListText(verdict: verdict, analysis: analysis) { boldOpenList(open) }
             if CheckReport.showsNoTracesHint(verdict: verdict, analysis: analysis) { noTracesLine }
-            ForEach(flagged) { other in
-                OtherPersonCard(other: other, onSwitch: switchAction(to: other.id))
+            if people.isEmpty {
+                ForEach(flagged) { other in
+                    OtherPersonCard(other: other, onSwitch: switchAction(to: other.id))
+                }
             }
             if CheckReport.showsChangeNotice(changes) { changeCard(changes ?? []) }
             boldCircle(plate)
@@ -1397,18 +1398,27 @@ private extension CheckReport {
         }
     }
 
-    var boldHead: some View {
+    /// Mit `people` stehen statt der großen Überschrift alle Urteile in gleichen Zeilen: „Kein Treffer für Mia“ groß über einem roten
+    /// „Für dich: nicht geeignet“ war zu verwechseln.
+    func boldHead(_ people: [PersonLine]) -> some View {
         let words: BoldWords = CheckReport.boldWords(verdict, profile: profile, personName: personName, theme: theme)
+        // Bei vielen Personen rückt der Warnsatz nach oben, sonst rutscht er auf kleinen iPhones unter die Leiste.
+        let warnsFirst: Bool = people.count > 2
         return VStack(alignment: .leading, spacing: 4) {
-            VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
-                          includesReadNote: false, showsSymbol: verdict.level != .nothingFound)
-            if showsProduct { ProductLine(name: productName, isDemo: isDemo) }
+            if warnsFirst, let main = words.main { BigWarning(text: main) }
+            if people.isEmpty {
+                VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
+                              includesReadNote: false, showsSymbol: verdict.level != .nothingFound)
+            } else {
+                PersonVerdicts(lines: people, isSmall: BoldLook.isSmallPhone, onSwitch: onSwitchPerson)
+                    .padding(.bottom, BoldLook.isSmallPhone ? 4 : 14)
+            }
             if CheckReport.showsReadNote(verdict, readFor: readFor) {
                 ReadNote(personName: personName, date: date ?? Date(), readFor: readFor,
                          showsTime: CheckReport.readNoteShowsTime)
             }
             if CheckReport.showsChangeNotice(changes) { changeNotice }
-            if let main = words.main { BigWarning(text: main) }
+            if !warnsFirst, let main = words.main { BigWarning(text: main) }
             if let reason = words.reason {
                 Text(reason)
                     .font(theme.font(.body))

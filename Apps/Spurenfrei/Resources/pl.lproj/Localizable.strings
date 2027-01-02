@@ -222,6 +222,7 @@
 "cross.status.avoid" = "nieodpowiednie";
 "cross.status.traces" = "ostrożnie, ślady";
 "cross.status.unclear" = "niejasne";
+"cross.none" = "Brak trafień, bez gwarancji";
 "plan.watch.custom" = "Własne składniki, np. kiwi, dodasz w profilu.";
 "home.recent" = "Ostatnio sprawdzone";
 "reason.custom" = "Występuje w składniku: %@";

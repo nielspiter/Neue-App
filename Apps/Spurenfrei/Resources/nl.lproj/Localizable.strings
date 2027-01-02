@@ -222,6 +222,7 @@
 "cross.status.avoid" = "niet geschikt";
 "cross.status.traces" = "voorzichtig, sporen";
 "cross.status.unclear" = "onduidelijk";
+"cross.none" = "Geen treffer, geen garantie";
 "plan.watch.custom" = "Eigen ingrediënten, zoals kiwi, voeg je toe in je profiel.";
 "home.recent" = "Laatst gecontroleerd";
 "reason.custom" = "Staat in het ingrediënt: %@";

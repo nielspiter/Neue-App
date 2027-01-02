@@ -125,9 +125,9 @@ struct FoodPlate: View {
     }
 }
 
-/// „Kein Treffer“: ein neutrales Feld, oben mit Lupe „Gesucht und nicht gefunden“, darunter die gesuchten Lebensmittel groß, aber ohne
-/// Farbe: Farbig liegt nur da, was im Produkt steckt. Kein Haken, kein Grün, kein Durchstreichen (das sähe aus wie ein „frei von“-Siegel);
-/// kein gestrichelter Ring, der bedeutet „Spur“. Das Feld steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
+/// „Kein Treffer“: ein neutrales Feld, oben mit Lupe „Gesucht und nicht gefunden“, darunter die gesuchten Lebensmittel: in ihren
+/// Farben, damit man sie erkennt, aber klein, jedes auf einer grauen Scheibe mit Lupe. Was im Produkt steckt, liegt dagegen groß und frei auf
+/// Rot. Kein Haken, kein Grün, kein Durchstreichen (das sähe aus wie ein „frei von“-Siegel); kein gestrichelter Ring, der bedeutet „Spur“. Das Feld steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
 struct SearchedFoods: View {
     @Environment(\.theme) private var theme
     let items: [FoodItem]
@@ -203,10 +203,8 @@ struct SearchedFoods: View {
     }
 
     private func food(_ item: FoodItem, size: CGFloat, hasName: Bool) -> some View {
-        VStack(spacing: PlatePlan.nameGap) {
-            FoodPicture(image: item.image, size: size, hasBack: false)
-                .saturation(0)
-                .opacity(0.8)
+        VStack(spacing: 4) {
+            SearchedPicture(image: item.image, size: size)
             if hasName {
                 Text(item.name)
                     .font(theme.font(.headline, weight: .semibold))
@@ -217,6 +215,33 @@ struct SearchedFoods: View {
             }
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Ein gesuchtes Lebensmittel: kleines Bild auf grauer Scheibe, unten rechts die Lupe. Rein schmückend, der Name steht darunter.
+struct SearchedPicture: View {
+    let image: String?
+    /// Durchmesser der Scheibe.
+    let size: CGFloat
+
+    /// Anteil des Bilds an der Scheibe: Es bleibt mit allen Ecken darin.
+    static let share: CGFloat = 0.66
+    static func badge(_ size: CGFloat) -> CGFloat { max(22, size * 0.28) }
+
+    var body: some View {
+        let badge: CGFloat = SearchedPicture.badge(size)
+        return FoodPicture(image: image, size: size * SearchedPicture.share, hasBack: false)
+            .frame(width: size, height: size)
+            .background(Circle().fill(BoldLook.foodBack))
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: badge * 0.5, weight: .bold))
+                    .foregroundStyle(BoldLook.ground)
+                    .frame(width: badge, height: badge)
+                    .background(Circle().fill(BoldLook.muted))
+                    .overlay(Circle().strokeBorder(BoldLook.fill, lineWidth: 2))
+            }
+            .accessibilityHidden(true)
     }
 }
 
@@ -314,6 +339,114 @@ struct BigWarning: View {
     }
 }
 
+/// Eine Person und ihr Urteil zu diesem Produkt, für die Liste bei „Kein Treffer“.
+struct PersonLine: Identifiable {
+    let id: String
+    let isMe: Bool
+    let name: String
+    let mood: FaceArt.Mood
+    let symbol: String
+    let text: String
+    /// „enthalten: Nüsse · Spur: Sesam“; leer ohne Treffer.
+    let detail: String
+    let tone: VerdictTone
+    /// Die gerade gewählte Person: Ihre Zeile führt nirgendwohin.
+    let isChosen: Bool
+
+    /// Findet sich für die gewählte Person nichts, für eine andere aber schon, stehen alle in gleichen Zeilen: zuerst, wer das Produkt
+    /// meiden muss, dann „unklar“, zuletzt „Kein Treffer, keine Garantie“. Sonst leer, dann gilt die große Überschrift.
+    static func list(_ verdict: Verdict, personName: String?, flagged: [CrossCheck]) -> [PersonLine] {
+        guard verdict.level == .nothingFound, !flagged.isEmpty else { return [] }
+        let sorted: [CrossCheck] = flagged.filter { $0.tone == .avoid } + flagged.filter { $0.tone != .avoid }
+        let others: [PersonLine] = sorted.map { other -> PersonLine in
+            PersonLine(id: other.id, isMe: other.isMe, name: other.title, mood: other.mood, symbol: other.symbol, text: other.headline,
+                       detail: other.hitNames, tone: other.tone, isChosen: false)
+        }
+        let chosen = PersonLine(id: "chosen", isMe: personName == nil, name: personName ?? T("person.me"), mood: .ok, symbol: NoHitMark.symbol,
+                                text: T("cross.none"), detail: "", tone: .clear, isChosen: true)
+        return others + [chosen]
+    }
+
+    /// „Kein Treffer“ in Tinte auf Grau: weder grün noch ein Haken.
+    var ink: Color {
+        switch tone {
+        case .avoid: return Palette.redInk
+        case .caution: return tone.headline
+        case .clear, .neutral: return BoldLook.ink
+        }
+    }
+
+    var fill: Color {
+        switch tone {
+        case .avoid, .caution: return tone.tint
+        case .clear, .neutral: return BoldLook.fill
+        }
+    }
+}
+
+/// Die Urteile aller betroffenen Personen in gleichen Zeilen: Bild, Name, Zeichen, Urteil. Ein Tipp wechselt zur anderen Person.
+struct PersonVerdicts: View {
+    @Environment(\.theme) private var theme
+    let lines: [PersonLine]
+    /// Kleines iPhone: eine Stufe kleiner, damit Urteile, Warnung und Bilder zusammen zu sehen sind.
+    let isSmall: Bool
+    /// `nil`: nur Anzeige.
+    let onSwitch: ((String) -> Void)?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(lines) { line in
+                if let onSwitch, !line.isChosen {
+                    Button { onSwitch(line.id) } label: { row(line, leads: true) }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                } else {
+                    row(line, leads: false)
+                        .accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .accessibilityIdentifier("result.people")
+    }
+
+    private func row(_ line: PersonLine, leads: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return HStack(spacing: isSmall ? 12 : 14) {
+            FaceView(isMe: line.isMe, mood: line.mood, size: isSmall ? 42 : 56)
+            words(line)
+            Spacer(minLength: 4)
+            if leads {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.bold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(line.ink)
+        .padding(.horizontal, 12)
+        .padding(.vertical, isSmall ? 7 : 12)
+        .frame(maxWidth: .infinity, minHeight: isSmall ? 56 : 84, alignment: .leading)
+        .background(shape.fill(line.fill))
+        .contentShape(shape)
+    }
+
+    private func words(_ line: PersonLine) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(line.name).font(theme.font(.subheadline, weight: .semibold))
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: line.symbol).fontWeight(.bold).accessibilityHidden(true)
+                Text(line.text)
+            }
+            .font(theme.font(isSmall ? .headline : .title3, weight: .bold))
+            if !line.detail.isEmpty {
+                Text(line.detail).font(theme.font(.subheadline))
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Dasselbe Produkt passt für eine andere Person nicht: Feld in der Farbe ihrer Stufe, ein Tipp wechselt die Person.
 struct OtherPersonCard: View {
     @Environment(\.theme) private var theme
@@ -362,29 +495,34 @@ struct OtherPersonCard: View {
     }
 }
 
-/// Produktname direkt unter dem Urteil, mit dem Vermerk „Beispiel“.
+/// Produktname fest oben unter der Personenwahl, mit dem Vermerk „Beispiel“.
 struct ProductLine: View {
     @Environment(\.theme) private var theme
     let name: String
     let isDemo: Bool
 
-    /// Auf dem iPhone SE steht der Name weiter in der Leiste.
-    @MainActor static var isInHead: Bool { !BoldLook.isSmallPhone }
+    /// Auf dem iPhone SE steht der Name bei Treffern und „unklar“ weiter in der Leiste, sonst passten beide Felder nicht ins Bild.
+    static func isOnTop(_ level: VerdictLevel, isSmallPhone: Bool) -> Bool {
+        !isSmallPhone || level == .nothingFound
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(ReportRow.title(productName: name))
-                .font(theme.font(.body, weight: .semibold))
-                .foregroundStyle(BoldLook.muted)
+                .font(theme.font(.title3, weight: .bold))
+                .foregroundStyle(BoldLook.ink)
                 .lineLimit(1)
+                .minimumScaleFactor(0.75)
             if isDemo {
                 Text(T("result.demo"))
                     .font(theme.font(.footnote, weight: .semibold))
                     .foregroundStyle(Palette.amberInk)
                     .fixedSize()
             }
+            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -396,7 +534,7 @@ struct ReportRow: View {
     let productName: String
     /// Beispiel-Ergebnis: steht neben dem Namen, immer ganz sichtbar.
     var isDemo = false
-    /// Aus, wenn der Name schon unter dem Urteil steht.
+    /// Aus, wenn der Name schon fest oben steht.
     var showsName = true
     let action: () -> Void
 

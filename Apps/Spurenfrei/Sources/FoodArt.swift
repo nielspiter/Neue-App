@@ -30,6 +30,8 @@ struct FoodItem: Identifiable, Equatable {
 
     static func image(_ allergen: Allergen, trace: Bool) -> String? {
         guard allergen != .celery else { return nil }
+        // Erdnusskrümel waren nicht zu erkennen: auch bei „Spur“ die ganze Nuss in der Schale. Die Stufe steht über dem Bild.
+        if allergen == .peanuts { return "food_peanuts" }
         return "food_" + allergen.rawValue + (trace ? "_trace" : "")
     }
 
@@ -112,7 +114,7 @@ enum ResultPlate: Equatable {
     case foods
     /// Fragezeichen: unlesbar, unklar oder noch keine Allergene gewählt.
     case question
-    /// Neutrales Feld mit den gesuchten Lebensmitteln ohne Farbe, nie grün; „keine Garantie“ steht in der Überschrift.
+    /// Neutrales Feld mit den gesuchten Lebensmitteln auf grauen Scheiben mit Lupe, nie grün; „keine Garantie“ steht in der Überschrift.
     case noHit
 
     static func of(_ verdict: Verdict) -> ResultPlate {
@@ -164,7 +166,7 @@ struct PlatePlan: Equatable {
     let picture: CGFloat
     /// Ein Treffer allein.
     let single: CGFloat
-    /// Gesuchte Lebensmittel bei „Kein Treffer“: bis zu drei nebeneinander, mit „+n“ kleiner.
+    /// Scheibe der gesuchten Lebensmittel bei „Kein Treffer“ (das Bild darin ist kleiner): bis zu drei nebeneinander, mit „+n“ kleiner.
     let searched: CGFloat
     let searchedMany: CGFloat
     /// Luft oben und unten im Feld.
@@ -175,9 +177,9 @@ struct PlatePlan: Equatable {
     static let rowGap: CGFloat = 4
     static let nameGap: CGFloat = 2
 
-    static let large = PlatePlan(room: 378, picture: 124, single: 136, searched: 112, searchedMany: 92, edge: 14)
+    static let large = PlatePlan(room: 378, picture: 124, single: 136, searched: 114, searchedMany: 92, edge: 14)
     static let medium = PlatePlan(room: 345, picture: 104, single: 128, searched: 102, searchedMany: 84, edge: 14)
-    static let small = PlatePlan(room: 280, picture: 68, single: 100, searched: 80, searchedMany: 72, edge: 10)
+    static let small = PlatePlan(room: 280, picture: 68, single: 100, searched: 66, searchedMany: 62, edge: 10)
     static let all: [PlatePlan] = [large, medium, small]
 
     /// Mehr als zwei Treffer einer Stufe: Raster, bei vielen kleiner.

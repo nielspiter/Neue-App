@@ -222,6 +222,7 @@
 "cross.status.avoid" = "not suitable";
 "cross.status.traces" = "caution, trace";
 "cross.status.unclear" = "unclear";
+"cross.none" = "No match, no guarantee";
 "plan.watch.custom" = "Add your own ingredients, such as kiwi, in your profile.";
 "home.recent" = "Recently checked";
 "reason.custom" = "Listed in the ingredient: %@";
