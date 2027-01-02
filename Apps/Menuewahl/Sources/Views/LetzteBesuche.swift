@@ -1,30 +1,30 @@
 import SwiftUI
 import PhotoCore
 
-// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße, der letzte Besuch auf ruhiger Fläche und die Zeilen der Liste „Letzte Besuche“.
+// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße und die Zeilen der Liste „Letzte Besuche“, alle gleich gebaut.
 
 /// Maße je Bildschirmhöhe. Auf jedem iPhone sind Kamera-Knopf und die ersten Besuche ohne Rollen zu sehen (getestet).
 struct Besuchsmasse: Equatable {
-    /// Der Teller des letzten Besuchs.
+    /// Der Teller jedes Besuchs.
     let teller: CGFloat
-    /// Fläche über und unter dem Teller.
+    /// Luft über und unter dem Teller.
     let rand: CGFloat
     /// Höhe des Kamera-Knopfs; er ist größer als alle anderen Knöpfe der App.
     let knopf: CGFloat
     let unterWunsch: CGFloat
     let ueberListe: CGFloat
-    /// So viele Besuche sind zu sehen, der erste groß; alle anderen zeigt „Restaurants“.
+    /// So viele Besuche sind zu sehen, alle gleich groß; die anderen zeigt „Restaurants“.
     let besuche: Int
 
     static func fuer(hoehe: CGFloat) -> Besuchsmasse {
-        if hoehe < 750 { return Besuchsmasse(teller: 88, rand: 6, knopf: 60, unterWunsch: 10, ueberListe: 0, besuche: 2) }
-        if hoehe < 840 { return Besuchsmasse(teller: 92, rand: 6, knopf: 64, unterWunsch: 14, ueberListe: 4, besuche: 2) }
-        if hoehe < 880 { return Besuchsmasse(teller: 96, rand: 8, knopf: 66, unterWunsch: 14, ueberListe: 4, besuche: 2) }
-        return Besuchsmasse(teller: 104, rand: 8, knopf: 66, unterWunsch: 16, ueberListe: 6, besuche: 2)
+        if hoehe < 750 { return Besuchsmasse(teller: 88, rand: 6, knopf: 60, unterWunsch: 10, ueberListe: 6, besuche: 2) }
+        if hoehe < 840 { return Besuchsmasse(teller: 92, rand: 6, knopf: 64, unterWunsch: 14, ueberListe: 12, besuche: 2) }
+        if hoehe < 880 { return Besuchsmasse(teller: 96, rand: 10, knopf: 66, unterWunsch: 14, ueberListe: 14, besuche: 2) }
+        return Besuchsmasse(teller: 112, rand: 10, knopf: 66, unterWunsch: 18, ueberListe: 18, besuche: 2)
     }
 }
 
-/// Der letzte Besuch: sein Teller auf ruhiger Fläche, daneben Restaurant, Tag, Gericht und Nachfrage oder Urteil.
+/// Ein Besuch: sein Teller, daneben Restaurant, Tag, Gericht und Nachfrage oder Urteil.
 struct Besuchsteller: View {
     let eintrag: Besuchseintrag
     let tag: String
@@ -46,11 +46,9 @@ struct Besuchsteller: View {
             Pfeil()
         }
         .foregroundStyle(Farbe.tinte)
-        .padding(.horizontal, 24)
+        // Ohne graue Fläche: Sie ließ den ersten Besuch wie ausgewählt aussehen.
         .padding(.vertical, masse.rand)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // Ruhige Fläche ohne Streifen: Angeschnitten sahen sie neben dem Teller wie ein Fehler aus.
-        .background(Farbe.tuch)
+        .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
     }
 }
@@ -74,31 +72,18 @@ struct Besuchshinweis: View {
     }
 }
 
-/// Eine Zeile „Letzte Besuche“: kleiner Teller, Restaurant und Tag, Gericht, und was zu fragen ist. Alle Zeilen sind gleich gebaut.
+/// Ein Besuch in größter Schrift, nur in Worten: Restaurant, Tag, Gericht, und was zu fragen ist.
 struct LetzterBesuch: View {
-    @Environment(\.dynamicTypeSize) private var schriftgrad
     let eintrag: Besuchseintrag
     let tag: String
 
-    static let teller: CGFloat = 54
-    private var isLarge: Bool { schriftgrad.isAccessibilitySize }
-
     var body: some View {
         HStack(spacing: 14) {
-            if !isLarge { Speiseteller(bild: eintrag.bild, durchmesser: Self.teller) }
             VStack(alignment: .leading, spacing: 1) {
-                if isLarge {
-                    name
-                    datum
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        name
-                        Spacer(minLength: 0)
-                        datum.fixedSize()
-                    }
-                }
-                Text(eintrag.gericht).font(zeile)
-                Besuchshinweis(eintrag: eintrag, schrift: zeile)
+                Text(eintrag.ort).font(.body.weight(.semibold))
+                Text(tag).font(.body).foregroundStyle(Farbe.neben)
+                Text(eintrag.gericht).font(.body)
+                Besuchshinweis(eintrag: eintrag, schrift: .body)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -109,8 +94,4 @@ struct LetzterBesuch: View {
         .padding(.vertical, 8)
         .contentShape(Rectangle())
     }
-
-    private var zeile: Font { isLarge ? .body : .subheadline }
-    private var name: some View { Text(eintrag.ort).font(.body.weight(.semibold)) }
-    private var datum: some View { Text(tag).font(zeile).foregroundStyle(Farbe.neben) }
 }

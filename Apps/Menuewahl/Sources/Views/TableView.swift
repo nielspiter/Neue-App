@@ -142,8 +142,8 @@ struct TableView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Mit Besuchen: die Frage, „So möchtest du essen“, der große Kamera-Knopf, direkt darunter der Allergiesatz, die Karte als PDF,
-    /// dann „Letzte Besuche“ (der letzte mit seinem Teller auf dem Tuch, die übrigen als Zeilen) und leise der Gratis-Stand.
+    /// Mit Besuchen: die Frage, „So möchtest du essen“ und dazu der Allergiesatz, dann die zwei Wege zur Karte (großer Kamera-Knopf, PDF),
+    /// „Letzte Besuche“ (alle gleich gebaut) und leise der Gratis-Stand.
     private var besuchsseite: some View {
         let masse: Besuchsmasse = .fuer(hoehe: UIScreen.main.bounds.height)
         let liste: [Besuchseintrag] = eintraege
@@ -156,23 +156,23 @@ struct TableView: View {
                         .padding(.bottom, isSmall ? 8 : 12)
                     wunschblock
                         .padding(.horizontal, 24)
-                        .padding(.bottom, masse.unterWunsch)
-                    scanButton(T("scan.button"), hoehe: masse.knopf).padding(.horizontal, 24)
-                    allergiesatzZeile(.center)
+                    allergiesatzZeile
                         .padding(.horizontal, 24)
                         .padding(.top, 10)
-                        .padding(.bottom, isSmall ? 0 : 4)
+                        .padding(.bottom, masse.unterWunsch)
+                    scanButton(T("scan.button"), hoehe: masse.knopf).padding(.horizontal, 24)
                     pdfKnopf.padding(.horizontal, 24)
-                    // Überschrift und Tuch bleiben zusammen.
+                    // Überschrift und erster Besuch bleiben zusammen.
                     VStack(spacing: 0) {
                         besuchstitel(liste)
                             .padding(.horizontal, 24)
                             .padding(.top, masse.ueberListe)
-                            .padding(.bottom, 8)
-                        if let erster = liste.first { besuchsteller(erster, masse: masse) }
+                            .padding(.bottom, 4)
+                        if let erster = liste.first { besuchsteller(erster, masse: masse).padding(.horizontal, 24) }
                     }
                     ForEach(liste.dropFirst()) { eintrag in
-                        besuchszeile(eintrag)
+                        besuchsteller(eintrag, masse: masse)
+                            .overlay(alignment: .top) { Haarlinie() }
                             .padding(.horizontal, 24)
                     }
                     if !core.purchases.hasAccess {
@@ -210,6 +210,7 @@ struct TableView: View {
             .accessibilityIdentifier("table.visit")
     }
 
+    /// In größter Schrift.
     private func besuchszeile(_ eintrag: Besuchseintrag) -> some View {
         let tag: String = tagtext(eintrag.visit.date)
         return Button { opened = OpenedVisit(visit: eintrag.visit, rank: eintrag.rang) } label: { LetzterBesuch(eintrag: eintrag, tag: tag) }
@@ -263,7 +264,7 @@ struct TableView: View {
                         .padding(.top, isSmall ? 4 : 6)
                         .padding(.bottom, isSmall ? 8 : 12)
                     beispielkarte(seitenbreite: geo.size.width)
-                    allergiesatzZeile(.leading)
+                    allergiesatzZeile
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 10 : 12)
                         .padding(.bottom, isSmall ? 8 : 10)
@@ -291,13 +292,14 @@ struct TableView: View {
     }
 
     /// Wenn es geht in einer Zeile, sonst ganz und umbrochen, nie gekürzt.
-    private func allergiesatzZeile(_ seite: Alignment) -> some View {
+    /// Ein Hinweis, kein Knopf: linksbündig und in normaler Stärke, auf beiden Seiten über der Kamera.
+    private var allergiesatzZeile: some View {
         ViewThatFits(in: .horizontal) {
             allergiezeile(.body)
             allergiezeile(.subheadline)
-            Warnzeile(text: T("profile.ask"))
+            Allergiesatz()
         }
-        .frame(maxWidth: .infinity, alignment: seite)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func allergiezeile(_ stil: Font.TextStyle) -> some View {
@@ -305,7 +307,7 @@ struct TableView: View {
             Image(systemName: "exclamationmark.triangle").accessibilityHidden(true)
             Text(T("profile.ask")).lineLimit(1)
         }
-        .font(.system(stil, weight: .semibold))
+        .font(.system(stil))
         .foregroundStyle(Farbe.tinte)
         .accessibilityElement(children: .combine)
     }
@@ -318,7 +320,7 @@ struct TableView: View {
         vorgaben.isEmpty ? profile.goal.title : profile.goal.title + ", " + vorgaben
     }
 
-    /// Der zweite Weg, klar schwächer als die Kamera: nur Zeichen und Worte, ohne Fläche und Rand.
+    /// Der zweite Weg, direkt unter der Kamera und klar schwächer: Zeichen, Worte und Pfeil, ohne Fläche und Rand.
     private var pdfKnopf: some View {
         Button(action: onPDF) {
             HStack(spacing: 8) {
@@ -326,6 +328,7 @@ struct TableView: View {
                 Text(T("table.pdf"))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                Pfeil()
             }
             .font(.body.weight(.medium))
             .foregroundStyle(Farbe.tinte)

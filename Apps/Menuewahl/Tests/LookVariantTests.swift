@@ -129,19 +129,19 @@ final class LookVariantTests: XCTestCase {
             // Allergiesatz in einer Zeile, Kamera, PDF, Beschriftung und Vorlieben, Gratis-Stand.
             let unten: CGFloat = (klein ? 18 : 22) + 22 + 56 + 44 + (klein ? 2 : 6) + 17 + (klein ? 12 : 16) + 44
 
-            // Mit Besuchen: „So möchtest du essen“ mit zwei Zeilen Angaben, Kamera, Allergiesatz, PDF, Überschrift, Tuch und ein weiterer Besuch.
+            // Mit Besuchen: „So möchtest du essen“ mit zwei Zeilen Angaben, Allergiesatz, Kamera, PDF, Überschrift und die Besuche, alle gleich hoch.
             let masse = Besuchsmasse.fuer(hoehe: geraet.hoehe)
             let wunsch: CGFloat = (klein ? 20 : 24) + 43 + 8 + 2 * 20 + masse.unterWunsch
-            let satz: CGFloat = 10 + 22 + (klein ? 0 : 4)
-            let tuch: CGFloat = 2 * masse.rand + masse.teller
-            let zeile: CGFloat = 16 + 22 + 1 + 20 + 1 + 20
-            let liste: CGFloat = masse.ueberListe + 22 + 8 + tuch + CGFloat(masse.besuche - 1) * zeile
+            let satz: CGFloat = 10 + 22
+            let zeile: CGFloat = 2 * masse.rand + masse.teller
+            let liste: CGFloat = masse.ueberListe + 22 + 4 + CGFloat(masse.besuche) * zeile
+            XCTAssertGreaterThanOrEqual(masse.besuche, 2)
             // Der Gratis-Stand darf auf dem SE darunter beginnen.
             let gratis: CGFloat = klein ? 0 : 44
             XCTAssertLessThanOrEqual(titel + wunsch + masse.knopf + satz + 44 + liste + gratis, platz, "\(geraet.hoehe)")
             // Der Allergiesatz steht wie der Kamera-Knopf in der oberen Hälfte.
             XCTAssertLessThan(titel + wunsch + masse.knopf + satz, platz * 0.55, "\(geraet.hoehe)")
-            // Vier Zeilen neben dem Teller (Restaurant, Tag, Gericht, Nachfrage) machen das Tuch nicht höher.
+            // Vier Zeilen neben dem Teller (Restaurant, Tag, Gericht, Nachfrage) machen die Zeile nicht höher.
             XCTAssertLessThanOrEqual(2 * 22 + 2 * 20 + 3, masse.teller)
             XCTAssertGreaterThan(masse.knopf, 56, "größer als jeder andere Knopf")
 
