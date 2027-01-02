@@ -394,6 +394,37 @@ final class MontageTests: XCTestCase {
         XCTAssertFalse(Montage.isUniform([]))
     }
 
+    /// Sagt die Überschrift es schon für alle, steht kein Wort in den Kapseln; weicht eine Stelle ab, trägt jede ihr Ergebnis.
+    func testOnlyADeviatingAreaCarriesWords() throws {
+        func words(_ story: HairMath.Story) -> [HairZone: String] {
+            var all: [HairZone: String] = [:]
+            for zone in HairZone.allCases { all[zone] = Montage.word(zone, story: story, hasPhoto: true) }
+            return Montage.shownWords(all, story: story)
+        }
+        XCTAssertTrue(words(try story([check(-58), check(-30), check(-2)])).isEmpty)
+        XCTAssertTrue(words(try story([check(-2)])).isEmpty, "Startbild steht in der Überschrift")
+        let less = words(try story([check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)]))
+        XCTAssertEqual(less[.hairline], T("zone.thinner.strong"))
+        XCTAssertEqual(less[.top], T("today.zone.same"))
+        let calm = try story([check(-58), check(-30), check(-2)])
+        let missing: [HairZone: String] = [.hairline: T("zone.unchanged"), .top: T("result.missing"), .crown: T("result.missing")]
+        XCTAssertEqual(Montage.shownWords(missing, story: calm)[.top], T("result.missing"), "ein fehlendes Foto bleibt benannt")
+        let odd: [HairZone: String] = [.hairline: T("zone.notVisible"), .top: T("zone.notVisible"), .crown: T("zone.notVisible")]
+        XCTAssertEqual(Montage.shownWords(odd, story: calm).count, 3, "gleich, aber nicht das, was die Überschrift sagt")
+    }
+
+    func testTheClockFollowsTheVisiblePage() {
+        let page = UUID(), other = UUID()
+        ClockTone.set(page, .light)
+        XCTAssertEqual(ClockTone.current, .light)
+        ClockTone.set(other, .system)
+        XCTAssertEqual(ClockTone.current, .system, "der jüngste Wunsch gilt")
+        ClockTone.remove(other)
+        ClockTone.set(page, .system)
+        XCTAssertEqual(ClockTone.current, .system)
+        ClockTone.remove(page)
+    }
+
     func testEveryAdviceHasASign() {
         for sign in Montage.Sign.allCases { XCTAssertNotNil(UIImage(systemName: sign.rawValue), sign.rawValue) }
     }
@@ -436,6 +467,55 @@ final class MontageTests: XCTestCase {
         XCTAssertTrue(Montage.isSmall(page: 598), "iPhone SE ohne festen Knopf")
         XCTAssertFalse(Montage.isSmall(page: 632))
         XCTAssertLessThan(Montage.titleSize(width: 375), Montage.titleSize(width: 420))
+        XCTAssertLessThan(Montage.titleSize(width: 375, isShort: true), Montage.titleSize(width: 402, isShort: true))
+    }
+
+    /// Der Streifen hinter der Uhr kommt zum oberen Foto dazu, der verglichene Ausschnitt bleibt gleich hoch.
+    func testTheStripBehindTheClockIsExtra() {
+        XCTAssertEqual(Montage.lead(clock: 0), 0)
+        XCTAssertEqual(Montage.lead(clock: 20), 12)
+        XCTAssertEqual(Montage.lead(clock: -5), 0)
+        for isPair in [true, false] {
+            let plain = Montage.flex(width: 402, isPair: isPair, between: Montage.line, isLarge: false)
+            let bleed = Montage.flex(width: 402, isPair: isPair, between: Montage.line, isLarge: false, lead: 37)
+            XCTAssertEqual(bleed.min, plain.min + 37)
+            XCTAssertEqual(bleed.good, plain.good + 37)
+            XCTAssertEqual(bleed.max, plain.max + 37)
+        }
+        let calm = Montage.flex(width: 402, isPair: true, between: Montage.line, isLarge: true, lead: 37)
+        let urgent = Montage.flex(width: 402, isPair: true, between: Montage.line, isLarge: true, lead: 37, isUrgent: true)
+        XCTAssertEqual(calm.max, 2 * 180 + 4 + 37)
+        XCTAssertLessThan(urgent.max, calm.max, "ein Hinweis auf die Praxis rückt nach oben")
+    }
+
+    /// Hoch- und Querformat: Das Foto füllt den Ausschnitt und den Streifen hinter der Uhr, nie bleibt ein leerer Rand.
+    func testOwnPhotosOfAnyShapeFillThePair() {
+        let images = [CGSize(width: 880, height: 1173), CGSize(width: 1280, height: 960), CGSize(width: 1280, height: 720), CGSize(width: 1000, height: 1000), CGSize(width: 1280, height: 400)]
+        let lead: CGFloat = 37
+        for image in images {
+            for frame in [CGSize(width: 375, height: 52), CGSize(width: 402, height: 170), CGSize(width: 440, height: 220)] {
+                for zone in HairZone.allCases {
+                    let rect: CGRect = Montage.pairRect(image: image, crop: zone.pair, in: frame, lead: lead)
+                    XCTAssertLessThanOrEqual(rect.minX, 0.01)
+                    XCTAssertGreaterThanOrEqual(rect.maxX, frame.width - 0.01)
+                    XCTAssertLessThanOrEqual(rect.minY, -lead + 0.01, "oben reicht das Foto hinter die Uhr")
+                    XCTAssertGreaterThanOrEqual(rect.maxY, frame.height - 0.01)
+                    XCTAssertEqual(rect.height / rect.width, image.height / image.width, accuracy: 0.001, "nicht verzerrt")
+                }
+            }
+        }
+        XCTAssertEqual(Montage.pairRect(image: .zero, crop: HairZone.hairline.pair, in: CGSize(width: 375, height: 52), lead: lead), .zero)
+        XCTAssertEqual(Montage.pairRect(image: images[0], crop: HairZone.hairline.pair, in: .zero, lead: lead), .zero)
+    }
+
+    /// Bei den Fotos aus der Kamera (3:4) ändert der Streifen am Ausschnitt nichts.
+    func testTheStripDoesNotMoveTheCrop() {
+        let image = CGSize(width: 880, height: 1173)
+        let frame = CGSize(width: 402, height: 170)
+        let plain: CGRect = SeamMath.imageRect(image: image, crop: HairZone.hairline.pair, in: frame)
+        let pair: CGRect = Montage.pairRect(image: image, crop: HairZone.hairline.pair, in: frame, lead: 37)
+        XCTAssertEqual(pair.minY, plain.minY, accuracy: 0.01)
+        XCTAssertEqual(pair.width, plain.width, accuracy: 0.01)
     }
 
     /// „Pflege heute“ beginnt erst unter dem ersten Bild, wenn sonst nur ihr Anfang zu sehen wäre.

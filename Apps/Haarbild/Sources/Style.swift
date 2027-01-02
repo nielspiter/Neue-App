@@ -69,10 +69,12 @@ extension View {
     func sectionTitle() -> some View { modifier(SectionTitle()) }
 
     /// Seitenfarbe auch hinter Uhr und Statusleiste, damit gescrollter Inhalt nicht hineinläuft.
-    func inkPage(_ color: Color = Ink.page) -> some View {
+    /// - Parameter isPhotoUp: Hinter der Uhr liegt gerade ein Foto: Dann bleibt der Streifen dort frei.
+    func inkPage(_ color: Color = Ink.page, isPhotoUp: Bool = false) -> some View {
         background(color.ignoresSafeArea())
             .overlay(alignment: .top) {
-                Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top)
+                Color.clear.frame(height: 1).background(isPhotoUp ? Color.clear : color, ignoresSafeAreaEdges: .top)
+                    .allowsHitTesting(false)
             }
     }
 }

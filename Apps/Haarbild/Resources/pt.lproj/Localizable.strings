@@ -527,6 +527,7 @@
 "slow.once" = "Uma perda lenta muitas vezes só se nota ao fim de meio ano ou mais tarde. Se te preocupa ou tens queda repentina, vermelhidão ou dor, não esperes pela app: pergunta num dermatologista.";
 "disclaimer.once" = "Estimativas a partir de fotos, não é aconselhamento médico.";
 "interrupted.same" = "Os mesmos níveis que na tua primeira foto de partida de %@.";
+"today.zone.same" = "igual";
 "today.since" = "desde %@";
 "today.than" = "do que em %@";
 "today.photo.new" = "%@, nova";

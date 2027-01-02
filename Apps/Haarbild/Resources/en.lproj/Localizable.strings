@@ -527,6 +527,7 @@
 "slow.once" = "Slow thinning often shows only after six months or later. If you are worried, or notice sudden loss, redness or pain, do not wait for the app; ask a dermatologist.";
 "disclaimer.once" = "Estimates from photos, not medical advice.";
 "interrupted.same" = "The same levels as in your first starting photo from %@.";
+"today.zone.same" = "the same";
 "today.since" = "since %@";
 "today.than" = "than on %@";
 "today.photo.new" = "%@, new";

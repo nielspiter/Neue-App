@@ -226,8 +226,32 @@ enum Montage {
         return (lead: parts.lead, rest: parts.rest.isEmpty ? note : parts.rest + " " + note)
     }
 
+    /// So viel höher ist das obere Foto: Es reicht bis unter die Uhr. Der Streifen zeigt nur etwas mehr vom selben Foto; der
+    /// verglichene Ausschnitt darunter ist bei beiden gleich groß und gleich gelegen (`pairRect`).
+    static func lead(clock: CGFloat) -> CGFloat { (max(clock, 0) * 0.6).rounded() }
+
+    /// Lage des ganzen Fotos im verglichenen Ausschnitt. Darüber bleibt immer genug Foto für den Streifen hinter der Uhr, auch bei Querformat.
+    /// - Parameter frame: der verglichene Ausschnitt, ohne den Streifen (`lead`).
+    static func pairRect(image: CGSize, crop: PhotoCrop, in frame: CGSize, lead: CGFloat) -> CGRect {
+        guard image.width > 0, image.height > 0, frame.width > 0, frame.height > 0 else { return .zero }
+        let ratio: CGFloat = image.height / image.width
+        let wanted: CGFloat
+        switch crop.span {
+        case .width(let part): wanted = frame.width / max(part, 0.05)
+        case .height(let part): wanted = frame.height / max(part, 0.05) / ratio
+        }
+        let width: CGFloat = max(wanted, frame.width, (frame.height + lead) / ratio)
+        let height: CGFloat = width * ratio
+        let x: CGFloat = min(max(frame.width / 2 - crop.x * width, frame.width - width), 0)
+        let y: CGFloat = min(max(frame.height / 2 - crop.y * height, frame.height - height), -lead)
+        return CGRect(x: x, y: y, width: width, height: height)
+    }
+
     /// Der Platz für den nächsten Check unter dem einzigen Foto.
     static let slot: CGFloat = 76
+
+    /// Höhe eines Fotos bei sehr großer Schrift. Steht ein Hinweis auf die Praxis an, rückt er mit niedrigeren Fotos nach oben.
+    static func largePhoto(isUrgent: Bool) -> CGFloat { isUrgent ? 110 : 180 }
 
     /// „Neuer Check in … Tagen“ direkt über dem festen Knopf.
     static let nextLine: CGFloat = 28
@@ -238,21 +262,42 @@ enum Montage {
     /// Haben alle Bereiche dasselbe Ergebnis? Dann sagt es schon die Überschrift, und es steht nur noch klein darunter.
     static func isUniform(_ words: [String]) -> Bool { words.count > 1 && Set(words).count == 1 }
 
+    /// Welches Wort unter den Namen der Bereiche steht. Sagt die Überschrift schon für alle drei dasselbe, steht keines da; weicht einer ab,
+    /// trägt jeder sein Ergebnis, das unveränderte kurz („gleich“). VoiceOver nennt immer das ganze Ergebnis.
+    static func shownWords(_ words: [HairZone: String], story: HairMath.Story) -> [HairZone: String] {
+        if let only = words.values.first, isUniform(Array(words.values)), only == headlineWord(story) { return [:] }
+        let calm: String = T("zone.unchanged")
+        return words.mapValues { $0 == calm ? T("today.zone.same") : $0 }
+    }
+
+    /// Das Ergebnis je Bereich, das die Überschrift schon ausspricht.
+    private static func headlineWord(_ story: HairMath.Story) -> String? {
+        switch story.verdict {
+        case .unchanged: return T("zone.unchanged")
+        case .pending: return T("zone.unsure")
+        case .first: return story.short
+        case .notComparable: return T("trend.notComparable")
+        case .thinner, .denser: return nil
+        }
+    }
+
     /// Höhe der zwei Fotos zusammen. Sie nehmen, was neben Urteil, Pflichthinweis und Rat im ersten Bild übrig bleibt (`PageStack`): Auf
     /// kleinen iPhones werden eher die Fotos flacher, als dass ein Schutzhinweis herausfällt.
     /// - Parameters:
     ///   - isPair: Es gibt zwei Fotos; sonst liegt unter dem einen der Platz für den nächsten Check.
     ///   - between: Linie oder Lücke zwischen den Fotos.
-    static func flex(width: CGFloat, isPair: Bool, between: CGFloat, isLarge: Bool) -> PageFlex {
+    ///   - lead: Streifen hinter der Uhr, um den das obere Foto höher ist.
+    static func flex(width: CGFloat, isPair: Bool, between: CGFloat, isLarge: Bool, lead: CGFloat = 0, isUrgent: Bool = false) -> PageFlex {
         if isLarge {
-            let both: CGFloat = 2 * 180 + between
+            let both: CGFloat = 2 * largePhoto(isUrgent: isUrgent) + between + lead
             return PageFlex(min: both, good: both, max: both)
         }
         guard isPair else {
-            let rest: CGFloat = slot + between
+            let rest: CGFloat = slot + between + lead
             return PageFlex(min: 104 + rest, good: 180 + rest, max: (width * 0.7).rounded() + rest)
         }
-        return PageFlex(min: 2 * 52 + between, good: 2 * 100 + between, max: 2 * (width * 0.46).rounded() + between)
+        let extra: CGFloat = between + lead
+        return PageFlex(min: 2 * 52 + extra, good: 2 * 100 + extra, max: 2 * (width * 0.5).rounded() + extra)
     }
 
     /// Kleines iPhone, auch ohne festen Knopf (SE: knapp 600): kleinere Sätze und Abstände, damit der nächste Schritt ohne Rollen zu sehen ist.
@@ -277,8 +322,9 @@ enum Montage {
         return start + lines + (unsure?.more ?? [])
     }
 
-    /// Schriftgröße des Urteils: „Kein Unterschied erkennbar“ passt so auch auf ein schmales iPhone in eine Zeile.
-    static func titleSize(width: CGFloat) -> CGFloat {
+    /// Schriftgröße des Urteils. Das kurze „Kein Unterschied“ darf groß sein, „Ansatz deutlich lichter“ passt auch auf ein schmales iPhone in eine Zeile.
+    static func titleSize(width: CGFloat, isShort: Bool = false) -> CGFloat {
+        if isShort { return width < 380 ? 28 : 30 }
         if width < 380 { return 25 }
         return width < 410 ? 27 : 29
     }
@@ -303,11 +349,10 @@ enum Montage {
         }
     }
 
-    /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung, zum langsamen Rückgang.
+    /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung.
     enum Sign: String, CaseIterable {
         case practice = "stethoscope"
         case treatment = "pills"
-        case slow = "hourglass"
     }
 
     /// Das kurze Ergebnis eines Bereichs, jeder für sich bewertet. Die Dichte-Stufe steht in der Einzelansicht.

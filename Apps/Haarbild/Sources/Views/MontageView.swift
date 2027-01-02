@@ -4,31 +4,72 @@ import PhotoCore
 
 // Neue Gestaltung von „Heute“ (`LookVariant.bold`): zwei Fotos derselben Stelle randbreit übereinander, oben alt, unten neu.
 
-/// Ein Foto im Ausschnitt des Paars. Sein Tag steht auf einem kleinen dunklen Feld unten links, wo beim Ansatz nur Stirn ist.
+/// Ein Foto im Ausschnitt des Paars. Sein Tag steht auf einem dunklen Schild unten links, wo beim Ansatz nur Stirn ist.
 struct DatedPhoto: View {
     let image: UIImage?
-    let zone: HairZone
     let day: String
-    /// Ausschnitt; `nil` = der übliche des Paars.
-    var crop: PhotoCrop?
+    let crop: PhotoCrop
+    /// Streifen hinter der Uhr (`Montage.lead`), für beide Fotos gleich gerechnet, damit sie denselben Ausschnitt zeigen.
+    var lead: CGFloat = 0
+    /// Das obere Foto zeigt diesen Streifen, mit dunklem Verlauf für die Uhr; `nil` = das untere.
+    var clock: CGFloat?
+    /// Niedrige Fotos: kleineres Schild.
+    var isCompact = false
 
     var body: some View {
-        Color.clear
-            .overlay {
-                if let image { CropPhoto(image: image, crop: crop ?? zone.pair) } else { Ink.slot }
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                photo(geo.size)
+                if image != nil, let clock, clock > 0 { ClockShade(clock: clock) }
             }
-            .overlay(alignment: .bottomLeading) { label }
-            .clipped()
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+        }
+        .overlay(alignment: .bottomLeading) { label }
+        .clipped()
+    }
+
+    @ViewBuilder private func photo(_ size: CGSize) -> some View {
+        if let image {
+            let above: CGFloat = clock == nil ? 0 : lead
+            let part = CGSize(width: size.width, height: max(size.height - above, 0))
+            let rect: CGRect = Montage.pairRect(image: image.size, crop: crop, in: part, lead: lead)
+            Image(uiImage: image)
+                .resizable()
+                .frame(width: rect.width, height: rect.height)
+                .offset(x: rect.minX, y: rect.minY + above)
+                .frame(width: size.width, height: size.height, alignment: .topLeading)
+                .clipped()
+                // Der abgeschnittene Teil des Fotos darf keine Tipps abfangen.
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else {
+            Ink.slot
+        }
     }
 
     private var label: some View {
-        Text(day).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+        Text(day).font((isCompact ? Font.subheadline : Font.callout).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
             .foregroundStyle(.white)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.leading, Ink.margin)
-            .padding(.trailing, 10)
-            .padding(.vertical, 2)
-            .background(Color.black.opacity(0.66))
+            .padding(.trailing, 14)
+            .padding(.vertical, isCompact ? 3 : 7)
+            .background(Color.black.opacity(0.78), in: UnevenRoundedRectangle(topTrailingRadius: 10, style: .continuous))
+    }
+}
+
+/// Sanfter dunkler Verlauf hinter der Uhr: hell genug, dass die Haare darunter vergleichbar bleiben, dunkel genug für weiße Ziffern auf heller Haut.
+private struct ClockShade: View {
+    let clock: CGFloat
+
+    var body: some View {
+        LinearGradient(stops: [.init(color: .black.opacity(0.5), location: 0),
+                               .init(color: .black.opacity(0.45), location: 0.6),
+                               .init(color: .black.opacity(0), location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: clock + 14)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
@@ -61,48 +102,47 @@ struct NextPhotoPlace: View {
     }
 }
 
-/// Ein Bereich in der Reihe unter den Fotos, als Feld zum Antippen: Name und kurzes Ergebnis. Der gezeigte ist gefüllt, die übrigen
-/// haben nur einen feinen Rand.
+/// Ein Bereich in der Reihe unter den Fotos, als ruhige Kapsel zum Antippen. Der gezeigte ist gefüllt. Sein Ergebnis steht darunter, sobald die
+/// Überschrift es nicht schon für alle sagt (`Montage.shownWords`).
 struct ZoneStatus: View {
     let zone: HairZone
-    let word: String
+    /// Das ganze Ergebnis, für VoiceOver.
+    let result: String
+    /// `nil` = steht schon in der Überschrift.
+    let word: String?
     /// Dieser Bereich liegt gerade in den großen Fotos.
     let isShown: Bool
-    /// Alle Bereiche haben dasselbe Ergebnis: Es steht klein und leise da.
-    var isQuiet = false
     let onShow: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         Button(action: onShow) {
-            VStack(spacing: 1) {
+            VStack(spacing: 0) {
                 Text(zone.title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                // Erst etwas kleiner in einer Zeile, sonst in zweien, nie abgeschnitten.
-                ViewThatFits(in: .horizontal) {
-                    if !isQuiet { Text(word).font(.footnote).lineLimit(1) }
-                    Text(word).font(.caption).lineLimit(1)
-                    Text(word).font(isQuiet ? .caption : .footnote).fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(wordColor)
+                if let word { wordText(word) }
             }
             .multilineTextAlignment(.center)
             .foregroundStyle(isShown ? Ink.onButton : Ink.text)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 7)
-            .frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity)
-            .background(isShown ? Ink.button : Color.clear, in: shape)
-            .overlay { if !isShown { shape.strokeBorder(Ink.line, lineWidth: 1) } }
-            .contentShape(shape)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .frame(maxWidth: .infinity, minHeight: 40, maxHeight: .infinity)
+            .background(isShown ? Ink.button : Ink.soft, in: shape)
+            // Tippfläche mindestens 44 Punkte hoch.
+            .contentShape(Rectangle().inset(by: -2))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(zone.title): \(word)")
+        .accessibilityLabel("\(zone.title): \(result)")
         .accessibilityAddTraits(isShown ? .isSelected : [])
         .accessibilityIdentifier("zone.\(zone.rawValue)")
     }
 
-    private var wordColor: Color {
-        if isShown { return isQuiet ? Ink.onButton.opacity(0.8) : Ink.onButton }
-        return isQuiet ? Ink.muted : Ink.text
+    /// Erst etwas kleiner in einer Zeile, sonst in zweien, nie abgeschnitten.
+    private func wordText(_ word: String) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(word).font(.footnote).lineLimit(1)
+            Text(word).font(.caption).lineLimit(1)
+            Text(word).font(.footnote).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -212,25 +252,25 @@ struct NextCheckLine: View {
     }
 }
 
-/// Wenn nichts Dringendes ansteht: fett, wie spät ein langsamer Rückgang zu sehen ist, direkt darunter, wann in eine Hautarztpraxis, und der
-/// Pflichthinweis, beides in einer Schrift. Immer ganz zu lesen, ohne Pfeil; den langen Wortlaut zeigt „Mehr“ weiter unten.
+/// Wenn nichts Dringendes ansteht, zwei getrennte Absätze: fett, wie spät ein langsamer Rückgang zu sehen ist; darunter, wann in eine
+/// Hautarztpraxis, und der Pflichthinweis. Immer ganz zu lesen, ohne Pfeil; den langen Wortlaut zeigt „Mehr“ weiter unten.
 struct CalmAdvice: View {
-    /// Kleines iPhone: etwas kleiner, wie bei `AdviceBlock`.
+    /// Kleines iPhone: weniger Luft.
     var isSmall = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let font: Font = isSmall ? .callout : .body
+        let isLarge: Bool = typeSize.isAccessibilitySize
         let words: (lead: String, rest: String) = Montage.calmWords()
-        SignedAdvice(sign: .slow, font: font) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(words.lead).font(font.weight(.semibold))
-                Text(words.rest).font(typeSize.isAccessibilitySize ? .body : .subheadline)
-            }
-            .foregroundStyle(Ink.text)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: isSmall ? 5 : 8) {
+            Text(words.lead).font((isLarge ? Font.body : Font.callout).weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(words.rest).font(isLarge ? .body : .subheadline)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(Ink.text)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...Montage.adviceLimit)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("today.slow")

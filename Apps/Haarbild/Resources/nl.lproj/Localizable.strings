@@ -527,6 +527,7 @@
 "slow.once" = "Langzame uitval zie je vaak pas na een half jaar of later. Maak je je zorgen of heb je plots haarverlies, roodheid of pijn, wacht dan niet op de app, maar vraag het een huidarts.";
 "disclaimer.once" = "Schattingen op basis van foto’s, geen medisch advies.";
 "interrupted.same" = "Dezelfde niveaus als op je eerste startfoto van %@.";
+"today.zone.same" = "gelijk";
 "today.since" = "sinds %@";
 "today.than" = "dan op %@";
 "today.photo.new" = "%@, nieuw";

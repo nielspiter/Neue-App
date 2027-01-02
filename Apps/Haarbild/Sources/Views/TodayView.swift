@@ -31,7 +31,12 @@ struct TodayView: View {
         var id: HairZone { zone }
     }
 
+    /// Steht das obere Foto gerade hinter der Uhr?
+    @State private var isPhotoUp = true
+
     let now: Date
+    /// Kein anderer Bereich und kein Blatt von außen liegt davor: Nur dann bestimmt „Heute“ die Farbe der Uhr.
+    let isFront: Bool
     let onCheck: () -> Void
     let onCompare: () -> Void
 
@@ -85,20 +90,29 @@ struct TodayView: View {
         let story = latest.flatMap { HairMath.story(of: $0, in: checks) }
         let board = self.board(story)
         let nextAtButton: Bool = showsNextAtButton(board)
+        // Neue Gestaltung: Die Seite beginnt ganz oben, das Foto reicht bis unter die Uhr.
+        let isBleed: Bool = board != nil
+        let bleedEdges: Edge.Set = isBleed ? .top : []
+        let isUnderClock: Bool = isBleed && isPhotoUp
+        let isCovered: Bool = !isFront || showImport || showCompare || opened != nil
+        let hasPhoto: Bool = board?.pair.after != nil
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 GeometryReader { geo in
+                    let clock: CGFloat = geo.safeAreaInsets.top
+                    let fold: CGFloat = geo.size.height + (isBleed ? clock : -8)
                     ScrollView {
-                        PageStack(fold: isLarge ? nil : geo.size.height - 8) {
+                        PageStack(fold: isLarge ? nil : fold) {
                             if let board {
-                                montagePage(board, size: geo.size, nextAtButton: nextAtButton)
+                                montagePage(board, size: geo.size, clock: clock, nextAtButton: nextAtButton)
                             } else {
                                 page(story)
                             }
                         }
-                            .padding(.top, 8)
+                            .padding(.top, isBleed ? 0 : 8)
                             .padding(.bottom, 24)
                     }
+                    .ignoresSafeArea(.container, edges: bleedEdges)
                 }
                 .task {
                     guard ScreenshotSupport.scrollsToCare else { return }
@@ -123,7 +137,8 @@ struct TodayView: View {
                     .softEdge()
             }
         }
-        .inkPage()
+        .inkPage(isPhotoUp: isUnderClock)
+        .clockTone(isUnderClock && hasPhoto && !isCovered ? .light : .system)
         .sheet(isPresented: $showImport, onDismiss: { if canCompareOlder { showCompare = true } }) {
             ImportPhotosSheet().presentationBackground(Ink.page)
         }
@@ -446,11 +461,11 @@ struct TodayView: View {
         return FeelingSection.conflict(story, feeling: latest.feeling, hasLoss: latest.hasLoss) != nil
     }
 
-    /// Reihenfolge: Urteil, zwei Fotos, die drei Bereiche zum Antippen, EIN Rat, der Pflichthinweis; darunter fest der Knopf. Alles bis dorthin steht
+    /// Reihenfolge: zwei Fotos bis unter die Uhr, Urteil, die drei Bereiche zum Antippen, EIN Rat, der Pflichthinweis; darunter fest der Knopf. Alles bis dorthin steht
     /// im ersten Bild, die Fotos nehmen die Höhe, die übrig bleibt (`PageStack`). Was auf die Praxis oder die Behandlung verweist, liegt in einem
     /// gemeinsamen Block (`AdviceBlock`).
     /// - Parameter nextAtButton: „Neuer Check in … Tagen“ steht schon fest über dem Knopf.
-    @ViewBuilder private func montagePage(_ board: Board, size: CGSize, nextAtButton: Bool) -> some View {
+    @ViewBuilder private func montagePage(_ board: Board, size: CGSize, clock: CGFloat, nextAtButton: Bool) -> some View {
         let story: HairMath.Story? = board.story
         let reading: Reading = self.reading(board)
         let doctor: AdvicePoint? = doctorPoint
@@ -465,25 +480,17 @@ struct TodayView: View {
         let linesLead: Bool = !advice.isUrgent && !reading.showsSlowRow
         // Nennt kein Rat die Praxis, steht der Pflichthinweis ganz da, größer und in voller Schriftfarbe.
         let needsWhole: Bool = doctor == nil && !reading.showsSlowRow && !namesPractice && reading.unsure == nil
-        VStack(alignment: .leading, spacing: 4) {
-            Balanced { Text(heading(board)).headline(Montage.titleSize(width: size.width), limit: 38) }
-            if board.isOut {
-                Text(outText(story)).font(.callout).foregroundStyle(Ink.text)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(.horizontal, Ink.margin)
-        .padding(.bottom, isSmall ? 8 : 12)
-        montage(board, between: between)
-            .layoutValue(key: PageFlexKey.self, value: Montage.flex(width: size.width, isPair: board.pair.isComplete, between: between, isLarge: isLarge))
+        let look = PhotoLook(between: between, clock: clock, isCompact: isSmall || advice.isUrgent, isUrgent: advice.isUrgent)
+        let flex: PageFlex = Montage.flex(width: size.width, isPair: board.pair.isComplete, between: between, isLarge: isLarge,
+                                          lead: look.lead, isUrgent: advice.isUrgent)
+        montage(board, look).layoutValue(key: PageFlexKey.self, value: flex)
         caption(board, showsZones: showsZones)
+        verdict(board, width: size.width, isSmall: isSmall, hasCaption: !showsZones || ScreenshotSupport.showsSamples)
+        // In den größten Schriften steht der Hinweis auf die Praxis noch vor dem Knopf, damit er im ersten Bild beginnt.
+        if isLarge, advice.isUrgent { urgentAdvice(advice, lead: lead, isSmall: isSmall) }
         if isLarge { buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16) }
-        if showsZones, let story { zoneRow(board, story, isSmall: isSmall).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 8 : 12) }
-        if advice.isUrgent {
-            AdviceBlock(points: advice.points, lead: lead, isSmall: isSmall).padding(.top, isSmall ? 10 : 14)
-            // Eine Frage und ihre Antworten gehören zusammen.
-            if asksDoctorQuestion { doctorAnswers.padding(.horizontal, Ink.margin).padding(.top, 10) }
-        }
+        if showsZones, let story { zoneRow(board, story).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 8 : 12) }
+        if !isLarge, advice.isUrgent { urgentAdvice(advice, lead: lead, isSmall: isSmall) }
         montageWords(story, advice.lines, leads: linesLead, isSmall: isSmall)
         if let unsure = reading.unsure {
             UnsureAdvice(words: unsure, isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 10 : 16)
@@ -492,7 +499,7 @@ struct TodayView: View {
         let isCalm: Bool = doctor == nil && reading.showsSlowRow
         if isCalm {
             // Der Pflichthinweis steht hier schon am Ende.
-            CalmAdvice(isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 8 : 10)
+            CalmAdvice(isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 10 : 14)
         } else {
             disclaimerLine(hasDoctor: doctor != nil, isWhole: needsWhole).padding(.top, isSmall ? 8 : 12)
         }
@@ -515,6 +522,29 @@ struct TodayView: View {
         if !isDue, !board.isOut, offersProbe, !wantsBetterPhoto(story) { probeRow }
         // Passt nicht wenigstens die zweite Zeile noch ins erste Bild, beginnt die Pflege erst darunter.
         routineList(room: careSteps.count > 1 ? 80 : 24)
+    }
+
+    /// Das Urteil, darunter bei Bedarf, warum es gerade keinen Vergleich gibt.
+    /// - Parameter hasCaption: Unter den Fotos steht schon eine kleine Zeile; sonst braucht das Urteil mehr Luft.
+    private func verdict(_ board: Board, width: CGFloat, isSmall: Bool, hasCaption: Bool) -> some View {
+        let size: CGFloat = Montage.titleSize(width: width, isShort: false)
+        let roomy: CGFloat = isSmall ? 14 : 20
+        let tight: CGFloat = isSmall ? 4 : 10
+        return VStack(alignment: .leading, spacing: 4) {
+            Balanced { Text(heading(board)).headline(size, limit: 38) }
+            if board.isOut {
+                Text(outText(board.story)).font(.callout).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, Ink.margin)
+        .padding(.top, hasCaption ? tight : roomy)
+    }
+
+    /// Der Block mit dem Hinweis auf die Praxis. Eine Frage und ihre Antworten gehören zusammen.
+    @ViewBuilder private func urgentAdvice(_ advice: MontageAdvice, lead: Font, isSmall: Bool) -> some View {
+        AdviceBlock(points: advice.points, lead: lead, isSmall: isSmall).padding(.top, isSmall ? 10 : 14)
+        if asksDoctorQuestion { doctorAnswers.padding(.horizontal, Ink.margin).padding(.top, 10) }
     }
 
     /// Fehlt das zweite Foto, steht der nächste Check schon im leeren Platz; zählt das neueste nicht, hilft nur ein neues.
@@ -578,22 +608,38 @@ struct TodayView: View {
         return HairMath.hasGap(before, after, in: checks) ? Montage.gap : Montage.line
     }
 
+    /// Maße der Fotos auf dieser Seite.
+    private struct PhotoLook {
+        /// Linie oder Lücke zwischen den Fotos.
+        let between: CGFloat
+        /// Höhe der Uhrzeile, hinter der das obere Foto liegt.
+        let clock: CGFloat
+        let isCompact: Bool
+        let isUrgent: Bool
+
+        var lead: CGFloat { Montage.lead(clock: clock) }
+    }
+
+    /// Die Fotos, oben bis unter die Uhr. Die Höhe gibt die Seite vor (`PageFlex`).
+    private func montage(_ board: Board, _ look: PhotoLook) -> some View {
+        let clock: CGFloat = look.clock
+        return photos(board, look)
+            .onGeometryChange(for: Bool.self) { proxy in
+                let frame: CGRect = proxy.frame(in: .global)
+                // Auch beim Herunterziehen liegt die Seite hinter der Uhr, nicht das Foto.
+                return frame.minY < 12 && frame.maxY > clock
+            } action: { isPhotoUp = $0 }
+    }
+
     /// Oben alt, unten neu, immer derselbe Ausschnitt (`HairZone.pair`), der Tag steht auf jedem Foto. Lassen sich die beiden nicht
-    /// vergleichen, ist die helle Fuge dazwischen viel breiter. Die Linie ist bewusst nicht blau: Sie ist nur die Grenze der Fotos, nicht der Haaransatz. Die Höhe gibt die Seite vor (`PageFlex`).
-    @ViewBuilder private func montage(_ board: Board, between: CGFloat) -> some View {
+    /// vergleichen, ist die helle Fuge dazwischen viel breiter. Die Linie ist bewusst nicht blau: Sie ist nur die Grenze der Fotos, nicht der Haaransatz.
+    @ViewBuilder private func photos(_ board: Board, _ look: PhotoLook) -> some View {
         if let before = board.pair.before, let after = board.pair.after {
             let first: String = Montage.day(before.date, comparedTo: after.date)
             let second: String = newestDay(after, comparedTo: before.date)
-            let crop: PhotoCrop = Montage.crop(board.zone, story: board.story)
             Button { open(board.zone, after) } label: {
-                VStack(spacing: 0) {
-                    DatedPhoto(image: before.zoneImage(board.zone), zone: board.zone, day: first, crop: crop)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    Rectangle().fill(Ink.page).frame(height: between)
-                    DatedPhoto(image: after.zoneImage(board.zone), zone: board.zone, day: second, crop: crop)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
-                .contentShape(Rectangle())
+                pairOfPhotos(board, look, before: before, after: after, first: first, second: second)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("today.pair.stacked.a11y", board.zone.title, first, second))
@@ -601,13 +647,13 @@ struct TodayView: View {
             .accessibilityIdentifier("today.montage")
         } else {
             VStack(spacing: 0) {
-                onlyPhoto(board).frame(maxWidth: .infinity, maxHeight: .infinity)
-                Rectangle().fill(Ink.page).frame(height: between)
+                onlyPhoto(board, look).frame(maxWidth: .infinity, maxHeight: .infinity)
+                Rectangle().fill(Ink.page).frame(height: look.between)
                 Button(action: onCheck) {
                     NextPhotoPlace(title: isDue ? T("today.slot.now") : T("today.new", daysLeft), day: isDue ? nil : nextCheck.dayMonth)
                 }
                 .buttonStyle(.plain)
-                .frame(height: isLarge ? 180 : Montage.slot)
+                .frame(height: isLarge ? Montage.largePhoto(isUrgent: look.isUrgent) : Montage.slot)
                 .accessibilityLabel(isDue ? T("today.due.cta") : T("today.new", daysLeft))
                 .accessibilityHint(T("today.early"))
                 .accessibilityIdentifier("today.slot")
@@ -615,12 +661,29 @@ struct TodayView: View {
         }
     }
 
+    /// Der verglichene Ausschnitt ist in beiden Fotos gleich hoch; nur das obere zeigt zusätzlich den Streifen hinter der Uhr.
+    private func pairOfPhotos(_ board: Board, _ look: PhotoLook, before: HairCheck, after: HairCheck, first: String, second: String) -> some View {
+        let crop: PhotoCrop = Montage.crop(board.zone, story: board.story)
+        let lead: CGFloat = look.lead
+        return GeometryReader { geo in
+            let part: CGFloat = max((geo.size.height - look.between - lead) / 2, 0)
+            VStack(spacing: 0) {
+                DatedPhoto(image: before.zoneImage(board.zone), day: first, crop: crop, lead: lead, clock: look.clock, isCompact: look.isCompact)
+                    .frame(height: part + lead)
+                Rectangle().fill(Ink.page).frame(height: look.between)
+                DatedPhoto(image: after.zoneImage(board.zone), day: second, crop: crop, lead: lead, isCompact: look.isCompact)
+                    .frame(height: part)
+            }
+            .frame(width: geo.size.width)
+        }
+    }
+
     /// Das Startbild, solange es noch kein zweites Foto gibt, oder der blasse Umriss.
-    @ViewBuilder private func onlyPhoto(_ board: Board) -> some View {
+    @ViewBuilder private func onlyPhoto(_ board: Board, _ look: PhotoLook) -> some View {
         if let only = board.pair.after {
             let day: String = only.date.dayMonth
             Button { open(board.zone, only) } label: {
-                DatedPhoto(image: only.zoneImage(board.zone), zone: board.zone, day: day)
+                DatedPhoto(image: only.zoneImage(board.zone), day: day, crop: board.zone.pair, lead: look.lead, clock: look.clock, isCompact: look.isCompact)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -630,7 +693,8 @@ struct TodayView: View {
         } else {
             ZStack {
                 Ink.slot
-                ZoneOutline(zone: board.zone)
+                // Die Uhr bleibt frei.
+                ZoneOutline(zone: board.zone).padding(.top, look.clock)
             }
         }
     }
@@ -694,15 +758,15 @@ struct TodayView: View {
         }
     }
 
-    /// Ansatz, Oberkopf, Wirbel: jeder mit seinem eigenen Ergebnis, der gezeigte markiert. Antippen zeigt diesen Bereich in den großen Fotos.
-    private func zoneRow(_ board: Board, _ story: HairMath.Story, isSmall: Bool) -> some View {
-        let row: AnyLayout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: isSmall ? 4 : 6))
+    /// Ansatz, Oberkopf, Wirbel, der gezeigte gefüllt; weicht ein Ergebnis ab, steht es darunter. Antippen zeigt diesen Bereich in den großen Fotos.
+    private func zoneRow(_ board: Board, _ story: HairMath.Story) -> some View {
+        let row: AnyLayout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         var words: [HairZone: String] = [:]
         for zone in HairZone.allCases { words[zone] = Montage.word(zone, story: story, hasPhoto: latest?.zoneImage(zone) != nil) }
-        let isQuiet: Bool = Montage.isUniform(HairZone.allCases.compactMap { words[$0] })
+        let shown: [HairZone: String] = Montage.shownWords(words, story: story)
         return row {
             ForEach(HairZone.allCases) { zone in
-                ZoneStatus(zone: zone, word: words[zone] ?? "", isShown: zone == board.zone, isQuiet: isQuiet) { picked = zone }
+                ZoneStatus(zone: zone, result: words[zone] ?? "", word: shown[zone], isShown: zone == board.zone) { picked = zone }
                     .disabled(pair(zone, story).after == nil)
             }
         }

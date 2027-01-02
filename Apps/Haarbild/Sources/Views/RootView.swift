@@ -208,7 +208,7 @@ struct RootView: View {
     private func content(_ item: Area) -> some View {
         switch item {
         case .today:
-            TodayView(now: now, onCheck: requestScan, onCompare: { open(.timeline) })
+            TodayView(now: now, isFront: area == .today && !showGuide && !showScan, onCheck: requestScan, onCompare: { open(.timeline) })
         case .timeline:
             TimelineScreen(now: now, onCheck: requestScan)
         case .profile:

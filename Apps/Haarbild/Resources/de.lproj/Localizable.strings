@@ -527,6 +527,7 @@
 "slow.once" = "Ein langsamer Rückgang zeigt sich oft erst nach einem halben Jahr oder später. Machst du dir Sorgen, fallen Haare plötzlich aus oder ist die Haut gerötet oder tut weh, warte nicht auf die App, sondern frag in einer Hautarztpraxis.";
 "disclaimer.once" = "Schätzungen aus Fotos, keine ärztliche Beratung.";
 "interrupted.same" = "Dieselben Stufen wie auf deinem ersten Startbild vom %@.";
+"today.zone.same" = "gleich";
 "today.since" = "seit %@";
 "today.than" = "als am %@";
 "today.photo.new" = "%@, neu";
