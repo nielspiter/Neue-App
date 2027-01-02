@@ -522,6 +522,7 @@
 "type.items.one" = "1 capo salvato rientra nella tua palette.";
 "type.items" = "%d capi salvati rientrano nella tua palette.";
 "type.items.none" = "Controlla un capo. Se va bene, resta appeso qui al suo colore.";
+"type.piece.fits" = "Il tuo capo va bene";
 "items.fit" = "va bene";
 "items.near" = "quasi %@";
 "items.avoid" = "Un capo è vicino a %@.";

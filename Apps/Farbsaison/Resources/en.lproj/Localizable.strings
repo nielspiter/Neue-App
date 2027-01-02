@@ -522,6 +522,7 @@
 "type.items.one" = "1 saved item fits your palette.";
 "type.items" = "%d saved items fit your palette.";
 "type.items.none" = "Check an item. If it fits, it hangs here on its colour.";
+"type.piece.fits" = "Your item fits";
 "items.fit" = "fits";
 "items.near" = "just off %@";
 "items.avoid" = "One item is close to %@.";

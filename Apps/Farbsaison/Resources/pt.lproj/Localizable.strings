@@ -522,6 +522,7 @@
 "type.items.one" = "1 peça guardada combina com a sua paleta.";
 "type.items" = "%d peças guardadas combinam com a sua paleta.";
 "type.items.none" = "Verifique uma peça. Se combinar, fica aqui pendurada na sua cor.";
+"type.piece.fits" = "A sua peça combina";
 "items.fit" = "combina";
 "items.near" = "quase %@";
 "items.avoid" = "Uma peça está perto de %@.";

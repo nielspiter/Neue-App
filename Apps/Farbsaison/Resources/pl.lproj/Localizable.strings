@@ -522,6 +522,7 @@
 "type.items.one" = "1 zapisana rzecz pasuje do Twojej palety.";
 "type.items" = "Zapisane rzeczy pasujące do Twojej palety: %d.";
 "type.items.none" = "Sprawdź ubranie. Jeśli pasuje, zawiśnie tu przy swoim kolorze.";
+"type.piece.fits" = "Twoja rzecz pasuje";
 "items.fit" = "pasuje";
 "items.near" = "blisko: %@";
 "items.avoid" = "Jedna rzecz jest blisko koloru %@.";

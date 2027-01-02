@@ -483,8 +483,10 @@ enum ScreenshotSupport {
 
     /// Farben mit der Messung der App aus den Beispielfotos gelesen.
     private static func seedItems(_ context: ModelContext) {
+        // In der neuen Gestaltung ein ganzer Pullover: Die Nahaufnahme der Maschen ist in der kleinen Lage nicht zu erkennen.
+        let isNew = LookVariant.shown(UserDefaults.standard.string(forKey: LookVariant.storageKey) ?? "") == .bold
         let samples: [(color: UInt32, photo: String, back: Int)] = [
-            (0xDAC4A2, "beispiel-strick", 0), (0x5E694B, "beispiel-mantel", 3), (0x5B7993, "beispiel-jeans", 4), (0xF8359D, "beispiel-tuch", 5)
+            (0xDAC4A2, isNew ? "beispiel-pullover" : "beispiel-strick", 0), (0x5E694B, "beispiel-mantel", 3), (0x5B7993, "beispiel-jeans", 4), (0xF8359D, "beispiel-tuch", 5)
         ]
         for sample in samples {
             let item = CheckedItem(color: sample.color, thumbnail: picture(sample.photo)?.jpegData(compressionQuality: 0.85))

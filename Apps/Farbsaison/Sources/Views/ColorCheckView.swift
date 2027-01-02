@@ -256,7 +256,9 @@ struct ColorCheckView: View {
     private func save(_ image: UIImage, color: UInt32) {
         guard let cgImage = image.cgImage else { return }
         let point = CGPoint(x: spot.x * CGFloat(cgImage.width), y: spot.y * CGFloat(cgImage.height))
-        context.insert(CheckedItem(color: color, thumbnail: ImageTools.thumbnail(cgImage, around: point)))
+        let isNew = LookVariant.shown(UserDefaults.standard.string(forKey: LookVariant.storageKey) ?? "") == .bold
+        let small = isNew ? ImageTools.thumbnail(cgImage, around: point, share: ImageTools.wideShare) : ImageTools.thumbnail(cgImage, around: point)
+        context.insert(CheckedItem(color: color, thumbnail: small))
         guard context.keep() else {
             saveFailed = true
             return

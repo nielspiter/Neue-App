@@ -522,6 +522,7 @@
 "type.items.one" = "1 article gardé va avec votre palette.";
 "type.items" = "%d articles gardés vont avec votre palette.";
 "type.items.none" = "Vérifiez un article. S’il convient, il sera accroché ici à sa couleur.";
+"type.piece.fits" = "Votre article va bien";
 "items.fit" = "convient";
 "items.near" = "presque %@";
 "items.avoid" = "Un article est presque de la couleur %@.";

@@ -794,6 +794,9 @@ final class FarbsaisonTests: XCTestCase {
         let data = try XCTUnwrap(ImageTools.thumbnail(try XCTUnwrap(image.cgImage), around: CGPoint(x: 200, y: 200)))
         let small = try XCTUnwrap(UIImage(data: data)?.cgImage)
         XCTAssertEqual(small.width, 140)
+        // Neue Gestaltung: fast das ganze Foto, damit man das Teil erkennt.
+        let wide = try XCTUnwrap(ImageTools.thumbnail(try XCTUnwrap(image.cgImage), around: CGPoint(x: 200, y: 200), share: ImageTools.wideShare))
+        XCTAssertGreaterThan(try XCTUnwrap(UIImage(data: wide)?.cgImage).width, small.width)
         let corner = try XCTUnwrap(ColorMath.sample(small, at: CGPoint(x: 8, y: 8)))
         XCTAssertLessThan(ColorMath.distance(corner.color, 0x0000FF), 6)
     }
@@ -807,7 +810,7 @@ final class FarbsaisonTests: XCTestCase {
         let verdict = ColorVerdict(try XCTUnwrap(ColorMath.sample(cg, at: spot)).color, for: .softAutumn)
         XCTAssertEqual(verdict.nearest.key, "sand")
         XCTAssertEqual(verdict.stage, .near)
-        for name in ["strick", "mantel", "jeans", "tuch"] {
+        for name in ["strick", "pullover", "mantel", "jeans", "tuch"] {
             XCTAssertNotNil(Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), name)
         }
         // Das pinke Halstuch liegt an der Meide-Farbe Neonpink, nicht an einer Palettenfarbe.
@@ -818,6 +821,7 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertNotNil(UIImage(named: "stoff"))
         // Mantel passt zu Moosgrün, die Jeans liegt knapp neben Petrol.
         let samples: [(name: String, spot: CGPoint, key: String, stage: DistanceStage)] = [
+            (name: "pullover", spot: CGPoint(x: 0.7, y: 0.7), key: "sand", stage: .near),
             (name: "mantel", spot: CGPoint(x: 0.7, y: 0.7), key: "moss", stage: .near),
             (name: "jeans", spot: CGPoint(x: 0.7, y: 0.85), key: "petrol", stage: .medium)
         ]

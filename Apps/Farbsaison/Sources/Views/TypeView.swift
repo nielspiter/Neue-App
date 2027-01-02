@@ -244,17 +244,26 @@ struct TypeView: View {
             .edgeToEdge()
             .padding(.top, isSmall ? 6 : 14)
             Text(T("reading.stays", reading.type.title)).quietText().fixedSize(horizontal: false, vertical: true).padding(.top, isSmall ? 6 : 12)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { layerLinks }
-                VStack(alignment: .leading, spacing: 0) { layerLinks }
+            // Unten stehen die Haupt- und die Nebenaktion; was sonst noch geht, sind ruhige Zeilen.
+            VStack(spacing: 0) {
+                layerRow(T("next.confirm.go"), action: onScan)
+                Rectangle().fill(Ink.line).frame(height: 1)
+                layerRow(T("check.title"), action: onCheck)
             }
         }
     }
 
-    @ViewBuilder
-    private var layerLinks: some View {
-        Button(T("check.title"), action: onCheck).linkText()
-        Button(T("next.confirm.go"), action: onScan).linkText()
+    private func layerRow(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Text(title).font(Face.font(17, .medium)).foregroundStyle(Ink.text).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.quiet).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func stack(_ type: SeasonType, layout: StapelLayout, inset: CGFloat) -> some View {

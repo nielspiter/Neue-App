@@ -522,6 +522,7 @@
 "type.items.one" = "1 gemerktes Teil passt in deine Palette.";
 "type.items" = "%d gemerkte Teile passen in deine Palette.";
 "type.items.none" = "Prüfe ein Teil. Passt es, hängt es hier an seiner Farbe.";
+"type.piece.fits" = "Dein Teil passt";
 "items.fit" = "passt";
 "items.near" = "knapp neben %@";
 "items.avoid" = "Ein Teil liegt nah an %@.";

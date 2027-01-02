@@ -87,7 +87,7 @@ struct StapelView: View {
         let plain: CGFloat = min((height < 26 ? 15 : 17) * grown, height * 0.72)
         return VStack(alignment: .leading, spacing: 0) {
             Text(color.name).font(Face.fixed(isOpen ? 24 : plain, .semibold))
-            if isOpen { Text(T("items.fit")).font(Face.fixed(15 * grown)) }
+            if isOpen { Text(T("type.piece.fits")).font(Face.fixed(17 * grown, .medium)) }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.55)

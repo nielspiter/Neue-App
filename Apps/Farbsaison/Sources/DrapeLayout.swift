@@ -124,9 +124,13 @@ enum ImageTools {
         }
     }
 
+    /// Ausschnitt in der neuen Gestaltung: fast das ganze Foto.
+    static let wideShare: CGFloat = 0.8
+
     /// Kleines quadratisches Vorschaubild eng um eine Stelle herum, damit kein zweites Teil mit im Bild ist (ohne Ort und Kameradaten, weil neu gezeichnet).
-    static func thumbnail(_ image: CGImage, around point: CGPoint) -> Data? {
-        let side = CGFloat(min(image.width, image.height)) * 0.35
+    /// `share`: Anteil der kurzen Seite. In der neuen Gestaltung steht das Bild groß in seiner Farbe; dort zählt, dass man das Teil erkennt.
+    static func thumbnail(_ image: CGImage, around point: CGPoint, share: CGFloat = 0.35) -> Data? {
+        let side = CGFloat(min(image.width, image.height)) * min(max(share, 0.1), 1)
         var area = CGRect(x: point.x - side / 2, y: point.y - side / 2, width: side, height: side)
         area.origin.x = min(max(0, area.origin.x), CGFloat(image.width) - side)
         area.origin.y = min(max(0, area.origin.y), CGFloat(image.height) - side)

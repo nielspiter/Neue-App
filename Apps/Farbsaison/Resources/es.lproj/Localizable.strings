@@ -522,6 +522,7 @@
 "type.items.one" = "1 prenda guardada encaja en tu paleta.";
 "type.items" = "%d prendas guardadas encajan en tu paleta.";
 "type.items.none" = "Comprueba una prenda. Si encaja, colgará aquí de su color.";
+"type.piece.fits" = "Tu prenda encaja";
 "items.fit" = "encaja";
 "items.near" = "casi %@";
 "items.avoid" = "Una prenda está cerca de %@.";

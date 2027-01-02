@@ -522,6 +522,7 @@
 "type.items.one" = "1 bewaard item past in je palet.";
 "type.items" = "%d bewaarde items passen in je palet.";
 "type.items.none" = "Check een item. Past het, dan hangt het hier aan zijn kleur.";
+"type.piece.fits" = "Jouw item past";
 "items.fit" = "past";
 "items.near" = "net naast %@";
 "items.avoid" = "Eén item ligt dicht bij %@.";
