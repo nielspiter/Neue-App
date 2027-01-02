@@ -198,6 +198,21 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThanOrEqual(BoldHomeMath.foot, 12)
     }
 
+    /// „Schmaler“ ist so gut zu sehen wie „breiter“: kräftige Schraffur, der Strich endet außen an ihr. Eine Überschrift wird daraus nie.
+    func testNarrowerIsAsReadableAsWiderButNeverTheTitle() {
+        XCTAssertGreaterThan(BoldHomeMath.hatchWidth, Hatch.width)
+        XCTAssertLessThan(BoldHomeMath.hatchWidth, Hatch.spacing / 2, "dazwischen bleibt Weiß, sonst wäre es eine Fläche")
+        let first = ExampleBody.curve(.init(shoulders: 0.0095)), newest = ExampleBody.curve()
+        for size in stages {
+            let place = BoldHomeMath.place(size: size)
+            let outer: CGPoint = BoldHomeMath.anchor(first, at: BoldHomeMath.gapRow, place: place)
+            XCTAssertGreaterThan(outer.x, BoldHomeMath.anchor(newest, at: BoldHomeMath.gapRow, place: place).x, "\(size)")
+        }
+        let less: BoldHomeReading = reading(OutlineComparison.Change(percent: -5), nil)
+        XCTAssertEqual(title(less), .days(12))
+        XCTAssertEqual(BoldHomeFacts(reading: less, sides: .init(shoulders: .narrower), title: title(less)).change?.percent, -5)
+    }
+
     /// Zahl und Erklärung stehen neben Kopf und Hals über der Schulter, nie auf dem Körper.
     func testLabelNeverLiesOnTheBody() {
         let newest = ExampleBody.curve(.init(shoulders: 0.0095)), first = ExampleBody.curve()

@@ -138,6 +138,8 @@ enum BoldHomeMath {
     static let gapRow: Double = 0.212
     /// So viel dicker als der Umriss ist das Blau in seiner Mitte.
     static let bandExtra: CGFloat = 3
+    /// Schraffur und ihr Rand: so kräftig, dass „schmaler“ genauso zu sehen ist wie das Blau. Der Abstand selbst bleibt der gemessene.
+    static let hatchWidth: CGFloat = 2
     /// Diese Breite braucht ein langes Datum neben dem Kopf.
     private static let dayWidth: CGFloat = 112
 
@@ -234,9 +236,10 @@ struct BoldHomeStage: View {
             if let story, !label.isEmpty { placed(story, place) }
             if let story, let date { dated(story, place, date) }
         }
-        // Die Zeilen darunter beginnen mit derselben feinen Linie wie überall; die Figur endet mit Abstand darüber.
-        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, FormLayout.margin).accessibilityHidden(true) }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
+        // Die Zeilen darunter beginnen mit derselben feinen Linie wie überall; die Figur endet mit Abstand darüber. Erst nach dem Rahmen, sonst läge
+        // die Linie am Rand der Figur und schnitte sie ab.
+        .overlay(alignment: .bottom) { Hairline().padding(.horizontal, FormLayout.margin).accessibilityHidden(true) }
     }
 
     private var showsGap: Bool { story.map { $0.sides.shoulders != .same } ?? false }
@@ -250,7 +253,8 @@ struct BoldHomeStage: View {
             GrowingGap(id: photoID, storageKey: "formwerk.shown.home", ticks: sides.shoulders != .same) { part in
                 ZStack {
                     GapFigure(first: story.first, newest: story.newest, sides: sides, firstOnlyAtHatch: true,
-                              place: place, lineWidth: width, bodyColor: Ink.figure, part: part)
+                              place: place, lineWidth: width, oldWidth: BoldHomeMath.hatchWidth, oldColor: Ink.sub,
+                              hatchWidth: BoldHomeMath.hatchWidth, bodyColor: Ink.figure, part: part)
                     FigureBase(line: story.newest, place: place, width: width)
                     if sides.shoulders == .wider { widerLine(story, place, width: width).opacity(Double(part)) }
                 }
@@ -303,7 +307,9 @@ struct BoldHomeStage: View {
     @ViewBuilder
     private func placed(_ story: LineStory, _ place: FigurePlace) -> some View {
         let row: Double = showsGap ? BoldHomeMath.gapRow : BoldHomeMath.shoulderRow
-        let anchor: CGPoint = BoldHomeMath.anchor(story.newest, at: row, place: place)
+        // Bei „schmaler“ liegt die Schraffur außen an der neuen Linie; der Strich endet an ihrem Rand, der ersten Linie.
+        let outer: [CGPoint] = story.sides.shoulders == .narrower ? story.first : story.newest
+        let anchor: CGPoint = BoldHomeMath.anchor(outer, at: row, place: place)
         // Der Strich endet außen am Blau, statt es zu durchschneiden.
         let edge: CGFloat = showsGap ? (BoldHomeMath.lineWidth(place) + BoldHomeMath.bandExtra) / 2 : 0
         let top: CGFloat = BoldHomeMath.arc(story.newest, place: place).y - BoldHomeMath.stroke(place)
@@ -400,7 +406,8 @@ struct BoldHomeLabel: View {
         VStack(alignment: .leading, spacing: 0) {
             if let change {
                 Text(T("measure.shoulders")).font(.subheadline)
-                strong(change.phrase(.shoulders)).monospacedDigit()
+                // Breiter und schmaler gleich groß, beides ohne Wertung.
+                strong(change.phrase(.shoulders), isLarge: !change.isSame && !change.isOpen).monospacedDigit()
                     .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
             }
             if let amount { strong(amount.text).monospacedDigit().foregroundStyle(amount.percent > 0 ? Ink.gapText : Ink.text) }
@@ -414,8 +421,9 @@ struct BoldHomeLabel: View {
     }
 
     /// Lieber etwas kleiner in einer Zeile als hoch gestapelt neben dem Kopf; erst danach bricht der Text um.
-    private func strong(_ text: String) -> some View {
+    private func strong(_ text: String, isLarge: Bool = false) -> some View {
         ViewThatFits(in: .horizontal) {
+            if isLarge { Text(text).font(.title3.weight(.bold)).lineLimit(1) }
             Text(text).font(.body.weight(.semibold)).lineLimit(1)
             Text(text).font(.subheadline.weight(.semibold)).lineLimit(1)
             Text(text).font(.footnote.weight(.semibold)).lineLimit(1)

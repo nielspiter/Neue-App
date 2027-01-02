@@ -242,6 +242,8 @@ struct GapFigure: View {
     var fillsBody = true
     /// Kleinster Abstand, ab dem schraffiert wird (siehe `Hatch`).
     var leastGap: CGFloat = 1.2
+    /// Stärke der Schraffur.
+    var hatchWidth: CGFloat = Hatch.width
     var bodyColor: Color = Ink.body
     /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
     var part: CGFloat = 1
@@ -262,7 +264,7 @@ struct GapFigure: View {
                         .stroke(oldColor, style: StrokeStyle(lineWidth: oldWidth, lineCap: .round, lineJoin: .round))
                 }
                 HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, least: leastGap, part: part)
-                    .stroke(lineColor, lineWidth: Hatch.width)
+                    .stroke(lineColor, lineWidth: hatchWidth)
             }
             FigureShape(from: first, to: newest, place: place, part: part)
                 .stroke(lineColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
