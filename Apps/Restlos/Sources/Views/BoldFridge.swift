@@ -32,8 +32,10 @@ enum BoldFridgeMath {
     static func isShort(_ height: CGFloat) -> Bool { height > 0 && height < 620 }
 
     /// Höhe der Fotos auf den Kacheln: deutlich größer als auf dem Boden, aber nie mehr als ein Siebtel der Seite.
-    static func tilePicture(viewport: CGFloat, rows: Int) -> CGFloat {
+    /// - Parameter isAlone: Darunter folgt nichts mehr; dann nimmt eine einzelne Reihe mehr vom freien Platz.
+    static func tilePicture(viewport: CGFloat, rows: Int, isAlone: Bool = false) -> CGFloat {
         let height: CGFloat = viewport > 0 ? viewport : 700
+        if isAlone && rows == 1 { return min(max(height * 0.2, 84), 170) }
         let full: CGFloat = min(max(height * 0.13, 72), 104)
         return rows > 1 ? max(full * 0.7, 56) : full
     }
@@ -104,6 +106,7 @@ struct BoldStory {
     var leadIsExpired: Bool = false
     /// Abgelaufenes neben etwas Fälligem: eigene Karte, nie auf dem Boden von „Heute“.
     var expired: [PantryItem] = []
+    static let calmTiles: Int = 4
     /// Alles Spätere, das Frühere zuerst.
     var rest: [(item: PantryItem, kind: TimelineKind, day: String)] = []
 
@@ -130,6 +133,13 @@ struct BoldStory {
             story.lead = first.items.filter { $0.daysLeft(now: now, calendar: calendar) == earliest }
             let after: [PantryItem] = first.items.filter { $0.daysLeft(now: now, calendar: calendar) != earliest }
             story.rest = after.map { (item: $0, kind: first.kind, day: first.title) }
+            // „Alles hält noch“: Die nächsten bis zu vier Sachen stehen auf Kacheln, jede mit ihren eigenen Tagen.
+            if first.kind == .later {
+                let soonest: [PantryItem] = first.items.sorted { $0.daysLeft(now: now, calendar: calendar) < $1.daysLeft(now: now, calendar: calendar) }
+                let shown: Int = max(min(soonest.count, calmTiles), min(story.lead.count, soonest.count))
+                story.lead = Array(soonest.prefix(shown))
+                story.rest = soonest.dropFirst(shown).map { (item: $0, kind: first.kind, day: first.title) }
+            }
         }
         for day in later {
             story.rest += day.items.map { (item: $0, kind: day.kind, day: day.title) }
@@ -288,15 +298,23 @@ struct FoodImage: Equatable {
 /// Foto eines Lebensmittels. Der durchsichtige Rand wird einmal je Foto gemessen, damit jede Sache mit dem Fuß auf ihrem Boden steht.
 @MainActor
 enum FoodPhoto {
-    private static var known: [FoodArt: FoodImage] = [:]
+    private static var known: [String: FoodImage] = [:]
 
-    static func image(_ art: FoodArt) -> FoodImage {
-        if let done = known[art] { return done }
-        var result: FoodImage = art.drawing
-        if let photo = UIImage(named: art.photoAssetName)?.cgImage, let box = opaqueBox(photo) {
-            result = FoodImage(name: art.photoAssetName, box: box, ratio: CGFloat(photo.width) / CGFloat(max(photo.height, 1)))
+    static func image(_ art: FoodArt) -> FoodImage { photo(art.photoAssetName) ?? art.drawing }
+
+    /// `nil`: Für diese Sache gibt es (noch) kein Foto; dann steht dort die Kiste ihrer Gruppe.
+    static func image(_ pick: FoodPick) -> FoodImage? {
+        switch pick {
+        case .art(let art): return image(art)
+        case .extra(let extra): return photo(extra.photoAssetName)
         }
-        known[art] = result
+    }
+
+    private static func photo(_ name: String) -> FoodImage? {
+        if let done = known[name] { return done }
+        guard let photo = UIImage(named: name)?.cgImage, let box = opaqueBox(photo) else { return nil }
+        let result = FoodImage(name: name, box: box, ratio: CGFloat(photo.width) / CGFloat(max(photo.height, 1)))
+        known[name] = result
         return result
     }
 
@@ -331,17 +349,18 @@ enum FoodPhoto {
 struct BoldThing {
     let name: String
     var category: String = "other"
-    var art: FoodArt?
+    var art: FoodPick?
 
     init(name: String, art: FoodArt?) {
         self.name = name
-        self.art = art
+        // „Spinat“ zeigt auch im Beispiel des leeren Starts Spinat, keinen gemischten Salat.
+        self.art = FoodPick.match(name) ?? art.map { .art($0) }
     }
 
     init(_ item: PantryItem) {
         name = item.name
         category = item.category
-        art = FoodArt.match(item.name)
+        art = FoodPick.match(item.name)
     }
 }
 
@@ -446,7 +465,7 @@ struct BoldPicture: View {
     var body: some View {
         let free: CGFloat = max(width - 10, 1)
         let size = CGSize(width: aspect.map { min(free, high * $0) } ?? free, height: high)
-        let image: FoodImage? = thing.art.map { FoodPhoto.image($0) }
+        let image: FoodImage? = thing.art.flatMap { FoodPhoto.image($0) }
         let side: CGFloat = image?.side(fitting: size) ?? min(size.width, size.height) * Self.crate
         let wide: CGFloat = side * (image?.ratio ?? 1)
         let box: CGRect = image?.box ?? CGRect(x: 0, y: 0, width: 1, height: GroupCrate.ratio)
@@ -712,8 +731,8 @@ struct BoldFridgeHint: View {
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
             Text(Self.full)
-                .font(.footnote)
-                .foregroundStyle(Kitchen.secondary)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Kitchen.sampleNote)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             InfoButton(text: HomeInfo.text)
@@ -1038,7 +1057,8 @@ struct BoldFridge: View {
         let page: CGFloat = pageWidth - 2 * Kitchen.edge
         let isWide: Bool = row.count == 1 && hidden.isEmpty
         let width: CGFloat = isWide ? page : (page - BoldFridgeMath.tileGap) / 2
-        let high: CGFloat = BoldFridgeMath.tilePicture(viewport: viewport.height, rows: rows)
+        let high: CGFloat = BoldFridgeMath.tilePicture(viewport: viewport.height, rows: rows,
+                                                       isAlone: story.rest.isEmpty && story.allExpired.isEmpty)
         let font: UIFont = BoldName.font(rows > 1 || isShort ? .body : .title3)
         let scale: CGFloat = BoldName.scale(widest: BoldName.widest(row.map(\.name), font: font),
                                             width: BoldTile.textWidth(width, isWide: isWide), least: BoldName.leastStage,
@@ -1047,7 +1067,7 @@ struct BoldFridge: View {
             ForEach(row, id: \.shelfID) { item in
                 itemMenu(item) {
                     // Mehrere Reihen: Menge und Tag in einer Zeile, damit die Kacheln niedrig bleiben.
-                    BoldTile(thing: BoldThing(item), lines: rows > 1 ? [BoldNote.text(item)] : BoldNote.lines(BoldNote.text(item)),
+                    BoldTile(thing: BoldThing(item), lines: rows > 1 && story.kind != .later ? [BoldNote.text(item)] : BoldNote.lines(BoldNote.text(item)),
                              dayColor: story.leadIsExpired ? Kitchen.today : story.kind.color, isWide: isWide, width: width, high: high,
                              font: font, scale: scale)
                 }

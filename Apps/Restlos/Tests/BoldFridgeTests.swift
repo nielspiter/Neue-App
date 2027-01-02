@@ -90,6 +90,10 @@ final class BoldFridgeTests: XCTestCase {
                 XCTAssertLessThanOrEqual(tile, (height > 0 ? height : 700) / 7)
             }
             XCTAssertGreaterThan(BoldFridgeMath.tilePicture(viewport: height, rows: 1), BoldFridgeMath.largerPicture)
+            // Folgt darunter nichts mehr, darf eine einzelne Reihe größer sein, aber höchstens ein Viertel der Seite.
+            let alone: CGFloat = BoldFridgeMath.tilePicture(viewport: height, rows: 1, isAlone: true)
+            XCTAssertGreaterThan(alone, BoldFridgeMath.tilePicture(viewport: height, rows: 1))
+            XCTAssertLessThanOrEqual(alone, (height > 0 ? height : 700) / 4)
         }
     }
 
@@ -237,6 +241,181 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertNotEqual(T("fridge.hint.allergy"), "fridge.hint.allergy")
     }
 
+    /// Fotos der neuen Gestaltung in allen 8 Sprachen, mit den Fallen („-“ = kein Foto): Ein falsches Bild ist schlimmer als keines.
+    func testExtraPhotosNeverShowTheWrongFood() {
+        let cases: [String: String] = [
+            "de": """
+            Süßkartoffeln=-|Süßkartoffelpüree=-|Kokosmilch=-|Leberkäse=-|Erdnussbutter=-|Apfelsaft=juice|Orangensaft=juice|\
+            Traubensaft=juice|Tomatensaft=-|Möhrensaft=-|Bratensaft=-|Rote-Bete-Saft=-|Hähnchen=chicken|Hähnchenbrust=chicken|\
+            Nudelsalat=leftovers|Hackfleisch=mince|Champignons=mushroom|Gewürzgurken=-|Saure Gurken=-|Grüne Bohnen=-|Rotkohl=-|\
+            Kürbiskerne=-|Maiswaffeln=-|Bananenbrot=bread|Butter Chicken=chicken|Chili con Carne=-|Getrocknete Pilze=-|Ingwer gemahlen=-|\
+            Parmaschinken=sausage|Bierschinken=sausage|Vegane Hackfleisch Alternative=-|Butterkekse=-|Butternut=-|Blaubeer-Muffins=-|\
+            Erdbeerjoghurt=yogurt|Pilze mit Reis=rice|Ingwertee=-|Birnen=pear|Thunfisch im eigenen Saft=-|Buttermilch=milk|Kräuterbutter=-|\
+            Kohlrabi=-|Rosenkohl=-|Grünkohl=-|Chinakohl=-|Lauchzwiebeln=onion|Spargelcremesuppe=-|Tofuwürstchen=sausage|\
+            Bio-Gurke, 1 Stück=cucumber|Reis (gekocht)=rice|Reste vom Reis=rice|Mais (Dose)=corn|Weintrauben hell=grapes|\
+            Butter, gesalzen=butter|Knoblauch=garlic|Eisbergsalat=lettuce|Hafermilch=milk|Butterkäse=cheese|Maishähnchen=chicken|\
+            Schinkenwurst=sausage|Schinkennudeln=pasta|Ziegenkäse=cheese|Buttertoast=bread|Kürbiskernbrot=bread|Zwiebeln rot=onion|\
+            Maiskeimöl=-|Pilzsuppe=-|Eingelegte Gurken=-|Frischkäse=cheese|Avocado und Tomate=tomato|Kochbananen=-|Rinderbrühe=-|\
+            Gurkensalat=-|Krautsalat=-|Obstsalat=-|Grüner Salat=greens|Rinderleber=-|\
+            Spinat=spinach|Babyspinat=spinach|Rahmspinat=-|Mangold=-|Kopfsalat=lettuce|Rucola=greens|Gemischter Salat=greens|Feldsalat=greens
+            """,
+            "en": """
+            Sweet potatoes=-|Coconut milk=-|Peanut butter=-|Apple juice=juice|Tomato juice=-|Pineapple juice=juice|Tuna in own juice=-|\
+            Chicken breast=chicken|Pasta salad=leftovers|Minced beef=mince|Ground beef=mince|Mushroom soup=-|Corned beef=-|Ginger beer=-|\
+            Banana bread=bread|Pickled cucumbers=-|Brussels sprouts=-|Red cabbage=-|Green beans=-|Butter beans=legumes|\
+            Butter lettuce=lettuce|Chili con carne=-|Pumpkin seeds=-|Corn flakes=-|Ground ginger=-|Avocado oil=-|Parma ham=sausage|\
+            Mince pies=-|Grape tomatoes=tomato|Beef tomatoes=tomato|Strawberry yogurt=yogurt|Cream cheese=cheese|Minced garlic=garlic|\
+            Black pepper=-|Dried lentils=legumes|Dried mushrooms=-|Ham and cheese=cheese|Vegan butter=-|Cauliflower rice=rice|\
+            Corn tortillas=bread|Hamburger=-|Unsalted butter=butter|Peanut butter cookies=-|Baby corn=-|Butter chicken=chicken|\
+            Pork steak=-|Beef stock=-|Ham sandwich=sausage|Pear cider=-|Coleslaw=-|\
+            Spinach=spinach|Kale=-|Swiss chard=-|Lettuce=lettuce|Lamb's lettuce=greens|Rocket salad=greens|Spinach salad=greens
+            """,
+            "es": """
+            Batatas=-|Boniato=-|Leche de coco=-|Mantequilla de cacahuete=-|Zumo de manzana=juice|Zumo de tomate=-|Pollo=chicken|\
+            Ensalada de pasta=leftovers|Carne picada=mince|Carne picada de ternera=mince|Sopa de champiñones=-|Uvas pasas=-|\
+            Judías verdes=-|Col de Bruselas=-|Jamón serrano=sausage|Pan de maíz=bread|Chile con carne=-|Atún en su jugo=fish|\
+            Pimiento=pepper|Calabacín=zucchini|Crema de calabaza=-|Pepinos en vinagre=-|Patatas=potato|Aceite de aguacate=-|Lombarda=-|\
+            Hígado de ternera=-|Yogur de fresas=yogurt|Carne picada de pollo=chicken|Cebolla=onion|\
+            Espinacas=spinach|Lechuga=lettuce|Ensalada=greens|Acelgas=-
+            """,
+            "fr": """
+            Patates douces=-|Lait de coco=-|Beurre de cacahuète=-|Jus de pomme=juice|Jus de tomate=-|Rôti au jus=-|Poulet=chicken|\
+            Salade de pâtes=leftovers|Viande hachée=mince|Bœuf haché=mince|Raisins secs=-|Haricots verts=-|Choux de Bruxelles=-|\
+            Chou rouge=-|Chou-fleur=cauliflower|Chou-rave=-|Petit beurre=-|Jambon cru=sausage|Soupe de poireaux=-|Farine de maïs=-|\
+            Piment doux=-|Pommes de terre=potato|Gâteau aux bananes=-|Huile d'avocat=-|Chou à la crème=-|Jambon-beurre=sausage|\
+            Yaourt aux fraises=yogurt|Champignons de Paris=mushroom|Pommes=apple|Foie de bœuf=-|Bouillon de bœuf=-|\
+            Épinards=spinach|Laitue=lettuce|Salade=greens|Roquette=greens
+            """,
+            "it": """
+            Patate dolci=-|Latte di cocco=-|Burro di arachidi=-|Succo di mela=juice|Succo di pomodoro=-|Tonno al naturale=fish|\
+            Pollo=chicken|Insalata di pasta=leftovers|Carne macinata=mince|Zuppa di funghi=-|Uva passa=-|Fagiolini=-|\
+            Cavolini di Bruxelles=-|Cavolo nero=-|Cavolo rapa=-|Prosciutto crudo=sausage|Prosciutto=sausage|Farina di mais=-|\
+            Zucchine=zucchini|Semi di zucca=-|Peperoni=pepper|Funghi secchi=-|Biscotti al burro=-|Cavolfiore=cauliflower|Pepe nero=-|\
+            Zenzero in polvere=-|Uova=egg|Fiori di zucca=-|Yogurt alle fragole=yogurt|Fegato di manzo=-|\
+            Spinaci=spinach|Lattuga=lettuce|Insalata=greens|Rucola=greens
+            """,
+            "nl": """
+            Zoete aardappel=-|Kokosmelk=-|Pindakaas=-|Appelsap=juice|Sinaasappelsap=juice|Tomatensap=-|Kip=chicken|Kipfilet=-|\
+            Pastasalade=leftovers|Gehakt=mince|Gehaktballen=-|Champignonsoep=-|Gedroogde champignons=-|Rozijnen=-|Sperziebonen=-|\
+            Spruitjes=-|Rode kool=-|Boerenkool=-|Koolrabi=-|Bloemkool=cauliflower|Rauwe ham=sausage|Boterham=-|Boterkoek=-|Pompoenpitten=-|\
+            Maismeel=-|Zure komkommer=-|Bananenbrood=bread|Aardappelen=potato|Tonijn in sap=fish|Karnemelk=-|Hamburger=-|Uien=onion|\
+            Kipgehakt=-|\
+            Spinazie=spinach|Kropsla=lettuce|Sla=greens|Boerenkool=-
+            """,
+            "pl": """
+            Bataty=-|Słodkie ziemniaki=-|Mleko kokosowe=-|Masło orzechowe=-|Sok jabłkowy=juice|Sok pomidorowy=-|Ananas w soku=-|\
+            Kurczak=chicken|Sałatka makaronowa=leftovers|Mięso mielone=mince|Zupa pieczarkowa=-|Suszone grzyby=-|Rodzynki=-|\
+            Fasola szparagowa=-|Brukselka=-|Kapusta czerwona=-|Kapusta kiszona=-|Kapusta pekińska=-|Ogórki kiszone=-|Szynka parmeńska=-|\
+            Mąka kukurydziana=-|Chleb z dynią=bread|Pestki dyni=-|Olej z awokado=-|Papryka=pepper|Imbir mielony=-|Maślanka=-|\
+            Ziemniaki=potato|Chili con carne=-|Kalarepa=-|Jagody goji=-|Ser żółty=cheese|Wątróbka wołowa=-|Masło klarowane=-|\
+            Szpinak=spinach|Sałata=lettuce|Rukola=greens|Jarmuż=-
+            """,
+            "pt": """
+            Batata-doce=-|Batatas=potato|Leite de coco=-|Manteiga de amendoim=-|Sumo de maçã=juice|Sumo de tomate=-|Atum em sumo=-|\
+            Frango=chicken|Bife de frango=chicken|Salada de massa=leftovers|Carne picada=mince|Sopa de cogumelos=-|Uvas passas=-|\
+            Feijão verde=-|Couve-de-bruxelas=-|Couve-flor=cauliflower|Repolho roxo=-|Alho-francês=leek|Alho=garlic|Presunto=sausage|\
+            Farinha de milho=-|Pão de milho=bread|Abóbora manteiga=-|Doce de abóbora=-|Chili com carne=-|Curgete=zucchini|\
+            Óleo de abacate=-|Salsa=herbs|Bolo de banana=-|Pepinos em conserva=-|Fígado de vitela=-|Bife de peru=chicken|Bife de porco=-|\
+            Espinafres=spinach|Alface=lettuce|Salada=greens|Rúcula=greens
+            """
+        ]
+        XCTAssertEqual(cases.count, 8)
+        for (language, text) in cases {
+            for entry in text.split(separator: "|") {
+                let parts: [String] = entry.split(separator: "=").map { String($0) }
+                guard parts.count == 2 else { return XCTFail(String(entry)) }
+                let found: String
+                switch FoodPick.match(parts[0], language: language) {
+                case .art(let art)?: found = art.rawValue
+                case .extra(let extra)?: found = extra.rawValue
+                case nil: found = "-"
+                }
+                XCTAssertEqual(found, parts[1], "\(language): \(parts[0])")
+            }
+        }
+    }
+
+    /// Jede Sache hat in jeder Sprache mindestens ein Wort, das zu ihr führt; ohne Foto steht die Kiste da, nie ein fremdes Bild.
+    func testEveryExtraPhotoCanBeFound() {
+        let names: [String: [FoodExtra: String]] = [
+            "de": [
+                .mushroom: "champignon", .cucumber: "gurke", .banana: "banane", .berries: "beeren", .grapes: "traube", .leek: "lauch",
+                .cabbage: "weisskohl", .cauliflower: "blumenkohl", .mince: "hackfleisch", .beef: "rindfleisch", .ham: "schinken",
+                .butter: "butter", .legumes: "hulsenfruchte", .tofu: "tofu", .pear: "birne", .avocado: "avocado", .corn: "mais",
+                .pumpkin: "kurbis", .beetroot: "rote bete", .asparagus: "spargel", .ginger: "ingwer", .chili: "chili", .juice: "saft",
+                .leftovers: "reste",
+                .spinach: "spinat", .lettuce: "kopfsalat"
+            ],
+            "en": [
+                .mushroom: "mushroom", .cucumber: "cucumber", .banana: "banana", .berries: "berries", .grapes: "grapes", .leek: "leek",
+                .cabbage: "cabbage", .cauliflower: "cauliflower", .mince: "mince", .beef: "beef", .ham: "ham", .butter: "butter",
+                .legumes: "lentils", .tofu: "tofu", .pear: "pear", .avocado: "avocado", .corn: "corn", .pumpkin: "pumpkin",
+                .beetroot: "beetroot", .asparagus: "asparagus", .ginger: "ginger", .chili: "chilli", .juice: "juice",
+                .leftovers: "leftovers",
+                .spinach: "spinach", .lettuce: "lettuce"
+            ],
+            "es": [
+                .mushroom: "champinon", .cucumber: "pepino", .banana: "platano", .berries: "fresas", .grapes: "uva", .leek: "puerro",
+                .cabbage: "repollo", .cauliflower: "coliflor", .mince: "carne picada", .beef: "ternera", .ham: "jamon york",
+                .butter: "mantequilla", .legumes: "lentejas", .tofu: "tofu", .pear: "pera", .avocado: "aguacate", .corn: "maiz",
+                .pumpkin: "calabaza", .beetroot: "remolacha", .asparagus: "esparrago", .ginger: "jengibre", .chili: "chile",
+                .juice: "zumo", .leftovers: "sobras",
+                .spinach: "espinaca", .lettuce: "lechuga"
+            ],
+            "fr": [
+                .mushroom: "champignon", .cucumber: "concombre", .banana: "banane", .berries: "fraises", .grapes: "raisin",
+                .leek: "poireau", .cabbage: "chou", .cauliflower: "chou fleur", .mince: "viande hachee", .beef: "boeuf", .ham: "jambon",
+                .butter: "beurre", .legumes: "lentilles", .tofu: "tofu", .pear: "poire", .avocado: "avocat", .corn: "mais",
+                .pumpkin: "citrouille", .beetroot: "betterave", .asparagus: "asperge", .ginger: "gingembre", .chili: "piment",
+                .juice: "jus", .leftovers: "restes",
+                .spinach: "epinard", .lettuce: "laitue"
+            ],
+            "it": [
+                .mushroom: "funghi", .cucumber: "cetriolo", .banana: "banana", .berries: "fragole", .grapes: "uva", .leek: "porro",
+                .cabbage: "cavolo", .cauliflower: "cavolfiore", .mince: "carne macinata", .beef: "manzo", .ham: "prosciutto cotto",
+                .butter: "burro", .legumes: "lenticchie", .tofu: "tofu", .pear: "pera", .avocado: "avocado", .corn: "mais",
+                .pumpkin: "zucca", .beetroot: "barbabietola", .asparagus: "asparago", .ginger: "zenzero", .chili: "peperoncino",
+                .juice: "succo", .leftovers: "avanzi",
+                .spinach: "spinaci", .lettuce: "lattuga"
+            ],
+            "nl": [
+                .mushroom: "champignon", .cucumber: "komkommer", .banana: "banaan", .berries: "aardbeien", .grapes: "druif", .leek: "prei",
+                .cabbage: "kool", .cauliflower: "bloemkool", .mince: "gehakt", .beef: "rundvlees", .ham: "ham", .butter: "boter",
+                .legumes: "linzen", .tofu: "tofu", .pear: "peer", .avocado: "avocado", .corn: "mais", .pumpkin: "pompoen",
+                .beetroot: "rode biet", .asparagus: "asperge", .ginger: "gember", .chili: "chilipeper", .juice: "sap",
+                .leftovers: "restjes",
+                .spinach: "spinazie", .lettuce: "kropsla"
+            ],
+            "pl": [
+                .mushroom: "pieczarka", .cucumber: "ogorek", .banana: "banan", .berries: "truskawki", .grapes: "winogrona", .leek: "por",
+                .cabbage: "kapusta", .cauliflower: "kalafior", .mince: "mieso mielone", .beef: "wolowina", .ham: "szynka",
+                .butter: "maslo", .legumes: "soczewica", .tofu: "tofu", .pear: "gruszka", .avocado: "awokado", .corn: "kukurydza",
+                .pumpkin: "dynia", .beetroot: "burak", .asparagus: "szparag", .ginger: "imbir", .chili: "chili", .juice: "sok",
+                .leftovers: "resztki",
+                .spinach: "szpinak", .lettuce: "salata"
+            ],
+            "pt": [
+                .mushroom: "cogumelo", .cucumber: "pepino", .banana: "banana", .berries: "morangos", .grapes: "uva", .leek: "alho frances",
+                .cabbage: "repolho", .cauliflower: "couve flor", .mince: "carne picada", .beef: "carne de vaca", .ham: "fiambre",
+                .butter: "manteiga", .legumes: "lentilhas", .tofu: "tofu", .pear: "pera", .avocado: "abacate", .corn: "milho",
+                .pumpkin: "abobora", .beetroot: "beterraba", .asparagus: "espargo", .ginger: "gengibre", .chili: "malagueta",
+                .juice: "sumo", .leftovers: "sobras",
+                .spinach: "espinafre", .lettuce: "alface"
+            ]
+        ]
+        XCTAssertEqual(names.count, 8)
+        for (language, words) in names {
+            for extra in FoodExtra.allCases {
+                guard let word = words[extra] else { XCTFail("\(language) \(extra)"); continue }
+                XCTAssertEqual(FoodPick.match(word, language: language), .extra(extra), "\(language): \(word)")
+            }
+        }
+        for extra in FoodExtra.allCases {
+            XCTAssertEqual(FoodPhoto.image(.extra(extra))?.name, UIImage(named: extra.photoAssetName) == nil ? nil : extra.photoAssetName)
+            XCTAssertNil(FoodArt(rawValue: extra.rawValue), "Zeichnungen und „Bisher“ bleiben unverändert")
+        }
+    }
+
     // MARK: Sonderfälle
 
     /// Abgelaufenes steht nie neben dem, was heute gegessen werden soll.
@@ -279,10 +458,13 @@ final class BoldFridgeTests: XCTestCase {
         XCTAssertEqual(story.rest.map { $0.item.name }, ["Zucchini", "Eier"])
         XCTAssertEqual(story.rest.map { $0.day }, [T("timeline.inTwo"), T("timeline.later")])
         XCTAssertEqual(BoldTitle.make(story).day, T("timeline.word.tomorrow"))
-        // Alles hält noch: nur das Früheste steht groß.
+        // Alles hält noch: die nächsten bis zu vier stehen auf Kacheln, das Früheste zuerst; der Rest folgt auf dem Boden.
         let calm = BoldStory.make([item("Eier", 13), item("Äpfel", 6)], now: now)
-        XCTAssertEqual(calm.lead.map(\.name), ["Äpfel"])
-        XCTAssertEqual(calm.rest.map { $0.item.name }, ["Eier"])
+        XCTAssertEqual(calm.lead.map(\.name), ["Äpfel", "Eier"])
+        XCTAssertTrue(calm.rest.isEmpty)
+        let more = BoldStory.make([item("Eier", 13), item("Äpfel", 6), item("Reis", 20), item("Karotten", 9), item("Zwiebeln", 15)], now: now)
+        XCTAssertEqual(more.lead.map(\.name), ["Äpfel", "Karotten", "Eier", "Zwiebeln"])
+        XCTAssertEqual(more.rest.map { $0.item.name }, ["Reis"])
         XCTAssertEqual(BoldTitle.make(calm).text, T("home.title.fine"))
         let eaten: PantryItem = item("Reis", 0)
         eaten.usedAt = now

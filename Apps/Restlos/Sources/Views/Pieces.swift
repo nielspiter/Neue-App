@@ -73,10 +73,15 @@ struct FoodPicture: View {
     /// Neue Gestaltung: Foto statt Zeichnung.
     var isPhoto: Bool = false
 
+    @MainActor private var asset: String? {
+        if isPhoto { return FoodPick.match(name).flatMap { FoodPhoto.image($0) }?.name }
+        return FoodArt.match(name)?.warmAssetName
+    }
+
     var body: some View {
         Group {
-            if let art = FoodArt.match(name) {
-                Image(isPhoto ? FoodPhoto.image(art).name : art.warmAssetName)
+            if let asset {
+                Image(asset)
                     .resizable()
                     .scaledToFit()
             } else {
