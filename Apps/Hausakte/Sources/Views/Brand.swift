@@ -573,8 +573,9 @@ struct ReminderLine: View {
 /// „Erinnerungen einschalten“: sagt zugleich, dass sie aus sind, und führt zur Erlaubnis oder in die Einstellungen.
 struct ReminderSwitch: View {
     let status: ReminderStatus
-    /// Neue Gestaltung von „Akte“: eine ruhige Zeile unter den Fristen statt eines farbigen Links dazwischen.
-    var isRow = false
+    /// Farbiger Link; in der neuen Gestaltung von „Akte“ eine ruhige Zeile unter der Frist oder, wo die Zeile belegt ist, die Glocke im Kopf.
+    enum Look { case link, row, bell }
+    var look = Look.link
     @Environment(AppNav.self) private var nav
     @Environment(DocStore.self) private var store
     @Environment(\.openURL) private var openURL
@@ -583,16 +584,30 @@ struct ReminderSwitch: View {
     static func title(_ status: ReminderStatus) -> String { status == .denied ? T("deadlines.allowAll") : T("deadlines.turnOnAll") }
 
     var body: some View {
-        if isRow {
+        switch look {
+        case .row:
             Button(action: turnOn) { row }
                 .buttonStyle(.plain)
                 .overlay(alignment: .top) { Hairline() }
                 .accessibilityIdentifier("turnOnReminders")
-        } else {
+        case .bell:
+            Button(action: turnOn) { bell }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Self.title(status))
+                .accessibilityIdentifier("turnOnReminders")
+        case .link:
             Button(Self.title(status), action: turnOn)
                 .buttonStyle(.textLink)
                 .accessibilityIdentifier("turnOnReminders")
         }
+    }
+
+    private var bell: some View {
+        Image(systemName: "bell.slash").font(.system(size: 17)).foregroundStyle(Palette.quiet)
+            .frame(width: 44, height: 44)
+            .background(Palette.card, in: Circle())
+            .overlay(Circle().strokeBorder(Palette.hair, lineWidth: 1))
+            .contentShape(Circle())
     }
 
     private var row: some View {

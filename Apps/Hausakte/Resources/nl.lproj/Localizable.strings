@@ -449,3 +449,15 @@
 "archive.moreOverdue" = "+%d meer";
 "archive.moreOverdue.one" = "+%d meer";
 "archive.moreOverdue.few" = "+%d meer";
+"archive.moreLate" = "Nog %d verstreken";
+"archive.moreLate.one" = "Nog %d verstreken";
+"archive.moreLate.few" = "Nog %d verstreken";
+"archive.others" = "%d andere";
+"archive.others.one" = "%d andere";
+"archive.others.few" = "%d andere";
+"archive.otherDeadlines" = "Nog %d termijnen";
+"archive.otherDeadlines.one" = "Nog %d termijn";
+"archive.otherDeadlines.few" = "Nog %d termijnen";
+"archive.nextOn" = "volgende %@";
+"archive.withoutDate" = "%d zonder termijn";
+"overdue.notYet" = "Nog niet";

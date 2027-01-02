@@ -1,12 +1,15 @@
 import UIKit
 
 /// Vorschau einer Mappe in der neuen Gestaltung von „Akte“: der obere Ausschnitt der echten ersten Seite, mit Briefkopf und den ersten
-/// Zeilen. Eine Regel für jedes Papier: fast die ganze Seitenbreite, also überall derselbe Maßstab, oben ab dem Kopf. Liegt auf dem Bogen eine
-/// Karte, beginnt der Ausschnitt an ihrer Ecke, ohne den leeren Bogen darum. Gemessen wird nur am Bild, auf dem Gerät.
+/// Zeilen. Auf einem Bogen die linken zwei Drittel ab dem Kopf, überall im selben Maßstab: So sind Titel und Absender zu lesen. Liegt auf dem Bogen eine
+/// Karte, ist sie in ganzer Breite zu sehen, und es beginnt der Ausschnitt an ihrer Ecke, ohne den leeren Bogen darum. Gemessen wird nur am Bild, auf dem Gerät.
 enum TileFace {
     /// Bildpunkte, rund drei je Punkt.
     static let size = CGSize(width: 560, height: 236)
     static let ratio: CGFloat = 236.0 / 560.0
+
+    /// So viel der sichtbaren Breite (`PaperHead.share`) zeigt ein Bogen. Mehr, und der Titel wäre auf der Kachel zu klein.
+    static let zoom: CGFloat = 0.7
 
     static func cut(_ page: UIImage) -> UIImage? {
         guard let cg = page.cgImage, let gray = PaperHead.measured(cg) else { return nil }
@@ -50,6 +53,7 @@ enum TileFace {
             return CGRect(x: inner.minX, y: inner.minY, width: wide, height: high)
         }
         var area = PaperHead.crop(gray, cols: cols, rows: rows)
+        area.size.width *= zoom
         area.size.height = area.width * ratio
         return area
     }

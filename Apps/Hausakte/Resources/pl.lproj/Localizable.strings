@@ -449,3 +449,15 @@
 "archive.moreOverdue" = "+%d więcej";
 "archive.moreOverdue.one" = "+%d więcej";
 "archive.moreOverdue.few" = "+%d więcej";
+"archive.moreLate" = "Jeszcze %d minęło";
+"archive.moreLate.one" = "Jeszcze %d minął";
+"archive.moreLate.few" = "Jeszcze %d minęły";
+"archive.others" = "%d innych";
+"archive.others.one" = "%d inny";
+"archive.others.few" = "%d inne";
+"archive.otherDeadlines" = "Jeszcze %d terminów";
+"archive.otherDeadlines.one" = "Jeszcze %d termin";
+"archive.otherDeadlines.few" = "Jeszcze %d terminy";
+"archive.nextOn" = "najbliższy: %@";
+"archive.withoutDate" = "%d bez terminu";
+"overdue.notYet" = "Jeszcze nie";

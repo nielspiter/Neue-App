@@ -30,7 +30,14 @@ struct ArchiveView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ScreenHeader(title: T("tab.archive")) { if !store.docs.isEmpty, !isLarge { importMenu } }
+                    ScreenHeader(title: T("tab.archive")) {
+                        if !store.docs.isEmpty, !isLarge {
+                            HStack(spacing: 8) {
+                                if let status = reminderBell { ReminderSwitch(status: status, look: .bell) }
+                                importMenu
+                            }
+                        }
+                    }
                     if store.isUnreadable {
                         unreadable
                     } else if store.docs.isEmpty {
@@ -133,13 +140,13 @@ struct ArchiveView: View {
             OverdueHead(doc: doc, deadline: d, today: nav.today, more: overdue.count - 1, isCalm: isBold, onEdit: { editing = doc })
                 // Je Papier ein eigener Knopf: Der nächste übernimmt keinen angefangenen Tipp.
                 .id(doc.id)
-                .padding(.top, isBold && !isLarge ? 12 : 18)
+                .padding(.top, isBold && !isLarge ? 10 : 18)
         }
-        if let next = store.upcoming(from: nav.today).first {
-            if isBold, !overdue.isEmpty {
-                // Nur eine Frist führt: Die nächste steht als Zeile darunter.
-                NextLine(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.count > 1 ? 0 : 6)
-            } else if isLarge {
+        if isBold, !overdue.isEmpty {
+            // Nur eine Frist führt: Alles Übrige steht in höchstens einer Zeile darunter.
+            rest(overdue: overdue.count - 1).padding(.top, 8)
+        } else if let next = store.upcoming(from: nav.today).first {
+            if isLarge {
                 NextDeadline(doc: next, today: nav.today, isCalm: isBold) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 26)
             } else {
                 // Steht darüber Abgelaufenes groß, tritt die nächste Frist zurück.
@@ -152,21 +159,48 @@ struct ArchiveView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 14)
         }
-        if isBold, !store.missingDeadlines.isEmpty {
-            OpenPoint(missing: store.missingDeadlines) { enter(store.missingDeadlines) }.padding(.top, overdue.isEmpty ? (isLarge ? 14 : 8) : 0)
+        if isBold, overdue.isEmpty, !store.missingDeadlines.isEmpty {
+            OpenPoint(missing: store.missingDeadlines) { enter(store.missingDeadlines) }.padding(.top, isLarge ? 14 : 8)
         }
-        // Erst alle Fristen, dann die Einstellung.
-        if let status = reminderRow { ReminderSwitch(status: status, isRow: true).padding(.top, overdue.isEmpty && store.missingDeadlines.isEmpty ? 8 : 0) }
+        if let status = reminderRow { ReminderSwitch(status: status, look: .row).padding(.top, isLarge ? 0 : 8) }
     }
 
-    /// Neue Gestaltung: Sind Erinnerungen aus, steht das einmal unter den Fristen. Bei sehr großer Schrift sagt es schon `NextDeadline`.
-    private var reminderRow: ReminderStatus? {
-        guard isBold, let status = nav.reminders, status != .on, !store.upcoming(from: nav.today).isEmpty else { return nil }
-        return isLarge && store.overdue(from: nav.today).isEmpty ? nil : status
+    /// Neue Gestaltung, unter einer abgelaufenen Frist: Ist nur noch eine andere da, steht sie mit Namen da, sonst alle gebündelt.
+    @ViewBuilder private func rest(overdue: Int) -> some View {
+        let upcoming = store.upcoming(from: nav.today), missing = store.missingDeadlines
+        let count: Int = overdue + upcoming.count + missing.count
+        if count == 0 {
+            Text(T("deadlines.noneUpcoming")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if count == 1, let next = upcoming.first {
+            NextLine(doc: next, today: nav.today) { editing = next }
+        } else if overdue == 0, upcoming.isEmpty {
+            OpenPoint(missing: missing) { enter(missing) }
+        } else {
+            OtherDeadlines(overdue: overdue, upcoming: upcoming, missing: missing, today: nav.today)
+        }
     }
+
+    /// Neue Gestaltung: Erinnerungen sind aus, und es gibt etwas zu erinnern.
+    private var mutedReminders: ReminderStatus? {
+        guard isBold, let status = nav.reminders, status != .on, !store.upcoming(from: nav.today).isEmpty else { return nil }
+        return status
+    }
+
+    /// Der Platz der einen Zeile unter der großen Frist ist frei.
+    private var hasFreeLine: Bool { store.overdue(from: nav.today).isEmpty && store.missingDeadlines.isEmpty }
+
+    /// Ist die Zeile unter der Frist frei, steht „Erinnerungen einschalten“ dort; sonst ist es die Glocke oben (`reminderBell`). Bei sehr großer Schrift
+    /// gibt es keine Glocke: Ohne Abgelaufenes sagt es schon `NextDeadline`, mit ihm steht die Zeile unter den übrigen Fristen.
+    private var reminderRow: ReminderStatus? {
+        let isHere: Bool = isLarge ? !store.overdue(from: nav.today).isEmpty : hasFreeLine
+        return isHere ? mutedReminders : nil
+    }
+
+    private var reminderBell: ReminderStatus? { isLarge || hasFreeLine ? nil : mutedReminders }
 
     @ViewBuilder private var folders: some View {
-        let isTight = isBold && (!store.missingDeadlines.isEmpty || reminderRow != nil)
+        let isTight = isBold && (!hasFreeLine || reminderRow != nil)
         let space: CGFloat = isTight ? 10 : isBold ? 20 : 28
         FolderGrid(onEnter: enter, isCalm: isBold, showsWholeRows: isBold && isAtTop && !isSpoken).padding(.top, isLarge ? 10 : space)
         if isLarge { importMenu.padding(.top, 20) }
@@ -479,7 +513,84 @@ struct OpenPoint: View {
     }
 }
 
-/// Neue Gestaltung: die nächste Frist, solange darüber eine abgelaufene groß steht. Eine Zeile wie `OpenPoint`: „Hausrat kündbar bis 15. Februar“.
+/// Neue Gestaltung: alles, was unter einer abgelaufenen Frist noch ansteht, in einer Zeile: „Noch 1 abgelaufen, 5 weitere“ und rechts der
+/// nächste Tag. Der Tipp führt zu „Fristen“; vorgelesen wird auch, welchem Papier eine Frist fehlt.
+struct OtherDeadlines: View {
+    /// Weitere abgelaufene, ohne die große darüber.
+    let overdue: Int
+    let upcoming: [Doc]
+    let missing: [Doc]
+    let today: Date
+    @Environment(AppNav.self) private var nav
+
+    /// Abgelaufenes zuerst und für sich, damit es rot stehen kann.
+    static func words(overdue: Int, others: Int) -> (late: String, rest: String) {
+        guard overdue > 0 else { return ("", T("archive.otherDeadlines", count: others)) }
+        guard others > 0 else { return (T("archive.stillOverdue", count: overdue), "") }
+        return (T("archive.moreLate", count: overdue), ", " + T("archive.others", count: others))
+    }
+
+    private var words: (late: String, rest: String) { Self.words(overdue: overdue, others: upcoming.count + (showsMissing ? 0 : missing.count)) }
+    private var nextDate: Date? { upcoming.first?.deadline?.date }
+    private var isNextSoon: Bool { nextDate.map { isUrgent(daysUntil($0, from: today)) } ?? false }
+    /// Papiere ohne Frist stehen sichtbar da, außer die nächste Frist drängt: Dann geht sie vor, und die Zahl links zählt sie mit.
+    private var showsMissing: Bool { !missing.isEmpty && !isNextSoon }
+
+    var body: some View {
+        Button { nav.tab = .deadlines } label: {
+            HStack(spacing: 8) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        sentence.fixedSize()
+                        Spacer(minLength: 0)
+                        next.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        sentence
+                        next
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Chevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Hairline() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(spoken)
+        .accessibilityHint(T("tab.deadlines"))
+        .accessibilityIdentifier("otherDeadlines")
+    }
+
+    private var sentence: Text {
+        let late = Text(words.late).font(Typo.text(16, .medium)).foregroundColor(Palette.warn)
+        let rest = Text(words.rest).font(Typo.text(16, .medium)).foregroundColor(Palette.ink)
+        return late + rest
+    }
+
+    @ViewBuilder private var next: some View {
+        if showsMissing {
+            Text(T("archive.withoutDate", missing.count)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
+        } else if let date = nextDate {
+            Text(T("archive.nextOn", date.plainShortDay(from: today))).font(Typo.text(15, .regular, .subheadline))
+                .foregroundStyle(isNextSoon ? Palette.warn : Palette.quiet)
+        }
+    }
+
+    private var spoken: String {
+        var parts: [String] = [words.late + words.rest]
+        if let date = nextDate { parts.append(T("archive.nextOn", date.plainDay(from: today))) }
+        if !missing.isEmpty { parts.append(MissingLine.action(missing)) }
+        return parts.joined(separator: ", ")
+    }
+}
+
+/// Neue Gestaltung: die nächste Frist, solange darüber eine abgelaufene steht und sonst nichts ansteht. Eine Zeile wie `OpenPoint`: „Hausrat kündbar bis 15. Februar“.
 struct NextLine: View {
     let doc: Doc
     let today: Date

@@ -1,15 +1,15 @@
 import SwiftUI
 import PhotoCore
 
-/// Eine abgelaufene Frist groß in Rot, in beiden Gestaltungen von „Akte“, daneben gleich der Knopf zum Abhaken; bei sehr großer Schrift
-/// darunter. In der neuen Gestaltung hat das Datum die ganze Zeile, darunter steht eine Frage und als Antwort der
-/// Knopf („Ja, erledigt“). Sind es mehrere, führt „+2 weitere“ (neu: „Noch 2 Fristen abgelaufen“) zu „Fristen“.
+/// Eine abgelaufene Frist in Rot, in beiden Gestaltungen von „Akte“. „Bisher“: groß, daneben gleich der Knopf zum Abhaken (bei sehr großer
+/// Schrift darunter), und „+2 weitere“ führt zu „Fristen“. Neue Gestaltung: Das Vergangene steht kleiner, Tag und „vor 4 Tagen“ zusammen in einer
+/// Zeile, darunter die Frage mit beiden Antworten („Ja, erledigt“, „Noch nicht“); was sonst noch ansteht, sagt `OtherDeadlines`.
 struct OverdueHead: View {
     let doc: Doc
     let deadline: Deadline
     let today: Date
     let more: Int
-    /// Neue Gestaltung: dichter, und das Jahr entfällt, weil „vor 4 Tagen“ daneben steht.
+    /// Neue Gestaltung: kleiner und dichter, und das Jahr entfällt, weil „vor 4 Tagen“ daneben steht.
     var isCalm = false
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store
@@ -21,7 +21,7 @@ struct OverdueHead: View {
     private var isLong: Bool { deadline.kind == .cancelBy }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     /// Der Knopf steht unter dem Datum statt daneben.
-    private var isStacked: Bool { isLong || isLarge || isCalm }
+    private var isStacked: Bool { isLong || isLarge }
 
     var body: some View {
         let title = isCalm ? deadline.kind.overdueAnswer : deadline.kind.doneButton
@@ -38,8 +38,11 @@ struct OverdueHead: View {
             if deadline.certainty == .likely {
                 Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
             }
-            if isCalm { toDo(title, points).padding(.top, 2) }
-            if more > 0 { if isCalm { calmMore } else { moreRow } }
+            if isCalm {
+                toDo(title, points)
+            } else if more > 0 {
+                moreRow
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -63,29 +66,74 @@ struct OverdueHead: View {
         }
     }
 
-    /// Das Datum in voller Breite: Es wird für den Knopf nie kleiner.
+    /// Neue Gestaltung: der Tag und wie lange er her ist. Passt beides nicht nebeneinander, steht es untereinander.
     private var calmDay: some View {
-        Button { nav.openDoc = doc } label: { day(room: Typo.contentWidth).contentShape(Rectangle()) }
-            .buttonStyle(.plain)
-            .accessibilityHidden(true)
+        Button { nav.openDoc = doc } label: {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .lastTextBaseline, spacing: 10) {
+                    pastDay
+                    ago
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    pastDay
+                    ago
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)
     }
 
-    /// Was zu klären ist und der Knopf, der es abhakt; ein langer Knopf oder sehr große Schrift steht darunter.
+    private var pastDay: some View {
+        let text = daysAgo < 300 ? deadline.date.longDay : deadline.date.plainDay(from: today)
+        return BigText(text: text, size: Self.calmSize, limit: 60, width: Typo.contentWidth, color: Palette.warn)
+    }
+
+    /// Die Frage und darunter beide Antworten: abhaken, oder zum Papier mit seiner Frist. Nebeneinander, solange sie passen.
     private func toDo(_ title: String, _ points: CGFloat) -> some View {
-        let isBelow = isLong || isLarge
-        let row = isBelow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
-        return row {
+        VStack(alignment: .leading, spacing: 8) {
             Text(deadline.kind.overdueQuestion).font(Typo.text(16)).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
             if isLarge {
                 Button(title) { store.finish(doc) }.buttonStyle(.pillMain)
+                notYet
             } else {
-                Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        calmDone(title, points)
+                        notYet
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        calmDone(title, points)
+                        notYet
+                    }
+                }
             }
         }
     }
+
+    private func calmDone(_ title: String, _ points: CGFloat) -> some View {
+        Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points - 1, height: 44))
+    }
+
+    private var notYet: some View {
+        Button { nav.openDoc = doc } label: {
+            Text(T("overdue.notYet")).font(Typo.text(16, .medium)).foregroundStyle(Palette.quiet)
+                .lineLimit(1).fixedSize()
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("doc.openOriginal"))
+        .accessibilityIdentifier("overdueNotYet")
+    }
+
+    /// Vergangenes führt nicht mehr: gut die Hälfte des großen Datums einer künftigen Frist (60).
+    static let calmSize: CGFloat = 36
 
     private var daysAgo: Int { max(1, -daysUntil(deadline.date, from: today)) }
 
@@ -94,7 +142,15 @@ struct OverdueHead: View {
         return [name, deadline.date.plainDay(from: today), T("doc.daysAgo", count: daysAgo)].joined(separator: ", ")
     }
 
-    private var titleRow: some View {
+    @ViewBuilder private var titleRow: some View {
+        if isCalm {
+            headline.frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            titleAndAgo
+        }
+    }
+
+    private var titleAndAgo: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 headline
@@ -123,32 +179,11 @@ struct OverdueHead: View {
     /// Das Datum groß; bleibt neben dem Knopf zu wenig Platz („31. Dezember 2026“), der Monat kurz.
     private func day(room: CGFloat) -> some View {
         let size: CGFloat = Typo.contentWidth < 350 && !isStacked ? 52 : 60
-        let isNear = isCalm && daysAgo < 300
-        let long = isNear ? deadline.date.longDay : deadline.date.plainDay(from: today)
-        let short = isNear ? deadline.date.shortDay : deadline.date.plainShortDay(from: today)
+        let long = deadline.date.plainDay(from: today)
+        let short = deadline.date.plainShortDay(from: today)
         let isTight = Typo.bigSize(long, size, limit: 94, width: room) < 40
         return BigText(text: isTight ? short : long, size: size, limit: 94, width: room, color: Palette.warn)
-            .frame(minHeight: isCalm ? 52 : 60)
-    }
-
-    /// Dieselbe Zeile wie die Fristen darunter (`NextLine`, `OpenPoint`).
-    private var calmMore: some View {
-        Button { nav.tab = .deadlines } label: {
-            HStack(spacing: 8) {
-                Text(T("archive.stillOverdue", count: more)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Chevron()
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .overlay(alignment: .top) { Hairline() }
-        .padding(.top, 4)
-        .accessibilityHint(T("tab.deadlines"))
-        .accessibilityIdentifier("moreOverdue")
+            .frame(minHeight: 60)
     }
 
     private var moreRow: some View {
@@ -175,13 +210,14 @@ struct OverdueHead: View {
 struct StackDoneStyle: ButtonStyle {
     static let side: CGFloat = 22
     let points: CGFloat
+    var height: CGFloat = 48
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Typo.fixed(points, .medium)).foregroundStyle(Palette.onInk)
             .lineLimit(1).fixedSize()
             .padding(.horizontal, Self.side)
-            .frame(height: 48)
+            .frame(height: height)
             .background(Palette.ink, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)

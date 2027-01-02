@@ -449,3 +449,15 @@
 "archive.moreOverdue" = "+%d more";
 "archive.moreOverdue.one" = "+%d more";
 "archive.moreOverdue.few" = "+%d more";
+"archive.moreLate" = "%d more overdue";
+"archive.moreLate.one" = "%d more overdue";
+"archive.moreLate.few" = "%d more overdue";
+"archive.others" = "%d others";
+"archive.others.one" = "%d other";
+"archive.others.few" = "%d others";
+"archive.otherDeadlines" = "%d more deadlines";
+"archive.otherDeadlines.one" = "%d more deadline";
+"archive.otherDeadlines.few" = "%d more deadlines";
+"archive.nextOn" = "next %@";
+"archive.withoutDate" = "%d undated";
+"overdue.notYet" = "Not yet";

@@ -118,13 +118,16 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(TileFace.ratio, PaperHead.ratio, "flacher als bisher, damit mehr Mappen auf die Seite passen")
     }
 
-    /// Jedes Papier im selben Maßstab: fast die ganze Seitenbreite, ganz auf der Seite, im Verhältnis der Kachel.
+    /// Jeder Bogen und jede Karte im selben Maßstab, ganz auf der Seite, im Verhältnis der Kachel.
     func testEveryTileHasTheSameScale() throws {
         for kind in DemoPaper.Kind.allCases {
             let cg = try XCTUnwrap(DemoPaper.scan(kind).cgImage)
             let gray = try XCTUnwrap(PaperHead.measured(cg))
             let area = TileFace.crop(gray.values, cols: gray.cols, rows: gray.rows)
-            XCTAssertEqual(area.width, CGFloat(gray.cols) * PaperHead.share, accuracy: CGFloat(gray.cols) * 0.06, "\(kind)")
+            // Eine Karte ist ganz zu sehen, ein Bogen näher, damit sein Titel zu lesen ist.
+            let isCard: Bool = PaperHead.card(gray.values, cols: gray.cols, rows: gray.rows) != nil
+            let share: CGFloat = isCard ? PaperHead.share : PaperHead.share * TileFace.zoom
+            XCTAssertEqual(area.width, CGFloat(gray.cols) * share, accuracy: CGFloat(gray.cols) * 0.06, "\(kind)")
             XCTAssertEqual(area.height / area.width, TileFace.ratio, accuracy: 0.01, "\(kind)")
             XCTAssertGreaterThanOrEqual(area.minX, 0, "\(kind)")
             XCTAssertGreaterThanOrEqual(area.minY, 0, "\(kind)")
@@ -281,6 +284,47 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(fit.height, 44, accuracy: 1)
     }
 
+    /// Unter einer abgelaufenen Frist steht höchstens eine Zeile. Was davon abgelaufen ist, steht für sich und zuerst.
+    func testOtherDeadlinesAreOneLine() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        let deadline = Deadline(kind: .cancelBy, date: today.addingTimeInterval(35 * 86_400), certainty: .manual)
+        let doc = Doc(title: "Hausrat", kind: .contents, folder: .insurance, pageCount: 1, pageTexts: ["x"], deadline: deadline)
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            let mixed = OtherDeadlines.words(overdue: 1, others: 5)
+            XCTAssertTrue(mixed.late.contains("1"), code)
+            XCTAssertTrue(mixed.rest.contains("5"), code)
+            XCTAssertEqual(OtherDeadlines.words(overdue: 0, others: 3).late, "", code)
+            XCTAssertTrue(OtherDeadlines.words(overdue: 0, others: 3).rest.contains("3"), code)
+            XCTAssertTrue(OtherDeadlines.words(overdue: 2, others: 0).late.contains("2"), code)
+            XCTAssertEqual(OtherDeadlines.words(overdue: 2, others: 0).rest, "", code)
+            for overdue in [0, 1] {
+                let view = OtherDeadlines(overdue: overdue, upcoming: [doc, doc], missing: [doc], today: today)
+                    .environment(AppNav()).environment(\.dynamicTypeSize, .large)
+                let fit = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: Typo.contentWidth, height: 2_000))
+                XCTAssertLessThanOrEqual(fit.width, Typo.contentWidth + 1, code)
+                XCTAssertLessThanOrEqual(fit.height, 52, code)
+            }
+        }
+    }
+
+    /// Auf 375 x 667 bleiben unter Abgelaufenem zwei Reihen Mappen ganz über der Leiste.
+    func testOverdueHeadLeavesRoomForFourFolders() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let deadline = Deadline(kind: .contractEnd, date: today.addingTimeInterval(-4 * 86_400), certainty: .manual)
+        let doc = Doc(title: "Stromvertrag", kind: .utility, folder: .home, pageCount: 1, pageTexts: ["x"], deadline: deadline)
+        let view = OverdueHead(doc: doc, deadline: deadline, today: today, more: 0, isCalm: true, onEdit: {})
+            .environment(DocStore(root: root)).environment(AppNav()).environment(\.dynamicTypeSize, .large)
+        let fit = UIHostingController(rootView: view).sizeThatFits(in: CGSize(width: 335, height: 2_000))
+        // Kopf und Suche 121, Abstände 10 + 8 + 10, die eine Zeile 45, zwei Reihen Mappen 246, die Leiste beginnt bei 604.
+        XCTAssertLessThanOrEqual(fit.height, 604 - 121 - 28 - 45 - 246)
+    }
+
     // MARK: Texte
 
     func testShortWordsNameTheNumber() {
@@ -288,6 +332,7 @@ final class LookVariantTests: XCTestCase {
         defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
         for code in AppLang.codes {
             UserDefaults.standard.set(code, forKey: AppLang.key)
+            XCTAssertNotEqual(T("overdue.notYet"), "overdue.notYet", code)
             for count in [1, 2, 5] {
                 XCTAssertTrue(T("days.ago", count: count).contains("\(count)"), code)
                 XCTAssertTrue(T("archive.moreOverdue", count: count).hasPrefix("+\(count) "), code)
