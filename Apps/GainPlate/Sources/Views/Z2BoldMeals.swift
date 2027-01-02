@@ -328,19 +328,15 @@ struct Z2BoldMeals: View {
             .frame(width: side, height: side)
     }
 
-    /// „Andere Mahlzeit / eintragen“; ohne Gerichte darüber nur „Eintragen“.
+    /// „Andere Mahlzeit eintragen“ in einer Zeile; ohne Gerichte darüber nur „Eintragen“.
     private func addWords(isFirst: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if isFirst {
-                Text(T("gp355b.meals.add")).font(.subheadline.weight(.semibold))
-            } else {
-                Text(T("z2b.meals.other")).font(.subheadline.weight(.semibold))
-                Text(T("z2b.meals.other.log")).font(.subheadline)
-            }
-        }
-        .foregroundColor(style.primaryText.color)
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
+        Text(T(isFirst ? "gp355b.meals.add" : "z2b.meals.other"))
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(style.primaryText.color)
+            .multilineTextAlignment(.leading)
+            .lineLimit(isLarge ? nil : 1)
+            .minimumScaleFactor(isLarge ? 1 : 0.75)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Letzte Zeile der offenen Tageszeit: öffnet dasselbe Blatt wie „Eintragen“ an den zugeklappten.
@@ -354,6 +350,7 @@ struct Z2BoldMeals: View {
             }
             .frame(minHeight: Z2BoldMealsLayout.addRowHeight(screen))
             .contentShape(Rectangle())
+            .padding(.bottom, Z2BoldMealsLayout.afterOpen(screen))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T(Z2MealGroups.addA11yKey, T(kind.titleKey)))

@@ -714,7 +714,7 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   Auf jedem iPhone steht ein Gericht in einer Zeile: Foto links (64 pt, auf dem SE 48), Name mit höchstens zwei Zeilen und kcal, Plus rechts.
   Zugeklappt ist jede Tageszeit eine Zeile, leer wie gefüllt: Name, dahinter klein die gegessenen kcal (nur wo etwas gegessen wurde, nie im
   Schutzfall oder zahlenarm), bis zu drei kleine Fotos, so viele wie neben den Namen passen, mit mindestens 7 pt Abstand zur Trennlinie
-  (`Z2BoldMealsLayout.miniSide`), rechts leise „Eintragen“ (E14). In der offenen Tageszeit ist die letzte Zeile „Andere Mahlzeit eintragen“
+  (`Z2BoldMealsLayout.miniSide`), rechts leise „Eintragen“ (E14). In der offenen Tageszeit ist die letzte, einzeilige Zeile „Andere Mahlzeit eintragen“
   dieses „Eintragen“, der Kopf wiederholt es nicht. Im Blatt hinter „Eintragen“ führt „Gericht aus der Liste wählen“ zu den eingebauten Gerichten, für dieselbe Mahlzeit. „ca.“ steht nur an Schätzungen. Bei wenigen Gerichten und in jeder leeren offenen Gruppe
   folgt ein kurzer Satz (`Z2BoldMealsLayout.showsHint`). Fotozeilen 92 bis 100.
   Oben rechts steht „Heute gegessen“ mit der Tageszahl (wie auf „Heute“, nie im Schutzfall oder zahlenarm). Eine zugeklappte Zeile steht ganz über der Menüleiste

@@ -48,7 +48,7 @@ final class Z2BoldMealsTests: XCTestCase {
         XCTAssertEqual(Layout.dishPlate(CGSize(width: 375, height: 647)), 48)
         XCTAssertGreaterThan(Layout.dishRowHeight(tall), Layout.dishPlate(tall))
         // Auf dem Foto vom iPhone Air endet der Reiter-Block bei 220 Punkt; die kräftigere Tageszahl ist rund 5 höher.
-        let open: CGFloat = Layout.headerHeight(tall) + Layout.dishRowHeight(tall) * 3 + Layout.addRowHeight(tall)
+        let open: CGFloat = Layout.headerHeight(tall) + Layout.dishRowHeight(tall) * 3 + Layout.addRowHeight(tall) + Layout.afterOpen(tall)
         XCTAssertLessThanOrEqual(225 + Layout.foldedHeight(tall) * 4 + open, Layout.barTop(screen: 912, homeInset: 34),
                                  "mit „Planen“")
     }
@@ -75,9 +75,20 @@ final class Z2BoldMealsTests: XCTestCase {
         // Die kräftigere Tageszahl ist rund 5 höher.
         let top: CGFloat = 184 - 8 + 5
         let folded: CGFloat = Layout.foldedHeight(small)
-        let open: CGFloat = Layout.headerHeight(small) + Layout.dishRowHeight(small) * 3 + Layout.addRowHeight(small)
-        XCTAssertLessThanOrEqual(top + folded * 3 + open, Layout.barTop(screen: 667, homeInset: 0),
+        let open: CGFloat = Layout.headerHeight(small) + Layout.dishRowHeight(small) * 3 + Layout.addRowHeight(small) + Layout.afterOpen(small)
+        // Ein Name über zwei Zeilen samt kcal macht seine Zeile rund 7 höher.
+        XCTAssertLessThanOrEqual(top + folded * 3 + open + 7, Layout.barTop(screen: 667, homeInset: 0),
                                  "Frühstück, Mittag mit drei Gerichten, Abend und Sonstige Mahlzeit")
+    }
+
+    /// Die Zeile „Andere Mahlzeit eintragen“ steht vom Gericht darüber und von der Tageszeit darunter fast gleich weit weg.
+    func testAddLineSitsEvenly() {
+        typealias Layout = Z2BoldMealsLayout
+        for screen in [CGSize(width: 420, height: 760), CGSize(width: 375, height: 647)] {
+            let above: CGFloat = (Layout.dishRowHeight(screen) + Layout.addRowHeight(screen)) / 2
+            let below: CGFloat = (Layout.addRowHeight(screen) + Layout.foldedHeight(screen)) / 2 + Layout.afterOpen(screen)
+            XCTAssertEqual(above, below, accuracy: 3)
+        }
     }
 
     func testRowsAreEasyToHit() {
@@ -167,7 +178,7 @@ final class Z2BoldMealsTests: XCTestCase {
     func testTextsExistInEveryLanguage() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let words: [String: String] = try source("Resources/\(language).lproj/Localizable.strings").propertyListFromStringsFileFormat()
-            for key in ["hint", "other", "other.log", "dishes", "plan", "today"] {
+            for key in ["hint", "other", "dishes", "plan", "today"] {
                 let text: String = try XCTUnwrap(words["z2b.meals." + key], "\(language) \(key)")
                 XCTAssertFalse(text.isEmpty)
                 XCTAssertFalse(text.contains("–") || text.contains("—"))

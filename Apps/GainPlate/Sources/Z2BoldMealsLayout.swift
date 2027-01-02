@@ -16,7 +16,7 @@ enum Z2BoldMealsLayout {
     static func miniSide(_ screen: CGSize) -> CGFloat { isShort(screen) ? 36 : 42 }
     /// Die Fotos liegen nebeneinander, nie übereinander.
     static let miniGap: CGFloat = 4
-    static func headerHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 46 : 50 }
+    static func headerHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 44 : 50 }
 
     /// Anteil des Fotos am Teller; ringsum bleibt das Porzellan.
     static let foodShare: CGFloat = 0.856
@@ -27,9 +27,12 @@ enum Z2BoldMealsLayout {
     /// Ein Gericht ist auf jedem iPhone eine Zeile: Foto links, Name und kcal, Plus rechts. Auf kurzen Bildschirmen ist sie
     /// niedriger, damit Abend und Sonstige Mahlzeit über der Menüleiste bleiben.
     static func dishPlate(_ screen: CGSize) -> CGFloat { isShort(screen) ? 48 : 64 }
-    static func dishRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 58 : 76 }
+    static func dishRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 54 : 76 }
     /// Zeile „Andere Mahlzeit eintragen“ mit gestricheltem Kreis, leichter als ein Teller.
     static func addRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 44 : 52 }
+    /// Luft zwischen der offenen Tageszeit und der nächsten: So steht „Andere Mahlzeit eintragen“ vom Gericht darüber und vom „Abend“ darunter
+    /// gleich weit weg.
+    static func afterOpen(_ screen: CGSize) -> CGFloat { isShort(screen) ? 4 : 8 }
     static func addCircle(_ screen: CGSize) -> CGFloat { isShort(screen) ? 36 : 44 }
     /// Höhe der Menüleiste ohne den Rand für den Home-Strich (Kern, `TabShell`).
     static let barHeight: CGFloat = 72
