@@ -1,23 +1,16 @@
 [
  {
-  "app": "Rasenrat",
-  "zweig": "claude/pruef2-rasenrat",
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
   "fotos": true,
   "tests": "ja",
-  "namen": "n-rasen,n-zweiter-schritt,n-gift-rasen,n-leer,n-winter,n-fertig,n-d-rasen,n-pl-rasen"
+  "namen": "02-heute-neu,02-heute-neu-nichts,02-heute-neu-fertig,00-erster-tag-neu,02-heute-neu-dunkel,02-heute-neu-pl,02-heute-neu-groesste-schrift"
  },
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-passt-dunkel,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu,04n-ergebnis-neu-unklar,04n-ergebnis-neu-passt-pl,nicht-lesbar-neu"
- },
- {
-  "app": "Pfotencheck",
-  "zweig": "claude/pruef2-pfotencheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "ergebnis-neu,ergebnis-sofort-neu,ergebnis-unsicher-neu,ergebnis-ruhig-neu,ergebnis-viel-neu,ergebnis-neu-dunkel,ergebnis-viel-neu-pl"
+  "namen": "01n-start-neu-ergebnis,01n-start-neu-eigenes-ergebnis,19n-erster-start-neu-ergebnis,22n-start-neu-woche-verbraucht-ergebnis,36g-dunkel-start-neu-ergebnis,18n-start-neu-pl-ergebnis,02n-befund-neu-ergebnis"
  }
 ]
