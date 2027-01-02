@@ -176,6 +176,7 @@
 "look.light" = "Jasny";
 "look.dark" = "Ciemny";
 "ramp.label" = "Reszta w ciągu miesiąca";
+"ramp.plan" = "Tak wystarczy do %@";
 "ramp.left" = "zostaje";
 "month.restOn" = "Reszta %@";
 "month.perDayDays" = "na dzień, jeszcze %ld dni";

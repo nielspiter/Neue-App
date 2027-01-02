@@ -6,7 +6,7 @@ import XCTest
 /// Neue Gestaltung (`LookVariant.bold`): der Schalter, die Treppe und ihre Beschriftung.
 @MainActor
 final class LookVariantTests: XCTestCase {
-    private let sizes = [CGSize(width: 420, height: 176), CGSize(width: 375, height: 96)]
+    private let sizes = [CGSize(width: 420, height: 152), CGSize(width: 375, height: 84)]
 
     /// Dezember mit 31 Tagen, `rest` für jeden Tag bis heute.
     private func ramp(_ rest: [Decimal], start: Decimal = 1400) -> MonthRamp {
@@ -83,7 +83,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(g.pick(at: -50), r.todayIndex)
         XCTAssertEqual(g.pick(at: 5000), r.todayIndex + g.left, "letzte Stufe")
         XCTAssertNil(StairGeometry.shown(r.todayIndex + 1, r), "das Ende von heute hat keine eigene Stufe")
-        XCTAssertNil(StairGeometry.shown(3, r), "vergangene Tage stehen unter „So gerechnet“")
+        XCTAssertNil(StairGeometry.shown(3, r), "vergangene Tage haben keine Stufe, sie stehen in „Buchungen“")
         XCTAssertNil(StairGeometry.shown(99, r))
         XCTAssertEqual(StairGeometry.next(r.todayIndex, by: 1, r), r.todayIndex + 2)
         XCTAssertEqual(StairGeometry.next(r.todayIndex + 2, by: -1, r), r.todayIndex)
@@ -112,20 +112,41 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Tage mit Abbuchung stehen auch da, wo sonst nur jeder dritte Tag beschriftet ist, und nichts überlappt.
-    func testAxisNamesTheDaysWithADue() {
+    /// Abbuchungen machen die Achse nicht ungleichmäßig: Sie haben ihren Punkt, in der Achse stehen dieselben Tage wie ohne sie.
+    func testDuesDoNotDisturbTheAxis() {
         let width: (String) -> CGFloat = { CGFloat($0.count) * 7.5 }
         let r: MonthRamp = ramp(day: 2, end: 874)
         for size in sizes {
             let g = StairGeometry(ramp: r, size: size, endWidth: 42)
             let labels: [StairAxis.Label] = StairAxis.labels(g, picked: nil, marks: [0, 13, 25], width: width).sorted { $0.x < $1.x }
-            XCTAssertEqual(labels.filter(\.isMarked).map(\.text), [r.days[14].dayOnly, r.days[26].dayOnly])
+            let plain: [StairAxis.Label] = StairAxis.labels(g, picked: nil, width: width).sorted { $0.x < $1.x }
+            XCTAssertEqual(labels.map(\.id), plain.map(\.id))
+            XCTAssertEqual(labels.filter(\.isMarked).map(\.id), plain.map(\.id).filter { [13, 25].contains($0) })
+            XCTAssertEqual(g.marks([0, 13, 25]).count, 2, "beide Tage tragen ihren Punkt")
             XCTAssertEqual(labels.filter(\.isStrong).map(\.id), [0])
             XCTAssertEqual(labels.last?.id, g.left - 1)
             for (a, b) in zip(labels, labels.dropFirst()) {
                 XCTAssertGreaterThanOrEqual(b.x - a.x, (width(a.text) + width(b.text)) / 2, "\(a.text), \(b.text)")
             }
         }
+    }
+
+    /// An jedem Tag des Monats: Die Abstände in der Achse unterscheiden sich um höchstens einen Tag, und heute und der letzte stehen da.
+    func testAxisIsEven() {
+        let width: (String) -> CGFloat = { CGFloat($0.count) * 7.5 }
+        for size in sizes {
+            for day in 1...29 {
+                let g = StairGeometry(ramp: ramp(day: day, end: 874), size: size, endWidth: 42)
+                let ids: [Int] = StairAxis.labels(g, picked: nil, width: width).map(\.id).sorted()
+                let gaps: [Int] = zip(ids, ids.dropFirst()).map { $1 - $0 }
+                XCTAssertEqual(ids.first, 0, "Tag \(day)")
+                XCTAssertEqual(ids.last, g.left - 1, "Tag \(day)")
+                XCTAssertLessThanOrEqual((gaps.max() ?? 0) - (gaps.min() ?? 0), 1, "Tag \(day): \(ids)")
+            }
+        }
+        XCTAssertEqual(StairAxis.evenSteps(last: 7, every: 1), Array(0...7))
+        XCTAssertEqual(StairAxis.evenSteps(last: 28, every: 3), [0, 4, 8, 12, 16, 20, 24, 28])
+        XCTAssertEqual(StairAxis.evenSteps(last: 1, every: 3), [0, 1])
     }
 
     /// Achse: genau ein Tag ist stark, heute und der letzte sind da, nichts überlappt.

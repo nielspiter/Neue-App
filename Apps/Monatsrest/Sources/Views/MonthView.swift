@@ -25,14 +25,18 @@ struct MonthView: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
     /// In der neuen Gestaltung auf dem kleinen iPhone niedriger: So stehen die Listen schon im ersten Bild.
-    private var chartHeight: CGFloat { large ? 112 : isTight ? 96 : 176 }
+    private func chartHeight(_ ramp: MonthRamp) -> CGFloat {
+        // Über der Treppe steht noch eine Zeile; zusammen so hoch wie die Linie allein.
+        if hasStairs(ramp) { return isTight ? 84 : 152 }
+        return large ? 112 : isTight ? 96 : 176
+    }
     private var listTop: CGFloat { isTight ? 14 : 24 }
     private var isTight: Bool { isBold && MRGrid.isSmall }
 
-    /// Neue Gestaltung mit Treppe. Bei sehr großer Schrift, am letzten Tag, bei null und im Minus bleibt die bisherige Linie, ebenso unter
-    /// „So gerechnet“: Dort ist der ganze Monat zu sehen, mit jedem vergangenen Tag.
+    /// Neue Gestaltung mit Treppe. Bei sehr großer Schrift, am letzten Tag, bei null und im Minus bleibt die bisherige Linie.
+    /// „So gerechnet“ tauscht das Bild nicht aus, es fügt nur die Rechnung ein.
     private func hasStairs(_ ramp: MonthRamp) -> Bool {
-        isBold && !large && !showCalc && StairGeometry.fits(ramp)
+        isBold && !large && StairGeometry.fits(ramp)
     }
 
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
@@ -117,15 +121,27 @@ struct MonthView: View {
                 } else {
                     perDay(s).padding(.top, large ? -3 : 2).padding(.bottom, large ? 6 : 0)
                 }
-                if showCalc && index == nil { calculation(s, month).padding(.top, 8) }
+                if showCalc && hasStairs(ramp) {
+                    // Behält beim Ziehen seinen Platz, sonst rutscht die Treppe unter dem Finger weg.
+                    shortCalculation(s, month).padding(.top, 8)
+                        .opacity(index == nil ? 1 : 0)
+                        .accessibilityHidden(index != nil)
+                } else if showCalc && index == nil {
+                    calculation(s, month).padding(.top, 8)
+                }
             }
             .padding(.horizontal, MRGrid.margin)
             // Die Tippfläche von „Töpfe ansehen“ liegt über dem Rand der Linie.
             .zIndex(1)
+            if hasStairs(ramp) {
+                StairTitle(lastDay: month.lastDay, hasMarks: comings.keys.contains { $0 > 0 })
+                    .padding(.horizontal, MRGrid.margin)
+                    .padding(.top, isTight ? 4 : 8)
+            }
             // Die Linie läuft über die ganze Breite.
             chart(s, ramp, index, comings)
-                .frame(height: chartHeight)
-                .padding(.top, s.rest < 0 && index == nil ? 0 : isTight ? 4 : 8)
+                .frame(height: chartHeight(ramp))
+                .padding(.top, hasStairs(ramp) ? 2 : s.rest < 0 && index == nil ? 0 : isTight ? 4 : 8)
             axis(ramp, index, comings).padding(.top, isTight ? 4 : 6)
             if s.rest < 0 {
                 Text(T("month.negative")).mr(.link).foregroundStyle(MR.sub).mrWrap()
@@ -274,6 +290,36 @@ struct MonthView: View {
             sum(T(hasOpen ? "calc.fixedAll" : "calc.fixed"), (-s.fixed).balance(store.currency))
             sum(T("calc.spent"), (-s.spent).balance(store.currency))
         }
+    }
+
+    /// Unter „So gerechnet“ über der Treppe: dieselben drei Posten nebeneinander, damit Treppe und Liste kaum tiefer rutschen.
+    /// Passen die Beträge nicht nebeneinander, stehen sie untereinander.
+    private func shortCalculation(_ s: MonthSummary, _ month: BudgetMonth) -> some View {
+        let hasOpen: Bool = store.fixedDues(month).contains { !$0.booked }
+        return ViewThatFits(in: .horizontal) {
+            VStack(alignment: .leading, spacing: 8) {
+                MRRule()
+                HStack(alignment: .top, spacing: 12) {
+                    part(T("calc.income"), s.income.shown(store.currency))
+                    part(T(hasOpen ? "calc.fixedAll" : "calc.fixed"), (-s.fixed).balance(store.currency))
+                    part(T("calc.spent"), (-s.spent).balance(store.currency))
+                }
+                MRRule()
+            }
+            calculation(s, month)
+        }
+    }
+
+    private func part(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(value).mr(.amount).foregroundStyle(MR.ink).lineLimit(1).fixedSize()
+            // Für die Frage, ob es passt, zählt nur der Betrag; der Name darf umbrechen.
+            Text(title).mr(.note).foregroundStyle(MR.sub).mrWrap()
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
     }
 
     private func sum(_ title: String, _ value: String) -> some View {

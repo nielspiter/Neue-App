@@ -3,8 +3,9 @@ import PhotoCore
 
 // Neue Gestaltung von „Monat“ (`LookVariant.bold`): nur die Tage, die noch bleiben, als Treppe. Jede Stufe ist ein Tag, gleich breit und so
 // hoch wie der Rest, mit dem er am Morgen beginnt. Links steht, was heute da ist, rechts null. Tage mit einer festen Abbuchung
-// tragen einen Punkt auf ihrer Stufe und stehen stark in der Achse; derselbe Punkt steht in „Demnächst“ vor der Abbuchung.
-// Der bisherige Verlauf des Monats steht unter „So gerechnet“ (`RampView`); im Minus gibt es keine Stufen, dann bleibt dieselbe Linie.
+// tragen einen Punkt auf ihrer Stufe; derselbe Punkt steht in „Demnächst“ vor der Abbuchung und in der Zeile über der Treppe (`StairTitle`).
+// Die Treppe ist ein Plan, kein Verlauf: Nur heute ist voll gezeichnet, was kommt, ist heller und gestrichelt.
+// Im Minus gibt es keine Stufen, dann bleibt die Linie des ganzen Monats (`RampView`).
 
 /// Umrechnung Tage und Beträge → Stufen. Ohne Ansicht, damit sie prüfbar ist.
 struct StairGeometry {
@@ -114,11 +115,13 @@ struct StairGeometry {
 /// Feine Linie über alle Stufen bis null.
 struct StairEdge: Shape {
     let stairs: [CGRect]
+    /// Höhe der Stufe davor, von der die Linie herabkommt; `nil` = sie beginnt auf der ersten Stufe.
+    var top: CGFloat?
 
     func path(in rect: CGRect) -> Path {
         var p = Path()
         guard let first = stairs.first, let last = stairs.last else { return p }
-        p.move(to: CGPoint(x: first.minX, y: first.minY))
+        p.move(to: CGPoint(x: first.minX, y: top ?? first.minY))
         for stair in stairs {
             p.addLine(to: CGPoint(x: stair.minX, y: stair.minY))
             p.addLine(to: CGPoint(x: stair.maxX, y: stair.minY))
@@ -146,6 +149,41 @@ private func stairTextWidth(_ text: String, _ typeSize: DynamicTypeSize) -> CGFl
     return (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 1
 }
 
+/// Über der Treppe: „So reicht es bis 31. Dez.“ und, wenn Punkte darauf sitzen, was sie bedeuten.
+struct StairTitle: View {
+    let lastDay: Date
+    let hasMarks: Bool
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                title.lineLimit(1).fixedSize()
+                Spacer(minLength: 0)
+                if hasMarks { legend.fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                title.mrWrap()
+                if hasMarks { legend }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var title: some View {
+        Text(T("ramp.plan", lastDay.dayShort)).mr(.link).foregroundStyle(MR.ink)
+            .accessibilityLabel(T("ramp.plan", lastDay.dayAndMonthName))
+    }
+
+    /// Für VoiceOver stehen die Abbuchungen in „Demnächst“ und am Tag selbst.
+    private var legend: some View {
+        HStack(spacing: 6) {
+            RampRing(isFilled: true)
+            Text(T("calc.fixed")).mr(.note).foregroundStyle(MR.sub).lineLimit(1)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Treppe, Kugel und Beschriftung. Antippen und Ziehen wie bei `RampView`.
 struct StairRampView: View {
     let ramp: MonthRamp
@@ -168,10 +206,9 @@ struct StairRampView: View {
                                   line: MRType.axis.metrics(typeSize).line)
             let step: Int = StairGeometry.step(current, ramp)
             ZStack(alignment: .topLeading) {
-                StairFront(stairs: g.stairs)
-                    .fill(LinearGradient(colors: [MR.stairFront, MR.stairFoot], startPoint: .top, endPoint: .bottom))
+                plan(g)
                 MR.hair.frame(height: 1).offset(y: g.zero - 0.5)
-                StairEdge(stairs: g.stairs).stroke(MR.ac, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                edges(g)
                 dues(g)
                 label(zeroText, .axis, MR.sub, g.endFrame)
                 if step == 0 {
@@ -223,6 +260,31 @@ struct StairRampView: View {
             .position(x: frame.midX, y: frame.midY)
     }
 
+    /// Flächen: heute voll, die Tage danach heller.
+    private func plan(_ g: StairGeometry) -> some View {
+        let all: [CGRect] = g.stairs
+        let fill = LinearGradient(colors: [MR.stairFront, MR.stairFoot], startPoint: .top, endPoint: .bottom)
+        return ZStack(alignment: .topLeading) {
+            StairFront(stairs: Array(all.dropFirst())).fill(fill).opacity(0.45)
+            StairFront(stairs: Array(all.prefix(1))).fill(fill)
+        }
+    }
+
+    /// Kanten: heute eine feste Linie, was kommt, gestrichelt.
+    private func edges(_ g: StairGeometry) -> some View {
+        let all: [CGRect] = g.stairs
+        let today: CGRect = all[0]
+        return ZStack(alignment: .topLeading) {
+            StairEdge(stairs: Array(all.dropFirst()), top: today.minY)
+                .stroke(MR.ac, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round, dash: [3, 3]))
+            Path { p in
+                p.move(to: CGPoint(x: today.minX, y: today.minY))
+                p.addLine(to: CGPoint(x: today.maxX, y: today.minY))
+            }
+            .stroke(MR.ac, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        }
+    }
+
     /// „Heute 874,32 €“ neben der Kugel.
     private func start(_ g: StairGeometry) -> some View {
         let text: String = T("month.today") + " " + startText
@@ -264,7 +326,7 @@ struct StairFront: Shape {
 }
 
 /// Achse unter der Treppe: die Tage von heute bis zum letzten, jeder oder in gleichen Abständen. Violett ist der Tag, dessen Betrag oben steht, dunkel
-/// und kräftig sind die Tage mit einer Abbuchung.
+/// und kräftig ein beschrifteter Tag mit einer Abbuchung. Abbuchungen bekommen keine eigene Beschriftung, sonst wird die Achse ungleichmäßig.
 struct StairAxis: View {
     struct Label: Identifiable, Equatable {
         /// Tag ab heute.
@@ -303,7 +365,17 @@ struct StairAxis: View {
     /// Luft zwischen zwei Beschriftungen.
     static let gap: CGFloat = 6
 
-    /// Wichtiges zuerst: der gewählte Tag, heute, der letzte, die Tage mit Abbuchung, dann die übrigen vom letzten zurückgezählt. Was zu nahe käme, entfällt.
+    /// Beschriftete Tage von heute (0) bis `last`, mindestens `every` auseinander. Geht es genau auf, sind alle Abstände gleich, sonst
+    /// unterscheiden sie sich um höchstens einen Tag.
+    static func evenSteps(last: Int, every: Int) -> [Int] {
+        guard last > 0 else { return [0] }
+        let most: Int = max(1, last / max(every, 1))
+        let fewest: Int = max(1, (most * 3 + 4) / 5)
+        let parts: Int = (fewest...most).last { last % $0 == 0 } ?? most
+        return (0...parts).map { (2 * $0 * last + parts) / (2 * parts) }
+    }
+
+    /// Wichtiges zuerst: der gewählte Tag, heute, der letzte, dann die übrigen in gleichen Abständen. Was zu nahe käme, entfällt.
     static func labels(_ g: StairGeometry, picked: Int?, marks: Set<Int> = [], width: (String) -> CGFloat) -> [Label] {
         let ramp: MonthRamp = g.ramp
         let last: Int = g.left - 1
@@ -316,12 +388,11 @@ struct StairAxis: View {
         let every: Int = max(1, Int(((widest + gap) / max(g.slot, 1)).rounded(.up)))
         let strong: Int = StairGeometry.shown(picked, ramp).map { StairGeometry.step($0, ramp) } ?? 0
         var out: [Label] = []
-        let due: [Int] = marks.filter { $0 > 0 && $0 <= last }.sorted()
-        let steps: [Int] = [strong, 0, last] + due + Array(stride(from: last - every, through: every, by: -every))
+        let steps: [Int] = [strong, 0, last] + evenSteps(last: last, every: every)
         for step in steps where !names[step].isEmpty {
             let x: CGFloat = g.dayX(step)
             let isFree: Bool = out.allSatisfy { abs($0.x - x) >= (width($0.text) + width(names[step])) / 2 + gap }
-            if isFree { out.append(Label(id: step, text: names[step], x: x, isStrong: step == strong, isMarked: due.contains(step))) }
+            if isFree { out.append(Label(id: step, text: names[step], x: x, isStrong: step == strong, isMarked: step > 0 && marks.contains(step))) }
         }
         return out
     }

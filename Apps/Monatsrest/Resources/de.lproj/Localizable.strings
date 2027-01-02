@@ -176,6 +176,7 @@
 "look.light" = "Hell";
 "look.dark" = "Dunkel";
 "ramp.label" = "Rest im Verlauf des Monats";
+"ramp.plan" = "So reicht es bis %@";
 "ramp.left" = "bleibt übrig";
 "month.restOn" = "Rest am %@";
 "month.perDayDays" = "pro Tag, noch %ld Tage";

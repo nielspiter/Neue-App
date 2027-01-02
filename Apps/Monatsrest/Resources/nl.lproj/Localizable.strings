@@ -176,6 +176,7 @@
 "look.light" = "Licht";
 "look.dark" = "Donker";
 "ramp.label" = "Rest in de loop van de maand";
+"ramp.plan" = "Zo is het genoeg t/m %@";
 "ramp.left" = "blijft over";
 "month.restOn" = "Rest op %@";
 "month.perDayDays" = "per dag, nog %ld dagen";
