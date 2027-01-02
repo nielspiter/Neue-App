@@ -1,30 +1,44 @@
 [
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
   "fotos": true,
   "tests": "ja",
-  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,96-mahlzeiten-neu-leer,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"
+  "namen": "n-gift-rasen,n-d-gift-rasen,n-rasen,n-pl-rasen"
  },
  {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
   "fotos": true,
   "tests": "ja",
-  "namen": "05-verlauf-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-30-tage-neu,05-verlauf-wenig-neu,05-verlauf-dunkel-neu,05-verlauf-polnisch-neu"
+  "namen": "02n-garage-neu,02dn-garage-ohne-fund-neu,02en-garage-mehrere-neu,d2n-garage-neu-dunkel"
  },
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-gestiegen,04-wache-treffer-neu,03-wache-neu-dunkel,03-wache-neu-pl"
+  "namen": "102-ergebnis-schonzeit-neu,72-ergebnis-untermassig-neu,71-ergebnis-geschaetzt-neu,106-ergebnis-art-unsicher-neu"
  },
  {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
+  "app": "Wegbuch",
+  "zweig": "claude/pruef2-wegbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-neu-schmaler,02n-neu-schmaler-dunkel,02n-start-neu-pl"
+  "namen": "16n-erste-fahrt-neu,03n-eingang-neu"
+ },
+ {
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "01n-start-neu-ergebnis,01n-start-neu-eigenes-ergebnis,19n-erster-start-neu-ergebnis,22n-start-neu-woche-verbraucht-ergebnis,36g-dunkel-start-neu-ergebnis,18n-start-neu-pl-ergebnis,02n-befund-neu-ergebnis"
+ },
+ {
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "privat-w01n-start-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w01n-start-12-teile-polnisch-neu,privat-w03n-entwurf-neu"
  }
 ]
