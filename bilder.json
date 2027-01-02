@@ -3954,5 +3954,19 @@
   "size": "1024x1024",
   "quality": "medium",
   "transparent": true
+ },
+ {
+  "name": "restlos3-spinach",
+  "prompt": "Photorealistic studio photograph of a generous loose heap of fresh whole green baby spinach leaves only, no other salad leaves. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
+ },
+ {
+  "name": "restlos3-lettuce",
+  "prompt": "Photorealistic studio photograph of one whole head of green butterhead lettuce. Single subject, centred, completely visible, filling about 80 percent of the frame, seen slightly from above at about 25 degrees. Soft daylight from the upper left, true natural colours, crisp natural detail, appetising and fresh. Transparent background, only a very faint soft contact shadow directly underneath. No text, no logo, no label lettering, no numbers, no hands, no other objects.",
+  "size": "1024x1024",
+  "quality": "medium",
+  "transparent": true
  }
 ]
