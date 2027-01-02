@@ -472,6 +472,12 @@
 "stop.brake" = "Frenos: %@. No conduzcas, tampoco para probarlo. Si ya circulas: para en un lugar seguro y apaga el motor. Antes debe revisarlo un taller.";
 "stop.tire" = "Neumático: %@. Así no hagas la prueba. Antes debe revisarlo un taller.";
 "stop.handbrake" = "¿Está puesto el freno de mano? Entonces también se enciende. Si no se apaga al soltarlo, no conduzcas.";
+"stop.until" = "%@: no conduzcas hasta aclararlo";
+"stop.now" = "Qué hacer ahora";
+"stop.step.stand" = "Deja el coche parado, tampoco hagas una prueba.";
+"stop.step.moving" = "Si estás conduciendo: para en un lugar seguro, pon las luces de emergencia y apaga el motor.";
+"stop.step.help" = "Haz que lo revise un taller o la asistencia en carretera antes de volver a circular.";
+"stop.step.seller" = "Antes de comprar: pide la factura de la reparación y solo después haz la prueba.";
 "verdict.stop" = "No conducir, primero al taller";
 "result.warnings.unknown" = "Si es rojo: para, apaga el motor, no sigas. Si es amarillo: aclara antes la causa.";
 "same.title" = "¿El mismo daño?";
@@ -562,6 +568,6 @@
 "lamp.name.steering" = "Dirección";
 "tile.breaks" = "Abolla|dura Carro|cería Cuenta|kiló|metros Neu|mático compro|bado";
 "garage.quote" = "«%@»";
-"garage.room" = "de margen para negociar";
-"garage.room.of" = "de margen sobre el precio de %@";
+"garage.room" = "para ofrecer por debajo del precio pedido";
+"garage.room.of" = "para ofrecer por debajo de los %@ que piden";
 "report.pdf.failed" = "No se pudo crear el PDF. Libera algo de espacio en el iPhone e inténtalo de nuevo.";

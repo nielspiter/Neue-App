@@ -410,6 +410,14 @@ enum DriveStop: Hashable, Sendable {
     /// Ein ernster Reifenschaden allein verbietet nur die Probefahrt.
     static func title(_ stops: [DriveStop]) -> String { T(stops.contains(where: \.forbidsDriving) ? "stop.title" : "stop.title.tire") }
 
+    /// „Was jetzt zu tun ist“, in dieser Reihenfolge. Nur, was ohne hinterlegte Nummer stimmt: Die App ruft niemanden an.
+    static func steps(_ stops: [DriveStop]) -> [String] {
+        var keys: [String] = ["stop.step.stand", "stop.step.moving"]
+        if stops.contains(where: \.isBrakeLight) { keys.append("stop.handbrake") }
+        keys += ["stop.step.help", "stop.step.seller"]
+        return keys.map { T($0) }
+    }
+
     /// Nennt der Text selbst die Werkstatt? Bei der blinkenden Motorleuchte sagt das erst das Urteil.
     var namesWorkshop: Bool {
         if case .blink = self { return false }

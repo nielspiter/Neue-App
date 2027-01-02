@@ -9,12 +9,15 @@ enum LupeSheet: Identifiable {
     case vin
     /// Auto bearbeiten.
     case editCar(Car)
+    /// „Was jetzt zu tun ist“ zu diesem Rundgang.
+    case stopSteps(UUID)
 
     var id: String {
         switch self {
         case .newInspection: return "new"
         case .vin: return "vin"
         case .editCar(let car): return "edit-\(car.id)"
+        case .stopSteps(let id): return "stop-\(id)"
         }
     }
 }
@@ -69,6 +72,8 @@ struct RootView: View {
                 VinView(car: vinCar) { car in finishSheet(car) }
             case .editCar(let car):
                 CarFormView(mode: .edit(car)) { _, _ in sheet = nil }
+            case .stopSteps(let id):
+                StopSteps(stops: store.inspection(id)?.driveStops ?? [])
             }
         }
         .fullScreenCover(item: $walk) { item in
@@ -152,12 +157,14 @@ struct RootView: View {
         #endif
         DemoData.seed(into: store, partial: defaults.bool(forKey: "shotPartial"), doubt: defaults.bool(forKey: "shotDoubt"), special: special)
         // Nur für Bildschirmfotos: `-shotOpen vin` Fahrgestellnummer, `-shotOpen walk` Rundgang des ersten Autos,
-        // `-shotOpen form` Angaben zum Auto.
+        // `-shotOpen form` Angaben zum Auto, `-shotOpen stop` „Was jetzt zu tun ist“.
         let open = defaults.string(forKey: "shotOpen")
-        guard let open, ["vin", "walk", "form"].contains(open) else { return }
+        guard let open, ["vin", "walk", "form", "stop"].contains(open) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
             if open == "vin" {
                 sheet = .vin
+            } else if open == "stop" {
+                if let car = store.currentCar, let found = store.latestInspection(for: car.id) { sheet = .stopSteps(found.id) }
             } else if let car = store.currentCar {
                 if open == "form" { sheet = .editCar(car) } else { openWalk(car.id, nil) }
             }

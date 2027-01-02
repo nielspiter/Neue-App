@@ -2,20 +2,21 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Neue Gestaltung der Garage nach dem Rundgang: links das Auto, daneben das Foto des wichtigsten Schadens. Eine rote Linie führt vom
-/// Bauteil zur eingekreisten Stelle, unten im Foto steht der Name. Unter „Nicht weiterfahren“ sind Linie und Schild
-/// dunkel. Liegt der Schaden links am Auto, tauschen Auto und Foto die Seite.
+/// Neue Gestaltung der Garage nach dem Rundgang: links das Auto, daneben das Foto des gewählten Schadens, zuerst des wichtigsten. Eine rote
+/// Linie führt vom Bauteil zur eingekreisten Stelle, unten im Foto steht der Name. Bei mehreren Schäden zeigt ein Tipp auf eine Nummer am Auto
+/// (oder auf ihren Namen in `DamageList`) deren Foto. Liegt der wichtigste Schaden links am Auto, tauschen Auto und Foto die Seite.
 struct DamageHero: View {
+    /// Der gezeigte Schaden.
     let finding: Finding
     let paint: CarPaint?
     let form: CarForm
-    /// Alle Funde am Auto, der wichtigste zuerst; bei mehreren tragen die Punkte dieselben Nummern wie das Schild und die Zeilen darunter.
+    /// Alle Funde am Auto, der wichtigste zuerst; bei mehreren tragen die Punkte dieselben Nummern wie `DamageList`.
     let items: [LensItem]
     let image: UIImage?
     let height: CGFloat
+    let onSelect: (UUID) -> Void
     let onTap: () -> Void
 
-    @Environment(\.quietFindings) private var isQuiet
     /// Höhe des Schilds; danach richtet sich, wo Platz für den Ring ist.
     @State private var tag: CGFloat = 58
     @ScaledMetric(relativeTo: .subheadline) private var wordSize: CGFloat = 15
@@ -27,29 +28,54 @@ struct DamageHero: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    /// So viele weitere Funde nennt das Schild mit Nummer.
+    /// So viele weitere Funde nennt die Liste mit Nummer.
     static func named(others: Int) -> Int { min(max(0, others), 2) }
 
     private var isNumbered: Bool { items.count > 1 }
-    private var named: [LensItem] { Array(items.dropFirst().prefix(Self.named(others: items.count - 1))) }
+    /// Platz des gezeigten Schadens in der Liste.
+    private var current: Int { items.firstIndex { $0.id == finding.id } ?? 0 }
     /// Was nicht mit Nummer genannt ist, bleibt als Zahl stehen.
-    private var detail: String? { Self.detail(finding, others: items.count - 1 - named.count) }
+    private var detail: String? { Self.detail(finding, others: items.count - 1 - Self.named(others: items.count - 1)) }
 
     var body: some View {
-        Button {
-            Haptics.tick()
-            onTap()
-        } label: {
-            GeometryReader { proxy in
-                picture(DamageLayout(area: proxy.size, map: items.first?.map ?? finding.station.mapPoint))
+        GeometryReader { proxy in
+            let layout = DamageLayout(area: proxy.size, map: shownMap, side: items.first?.map)
+            ZStack(alignment: .topLeading) {
+                Button {
+                    Haptics.tick()
+                    onTap()
+                } label: {
+                    picture(layout).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel([finding.title, detail].compactMap { $0 }.joined(separator: ", "))
+                marks(layout)
             }
-            .frame(height: height)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(([finding.title] + named.map(\.name) + [detail]).compactMap { $0 }.joined(separator: ", "))
+        .frame(height: height)
+    }
+
+    private var shownMap: CGPoint {
+        items.indices.contains(current) ? items[current].map : finding.station.mapPoint
+    }
+
+    /// Die übrigen Nummern am Auto, jede mit 44 Punkt Tippfläche. VoiceOver wählt in der Liste darunter.
+    private func marks(_ layout: DamageLayout) -> some View {
+        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+            if index != current {
+                Button {
+                    Haptics.tick()
+                    onSelect(item.id)
+                } label: {
+                    FindingNumber(number: index + 1).frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .position(layout.point(item.map))
+                .accessibilityHidden(true)
+            }
+        }
     }
 
     private func picture(_ layout: DamageLayout) -> some View {
@@ -62,9 +88,6 @@ struct DamageHero: View {
                 .overlay(alignment: .bottom) { label(layout.panel.width) }
                 .clipShape(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
                 .offset(x: layout.panel.minX, y: layout.panel.minY)
-            ForEach(Array(items.enumerated().dropFirst()), id: \.element.id) { index, item in
-                FindingNumber(number: index + 1).position(layout.point(item.map))
-            }
             pointer(layout, target)
         }
         .frame(width: layout.area.width, height: layout.area.height, alignment: .topLeading)
@@ -91,35 +114,16 @@ struct DamageHero: View {
         let size: CGFloat = Self.wordSize(finding.title, width: width - 28, largest: wordSize)
         return VStack(alignment: .leading, spacing: 3) {
             Text(finding.title).font(.system(size: size, weight: .semibold)).lineLimit(5)
-            if !named.isEmpty {
-                // Am liebsten in einer Zeile: So bleibt auch im niedrigen Bild Platz für den Ring.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { others(width - 28) }.fixedSize()
-                    VStack(alignment: .leading, spacing: 2) { others(width - 28) }
-                }
-            }
             if let detail { Text(detail).font(.system(size: min(size, 13))) }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .foregroundStyle(isQuiet ? Color.white : Lupe.onAc)
+        .foregroundStyle(Lupe.onAc)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .frame(width: width, alignment: .leading)
-        .background(isQuiet ? Lupe.plate : Lupe.warn)
+        .background(Lupe.warn)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tag = $0 }
-    }
-
-    private func others(_ width: CGFloat) -> some View {
-        ForEach(Array(named.enumerated()), id: \.element.id) { index, item in other(index + 2, item.name, width: width) }
-    }
-
-    /// „2 Delle“: dieselbe Nummer wie am Auto, in einem hellen Kreis.
-    private func other(_ number: Int, _ name: String, width: CGFloat) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "\(number).circle.fill").font(.system(size: 15, weight: .semibold))
-            Text(name).font(.system(size: Self.wordSize(name, width: width - 24, largest: 14), weight: .medium)).lineLimit(2)
-        }
     }
 
     /// So groß, dass auch das längste Wort mit 6 Prozent Luft in eine Zeile passt: Kein Wort bricht im Wort.
@@ -137,10 +141,8 @@ struct DamageHero: View {
         return smallest
     }
 
-    private var lineColor: Color { isQuiet ? Lupe.plate : Lupe.pin }
-
     private func dot(_ size: CGFloat) -> some View {
-        Circle().fill(lineColor).padding(2).background(Color.white, in: Circle()).frame(width: size, height: size)
+        Circle().fill(Lupe.pin).padding(2).background(Color.white, in: Circle()).frame(width: size, height: size)
     }
 
     /// Weiß unterlegt: So bleibt die Linie auf jedem Lack und jedem Foto zu sehen.
@@ -156,14 +158,14 @@ struct DamageHero: View {
                 .frame(width: DamageLayout.ring, height: DamageLayout.ring)
                 .position(ring)
         }
-        line.stroke(lineColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        line.stroke(Lupe.pin, style: StrokeStyle(lineWidth: 3, lineCap: .round))
         if let ring = target.ring {
-            Circle().stroke(lineColor, lineWidth: 3)
+            Circle().stroke(Lupe.pin, lineWidth: 3)
                 .frame(width: DamageLayout.ring, height: DamageLayout.ring)
                 .position(ring)
         }
         if isNumbered {
-            FindingNumber(number: 1).position(layout.dot)
+            FindingNumber(number: current + 1).position(layout.dot)
         } else {
             dot(18).position(layout.dot)
         }
@@ -210,13 +212,14 @@ struct DamageLayout {
     /// Stelle des Schadens am Auto.
     let dot: CGPoint
 
-    init(area: CGSize, map: CGPoint) {
+    /// `side`: Stelle, nach der sich die Seiten richten. So bleibt das Auto beim Wechsel zu einem anderen Schaden stehen.
+    init(area: CGSize, map: CGPoint, side: CGPoint? = nil) {
         let gap: CGFloat = 14
         // Das Foto bekommt immer die größere Hälfte.
         let widest: CGFloat = max(1, area.width * 0.46)
         let tall: CGFloat = min(max(1, area.height), widest / CarPlace.aspect)
         let wide: CGFloat = tall * CarPlace.aspect
-        let isLeft: Bool = map.x < 50
+        let isLeft: Bool = (side ?? map).x < 50
         let middle: CGFloat = isLeft ? area.width - wide / 2 : wide / 2
         let room: CGFloat = max(1, area.width - wide - gap)
         let center = CGPoint(x: middle, y: area.height / 2)
@@ -284,39 +287,23 @@ struct GarageFit: Equatable {
     }
 }
 
-/// Bild bei „Nicht weiterfahren“: klein und direkt unter der roten Fläche, solange jede Warnung mit „nicht fahren“ ganz im ersten Blick
-/// bleibt; sonst gehen die Warnungen vor. Reine Rechnung (getestet).
+/// „Nicht weiterfahren“: Rote Fläche, Taste und Warnungen gehen vor. Tafel oder Karte stehen darunter und bekommen den Rest; ist zu wenig
+/// übrig, beginnen sie erst unterhalb des ersten Blicks. Ein Schadenfoto gibt es hier nicht. Reine Rechnung (getestet).
 struct StopFit: Equatable {
-    /// Flacher hätte der Ring über dem Schild keinen Platz.
-    static let lowest: CGFloat = 160
-    static let highest: CGFloat = 220
     static let gap: CGFloat = 12
     /// Kopfzeile mit Autowahl.
     static let head: CGFloat = 44
-    /// Taste mit Abstand darüber.
-    static let button: CGFloat = 54 + gap
     static let air: CGFloat = 8
 
     let height: CGFloat
-    /// `true`: Das Bild steht zwischen roter Fläche und Warnungen.
-    let isAbove: Bool
+    /// Steht das Bild noch ganz im ersten Blick?
+    let isWhole: Bool
 
-    /// `lead`: rote Fläche, `warnings`: ganze Warnungen, `hints`: einzeilige Hinweise, je mit Abstand. Tafel und Karte (`isDamage` falsch)
-    /// brauchen mehr Höhe und stehen nur oben, wenn auch die Taste noch ganz passt.
-    init(screen: CGFloat, lead: CGFloat, warnings: CGFloat, hints: CGFloat, isDamage: Bool) {
-        let free: CGFloat = screen - Self.head - lead - Self.gap - warnings - Self.air
-        let least: CGFloat = isDamage ? Self.lowest : GarageFit.lowest
-        let most: CGFloat = isDamage ? Self.highest : GarageFit.highest
-        let all: CGFloat = free - hints - Self.button
-        // Am liebsten passt alles; sonst endet der erste Blick nach den Hinweisen oder nach den Warnungen.
-        let rooms: [CGFloat] = isDamage ? [all, free - hints, free] : [all]
-        if let room = rooms.first(where: { $0 >= least }) {
-            isAbove = true
-            height = min(room, most)
-        } else {
-            isAbove = false
-            height = min(max(screen * 0.42, GarageFit.lowest), 320)
-        }
+    /// `texts`: alles über dem Bild, je mit Abstand.
+    init(screen: CGFloat, texts: CGFloat) {
+        let free: CGFloat = screen - Self.head - texts - Self.gap - Self.air
+        isWhole = free >= GarageFit.lowest
+        height = isWhole ? min(free, GarageFit.highest) : min(max(screen * 0.42, GarageFit.lowest), 320)
     }
 }
 

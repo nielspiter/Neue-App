@@ -472,6 +472,12 @@
 "stop.brake" = "Bremse: %@. Nicht fahren, auch keine Probefahrt. Während der Fahrt: sicher anhalten, Motor aus. Erst muss eine Werkstatt nachsehen.";
 "stop.tire" = "Reifen: %@. So keine Probefahrt. Erst muss eine Werkstatt nachsehen.";
 "stop.handbrake" = "Ist die Handbremse angezogen? Dann leuchtet sie auch. Geht sie beim Lösen nicht aus, nicht fahren.";
+"stop.until" = "%@: bis geklärt nicht fahren";
+"stop.now" = "Was jetzt zu tun ist";
+"stop.step.stand" = "Auto stehen lassen, auch keine Probefahrt.";
+"stop.step.moving" = "Fährst du gerade: sicher anhalten, Warnblinker an, Motor aus.";
+"stop.step.help" = "Werkstatt oder Pannendienst nachsehen lassen, bevor das Auto wieder fährt.";
+"stop.step.seller" = "Vor dem Kauf: Reparatur mit Rechnung zeigen lassen, erst danach Probe fahren.";
 "verdict.stop" = "Nicht fahren, erst in die Werkstatt";
 "result.warnings.unknown" = "Leuchtet sie rot: anhalten, Motor aus, nicht weiterfahren. Leuchtet sie gelb: erst die Ursache klären.";
 "same.title" = "Derselbe Schaden?";
@@ -562,6 +568,6 @@
 "lamp.name.steering" = "Lenkung";
 "tile.breaks" = "Innen|raum Karos|serie Warn|leuchte nach|sehen Spalt|maß";
 "garage.quote" = "„%@“";
-"garage.room" = "Spielraum beim Preis";
-"garage.room.of" = "Spielraum beim Angebot von %@";
+"garage.room" = "weniger bieten als verlangt";
+"garage.room.of" = "weniger bieten als die verlangten %@";
 "report.pdf.failed" = "Das PDF ließ sich nicht erstellen. Mach auf dem iPhone etwas Speicher frei und versuch es noch einmal.";

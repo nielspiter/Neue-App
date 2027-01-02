@@ -46,6 +46,8 @@ light
 02bn-garage-angefangen-neu -shotStage 2 -seedDemo YES -shotPartial YES -lookVariant bold
 02cn-garage-stopp-neu -shotStage 2 -seedDemo YES -shotDoubt YES -lookVariant bold
 08n-garage-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02c2n-stopp-was-tun-neu -shotStage 2 -seedDemo YES -shotDoubt YES -lookVariant bold -shotOpen stop
+02c3n-garage-stopp-angefangen-neu -shotStage 2 -seedDemo YES -shotDoubt YES -shotPartial YES -lookVariant bold
 02dn-garage-ohne-fund-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase clean
 02en-garage-mehrere-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase many
 02fn-garage-links-neu -shotStage 2 -seedDemo YES -lookVariant bold -shotCase left

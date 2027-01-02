@@ -246,6 +246,15 @@ enum StationIssue: Hashable, Sendable {
         }
     }
 
+    /// Kurzform für die zugeklappte Zeile: „Reifendruck: bis geklärt nicht fahren“. `nil`, wenn der Hinweis das Fahren nicht betrifft.
+    var driveShort: String? {
+        switch self {
+        case .stopLights(let names), .blinkingLights(let names), .handbrakeLights(let names), .manualLights(let names), .unknownLights(let names):
+            return T("stop.until", names.joined(separator: ", "))
+        case .warningLights, .lowTread, .odometer: return nil
+        }
+    }
+
     var text: String {
         switch self {
         case .stopLights(let names): return DriveStop.light(names.joined(separator: ", ")).text

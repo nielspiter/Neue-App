@@ -12,9 +12,11 @@ struct GarageView: View {
     @State private var screenHeight: CGFloat = 0
     @State private var topHeight: CGFloat = 0
     @State private var factsHeight: CGFloat = 0
-    /// Nur bei „Nicht weiterfahren“, gemessen: die ganzen Warnungen und die einzeiligen Hinweise darunter.
-    @State private var warningsHeight: CGFloat = 0
-    @State private var hintsHeight: CGFloat = 0
+    /// Nur bei „Nicht weiterfahren“, gemessen: alles zwischen roter Fläche und Bild.
+    @State private var stopHeight: CGFloat = 0
+    /// Mehrere Schäden: Höhe ihrer Liste und der angetippte; ohne Tipp der wichtigste.
+    @State private var listHeight: CGFloat = 44
+    @State private var picked: UUID?
     @Binding var sheet: LupeSheet?
     /// Rundgang eines Autos beginnen (Auto-ID), optional gleich an einer Station.
     let openWalk: (UUID, StationID?) -> Void
@@ -216,7 +218,13 @@ struct GarageView: View {
 
     @ViewBuilder
     private func calmFile(_ car: Car, _ inspection: Inspection) -> some View {
-        let fit = GarageFit(screen: screen, texts: headGap + topHeight + factsHeight, least: isDamage(inspection) ? GarageFit.lowestDamage : GarageFit.lowest)
+        let texts: CGFloat = headGap + topHeight + factsHeight
+        let least: CGFloat = isDamage(inspection) ? GarageFit.lowestDamage : GarageFit.lowest
+        let hasList: Bool = isDamage(inspection) && inspection.counted.count > 1
+        // Die Liste der Schäden gehört unter das Bild. Auf niedrigen iPhones behält das Bild den Platz, dann folgt sie nach der Taste.
+        let withList = GarageFit(screen: screen, texts: texts + listHeight + Self.listGap, least: least)
+        let isListAbove: Bool = hasList && withList.isWhole
+        let fit: GarageFit = isListAbove ? withList : GarageFit(screen: screen, texts: texts, least: least)
         boldTop(car, inspection, isShort: GarageFit.isShort(screen))
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
         if isLarge {
@@ -227,40 +235,74 @@ struct GarageView: View {
             walkRows(car, inspection).padding(.top, 6)
         } else {
             if fit.isWhole { hero(car, inspection, height: fit.height).padding(.top, 14) }
+            if isListAbove { damageList(car, inspection).padding(.top, Self.listGap) }
             facts(car, inspection)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { factsHeight = $0 }
                 .padding(.top, 14)
             mainButton(car, inspection).padding(.top, 14)
-            walkRows(car, inspection).padding(.top, 6)
             if !fit.isWhole { lowHero(car, inspection, height: fit.height) }
+            if hasList, !isListAbove { damageList(car, inspection).lupeWholeLine().padding(.top, 14) }
+            walkRows(car, inspection).padding(.top, 6)
         }
     }
 
-    /// „Nicht weiterfahren“: rote Fläche als einziges Rot, kleines Bild, dann jede Warnung mit „nicht fahren“ ganz und der Rest als Zeile zum Antippen.
-    /// Frage und Beträge stehen hier nicht, nur im Prüfbericht.
+    private static let listGap: CGFloat = 10
+
+    /// Der gezeigte Schaden: der angetippte, sonst der wichtigste.
+    private func shown(_ inspection: Inspection) -> Finding? {
+        inspection.counted.first { $0.id == picked } ?? inspection.counted.first
+    }
+
+    /// „1 Riss  2 Delle  3 Glas“, jede Nummer wie am Auto.
+    private func damageList(_ car: Car, _ inspection: Inspection) -> some View {
+        let all: [LensItem] = items(inspection, car.form)
+        let named: [LensItem] = Array(all.prefix(1 + DamageHero.named(others: all.count - 1)))
+        return DamageList(items: named, selected: shown(inspection)?.id ?? UUID()) { picked = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
+    }
+
+    /// „Nicht weiterfahren“: rote Fläche als einziges Rot, direkt darunter die Taste „Was jetzt zu tun ist“, dann jede weitere Warnung als eine Zeile
+    /// mit „nicht fahren“, aufklappbar. Kein Schadenfoto: Die Schäden stehen als Zeilen darunter, Frage und Beträge nur im Prüfbericht.
     @ViewBuilder
     private func stopFile(_ car: Car, _ inspection: Inspection) -> some View {
         let isShort: Bool = GarageFit.isShort(screen)
-        let fit = StopFit(screen: screen, lead: headGap + topHeight, warnings: warningsHeight, hints: hintsHeight, isDamage: isDamage(inspection))
+        let fit = StopFit(screen: screen, texts: headGap + topHeight + stopHeight)
         VStack(alignment: .leading, spacing: 0) {
             discardedLine(car)
             StopLead(stops: inspection.driveStops, isShort: isShort).padding(.top, 12)
         }
         .lupeWholeWords()
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
-        if !isLarge, fit.isAbove { hero(car, inspection, height: fit.height).padding(.top, StopFit.gap) }
-        stopWarnings(inspection, isShort: isShort)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { warningsHeight = $0 }
-        stopHints(inspection)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { hintsHeight = $0 }
-        mainButton(car, inspection).lupeWholeLine().padding(.top, StopFit.gap)
-        stopFacts(car, inspection).padding(.top, 14)
+        VStack(alignment: .leading, spacing: 0) {
+            stepsButton(inspection).padding(.top, StopFit.gap)
+            stopWarnings(inspection)
+            stopHints(inspection)
+            nextButton(car, inspection).lupeWholeLine().padding(.top, 6)
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stopHeight = $0 }
         if isLarge {
             foundRows(car, inspection, showsAmount: false).padding(.top, 10)
-        } else if !fit.isAbove {
-            lowHero(car, inspection, height: fit.height)
+        } else if !isDamage(inspection) {
+            hero(car, inspection, height: fit.height).lupeWholeLine().padding(.top, StopFit.gap)
         }
+        stopFacts(car, inspection).padding(.top, 14)
         walkRows(car, inspection).padding(.top, 6)
+    }
+
+    /// Die Hauptaktion bei Gefahr. Eine Nummer zum Anrufen hat die App nicht, darum verspricht sie auch keine.
+    private func stepsButton(_ inspection: Inspection) -> some View {
+        Button {
+            Haptics.tap()
+            sheet = .stopSteps(inspection.id)
+        } label: { Text(T("stop.now")) }
+            .buttonStyle(LupeButtonStyle())
+            .accessibilityIdentifier("stopNow")
+    }
+
+    /// Bericht oder weiterer Rundgang bleibt erreichbar, tritt aber zurück.
+    private func nextButton(_ car: Car, _ inspection: Inspection) -> some View {
+        Button { goOn(car, inspection) } label: { Text(mainTitle(inspection)) }
+            .buttonStyle(QuietButtonStyle())
     }
 
     private func isDamage(_ inspection: Inspection) -> Bool { inspection.isComplete && !inspection.counted.isEmpty }
@@ -295,13 +337,15 @@ struct GarageView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Jede weitere Warnung, die das Fahren verbietet oder davon abhängig macht, mit vollem Wortlaut.
-    private func stopWarnings(_ inspection: Inspection, isShort: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(inspection.issuesBesideStop.filter(\.limitsDriving), id: \.self) { issue in
-                noteRow(issue, isRed: false, isShort: isShort).lupeWholeLine().padding(.top, StopFit.gap)
+    /// Jede weitere Warnung, die das Fahren verbietet oder davon abhängig macht: zugeklappt mit „nicht fahren“, aufgeklappt mit vollem Wortlaut.
+    private func stopWarnings(_ inspection: Inspection) -> some View {
+        let warnings: [StationIssue] = inspection.issuesBesideStop.filter(\.limitsDriving)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(warnings, id: \.self) { issue in
+                NoticeFold(short: issue.driveShort ?? issue.text, full: issue.text).lupeWholeLine()
             }
         }
+        .padding(.top, warnings.isEmpty ? 0 : 8)
         .lupeWholeWords()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -355,9 +399,10 @@ struct GarageView: View {
         if !inspection.isComplete {
             WalkBoard(inspection: inspection, paint: car.paint, form: car.form, items: items(inspection, car.form), height: height,
                       photo: { boardPhoto($0, inspection) }, onTap: { openTile($0, inspection) })
-        } else if let first = inspection.counted.first {
-            DamageHero(finding: first, paint: car.paint, form: car.form, items: items(inspection, car.form),
-                       image: store.image(of: first, in: inspection), height: height) { openReport(inspection.id) }
+        } else if let finding = shown(inspection) {
+            DamageHero(finding: finding, paint: car.paint, form: car.form, items: items(inspection, car.form),
+                       image: store.image(of: finding, in: inspection), height: height, onSelect: { picked = $0 },
+                       onTap: { openReport(inspection.id) })
         } else {
             // Die Karte hat oben und unten 16 Punkt eigene Luft.
             CarMap(inspection: inspection, paint: car.paint, form: car.form, height: height - 32,
@@ -392,10 +437,10 @@ struct GarageView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Die Frage zum wichtigsten Schaden, wörtlich zum Vorlesen; darüber steht immer, wem man sie stellt.
+    /// Die Frage zum gezeigten Schaden, wörtlich zum Vorlesen; darüber steht immer, wem man sie stellt.
     @ViewBuilder
     private func question(_ inspection: Inspection) -> some View {
-        let text: String = inspection.counted.first?.question.trimmed ?? ""
+        let text: String = shown(inspection)?.question.trimmed ?? ""
         if !text.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -429,7 +474,7 @@ struct GarageView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Ein Betrag, ein Satz: „500–900 €“, darunter „Spielraum beim Angebot von 12.900 €“.
+    /// Ein Betrag, ein Satz: „500–900 €“, darunter „weniger bieten als die verlangten 12.900 €“.
     @ViewBuilder
     private func amounts(_ sums: CarSums, isSample: Bool) -> some View {
         if sums.hasRange {
@@ -480,13 +525,16 @@ struct GarageView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Die übrigen Schäden, der Stand der Stationen, neuer Rundgang.
+    /// Weitere Schäden, der Stand der Stationen, neuer Rundgang.
     private func walkRows(_ car: Car, _ inspection: Inspection) -> some View {
-        let others: [Finding] = isLarge ? [] : Array(inspection.counted.dropFirst())
+        let isStop: Bool = !inspection.driveStops.isEmpty
+        // Was das Bild und seine Liste schon nennen, steht hier nicht noch einmal. Ohne Bild stehen hier alle, dann ohne Nummer.
+        let told: Int = isStop ? 0 : 1 + DamageHero.named(others: inspection.counted.count - 1)
+        let others: [Finding] = isLarge ? [] : Array(inspection.counted.dropFirst(told))
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.isComplete {
                 ForEach(Array(others.enumerated()), id: \.element.id) { index, finding in
-                    boldRow(finding.title, number: index + 2) { openReport(inspection.id) }
+                    boldRow(finding.title, number: isStop ? nil : index + told + 1) { openReport(inspection.id) }
                 }
                 if inspection.clearCount > 0 { boldRow(Fmt.clear(inspection.clearCount)) { openReport(inspection.id) } }
                 boldRow(T("garage.newWalk")) { newWalk(car.id) }
@@ -727,16 +775,20 @@ struct GarageView: View {
 
     private func mainButton(_ car: Car, _ inspection: Inspection?) -> some View {
         Button {
-            Haptics.tap()
-            if let inspection, inspection.isComplete {
-                openReport(inspection.id)
-            } else if let inspection {
-                resumeWalk(inspection.id, nil)
-            } else {
-                openWalk(car.id, nil)
-            }
+            goOn(car, inspection)
         } label: { Text(mainTitle(inspection)) }
             .buttonStyle(LupeButtonStyle())
+    }
+
+    private func goOn(_ car: Car, _ inspection: Inspection?) {
+        Haptics.tap()
+        if let inspection, inspection.isComplete {
+            openReport(inspection.id)
+        } else if let inspection {
+            resumeWalk(inspection.id, nil)
+        } else {
+            openWalk(car.id, nil)
+        }
     }
 
     private func mainTitle(_ inspection: Inspection?) -> String {

@@ -472,6 +472,12 @@
 "stop.brake" = "Hamulce: %@. Nie jedź, nawet na próbę. Jeśli już jedziesz: zatrzymaj się bezpiecznie i wyłącz silnik. Najpierw musi to sprawdzić warsztat.";
 "stop.tire" = "Opona: %@. W tym stanie bez jazdy próbnej. Najpierw musi to sprawdzić warsztat.";
 "stop.handbrake" = "Czy hamulec ręczny jest zaciągnięty? Wtedy też świeci. Jeśli nie zgaśnie po zwolnieniu, nie jedź.";
+"stop.until" = "%@: nie jedź do wyjaśnienia";
+"stop.now" = "Co teraz zrobić";
+"stop.step.stand" = "Zostaw auto na miejscu, także bez jazdy próbnej.";
+"stop.step.moving" = "Jeśli jedziesz: zatrzymaj się bezpiecznie, włącz światła awaryjne, wyłącz silnik.";
+"stop.step.help" = "Niech sprawdzi to warsztat lub pomoc drogowa, zanim auto znów pojedzie.";
+"stop.step.seller" = "Przed zakupem: poproś o fakturę za naprawę, dopiero potem jazda próbna.";
 "verdict.stop" = "Nie jechać, najpierw warsztat";
 "result.warnings.unknown" = "Jeśli świeci na czerwono: zatrzymaj się, wyłącz silnik, nie jedź dalej. Jeśli na żółto: najpierw ustal przyczynę.";
 "same.title" = "To samo uszkodzenie?";
@@ -562,6 +568,6 @@
 "lamp.name.steering" = "Układ kierowniczy";
 "tile.breaks" = "Kon|trolka Nad|wozie Pęk|nięcie Szcze|lina Wgnie|cenie nie|spraw|dzone spraw|dzić";
 "garage.quote" = "„%@”";
-"garage.room" = "pole do negocjacji";
-"garage.room.of" = "pole do negocjacji przy cenie %@";
+"garage.room" = "o tyle mniej zaproponuj";
+"garage.room.of" = "o tyle mniej zaproponuj niż żądane %@";
 "report.pdf.failed" = "Nie udało się utworzyć pliku PDF. Zwolnij trochę miejsca w iPhonie i spróbuj ponownie.";

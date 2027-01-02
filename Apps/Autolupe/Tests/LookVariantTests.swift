@@ -164,25 +164,62 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(GarageFit(screen: 590, texts: 262).isWhole, "die Tafel braucht mehr Höhe")
     }
 
-    /// „Nicht weiterfahren“: Das kleine Bild steht direkt unter der roten Fläche, aber nie auf Kosten einer ganzen Warnung.
+    /// „Nicht weiterfahren“: Tafel oder Karte stehen unter Taste und Warnungen und nehmen nur, was übrig ist; sonst beginnen sie tiefer.
     func testStopPictureNeverPushesWarningsOut() {
-        let air = StopFit(screen: 753, lead: 180, warnings: 168, hints: 96, isDamage: true)
-        XCTAssertTrue(air.isAbove)
-        XCTAssertLessThanOrEqual(StopFit.head + 180 + StopFit.gap + air.height + 168 + 96 + StopFit.button, 753, "auch die Taste passt")
-        let small = StopFit(screen: 590, lead: 183, warnings: 153, hints: 96, isDamage: true)
-        XCTAssertTrue(small.isAbove)
-        XCTAssertLessThanOrEqual(StopFit.head + 183 + StopFit.gap + small.height + 153, 590)
-        XCTAssertFalse(StopFit(screen: 590, lead: 260, warnings: 200, hints: 44, isDamage: true).isAbove, "Warnungen gehen vor")
-        XCTAssertFalse(StopFit(screen: 590, lead: 183, warnings: 153, hints: 96, isDamage: false).isAbove, "die Tafel braucht mehr Höhe")
-        for warnings in stride(from: CGFloat(0), through: 400, by: 10) {
-            let fit = StopFit(screen: 700, lead: 180, warnings: warnings, hints: 88, isDamage: true)
-            guard fit.isAbove else { continue }
-            XCTAssertGreaterThanOrEqual(fit.height, StopFit.lowest)
-            XCTAssertLessThanOrEqual(StopFit.head + 180 + StopFit.gap + fit.height + warnings, 700)
+        for screen in [CGFloat(590), 700, 753] {
+            for texts in stride(from: CGFloat(200), through: 760, by: 10) {
+                let fit = StopFit(screen: screen, texts: texts)
+                XCTAssertGreaterThanOrEqual(fit.height, GarageFit.lowest, "die Reihen bleiben tippbar")
+                if fit.isWhole {
+                    XCTAssertLessThanOrEqual(StopFit.head + texts + StopFit.gap + fit.height, screen)
+                } else {
+                    XCTAssertLessThan(screen - StopFit.head - texts - StopFit.gap - StopFit.air, GarageFit.lowest)
+                    XCTAssertLessThanOrEqual(fit.height, 320)
+                }
+            }
+        }
+        XCTAssertTrue(StopFit(screen: 753, texts: 420).isWhole)
+        XCTAssertFalse(StopFit(screen: 590, texts: 420).isWhole)
+    }
+
+    /// Zugeklappt nennt jede fahrverbietende Warnung ihre Leuchte und „nicht fahren“; alles andere hat keine Kurzform.
+    func testFoldedWarningsStillSayDoNotDrive() {
+        let defaults = UserDefaults.standard
+        let before = LupeLanguage.current
+        defer { defaults.set(before, forKey: LupeLanguage.key) }
+        let words: [String: String] = ["de": "nicht fahren", "en": "do not drive", "es": "no conduzcas", "fr": "ne roulez pas", "it": "non guidare",
+                                       "nl": "niet rijden", "pl": "nie jedź", "pt": "não conduza"]
+        let issues: [StationIssue] = [.stopLights(["X"]), .blinkingLights(["X"]), .handbrakeLights(["X"]), .manualLights(["X"]), .unknownLights(["X"]),
+                                      .warningLights(["X"]), .lowTread]
+        for language in languages {
+            defaults.set(language, forKey: LupeLanguage.key)
+            for issue in issues {
+                XCTAssertEqual(issue.driveShort != nil, issue.limitsDriving, language)
+                guard let short = issue.driveShort else { continue }
+                XCTAssertTrue(short.contains("X"), language)
+                XCTAssertTrue(short.contains(words[language] ?? "?"), "\(language): \(short)")
+            }
         }
     }
 
-    /// Was „nicht fahren“ sagt, steht ganz da; alles andere hat seine Zeile. Zusammen fehlt nichts.
+    /// „Was jetzt zu tun ist“: in jeder Sprache vollständig, zuerst stehen lassen; die Frage zur Handbremse nur bei der Bremsleuchte.
+    func testStopStepsAreComplete() {
+        let defaults = UserDefaults.standard
+        let before = LupeLanguage.current
+        defer { defaults.set(before, forKey: LupeLanguage.key) }
+        for language in languages {
+            defaults.set(language, forKey: LupeLanguage.key)
+            let plain: [String] = DriveStop.steps([.light("X")])
+            XCTAssertEqual(plain.count, 4, language)
+            XCTAssertEqual(plain.first, T("stop.step.stand"), language)
+            XCTAssertFalse(plain.contains { $0.hasPrefix("stop.") }, "\(language): Text fehlt")
+            let brake: [String] = DriveStop.steps([.brakeLight("X")])
+            XCTAssertEqual(brake.count, 5, language)
+            XCTAssertTrue(brake.contains(T("stop.handbrake")), language)
+        }
+    }
+
+    /// Was „nicht fahren“ sagt, hat seine aufklappbare Zeile, alles andere auch. Zusammen fehlt nichts.
     func testStopKeepsEveryWarning() throws {
         let garage = store()
         DemoData.seed(into: garage, doubt: true, now: fixedNow)
@@ -198,7 +235,7 @@ final class LookVariantTests: XCTestCase {
         for stop in [DriveStop.light("X"), .brakeLight("X"), .brake("X"), .tire("X")] { XCTAssertTrue(stop.namesWorkshop) }
     }
 
-    /// Spielraum und Angebot stehen in einem Satz, in jeder Sprache mit dem Preis.
+    /// „Weniger bieten“ und das Angebot stehen in einem Satz, in jeder Sprache mit dem Preis.
     func testRoomNamesTheAskingPrice() {
         let defaults = UserDefaults.standard
         let before = LupeLanguage.current
@@ -244,7 +281,7 @@ final class LookVariantTests: XCTestCase {
     func testCarPhotoAndRingNeverCollide() throws {
         let image = CGSize(width: 1040, height: 780)
         // Breite zwischen den Seitenrändern.
-        let sizes: [(CGFloat, CGFloat)] = [(335, GarageFit.lowestDamage), (335, StopFit.lowest), (335, 232), (335, 290), (380, 363), (400, 424)]
+        let sizes: [(CGFloat, CGFloat)] = [(335, GarageFit.lowestDamage), (335, 232), (335, 290), (380, 363), (400, 424)]
         let areas: [CGSize] = sizes.map { CGSize(width: $0.0, height: $0.1) }
         let maps: [CGPoint] = StationID.allCases.map(\.mapPoint)
         for area in areas {
@@ -281,6 +318,19 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Ein anderer Schaden wird gezeigt: Auto und Foto bleiben stehen, nur der Punkt wandert.
+    func testChoosingAnotherDamageKeepsTheCarInPlace() {
+        let area = CGSize(width: 380, height: 300)
+        let first = CGPoint(x: 80, y: 10), other = CGPoint(x: 20, y: 60)
+        let before = DamageLayout(area: area, map: first)
+        let after = DamageLayout(area: area, map: other, side: first)
+        XCTAssertEqual(before.car, after.car)
+        XCTAssertEqual(before.panel, after.panel)
+        XCTAssertFalse(after.isMirrored)
+        XCTAssertEqual(after.dot, after.point(other))
+        XCTAssertTrue(DamageLayout(area: area, map: other).isMirrored)
+    }
+
     /// Ohne Foto oder ohne bekannte Stelle: kein Ring, die Linie endet am Rand des Fotos.
     func testWithoutPhotoOrSpotThereIsNoRing() {
         let area = CGSize(width: 380, height: 363)
@@ -303,7 +353,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(text.contains(T("garage.more", 1)))
     }
 
-    /// Zwei weitere Funde stehen mit Nummer im Schild, der Rest als Zahl; zusammen fehlt keiner.
+    /// Zwei weitere Funde stehen mit Nummer in der Liste, der Rest als Zahl im Schild; zusammen fehlt keiner.
     func testNumberedDamageIsNeverLost() {
         XCTAssertEqual([0, 1, 2, 5].map { DamageHero.named(others: $0) }, [0, 1, 2, 2])
         XCTAssertEqual(DamageHero.named(others: -1), 0)

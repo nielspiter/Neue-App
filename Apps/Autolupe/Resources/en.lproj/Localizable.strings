@@ -472,6 +472,12 @@
 "stop.brake" = "Brakes: %@. Do not drive, not even a test drive. If already driving: stop safely, engine off. A workshop must check it first.";
 "stop.tire" = "Tyre: %@. No test drive like this. A workshop must check it first.";
 "stop.handbrake" = "Is the handbrake on? Then it lights up too. If it does not go out when you release it, do not drive.";
+"stop.until" = "%@: do not drive until checked";
+"stop.now" = "What to do now";
+"stop.step.stand" = "Leave the car parked. No test drive either.";
+"stop.step.moving" = "If you are driving: stop safely, hazard lights on, engine off.";
+"stop.step.help" = "Have a workshop or breakdown service check it before the car is driven again.";
+"stop.step.seller" = "Before buying: ask for the repair invoice, and only then take a test drive.";
 "verdict.stop" = "Do not drive, workshop first";
 "result.warnings.unknown" = "If it is red: stop, engine off, do not drive on. If it is yellow: find the cause first.";
 "same.title" = "The same damage?";
@@ -562,6 +568,6 @@
 "lamp.name.steering" = "Steering";
 "tile.breaks" = "Odo|meter";
 "garage.quote" = "“%@”";
-"garage.room" = "room to negotiate";
-"garage.room.of" = "to negotiate off the asking price of %@";
+"garage.room" = "to offer below the asking price";
+"garage.room.of" = "to offer below the asking price of %@";
 "report.pdf.failed" = "The PDF could not be created. Free up some space on your iPhone and try again.";

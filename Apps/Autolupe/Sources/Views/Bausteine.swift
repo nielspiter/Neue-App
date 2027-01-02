@@ -562,8 +562,8 @@ struct StopLead: View {
     }
 }
 
-/// Hinweis in der neuen Garage: Zeichen, ein kurzer fetter Satz, darunter in dunkler Schrift der Rat. Unter „Nicht weiterfahren“
-/// (`quietFindings`) läuft beides als eine ruhige Zeile mit dunklem Zeichen weiter; der Wortlaut bleibt vollständig.
+/// Hinweis in der neuen Garage: Zeichen, ein kurzer fetter Satz, darunter in dunkler Schrift der Rat. Unter „Nicht weiterfahren“ steht
+/// stattdessen `NoticeFold`.
 struct NoticeRow: View {
     let sign: String
     let head: String
@@ -571,36 +571,147 @@ struct NoticeRow: View {
     /// Nur ohne rote Fläche darüber: Dann ist diese Zeile das Wichtigste und ihr erster Satz rot.
     var isRed = false
     let isShort: Bool
-    @Environment(\.quietFindings) private var isQuiet
-
-    /// „Handbremsleuchte an: Handbremse. Handbremse lösen. …“, der erste Satz halbfett.
-    private var flowing: AttributedString {
-        let bold: Font = .body.weight(.semibold)
-        var text = AttributedString(head)
-        text.font = bold
-        for line in lines { text.append(AttributedString(" " + line)) }
-        return text
-    }
 
     var body: some View {
         LupeStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(isQuiet ? Lupe.fg : Lupe.warn)
+            Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.warn)
                 .frame(minWidth: 24)
                 .accessibilityHidden(true)
-            if isQuiet {
-                Text(flowing).font(.body).foregroundStyle(Lupe.fg)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(head).lupe(.rowTitle).foregroundStyle(isRed ? Lupe.warn : Lupe.fg)
+                ForEach(lines, id: \.self) { Text($0).font(isShort ? .subheadline : .body).foregroundStyle(Lupe.fg) }
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(head).lupe(.rowTitle).foregroundStyle(isRed ? Lupe.warn : Lupe.fg)
-                    ForEach(lines, id: \.self) { Text($0).font(isShort ? .subheadline : .body).foregroundStyle(Lupe.fg) }
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Weitere Warnung unter „Nicht weiterfahren“: eine Zeile, die „nicht fahren“ immer nennt. Ein Tipp klappt den ganzen Wortlaut auf;
+/// VoiceOver liest ihn sofort.
+struct NoticeFold: View {
+    let short: String
+    let full: String
+    @State private var isOpen = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private func clean(_ text: String) -> String {
+        typeSize.isAccessibilitySize ? text : text.replacingOccurrences(of: "\u{00AD}", with: "")
+    }
+
+    var body: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isOpen.toggle() }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: "exclamationmark.triangle").font(.body.weight(.semibold)).foregroundStyle(Lupe.fg)
+                    .frame(minWidth: 24)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(clean(short)).font(.body.weight(.semibold))
+                    if isOpen { Text(clean(full)).font(.body) }
+                }
+                .foregroundStyle(Lupe.fg)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Image(systemName: isOpen ? "chevron.up" : "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Lupe.mute)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(full)
+    }
+}
+
+/// „Was jetzt zu tun ist“ bei „Nicht weiterfahren“: die Ursache mit ihrem ganzen Wortlaut, dann die Schritte der Reihe nach.
+struct StopSteps: View {
+    let stops: [DriveStop]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    TitleText(text: T("stop.now"), size: 28)
+                    ForEach(Array(DriveStop.steps(stops).enumerated()), id: \.offset) { index, step in row(index + 1, step) }
+                    StopNotice(stops: stops)
+                }
+                .lupeWholeWords()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Lupe.margin)
+            }
+            .lupeScreen()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    SheetCloseButton { dismiss() }
+                }
+            }
+        }
+    }
+
+    private func row(_ number: Int, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(String(number)).font(.title3.weight(.bold).monospacedDigit()).frame(minWidth: 24, alignment: .leading)
+            Text(text).font(.title3).fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Lupe.fg)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Mehrere Schäden: jede Nummer vom Auto mit ihrem Namen, gut lesbar. Ein Tipp zeigt das Foto dazu. Passen die Namen nicht nebeneinander,
+/// stehen sie untereinander.
+struct DamageList: View {
+    /// Nummer wie am Auto und Name.
+    let items: [LensItem]
+    let selected: UUID
+    let onSelect: (UUID) -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { entries(isOneLine: true) }
+            VStack(spacing: 6) { entries(isOneLine: false) }
+        }
+    }
+
+    private func entries(isOneLine: Bool) -> some View {
+        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+            entry(index + 1, item, isOneLine: isOneLine)
+        }
+    }
+
+    private func entry(_ number: Int, _ item: LensItem, isOneLine: Bool) -> some View {
+        let isSelected: Bool = item.id == selected
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return Button {
+            Haptics.tick()
+            onSelect(item.id)
+        } label: {
+            HStack(spacing: 8) {
+                FindingNumber(number: number)
+                Text(item.name).font(.body.weight(isSelected ? .semibold : .regular)).foregroundStyle(Lupe.fg)
+                    .lineLimit(isOneLine ? 1 : 2)
+                    .fixedSize(horizontal: isOneLine, vertical: true)
+                if !isOneLine { Spacer(minLength: 0) }
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Lupe.soft, in: shape)
+            .overlay(shape.strokeBorder(isSelected ? Lupe.warn : Color.clear, lineWidth: 2))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(number), " + item.name)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

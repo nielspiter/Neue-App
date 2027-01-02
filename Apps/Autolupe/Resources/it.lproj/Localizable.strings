@@ -472,6 +472,12 @@
 "stop.brake" = "Freni: %@. Non guidare, nemmeno per prova. Se sei già in marcia: fermati in sicurezza, motore spento. Prima deve controllare un'officina.";
 "stop.tire" = "Pneumatico: %@. Così niente giro di prova. Prima deve controllare un'officina.";
 "stop.handbrake" = "Il freno a mano è tirato? Allora si accende lo stesso. Se non si spegne quando lo rilasci, non guidare.";
+"stop.until" = "%@: non guidare finché non è chiarito";
+"stop.now" = "Cosa fare adesso";
+"stop.step.stand" = "Lascia l’auto ferma, niente giro di prova.";
+"stop.step.moving" = "Se stai guidando: fermati in sicurezza, accendi le quattro frecce, spegni il motore.";
+"stop.step.help" = "Fai controllare da un’officina o dal soccorso stradale prima di rimettersi in strada.";
+"stop.step.seller" = "Prima dell’acquisto: fatti mostrare la fattura della riparazione, solo dopo fai il giro di prova.";
 "verdict.stop" = "Non guidare, prima in officina";
 "result.warnings.unknown" = "Se è rossa: fermati, spegni il motore, non proseguire. Se è gialla: chiarisci prima la causa.";
 "same.title" = "Lo stesso danno?";
@@ -562,6 +568,6 @@
 "lamp.name.steering" = "Sterzo";
 "tile.breaks" = "Ammac|ca|tura Conta|chilo|metri Pneu|matico control|lato segna|lare verifi|care";
 "garage.quote" = "«%@»";
-"garage.room" = "di margine di trattativa";
-"garage.room.of" = "di margine sul prezzo richiesto di %@";
+"garage.room" = "da offrire sotto il prezzo richiesto";
+"garage.room.of" = "da offrire sotto i %@ richiesti";
 "report.pdf.failed" = "Impossibile creare il PDF. Libera un po’ di spazio sull’iPhone e riprova.";
