@@ -257,7 +257,8 @@ struct SkyMap {
             let to = CGPoint(x: x + ux * rest, y: y + uy * rest)
             line = Link(from: from, to: to)
             if let word = words.word {
-                let text = StageLine.fitting(word, size: nameSize, isStrong: true, width: to.x - from.x)
+                // Das Wort steht unter der Linie und darf auf jeder Seite 4 Punkte über ihre Enden hinaus: sonst wird „angespannt“ zu klein.
+                let text = StageLine.fitting(word, size: nameSize, isStrong: true, width: to.x - from.x + 8)
                 let middle = CGPoint(x: (from.x + to.x) / 2, y: (from.y + to.y) / 2)
                 let drop: CGFloat = abs(dy / dx) * text.box.width / 2 + 5
                 let left: CGFloat = min(middle.x - text.box.width / 2, moonLeft - 6 - text.box.width)
