@@ -42,7 +42,8 @@ struct SafeDayOver: Equatable {
     init?(_ item: LetterCase, now: Date) {
         guard let due = item.nextDue(now: now), due.isSafeDayOver(now: now), !due.isOpen else { return nil }
         today = T("over.today")
-        sentence = T("over.day", due.date.dayMonth)
+        // Tag und Monat bleiben in einer Zeile.
+        sentence = T("over.day", due.date.dayMonth.replacingOccurrences(of: " ", with: "\u{00A0}"))
         maybe = item.receivedAt == nil ? T("over.maybe") : nil
         what = Headline(item, now: now).what
     }

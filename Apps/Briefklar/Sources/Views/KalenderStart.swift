@@ -61,7 +61,7 @@ struct KalenderStart: View {
         return NextMove.pick(for: item, analysis, asksReminder: false, now: today) == .askArrival
     }
 
-    /// Kein Brief steht beim Öffnen halb unter der Menüleiste: Er beginnt ganz darunter, und `MoreLettersCue` sagt, dass noch etwas kommt.
+    /// Kein Brief steht beim Öffnen halb unter der Fußzeile: Er beginnt ganz darunter, und `MoreLettersCue` sagt, dass noch etwas kommt.
     private func others(isCrowded: Bool) -> some View {
         let rest: [LetterCase] = Array(items.dropFirst())
         let shown: [LetterCase] = Array(rest.prefix(Self.limit))
@@ -92,7 +92,7 @@ struct KalenderStart: View {
     }
 }
 
-/// Steht über der Menüleiste, solange darunter noch Briefe kommen. Ohne diesen Hinweis sähe die Liste fertig aus.
+/// Steht über der Fußzeile, solange darunter noch Briefe kommen. Ohne diesen Hinweis sähe die Liste fertig aus.
 struct MoreLettersCue: View {
     static let height: CGFloat = 24
     @ScaledMetric(relativeTo: .subheadline) private var scaledHeight: CGFloat = MoreLettersCue.height
@@ -110,45 +110,16 @@ struct MoreLettersCue: View {
     }
 }
 
-/// Kopf des Starts, fest über dem rollenden Inhalt: Titel, darunter in einer Zeile „Keine Rechtsberatung · Gratis-Briefe übrig: 3“. So bleibt der Hinweis immer
-/// sichtbar, ohne an der Menüleiste zu kleben.
-struct KalenderKopf: View {
-    let freeText: String?
-
-    var body: some View {
-        // Eine ruhige Zeile in einer Farbe; in langen Sprachen etwas kleiner, notfalls umbrochen, nie gekürzt.
-        let line: String = [T("home.noAdvice"), freeText].compactMap { $0 }.joined(separator: " · ")
-        VStack(alignment: .leading, spacing: 1) {
-            title
-            ViewThatFits(in: .horizontal) {
-                Text(line).font(.post(.subheadline)).lineLimit(1)
-                Text(line).font(.post(.footnote)).lineLimit(1)
-                Text(line).font(.post(.subheadline))
-            }
-            .foregroundStyle(Palette.soft)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var title: some View {
-        Text(T("home.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// „Gratis-Briefe übrig“ und „Keine Rechtsberatung“, nebeneinander oder untereinander (Start ohne Brief).
+/// „Gratis-Briefe übrig“ und „Keine Rechtsberatung“, nebeneinander oder untereinander.
 struct KalenderFooter: View {
     let freeText: String?
+    /// Fest über der Leiste: größer und in Tinte statt grau.
+    var isFixed = false
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                if let freeText {
-                    Text(freeText).fixedSize()
-                    Spacer(minLength: 0)
-                }
-                Text(T("home.noAdvice")).fixedSize()
-            }
+            if isFixed { line.font(.post(size: 16, like: .subheadline)) }
+            line
             VStack(alignment: .leading, spacing: 4) {
                 if let freeText { Text(freeText) }
                 Text(T("home.noAdvice"))
@@ -156,7 +127,17 @@ struct KalenderFooter: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .font(.post(.subheadline))
-        .foregroundStyle(Palette.soft)
+        .foregroundStyle(isFixed ? Palette.ink : Palette.soft)
+    }
+
+    private var line: some View {
+        HStack(spacing: 12) {
+            if let freeText {
+                Text(freeText).fixedSize()
+                Spacer(minLength: 0)
+            }
+            Text(T("home.noAdvice")).fixedSize()
+        }
     }
 }
 
@@ -187,7 +168,7 @@ private struct DringendLetter: View {
                 .font(.post(fixed: size))
                 .foregroundStyle(Palette.ink)
                 if let over {
-                    Text(over.sentence).font(.post(fixed: size * 0.65)).foregroundStyle(Palette.ink).padding(.top, isTight ? 4 : 8)
+                    Text(over.sentence).font(.post(fixed: size * 0.6)).foregroundStyle(Palette.ink).padding(.top, isTight ? 4 : 8)
                     if let maybe = over.maybe {
                         Text(maybe).font(.post(size: isTight ? 16 : 17, like: .body)).foregroundStyle(Palette.ink).padding(.top, 4)
                     }
