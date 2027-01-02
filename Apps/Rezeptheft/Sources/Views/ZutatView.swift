@@ -178,6 +178,11 @@ enum MengenBildner {
     /// So nah liegen Schilder an den Kanten.
     static let rand: Double = 20
 
+    /// Freier Platz zwischen zwei Schildern und unter dem untersten. Auf der Startseite mehr, damit das Gericht dazwischen zu sehen bleibt.
+    static func abstand(_ art: BildAuftrag.Art) -> (seite: Double, hoehe: Double, unten: Double) {
+        art == .luecken ? (12, 16, 18) : (8, 6, 12)
+    }
+
     static func zeichne(_ auftrag: BildAuftrag) -> FertigesBild? {
         let w = Int((auftrag.width * auftrag.scale).rounded(.up)), h = Int((auftrag.height * auftrag.scale).rounded(.up))
         guard w > 0, h > 0, w < 6000, h < 6000, let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -263,10 +268,11 @@ enum MengenBildner {
             let punkte = streu.zeichen.map { CGPoint(x: $0.x * b, y: $0.y * b + auftrag.oben) }
             haufen = Haufen(mitte: CGPoint(x: streu.x * b, y: streu.y * b + auftrag.oben), punkte: punkte)
         }
-        let voll = belegt.map { $0.insetBy(dx: -8, dy: -6) }
+        let frei = abstand(auftrag.art)
+        let voll = belegt.map { $0.insetBy(dx: -CGFloat(frei.seite), dy: -CGFloat(frei.hoehe)) }
         let halfW = wunsch.width / 2, halfH = wunsch.height / 2
         let left = rand + halfW, right = max(left, auftrag.width - rand - halfW)
-        let top = auftrag.oben + auftrag.luft + halfH, bottom = max(top, auftrag.height - 12 - halfH)
+        let top = auftrag.oben + auftrag.luft + halfH, bottom = max(top, auftrag.height - frei.unten - halfH)
         var least = Double.infinity
         var best: CGPoint?
         for y in stride(from: top, through: bottom, by: 5) {
@@ -874,8 +880,10 @@ struct WochenZeile: View {
     var action: ((Date) -> Void)?
     var side: CGFloat = 42
     /// Neue Gestaltung: größere Kacheln mit Abstand, bündig mit dem Text, näher am Gericht. Nur Bild und Tag: Für Namen sind sieben
-    /// Spalten zu schmal, das nächste Gericht steht mit ganzem Namen darunter (`naechstes`).
+    /// Spalten zu schmal, das nächste Gericht steht mit ganzem Namen unter seinem Tag (`NameUnterTag`).
     var neu = false
+    /// Der Tag, dessen Gericht darunter steht: Ein grauer Strich verbindet beide.
+    var benannt: Date?
 
     var body: some View {
         HStack(alignment: .top, spacing: neu ? StartMass.luecke : 0) {
@@ -899,11 +907,11 @@ struct WochenZeile: View {
                 .frame(width: side, height: side)
             Text(Self.short(day.id))
                 .font(Typo.small().weight(day.isToday ? .semibold : neu ? .medium : .regular))
-                .foregroundStyle(day.isToday ? Palette.ink : Palette.sub)
+                .foregroundStyle(day.isToday || day.id == benannt ? Palette.ink : Palette.sub)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Capsule()
-                .fill(day.isToday ? Palette.accent : Color.clear)
+                .fill(day.isToday ? Palette.accent : day.id == benannt ? Palette.sub : Color.clear)
                 .frame(width: 20, height: 3)
         }
         .frame(maxWidth: .infinity, minHeight: 60)
@@ -951,6 +959,32 @@ struct WochenZeile: View {
 
     static func short(_ day: Date) -> String {
         day.formatted(AppLanguage.dateStyle.weekday(.abbreviated)).replacingOccurrences(of: ".", with: "")
+    }
+}
+
+/// Setzt den Namen eines Gerichts unter seinen Wochentag: mittig, am Rand eingerückt; nur was breiter ist als die ganze Zeile, bricht um.
+struct NameUnterTag: Layout {
+    /// 0 bis 6, wie die Kacheln darüber.
+    let tag: Int
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let name = subviews.first else { return .zero }
+        let breite: CGFloat = proposal.width ?? name.sizeThatFits(.unspecified).width
+        return CGSize(width: breite, height: mass(name, breite).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let name = subviews.first else { return }
+        let size: CGSize = mass(name, bounds.width)
+        let links: CGFloat = StartMass.nameLinks(tag, name: size.width, breite: bounds.width)
+        name.place(at: CGPoint(x: bounds.minX + links, y: bounds.minY), anchor: .topLeading, proposal: ProposedViewSize(size))
+    }
+
+    private func mass(_ name: LayoutSubview, _ breite: CGFloat) -> CGSize {
+        let ganz: CGSize = name.sizeThatFits(.unspecified)
+        if ganz.width <= breite { return CGSize(width: ganz.width.rounded(.up), height: ganz.height) }
+        let hoehe: CGFloat = name.sizeThatFits(ProposedViewSize(width: breite, height: nil)).height
+        return CGSize(width: breite, height: hoehe)
     }
 }
 

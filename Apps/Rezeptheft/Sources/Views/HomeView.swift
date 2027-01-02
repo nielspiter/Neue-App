@@ -194,7 +194,7 @@ struct HomeView: View {
             let zutaten = luecken.isEmpty ? all : MengenBild.mitLuecken(all, fehlt: Set(luecken.map(\.zutat)))
             BildKopf(zutaten: zutaten, foto: target.recipe.photo, art: luecken.isEmpty ? .feld(step: nil) : .luecken,
                      factor: Double(target.servings) / Double(max(1, target.recipe.servings)), top: top, height: height,
-                     schilder: gapLabels(luecken, target: target))
+                     schilder: gapLabels(luecken, target: target, hoechstens: StartMass.schilder(frei: height - top - 41)))
                 .overlay(alignment: .top) { header(onPicture: true) }
         } else {
             header(onPicture: false)
@@ -213,14 +213,14 @@ struct HomeView: View {
         return Luecken.finde(pair.1.parsedIngredients, rows: rows, recipe: pair.1.title, before: plannedUntilToday)
     }
 
-    /// „Fehlt: 2 Zitronen“ an ihrem leeren Stück, höchstens drei. Ist ein Teil schon da, steht nur der Name.
-    private func gapLabels(_ luecken: [Luecke], target: CookTarget) -> [Schild] {
+    /// „Fehlt: 2 Zitronen“ an ihrem leeren Stück, höchstens drei, auf dem SE zwei. Ist ein Teil schon da, steht nur der Name.
+    private func gapLabels(_ luecken: [Luecke], target: CookTarget, hoechstens: Int) -> [Schild] {
         guard !luecken.isEmpty else { return [] }
         let recipe = target.recipe
         let lines = recipe.parsedIngredients
         let factor = Double(target.servings) / Double(max(1, recipe.servings))
         let faktor: CGFloat = min(1.1, max(0.88, 0.88 * schrift))
-        return Luecken.schilder(luecken, zutaten: recipe.zutaten).compactMap { luecke -> Schild? in
+        return Luecken.schilder(luecken, zutaten: recipe.zutaten, hoechstens: hoechstens).compactMap { luecke -> Schild? in
             guard lines.indices.contains(luecke.zutat) else { return nil }
             let line = lines[luecke.zutat].scaled(by: factor)
             let menge: String = luecke.teil ? "" : IngredientFormat.bigAmount(line)
@@ -315,25 +315,31 @@ struct HomeView: View {
         }
     }
 
-    /// Die Woche in Bildern, darunter das nächste Gericht mit ganzem Namen („Samstag: Shakshuka“). Steht es schon beim Einkauf, entfällt die Zeile.
+    /// Die Woche in Bildern, unter dem nächsten geplanten Tag der ganze Name seines Gerichts. Steht er schon beim Einkauf, entfällt er hier.
     private func newWeek(_ days: [WochenZeile.Day], side: CGFloat, shopping: String?) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            WochenZeile(days: days, action: { _ in openPlan() }, side: side, neu: true)
-            if let next = WochenZeile.naechstes(days), let entry = next.entries.first {
-                let title: String = entry.recipe?.title ?? entry.text
-                if shopping?.contains(title) != true {
-                    let day: String = next.id.formatted(AppLanguage.dateStyle.weekday(.wide))
-                    let start: String = day.prefix(1).uppercased() + String(day.dropFirst())
-                    Text(T("home.week.next", start, title))
-                        .font(Typo.note())
+        let name: (tag: Int, text: String)? = nextDish(days, shopping: shopping)
+        return VStack(alignment: .leading, spacing: 3) {
+            WochenZeile(days: days, action: { _ in openPlan() }, side: side, neu: true, benannt: name.map { days[$0.tag].id })
+            if let name {
+                NameUnterTag(tag: name.tag) {
+                    Text(name.text)
+                        .font(Typo.small().weight(.medium))
                         .foregroundStyle(Palette.ink)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // Vorgelesen wird es schon bei seinem Tag.
-                        .accessibilityHidden(true)
+                        .multilineTextAlignment(name.tag > 3 ? .trailing : name.tag < 3 ? .leading : .center)
                 }
+                .frame(maxWidth: .infinity)
+                // Vorgelesen wird es schon bei seinem Tag.
+                .accessibilityHidden(true)
             }
         }
+    }
+
+    private func nextDish(_ days: [WochenZeile.Day], shopping: String?) -> (tag: Int, text: String)? {
+        guard let next = WochenZeile.naechstes(days), let entry = next.entries.first,
+              let tag = days.firstIndex(where: { $0.id == next.id }) else { return nil }
+        let title: String = entry.recipe?.title ?? entry.text
+        if let shopping, shopping.contains(title) { return nil }
+        return (tag, title)
     }
 
     private static func rank(_ entry: PlanEntry) -> Int { mealOrder.firstIndex(of: entry.mealKind) ?? 9 }

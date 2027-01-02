@@ -523,7 +523,6 @@
 "backup.failed" = "No se pudo importar este archivo. No se ha cambiado nada.";
 "shop.undo.deleted" = "%@ eliminado";
 "home.gap" = "Falta:";
-"home.week.next" = "%1$@: %2$@";
 "home.shop.for.today" = "Para hoy";
 "home.shop.for.dish" = "Para %1$@ el %2$@";
 "home.shop.for.todayAnd" = "Para hoy y el %@";

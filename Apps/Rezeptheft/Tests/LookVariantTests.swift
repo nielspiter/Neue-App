@@ -66,6 +66,7 @@ final class LookVariantTests: XCTestCase {
         let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
         let gaps = [1, 2, 3, 5].map { Luecke(zutat: $0, teil: false) }
         XCTAssertEqual(Luecken.schilder(gaps, zutaten: zutaten).map(\.zutat), [2, 3, 1])
+        XCTAssertEqual(Luecken.schilder(gaps, zutaten: zutaten, hoechstens: 2).map(\.zutat), [2, 3])
         XCTAssertTrue(Luecken.schilder([Luecke(zutat: 99, teil: false)], zutaten: zutaten).isEmpty)
     }
 
@@ -109,7 +110,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(BildAuftrag(art: .luecken, width: 1, height: 1, scale: 1).feldStep, 0)
     }
 
-    /// „Fehlt:“ steht auf dem Schild und passt ungekürzt; drei solche Schilder finden auch auf dem SE Platz.
+    /// „Fehlt:“ steht auf dem Schild und passt ungekürzt. Auf dem SE stehen zwei Schilder, auf großen iPhones drei, mit Luft zueinander und zum Rand.
     @MainActor
     func testMissingLabelsSayMissingAndFit() {
         let plain = Schild(zutat: 2, menge: "1 Liter", name: "Gemüsebrühe", faktor: 0.88)
@@ -119,9 +120,25 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(label.wunsch.width, 300)
         let zutaten = Zutaten.make(title: "Zitronen-Risotto", ingredients: lines(risotto), steps: [])
         let open = MengenBild.mitLuecken(zutaten, fehlt: [1, 2, 3])
-        let wishes = [2, 3, 1].map { SchildWunsch(zutat: $0, width: label.wunsch.width, height: label.wunsch.height) }
-        let order = BildAuftrag(art: .luecken, zutaten: open, oben: 61, schilder: wishes, width: 375, height: 236, scale: 1)
-        XCTAssertEqual(MengenBildner.schildOrte(order, plan: MengenBild.plan(open)).compactMap { $0 }.count, 3)
+        XCTAssertEqual(StartMass.schilder(frei: 236 - 61), 2, "SE")
+        XCTAssertEqual(StartMass.schilder(frei: 394 - 103), 3, "Air")
+        for (breite, hoehe, oben) in [(375.0, 236.0, 61.0), (393.0, 394.0, 100.0), (440.0, 425.0, 103.0)] {
+            let anzahl: Int = StartMass.schilder(frei: CGFloat(hoehe - oben))
+            let wishes = [2, 3, 1].prefix(anzahl).map { SchildWunsch(zutat: $0, width: label.wunsch.width, height: label.wunsch.height) }
+            let order = BildAuftrag(art: .luecken, zutaten: open, oben: oben, schilder: wishes, width: breite, height: hoehe, scale: 1)
+            let orte: [CGPoint] = MengenBildner.schildOrte(order, plan: MengenBild.plan(open)).compactMap { $0 }
+            XCTAssertEqual(orte.count, anzahl, "\(breite)")
+            let w = CGFloat(label.wunsch.width), h = CGFloat(label.wunsch.height)
+            let boxes: [CGRect] = orte.map { CGRect(x: $0.x - w / 2, y: $0.y - h / 2, width: w, height: h) }
+            for (index, box) in boxes.enumerated() {
+                XCTAssertGreaterThanOrEqual(box.minX, 19.9)
+                XCTAssertLessThanOrEqual(box.maxX, CGFloat(breite) - 19.9)
+                XCTAssertLessThanOrEqual(box.maxY, CGFloat(hoehe) - 17.9)
+                for other in boxes.dropFirst(index + 1) {
+                    XCTAssertFalse(box.insetBy(dx: -11, dy: -15).intersects(other), "\(breite)")
+                }
+            }
+        }
     }
 
     // MARK: Brühe
@@ -165,6 +182,22 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(WochenZeile.naechstes(week)?.entries.first?.text, "Shakshuka")
         XCTAssertNil(WochenZeile.naechstes(Array(week.prefix(3))), "danach ist nichts geplant")
         XCTAssertNil(WochenZeile.naechstes([day(1, "Reste")]))
+    }
+
+    /// Der Name steht mittig unter seinem Tag und ragt nie über den Rand.
+    func testNameHangsUnderItsDay() {
+        for breite in [CGFloat(335), 362, 400] {
+            XCTAssertEqual(StartMass.spalte(3, breite: breite), breite / 2, accuracy: 0.01)
+            let links: CGFloat = StartMass.nameLinks(5, name: 70, breite: breite)
+            XCTAssertEqual(links + 35, StartMass.spalte(5, breite: breite), accuracy: 0.01, "Samstag")
+            for tag in 0..<7 {
+                for name in [CGFloat(40), 120, 260, breite] {
+                    let x: CGFloat = StartMass.nameLinks(tag, name: name, breite: breite)
+                    XCTAssertGreaterThanOrEqual(x, 0)
+                    XCTAssertLessThanOrEqual(x + name, breite + 0.01)
+                }
+            }
+        }
     }
 
     // MARK: Schilder beim Kochen

@@ -523,7 +523,6 @@
 "backup.failed" = "Dit bestand kon niet worden ingelezen. Er is niets veranderd.";
 "shop.undo.deleted" = "%@ verwijderd";
 "home.gap" = "Ontbreekt:";
-"home.week.next" = "%1$@: %2$@";
 "home.shop.for.today" = "Voor vandaag";
 "home.shop.for.dish" = "Voor %1$@ op %2$@";
 "home.shop.for.todayAnd" = "Voor vandaag en %@";

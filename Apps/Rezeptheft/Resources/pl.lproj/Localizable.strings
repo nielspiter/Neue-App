@@ -523,7 +523,6 @@
 "backup.failed" = "Nie udało się wczytać tego pliku. Nic nie zostało zmienione.";
 "shop.undo.deleted" = "Usunięto: %@";
 "home.gap" = "Brakuje:";
-"home.week.next" = "%1$@: %2$@";
 "home.shop.for.today" = "Na dziś";
 "home.shop.for.dish" = "Na: %1$@ (%2$@)";
 "home.shop.for.todayAnd" = "Na: dziś, %@";

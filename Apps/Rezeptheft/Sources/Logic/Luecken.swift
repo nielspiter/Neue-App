@@ -22,7 +22,7 @@ enum Luecken {
         return out
     }
 
-    /// Höchstens drei bekommen ein Schild: was dem Gericht den Namen gibt zuerst, dann das Schwerste.
+    /// Höchstens drei (`StartMass.schilder`) bekommen ein Schild: was dem Gericht den Namen gibt zuerst, dann das Schwerste.
     static func schilder(_ luecken: [Luecke], zutaten: [RezeptZutat], hoechstens: Int = 3) -> [Luecke] {
         let bekannt = luecken.filter { zutaten.indices.contains($0.zutat) }
         let reihe = bekannt.sorted { a, b in
@@ -84,5 +84,20 @@ enum StartMass {
     static func bild(ganz: CGFloat, sichtbar: CGFloat) -> CGFloat {
         let platz: CGFloat = max(sichtbar * 0.39, sichtbar - 384)
         return min(ganz, platz).rounded()
+    }
+
+    /// So viele „Fehlt:“-Schilder verträgt das Bild, `frei`: seine Höhe unter den Knöpfen. Auf dem SE zwei, sonst verdecken sie es; wie viele
+    /// Zutaten fehlen, sagt der Satz darunter.
+    static func schilder(frei: CGFloat) -> Int { frei < 220 ? 2 : 3 }
+
+    /// Mitte der Spalte eines Wochentags (0 bis 6) in einer Zeile dieser Breite.
+    static func spalte(_ tag: Int, breite: CGFloat) -> CGFloat {
+        let eine: CGFloat = (breite - 6 * luecke) / 7
+        return CGFloat(tag) * (eine + luecke) + eine / 2
+    }
+
+    /// Linke Kante des Namens: mittig unter seinem Tag, aber nie über den Rand hinaus.
+    static func nameLinks(_ tag: Int, name: CGFloat, breite: CGFloat) -> CGFloat {
+        max(0, min(spalte(tag, breite: breite) - name / 2, breite - name))
     }
 }

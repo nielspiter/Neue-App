@@ -38,8 +38,8 @@ planen und daraus eine Einkaufsliste bekommen, die gleiche Zutaten zusammenzähl
 | GainPlate | Kalorien und Eiweiß für den Aufbau | Kalorien, Ziele, Verlauf |
 
 ## Neue Gestaltung zum Testen
-Startseite zusätzlich in einer neuen Fassung: Fehlt für heute etwas, stehen diese Zutaten im Bild als weiße leere Stücke mit Schild („Fehlt: 2 Zitronen“, höchstens drei), darunter „Zum Einkauf“ neben „Jetzt kochen“.
-Die Woche hat größere Kacheln mit Abstand, nur Bild und Tag; darunter steht das nächste Gericht mit ganzem Namen, fehlende Zutaten kommender Gerichte sind dort blass mit Rand. Unter „Einkauf der Woche“ steht wofür („Für Shakshuka am Samstag“), nur wenn es
+Startseite zusätzlich in einer neuen Fassung: Fehlt für heute etwas, stehen diese Zutaten im Bild als weiße leere Stücke mit Schild („Fehlt: 2 Zitronen“, höchstens drei, auf dem SE zwei; die Zahl nennt der Satz darunter), darunter „Zum Einkauf“ neben „Jetzt kochen“.
+Die Woche hat größere Kacheln mit Abstand, nur Bild und Tag; unter dem nächsten geplanten Tag hängt an einem grauen Strich der ganze Name seines Gerichts (`NameUnterTag`; entfällt, wenn er schon beim Einkauf steht), fehlende Zutaten kommender Gerichte sind dort blass mit Rand. Unter „Einkauf der Woche“ steht wofür („Für Shakshuka am Samstag“), nur wenn es
 für alle offenen Zeilen stimmt. Rechnung: `Sources/Logic/Luecken.swift`. Sehr große Schrift: bisheriger Aufbau. Umschalten: Einstellungen, App, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 In beiden Fassungen: Die Brühe ist in hellen Reisgerichten cremig statt orange (`MengenBild.helleBruehe`).
