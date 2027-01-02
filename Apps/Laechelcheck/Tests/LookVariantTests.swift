@@ -66,6 +66,20 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Farbleiste: Auch die breiteste Zahl passt auf dem kleinsten und dem größten iPhone in ihr Feld.
+    func testEveryStageNumberFitsItsField() {
+        for screen in [CGFloat(375), 393, 420, 440] {
+            let cell: CGFloat = (screen - 2 * Smile.margin) / CGFloat(ShadeScale.count)
+            let size: CGFloat = BigLadder.numberSize(cell)
+            XCTAssertGreaterThanOrEqual(size, 14, "lesbar, \(screen)")
+            for stage in 1...ShadeScale.count {
+                let text = "\(stage)" as NSString
+                let width: CGFloat = text.size(withAttributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)]).width
+                XCTAssertLessThanOrEqual(width, cell, "\(stage), \(screen)")
+            }
+        }
+    }
+
     /// Der Knopf nennt nur ein Foto, das heute wirklich dran ist.
     func testButtonNamesThePhotoThatIsDue() throws {
         XCTAssertEqual(TodayNext.dueNumber(counting: 3, newestCounts: true, nextDay: nil), 4)

@@ -452,7 +452,6 @@
 "today.estimate" = "Estimación a partir de fotos de móvil, no un instrumento de medida. No sustituye al dentista.";
 "today.shade" = "%@, nivel %d a %d";
 "today.shade.one" = "%@, nivel %d";
-"today.range" = "%d a %d";
 "today.shade.sub" = "Color de dientes estimado en esta foto.";
 "today.shade.new" = "Color de dientes estimado en la foto nueva";
 "today.shade.noPaper" = "Sin hoja en la foto, por eso la estimación es menos exacta.";

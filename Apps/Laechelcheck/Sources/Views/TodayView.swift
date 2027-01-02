@@ -69,6 +69,7 @@ private struct ComparisonToday: View {
                 TodayActions(isDue: TodayResult<EmptyView>.isDue(checks, nextDay: nextDay),
                              number: TodayResult<EmptyView>.dueNumber(checks, comparable: comparable, nextDay: nextDay),
                              due: TodayResult<EmptyView>.dueLine(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
+                    .padding(.top, -TodayActions.lift)
             } else {
                 photoButton
             }

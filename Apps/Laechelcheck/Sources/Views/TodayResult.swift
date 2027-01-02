@@ -349,7 +349,7 @@ struct TodayResult<Row: View>: View {
                      due: Self.dueLine(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, Smile.margin)
-            .padding(.top, 14)
+            .padding(.top, 14 - TodayActions.lift)
     }
 
     /// Zählt das neueste Foto nicht, lohnt sich gleich ein neues, egal wann das nächste geplant ist.
@@ -371,11 +371,14 @@ struct TodayActions: View {
     /// „Nächstes Foto: Samstag, 9. Januar“, direkt unter dem Knopf: Der Hinweis bleibt direkt darüber.
     var due: String?
     let onScan: () -> Void
+    static let lift: CGFloat = 8
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("today.estimate")).font(.footnote).foregroundStyle(Smile.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                // Abstand zum Knopf; über dem Hinweis wird er eingespart (`lift`), damit das Foto gleich groß bleibt.
+                .padding(.bottom, Self.lift)
             Button {
                 Haptics.tap()
                 onScan()

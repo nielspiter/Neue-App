@@ -79,11 +79,13 @@ struct ResultPhotos: View {
 struct BigLadder: View {
     let range: ClosedRange<Int>
     var bar: CGFloat = 40
-    /// „7 bis 9“ steht im Rahmen statt „Stufe 7 bis 9“ darüber (auf „Heute“ steht die Stufe schon im Titel).
+    /// Jede Stufe der Spanne trägt ihre Zahl im eigenen Feld (7, 8, 9), feine Striche trennen alle 16 Felder. „Stufe 7 bis 9“ darüber
+    /// entfällt: Auf „Heute“ steht es schon im Titel.
     var isInside = false
 
     /// Obere Kante der Leiste: Platz für den Rahmen, sonst auch für den Text darüber.
     private var top: CGFloat { isInside ? 6 : 36 }
+    private var edge: CGFloat { isInside ? 3 : 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -101,7 +103,12 @@ struct BigLadder: View {
                             .offset(x: min(max(middle, 90), geo.size.width - 90) - 90)
                     }
                     HStack(spacing: 0) {
-                        ForEach(1...ShadeScale.count, id: \.self) { Color.shade($0) }
+                        ForEach(1...ShadeScale.count, id: \.self) { stage in
+                            Color.shade(stage).overlay(alignment: .trailing) {
+                                // Nachbarstufen sind fast gleich hell: Erst der Strich zeigt, wo eine aufhört.
+                                if isInside, stage < ShadeScale.count { Smile.paperInk.opacity(0.22).frame(width: 1) }
+                            }
+                        }
                     }
                     .frame(height: bar)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -110,10 +117,11 @@ struct BigLadder: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Smile.page, lineWidth: 5)
                         RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Smile.accent, lineWidth: 3)
-                        if isInside { inside.padding(.horizontal, 6) }
+                        if isInside { numbers(cell) }
                     }
-                    .frame(width: width, height: bar + 12)
-                    .offset(x: left, y: top - 6)
+                    // Etwas breiter als die Felder, damit der Rahmen keine Zahl berührt.
+                    .frame(width: width + 2 * edge, height: bar + 12)
+                    .offset(x: left - edge, y: top - 6)
                 }
             }
             .frame(height: top + bar + 6)
@@ -129,33 +137,20 @@ struct BigLadder: View {
         .accessibilityLabel(T("ladder.a11y", range.lowerBound, range.upperBound))
     }
 
-    /// So groß, wie es in den Rahmen passt. Passt „10 bis 12“ nicht lesbar, steht „10–12“ da, nie nur ein leerer Rahmen.
-    private var inside: some View {
-        ViewThatFits(in: .horizontal) {
-            span(words, 20)
-            span(words, 17)
-            span(short, 20)
-            span(short, 17)
-            span(short, 15)
-            span(short, 13)
-            Color.clear
+    /// Die Zahl jeder Stufe der Spanne, mitten in ihrem Feld.
+    private func numbers(_ cell: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Array(range), id: \.self) { stage in
+                // Die Leiste ist hell und dunkel gleich gefärbt, also auch die Schrift darauf.
+                Text(verbatim: "\(stage)").font(.system(size: Self.numberSize(cell), weight: .semibold)).foregroundStyle(Smile.paperInk)
+                    .lineLimit(1).fixedSize()
+                    .frame(width: cell)
+            }
         }
     }
 
-    /// „7 bis 9“
-    private var words: String {
-        range.count == 1 ? "\(range.lowerBound)" : T("today.range", range.lowerBound, range.upperBound)
-    }
-
-    /// „7–9“
-    private var short: String {
-        range.count == 1 ? "\(range.lowerBound)" : "\(range.lowerBound)–\(range.upperBound)"
-    }
-
-    private func span(_ text: String, _ size: CGFloat) -> some View {
-        // Die Leiste ist hell und dunkel gleich gefärbt, also auch die Schrift darauf.
-        Text(verbatim: text).font(.system(size: size, weight: .semibold)).foregroundStyle(Smile.paperInk).lineLimit(1).fixedSize()
-    }
+    /// So groß, dass auch „16“ neben dem Rahmen in sein Feld passt (getestet).
+    static func numberSize(_ cell: CGFloat) -> CGFloat { min(max((cell * 0.7).rounded(.down), 10), 20) }
 
     private func end(_ stage: Int, _ word: String) -> some View {
         (Text(verbatim: "\(stage) ").fontWeight(.semibold) + Text(word)).font(.subheadline).foregroundStyle(Smile.ink)
