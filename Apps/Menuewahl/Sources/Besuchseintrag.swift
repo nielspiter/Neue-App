@@ -68,4 +68,12 @@ struct Esswunsch: Equatable {
         zuerst = teile[0].uppercasedFirst
         danach = teile.dropFirst().map(\.uppercasedFirst)
     }
+
+    /// Angaben, die länger sind, dürfen auch in sich umbrechen: Sonst passten sie bei großer Schrift nicht in die Zeile.
+    static let gebunden = 26
+
+    /// Alle Angaben als ruhige Zeile mit „ · “. Umgebrochen wird nur nach einem Punkt, nie mitten in einer Angabe.
+    static func zeile(_ angaben: [String]) -> String {
+        angaben.map { $0.count > gebunden ? $0 : $0.replacingOccurrences(of: " ", with: "\u{00A0}") }.joined(separator: "\u{00A0}· ")
+    }
 }

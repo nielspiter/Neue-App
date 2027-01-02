@@ -129,9 +129,9 @@ final class LookVariantTests: XCTestCase {
             // Allergiesatz in einer Zeile, Kamera, PDF, Beschriftung und Vorlieben, Gratis-Stand.
             let unten: CGFloat = (klein ? 18 : 22) + 22 + 56 + 44 + (klein ? 2 : 6) + 17 + (klein ? 12 : 16) + 44
 
-            // Mit Besuchen: „So möchtest du essen“ mit zwei Reihen Angaben, Kamera, Allergiesatz, PDF, Überschrift, Tuch und ein weiterer Besuch.
+            // Mit Besuchen: „So möchtest du essen“ mit zwei Zeilen Angaben, Kamera, Allergiesatz, PDF, Überschrift, Tuch und ein weiterer Besuch.
             let masse = Besuchsmasse.fuer(hoehe: geraet.hoehe)
-            let wunsch: CGFloat = (klein ? 20 : 24) + 43 + 8 + 2 * 30 + 6 + masse.unterWunsch
+            let wunsch: CGFloat = (klein ? 20 : 24) + 43 + 8 + 2 * 20 + masse.unterWunsch
             let satz: CGFloat = 10 + 22 + (klein ? 0 : 4)
             let tuch: CGFloat = 2 * masse.rand + masse.teller
             let zeile: CGFloat = 16 + 22 + 1 + 20 + 1 + 20
@@ -142,7 +142,7 @@ final class LookVariantTests: XCTestCase {
             // Der Allergiesatz steht wie der Kamera-Knopf in der oberen Hälfte.
             XCTAssertLessThan(titel + wunsch + masse.knopf + satz, platz * 0.55, "\(geraet.hoehe)")
             // Vier Zeilen neben dem Teller (Restaurant, Tag, Gericht, Nachfrage) machen das Tuch nicht höher.
-            XCTAssertLessThanOrEqual(22 + 3 * 20 + 3, masse.teller)
+            XCTAssertLessThanOrEqual(2 * 22 + 2 * 20 + 3, masse.teller)
             XCTAssertGreaterThan(masse.knopf, 56, "größer als jeder andere Knopf")
 
             let beispiel = Kartenmasse.beispiel(hoehe: geraet.hoehe)
@@ -179,6 +179,16 @@ final class LookVariantTests: XCTestCase {
         let ohne = Esswunsch(DinerProfile(goal: .lighter, restrictions: []))
         XCTAssertEqual(ohne.zuerst, DinerGoal.lighter.title)
         XCTAssertEqual(ohne.danach, [])
+    }
+
+    /// Die übrigen Angaben stehen als Text da: nichts fehlt, und umgebrochen wird nur zwischen ihnen.
+    func testWishesBreakOnlyBetweenThem() {
+        let lang = "Lieber ohne Pilze, Oliven, Kapern und Sardellen"
+        let zeile: String = Esswunsch.zeile(["Lieber ohne Pilze", "Leichter essen", lang])
+        XCTAssertEqual(zeile.replacingOccurrences(of: "\u{00A0}", with: " "), "Lieber ohne Pilze · Leichter essen · " + lang)
+        XCTAssertTrue(zeile.hasPrefix("Lieber\u{00A0}ohne\u{00A0}Pilze\u{00A0}· Leichter\u{00A0}essen\u{00A0}· "))
+        XCTAssertTrue(zeile.hasSuffix(lang), "zu lang für eine Zeile: bricht wie normaler Text")
+        XCTAssertEqual(Esswunsch.zeile([]), "")
     }
 
     /// Jede Zeile der Liste nennt Restaurant, Gericht und, wonach zu fragen ist, auch bei selbst Eingetragenem.
@@ -287,7 +297,8 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 500), [80, 320, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700), [80, 360, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 400), [80, 300, 100])
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: Tischseite.dehnungMitBesuch), [80, 300, 116])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: 16), [80, 300, 116])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: Tischseite.dehnungMitBesuch), [80, 300, 100])
         XCTAssertEqual(Tischseite.hoehen([300], ausschnitt: 400), [300])
     }
 }

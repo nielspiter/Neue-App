@@ -45,8 +45,8 @@ struct Tischseite: Layout {
     var tuch: Int = 1
     /// So viel höher als nötig darf das Tuch werden.
     static let dehnung: CGFloat = 60
-    /// Mit Besuchen wächst es kaum, sonst wirkt der Besuch größer als der Kamera-Knopf.
-    static let dehnungMitBesuch: CGFloat = 16
+    /// Mit Besuchen wächst es nicht, sonst wirkt der Besuch größer als der Kamera-Knopf.
+    static let dehnungMitBesuch: CGFloat = 0
     var hoechstens: CGFloat = Self.dehnung
     /// Der Kern hält unten 72 Punkt frei, die Menüleiste ist aber nur gut 50 hoch: So viel ist unter dem Ausschnitt noch zu sehen.
     /// Was nicht mehr passt, beginnt erst darunter.

@@ -218,7 +218,7 @@ struct TableView: View {
             .accessibilityIdentifier("table.visit")
     }
 
-    /// Was die Auswahl bestimmt, als Block zum Antippen: zuerst die Allergien, darunter einzeln alles Übrige und der Hunger.
+    /// Was die Auswahl bestimmt, als Block zum Antippen: zuerst die Allergien, darunter als ruhige Textzeile alles Übrige und der Hunger.
     private var wunschblock: some View {
         let wunsch = Esswunsch(profile)
         return wunschmenue {
@@ -238,9 +238,7 @@ struct TableView: View {
                         .overlay { Capsule().strokeBorder(Farbe.ring, lineWidth: 1.5) }
                         .fixedSize()
                 }
-                FlowLayout(spacing: 6) {
-                    ForEach(wunsch.danach + [hunger.zeilentext], id: \.self) { Angabe(text: $0) }
-                }
+                Text(Esswunsch.zeile(wunsch.danach + [hunger.zeilentext])).font(.subheadline).foregroundStyle(Farbe.tinte)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)

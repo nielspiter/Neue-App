@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße, die einzelnen Vorlieben, der letzte Besuch auf dem Tuch und die Zeilen der Liste „Letzte Besuche“.
+// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße, der letzte Besuch auf dem Tuch und die Zeilen der Liste „Letzte Besuche“.
 
 /// Maße je Bildschirmhöhe. Auf jedem iPhone sind Kamera-Knopf und die ersten Besuche ohne Rollen zu sehen (getestet).
 struct Besuchsmasse: Equatable {
@@ -17,26 +17,10 @@ struct Besuchsmasse: Equatable {
     let besuche: Int
 
     static func fuer(hoehe: CGFloat) -> Besuchsmasse {
-        if hoehe < 750 { return Besuchsmasse(teller: 92, rand: 8, knopf: 60, unterWunsch: 10, ueberListe: 0, besuche: 2) }
-        if hoehe < 840 { return Besuchsmasse(teller: 104, rand: 10, knopf: 64, unterWunsch: 14, ueberListe: 4, besuche: 2) }
-        if hoehe < 880 { return Besuchsmasse(teller: 116, rand: 12, knopf: 66, unterWunsch: 14, ueberListe: 4, besuche: 2) }
-        return Besuchsmasse(teller: 128, rand: 14, knopf: 66, unterWunsch: 16, ueberListe: 6, besuche: 2)
-    }
-}
-
-/// Eine einzelne Angabe („Lieber ohne Pilze“). Sie bricht nur um, wenn sie allein breiter ist als die Zeile.
-struct Angabe: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(Farbe.tinte)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(Farbe.grund, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        if hoehe < 750 { return Besuchsmasse(teller: 88, rand: 6, knopf: 60, unterWunsch: 10, ueberListe: 0, besuche: 2) }
+        if hoehe < 840 { return Besuchsmasse(teller: 92, rand: 6, knopf: 64, unterWunsch: 14, ueberListe: 4, besuche: 2) }
+        if hoehe < 880 { return Besuchsmasse(teller: 96, rand: 8, knopf: 66, unterWunsch: 14, ueberListe: 4, besuche: 2) }
+        return Besuchsmasse(teller: 104, rand: 8, knopf: 66, unterWunsch: 16, ueberListe: 6, besuche: 2)
     }
 }
 
@@ -53,12 +37,11 @@ struct Besuchsteller: View {
                 Text(eintrag.ort).font(.body.weight(.semibold))
                 Text(tag).font(.subheadline).foregroundStyle(Farbe.neben)
                 Text(eintrag.gericht).font(.subheadline)
-                Besuchshinweis(eintrag: eintrag, schrift: .subheadline)
+                // Was zu fragen ist, steht so groß da wie das Restaurant.
+                Besuchshinweis(eintrag: eintrag, schrift: .body)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            // Unter der Schrift verblassen die Linien des Tuchs.
-            .background { Farbe.tuch.opacity(0.92).padding(-10).blur(radius: 8) }
             .frame(maxWidth: .infinity, alignment: .leading)
             Pfeil()
         }
@@ -66,9 +49,23 @@ struct Besuchsteller: View {
         .padding(.horizontal, 24)
         .padding(.vertical, masse.rand)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { Tischtuch() }
+        .background(alignment: .leading) { tuch }
+        .background(Farbe.tuch)
         .clipped()
         .contentShape(Rectangle())
+    }
+}
+
+extension Besuchsteller {
+    /// Das gestreifte Tuch liegt nur hinter dem Teller und endet vor der Schrift: Hinter Worten liegt nie ein Streifen.
+    fileprivate var tuch: some View {
+        let breite: CGFloat = 24 + masse.teller + 12
+        return Tischtuch()
+            .mask(alignment: .leading) {
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(width: breite)
+            }
     }
 }
 
