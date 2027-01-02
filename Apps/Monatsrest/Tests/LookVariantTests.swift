@@ -112,6 +112,34 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// „Fixkosten“ steht rechts über einem Punkt, ganz im Bild und frei von den anderen Beschriftungen.
+    func testFixedCostsAreNamedAtADot() throws {
+        for size in sizes {
+            let late = StairGeometry(ramp: ramp(day: 24, end: 874), size: size, endWidth: 42)
+            let start: CGRect = late.startFrame(110)
+            let frame: CGRect = try XCTUnwrap(late.markLabel([3, 4], width: 62, start: start))
+            XCTAssertEqual(frame.minX, late.dayX(3) + 7, accuracy: 0.01, "am ersten Punkt")
+            XCTAssertFalse(frame.intersects(start))
+            XCTAssertFalse(frame.intersects(late.endFrame))
+            // Anfang des Monats: Der Punkt von morgen liegt unter „Heute …“, dann trägt der nächste das Wort.
+            let early = StairGeometry(ramp: ramp(day: 2, end: 1314), size: size, endWidth: 42)
+            let second: CGRect = try XCTUnwrap(early.markLabel([1, 13, 25], width: 62, start: early.startFrame(120)))
+            XCTAssertEqual(second.minX, early.dayX(13) + 7, accuracy: 0.01)
+            XCTAssertNil(early.markLabel([], width: 62, start: start))
+        }
+    }
+
+    /// Der erste Ausschnitt endet unter einer ganzen Zeile; das Bild wird dafür nur höher, und es schaukelt nicht.
+    func testFirstScreenEndsAtAWholeRow() {
+        var page = WholeRows(top: 200, bottom: 284, base: 84, rows: [420, 480, 560])
+        XCTAssertEqual(page.extra(visible: 540), 60)
+        page.bottom += 60
+        page.rows = page.rows.map { $0 + 60 }
+        XCTAssertEqual(page.extra(visible: 540), 60, "schon höher gezeichnet: dasselbe Ergebnis")
+        XCTAssertEqual(page.extra(visible: 600), 0, "alles passt")
+        XCTAssertEqual(WholeRows(rows: [420, 900]).extra(visible: 540), 0, "ohne Treppe bleibt die Seite, wie sie ist")
+    }
+
     /// Abbuchungen machen die Achse nicht ungleichmäßig: Sie haben ihren Punkt, in der Achse stehen dieselben Tage wie ohne sie.
     func testDuesDoNotDisturbTheAxis() {
         let width: (String) -> CGFloat = { CGFloat($0.count) * 7.5 }

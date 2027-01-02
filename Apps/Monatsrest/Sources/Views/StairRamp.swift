@@ -3,8 +3,8 @@ import PhotoCore
 
 // Neue Gestaltung von „Monat“ (`LookVariant.bold`): nur die Tage, die noch bleiben, als Treppe. Jede Stufe ist ein Tag, gleich breit und so
 // hoch wie der Rest, mit dem er am Morgen beginnt. Links steht, was heute da ist, rechts null. Tage mit einer festen Abbuchung
-// tragen einen Punkt auf ihrer Stufe; derselbe Punkt steht in „Demnächst“ vor der Abbuchung und in der Zeile über der Treppe (`StairTitle`).
-// Die Treppe ist ein Plan, kein Verlauf: Nur heute ist voll gezeichnet, was kommt, ist heller und gestrichelt.
+// tragen einen Punkt auf ihrer Stufe; am ersten mit Platz steht „Fixkosten“, derselbe Punkt steht in „Demnächst“ vor der Abbuchung.
+// Die Treppe ist ein Plan, kein Verlauf: Nur die Kante von heute ist durchgezogen, was kommt, ist gestrichelt.
 // Im Minus gibt es keine Stufen, dann bleibt die Linie des ganzen Monats (`RampView`).
 
 /// Umrechnung Tage und Beträge → Stufen. Ohne Ansicht, damit sie prüfbar ist.
@@ -79,6 +79,16 @@ struct StairGeometry {
         return steps.filter { $0 > 0 && $0 < left }.sorted().map { CGPoint(x: dayX($0), y: list[$0].minY) }
     }
 
+    /// Platz für „Fixkosten“ rechts über einem Punkt, wo die Treppe schon tiefer liegt: am ersten, neben dem weder „Heute 874,32 €“ noch der
+    /// Endbetrag stehen. `nil`, wenn keiner Platz hat; dann erklären ihn die gleichen Punkte in „Demnächst“.
+    func markLabel(_ steps: Set<Int>, width: CGFloat, start: CGRect) -> CGRect? {
+        let others: [CGRect] = [start, endFrame].map { $0.insetBy(dx: -4, dy: 0) }
+        let frames: [CGRect] = marks(steps).map { CGRect(x: $0.x + 7, y: $0.y - line, width: width, height: line) }
+        return frames.first { frame in
+            frame.minY >= 0 && frame.maxX <= size.width - Self.margin && !others.contains { $0.intersects(frame) }
+        }
+    }
+
     /// Welche Stelle liegt unter dem Finger? Dieselben Nummern wie bei der bisherigen Linie: heute oder der offene Punkt am Ende des Tages,
     /// auf dessen Stufe der Finger liegt.
     func pick(at x: CGFloat) -> Int {
@@ -149,38 +159,14 @@ private func stairTextWidth(_ text: String, _ typeSize: DynamicTypeSize) -> CGFl
     return (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 1
 }
 
-/// Über der Treppe: „So reicht es bis 31. Dez.“ und, wenn Punkte darauf sitzen, was sie bedeuten.
+/// Über der Treppe: „So reicht es bis 31. Dez.“
 struct StairTitle: View {
     let lastDay: Date
-    let hasMarks: Bool
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                title.lineLimit(1).fixedSize()
-                Spacer(minLength: 0)
-                if hasMarks { legend.fixedSize() }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                title.mrWrap()
-                if hasMarks { legend }
-            }
+        Text(T("ramp.plan", lastDay.dayShort)).mr(.link).foregroundStyle(MR.ink).mrWrap()
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private var title: some View {
-        Text(T("ramp.plan", lastDay.dayShort)).mr(.link).foregroundStyle(MR.ink)
             .accessibilityLabel(T("ramp.plan", lastDay.dayAndMonthName))
-    }
-
-    /// Für VoiceOver stehen die Abbuchungen in „Demnächst“ und am Tag selbst.
-    private var legend: some View {
-        HStack(spacing: 6) {
-            RampRing(isFilled: true)
-            Text(T("calc.fixed")).mr(.note).foregroundStyle(MR.sub).lineLimit(1)
-        }
-        .accessibilityHidden(true)
     }
 }
 
@@ -210,6 +196,7 @@ struct StairRampView: View {
                 MR.hair.frame(height: 1).offset(y: g.zero - 0.5)
                 edges(g)
                 dues(g)
+                dueLabel(g)
                 label(zeroText, .axis, MR.sub, g.endFrame)
                 if step == 0 {
                     start(g)
@@ -260,14 +247,10 @@ struct StairRampView: View {
             .position(x: frame.midX, y: frame.midY)
     }
 
-    /// Flächen: heute voll, die Tage danach heller.
+    /// Eine Fläche für alle Tage. Heute war einmal dunkler, das sah nach einer eigenen Säule aus.
     private func plan(_ g: StairGeometry) -> some View {
-        let all: [CGRect] = g.stairs
         let fill = LinearGradient(colors: [MR.stairFront, MR.stairFoot], startPoint: .top, endPoint: .bottom)
-        return ZStack(alignment: .topLeading) {
-            StairFront(stairs: Array(all.dropFirst())).fill(fill).opacity(0.45)
-            StairFront(stairs: Array(all.prefix(1))).fill(fill)
-        }
+        return StairFront(stairs: g.stairs).fill(fill).opacity(0.6)
     }
 
     /// Kanten: heute eine feste Linie, was kommt, gestrichelt.
@@ -287,8 +270,19 @@ struct StairRampView: View {
 
     /// „Heute 874,32 €“ neben der Kugel.
     private func start(_ g: StairGeometry) -> some View {
-        let text: String = T("month.today") + " " + startText
-        return label(text, .axisStrong, MR.ac, g.startFrame(stairTextWidth(text, typeSize)))
+        label(today, .axisStrong, MR.ac, g.startFrame(stairTextWidth(today, typeSize)))
+    }
+
+    private var today: String { T("month.today") + " " + startText }
+
+    /// „Fixkosten“ direkt an einem der Punkte.
+    @ViewBuilder
+    private func dueLabel(_ g: StairGeometry) -> some View {
+        let text: String = T("calc.fixed")
+        let start: CGRect = g.startFrame(stairTextWidth(today, typeSize))
+        if let frame = g.markLabel(marks, width: stairTextWidth(text, typeSize), start: start) {
+            label(text, .axis, MR.ink, frame)
+        }
     }
 
     /// Je Tag mit Abbuchung der Punkt, der auch in „Demnächst“ steht, und ein feiner Strich hinab zu seinem Tag in der Achse.

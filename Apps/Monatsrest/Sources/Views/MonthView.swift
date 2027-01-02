@@ -69,7 +69,9 @@ struct MonthView: View {
             }
             .padding(.top, MRGrid.top)
             .padding(.bottom, 16)
+            .rowSpace()
         }
+        .endsAtWholeRow()
         .mrScreen()
         .onChange(of: Calendar.app.startOfDay(for: store.today)) { _, _ in picked = nil }
         // Neu gebucht, aber nicht an dem gewählten Tag: zurück zu heute, sonst wäre von der Buchung nichts zu sehen.
@@ -134,13 +136,13 @@ struct MonthView: View {
             // Die Tippfläche von „Töpfe ansehen“ liegt über dem Rand der Linie.
             .zIndex(1)
             if hasStairs(ramp) {
-                StairTitle(lastDay: month.lastDay, hasMarks: comings.keys.contains { $0 > 0 })
+                StairTitle(lastDay: month.lastDay)
                     .padding(.horizontal, MRGrid.margin)
                     .padding(.top, isTight ? 4 : 8)
             }
             // Die Linie läuft über die ganze Breite.
             chart(s, ramp, index, comings)
-                .frame(height: chartHeight(ramp))
+                .modifier(ChartHeight(base: chartHeight(ramp), grows: hasStairs(ramp)))
                 .padding(.top, hasStairs(ramp) ? 2 : s.rest < 0 && index == nil ? 0 : isTight ? 4 : 8)
             axis(ramp, index, comings).padding(.top, isTight ? 4 : 6)
             if s.rest < 0 {
@@ -422,7 +424,7 @@ struct MonthView: View {
                     .accessibilityLabel(T("month.all.fixed"))
             }
             .padding(.bottom, 4)
-            ForEach(list) { due in dueRow(due, detail: due.due.near(store.today), marked: marked.contains(due.id)) }
+            ForEach(list) { due in dueRow(due, detail: due.due.near(store.today), marked: marked.contains(due.id)).rowEdge() }
         }
     }
 
@@ -457,7 +459,7 @@ struct MonthView: View {
                 }
                 .padding(.bottom, 4)
             }
-            ForEach(list) { entry in entryRow(entry, detail: entry.date.near(store.today)) }
+            ForEach(list) { entry in entryRow(entry, detail: entry.date.near(store.today)).rowEdge() }
         }
     }
 }
