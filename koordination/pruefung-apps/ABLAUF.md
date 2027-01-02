@@ -665,3 +665,9 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Danach 23 Apps gezielt nachgebessert, Programmtext gegengelesen, Runden 144 bis 147.
 - **Lehren:** Steht „heute“ da, kein zweites Datum daneben. Erledigtes zurücknehmen, aber nie so blass, dass es leer wirkt. Der erste Blick endet an einer ganzen Zeile, nie mitten im Satz an der Menüleiste. Diagramme ohne Erklärfußnote, sonst sind sie falsch gewählt.
 - **Zur Kenntnis für Niels, kein Halt:** Tintono zeigt im Verlauf jetzt einen eigenen Vergleich (Stress) ohne Plus.
+
+### Nachtrag 2.1.2027, 10:10 Uhr Wien
+- **Blindvergleiche r81 und r82:** gewonnen Setfolio (weniger), Pictolex, PlanDuo, Trinota (passt), Menüwahl 2×, Lucevia, Aspekta (gleiche Stelle); verloren Setfolio (Stufen zu flach), Formwerk (Spalt unter der Figur), Gradino 2× (Horizontlinien fehlen), ManuLinea 2× (Zeilennummern im Text), Habgut 2× (gequetschter Kopf), Aspekta ruhig (Hinweis zu klein). Überall die Siegerfassung zurück (Runden 148, 149).
+- **Noten:** PlanDuo 7,7, Gradino 7,6, Setfolio 7,5, Pictolex 7,4, Lucevia 7,4, Trinota 7,35, TintaTempo 7,3, Menüwahl 7,2, ManuLinea 7,15, Formwerk 7,0, Aspekta 6,95, Habgut 6,55.
+- **VentoMap:** Die neue Zeichenerklärung lag auf der Aussage, obwohl alle 246 Tests bestanden. Behoben (Runde 150). Lehre: `alignmentGuide` hinter einem `if` in `.overlay` wirkt nicht, `offset` nehmen. Grüne Tests ersetzen nie den Blick aufs Foto, erst danach befördern und hochladen.
+- **Testversionen:** ab 10:03 Uhr 16 Apps gestartet, die übrigen nach ihrem Test.
