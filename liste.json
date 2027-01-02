@@ -1,72 +1,65 @@
 [
  {
-  "app": "Restitu",
-  "zweig": "claude/pruef2-restitu",
+  "app": "Startbahn",
+  "zweig": "claude/pruef2-startbahn",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-fristen,02b-fristen-frueh,02d-fristen-eben-gesendet,04-ergebnis,12-akte"
+  "namen": "10-verspaetet-umstieg-zu-kurz-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu"
  },
  {
-  "app": "Wohnidee",
-  "zweig": "claude/pruef2-wohnidee",
+  "app": "Farbsaison",
+  "zweig": "claude/pruef2-farbsaison",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,48n-start-ueber-budget-neu"
+  "namen": "02n-typ-neu,04n-typ-mehrheit-neu,02n-typ-neu-ohne-teile,08n-typ-dunkel-neu"
  },
  {
-  "app": "Entdeckerfuchs",
-  "zweig": "claude/pruef2-entdeckerfuchs",
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
   "fotos": true,
   "tests": "ja",
-  "namen": "n2-neu-gefahr,n9-neu-pl-gefahr"
+  "namen": "02-heute-neu,02-heute-konjunktion-neu,02-heute-konjunktion-neu-dunkel,02-heute-ohne-winkel-neu"
  },
  {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
+  "app": "Zutatenklar",
+  "zweig": "claude/pruef2-zutatenklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-karte-viele-sitze-neu,02-karte-dunkel-neu,02-karte-pl-neu"
+  "namen": "n-04-ergebnis-foto,n-04-ein-treffer,n-04-nichts-fragliches,n-04-ergebnis-pl"
  },
  {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
+  "app": "Heimtunnel",
+  "zweig": "claude/pruef2-heimtunnel",
   "fotos": true,
   "tests": "ja",
-  "namen": "71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu,102-ergebnis-schonzeit-neu,112-klein-pl-ergebnis-neu"
+  "namen": "1-start-neu,1b-verbunden-neu,1d-gescheitert-neu,1f-unterbrochen-neu"
  },
  {
-  "app": "Haltungscheck",
-  "zweig": "claude/pruef2-haltungscheck",
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "06-uebung-neu,06-uebung-geraet-neu,06-uebung-leichter-neu,06-uebung-wenig-neu"
+  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,08-am-tisch-neu-dunkel"
  },
  {
-  "app": "BibelGlaube",
-  "zweig": "claude/pruef2-bibelglaube",
+  "app": "Zeilenweise",
+  "zweig": "claude/pruef2-zeilenweise",
   "fotos": true,
   "tests": "ja",
-  "namen": "36-plaene-neu,36-plaene-wenig-neu,36-plaene-fertig-neu,36-plaene-pl-neu"
+  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung,04-seite-neu-rueckfall-zeilen,04-ergebnis-neu-pl"
  },
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
+  "app": "Hausakte",
+  "zweig": "claude/pruef2-hausakte",
   "fotos": true,
   "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-fotos,19-foto-neu-schon-da,klein-19-foto-neu-schon-da-pl"
+  "namen": "66-neu-akte,67-neu-akte-abgelaufen,68-neu-akte-mehrere-abgelaufen,71-neu-pl-akte-abgelaufen"
  },
  {
-  "app": "Rotstift",
-  "zweig": "claude/pruef2-rotstift",
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,12n-heute-unsicher-neu,02n-heute-ende-neu,pl-12n-heute-unsicher-neu"
- },
- {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,pl2cn-garage-stopp-neu-polnisch"
+  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-nicht-dran,08n-heute-dunkel-neu-nach-foto"
  }
 ]
