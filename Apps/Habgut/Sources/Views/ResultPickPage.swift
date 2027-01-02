@@ -90,15 +90,47 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         below.count == all.count ? T("result.below.all", below.count) : T("result.below", below.count)
     }
 
+    /// Solange unter einer offenen Frage noch keine Sache zu sehen ist, steht die Anzahl in derselben Zeile wie „Alle 8 Sachen zeigen“.
+    /// „Alle auswählen“ steht gleich darunter über der Liste.
+    private var belowPicked: String? {
+        guard shownTwin != nil, below.count == all.count else { return nil }
+        let picked: Int = pick.selected.count
+        return picked == 0 ? T("result.picked.none") : T("result.picked", picked)
+    }
+
+    private var moreLine: some View {
+        HStack(spacing: 6) {
+            Text(belowTitle).lineLimit(1).minimumScaleFactor(0.7)
+            Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Tone.line)
+    }
+
+    private func joinedLine(_ picked: String) -> some View {
+        HStack(spacing: 6) {
+            Text(picked).foregroundStyle(Tone.mute)
+            Spacer(minLength: 12)
+            Text(belowTitle).fontWeight(.semibold).foregroundStyle(Tone.line)
+            Image(systemName: "chevron.down").fontWeight(.semibold).imageScale(.small).foregroundStyle(Tone.line).accessibilityHidden(true)
+        }
+        .lineLimit(1)
+    }
+
     /// Was unter der Fußzeile liegt, ist angekündigt und mit einem Tippen da.
     private func moreButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Text(belowTitle).lineLimit(1).minimumScaleFactor(0.7)
-                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+            Group {
+                if let picked = belowPicked {
+                    ViewThatFits(in: .horizontal) {
+                        joinedLine(picked).font(.subheadline)
+                        joinedLine(picked).font(.footnote)
+                        moreLine
+                    }
+                } else {
+                    moreLine
+                }
             }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(Tone.line)
             .padding(.horizontal, PageGrid.side)
             .frame(maxWidth: .infinity)
             .frame(height: ResultFold.hint)
@@ -355,6 +387,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
 
     /// Auf dem kleinen iPhone ist das Foto flach: Kleinere Nummern verdecken weniger davon. Die Tippfläche bleibt 44 Punkt.
     private func markSize(_ width: CGFloat) -> CGFloat {
+        if shownTwin != nil { return ResultFold.askedMark }
         let isSmall: Bool = width < 390
         return isSmall ? 23 : 28
     }
@@ -365,7 +398,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         var y: CGFloat = drawn.minY + found.y * drawn.height
         guard x >= 0, y >= 0, x <= area.width, y <= area.height else { return nil }
         if shownTwin != nil {
-            // Bei der Frage zeigt die Nummer nur, wo die Sache steht: darüber, damit sie frei zu sehen ist. Steht sie allein auf einem von
+            // Bei der Frage zeigt die Nummer nur, wo die Sache steht: auf ihrer oberen Kante, damit sie frei zu sehen ist. Steht sie allein auf einem von
             // mehreren Fotos, braucht sie keine.
             let entry: DetectedItem = analysis.items[index]
             if images.count > 1, PhotoFiling.isAlone(entry, in: analysis.items, photos: images.count) { return nil }
@@ -927,8 +960,18 @@ enum ResultFold {
     static func leastAsking(width: CGFloat) -> CGFloat { width * 0.22 }
     static func mostAsking(width: CGFloat) -> CGFloat { width * 0.5 }
 
-    /// So weit steht die Nummer bei der Frage über der Mitte der Sache: eine halbe Höhe des Ausschnitts, der die Sache ganz zeigt.
-    static func lift(share: CGFloat, drawn: CGSize) -> CGFloat { min(drawn.width, drawn.height) * share / 2 }
+    /// So weit steht die Nummer bei der Frage über der Mitte der Sache: auf ihrer oberen Kante, halb auf der Lehne. Nie frei darüber, sonst
+    /// scheint sie die Wand zu meinen. `share` ist der Ausschnitt, der die Sache mit etwas Luft ganz zeigt.
+    static func lift(share: CGFloat, drawn: CGSize) -> CGFloat { min(drawn.width, drawn.height) * share * 0.26 }
+    /// Kleiner als sonst: Bei der Frage trägt das Foto nur diese Nummer.
+    static let askedMark: CGFloat = 23
+
+    /// Bei einer offenen Frage beginnt die Liste nicht halb unter den Antworten: Passt neben „2 Sachen ausgewählt“ keine ganze Sache mehr ins
+    /// erste Bild, rückt alles darunter, und das Foto nimmt den Platz. `nil`: Die Liste beginnt schon im ersten Bild.
+    static func photoAsking(_ photo: CGFloat, gap: CGFloat, rows: [CGFloat], width: CGFloat) -> CGFloat? {
+        guard gap >= 0, rows.prefix(2).reduce(0, +) > gap else { return nil }
+        return photo + min(gap, width * 0.12)
+    }
 
     /// So flach ist das Foto, dass auf dem Schild darin nur „Beispiel“ steht.
     static func isShortTag(_ height: CGFloat) -> Bool { height < 150 }
@@ -1056,16 +1099,26 @@ struct ResultStack: Layout {
         var photo: CGFloat = least
         /// Ende des ersten Bildes: der untere Rand oder die Oberkante der Zeile „Noch … Sachen“.
         var end: CGFloat?
+        /// Die Liste beginnt erst unter dem ersten Bild.
+        var startsBelow = false
         if let fold {
             let first = ResultFold.first(room: fold - above, question: question, rows: rows, least: least, most: most)
             photo = first.photo
             end = first.isCut ? fold - ResultFold.hint : fold
+            if isAsking, first.isCut, let question {
+                let gap: CGFloat = fold - ResultFold.hint - above - first.photo - question
+                if let larger = ResultFold.photoAsking(first.photo, gap: gap, rows: rows, width: width) {
+                    photo = larger
+                    startsBelow = true
+                }
+            }
         }
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for (index, subview) in subviews.enumerated() {
             let isPhoto: Bool = subview[ResultPartKey.self] == .photo
             if isPhoto { heights[index] = photo }
+            if startsBelow, let end, subview[ResultPartKey.self] == .row, y < end { y = end }
             let bottom: CGFloat = y + heights[index]
             if let end, !isPhoto, heights[index] > 0, y < end, bottom > end + 0.5, end - y <= maxGap { y = end }
             tops.append(y)

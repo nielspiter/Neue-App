@@ -100,6 +100,16 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertFalse(ResultFold.first(room: 560, question: 180, rows: [46], least: 155, most: 344).isCut, "wenig Sachen passen mit darunter")
     }
 
+    /// Unter den Antworten steht keine einzelne Zeile verloren: Die Liste beginnt dort mit einer ganzen Sache oder erst unter dem Bild.
+    func testListNeverStartsHalfUnderTheQuestion() throws {
+        let rows: [CGFloat] = [44, 46, 46]
+        XCTAssertEqual(try XCTUnwrap(ResultFold.photoAsking(196, gap: 30, rows: rows, width: 393)), 226, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(ResultFold.photoAsking(196, gap: 80, rows: rows, width: 393)), 196 + 393 * 0.12, accuracy: 0.01)
+        XCTAssertNil(ResultFold.photoAsking(196, gap: 92, rows: rows, width: 393), "eine ganze Sache passt mit ins Bild")
+        XCTAssertEqual(ResultFold.photoAsking(110, gap: 0, rows: rows, width: 375), 110)
+        XCTAssertNil(ResultFold.photoAsking(110, gap: -4, rows: rows, width: 375))
+    }
+
     /// Die zwei Bilder zum Vergleichen sind groß, und Frage samt Antworten passt auch auf dem SE ganz unter das Foto.
     func testComparisonFitsTheFirstScreen() {
         for (page, above) in [(CGSize(width: 420, height: 646), 42), (CGSize(width: 375, height: 486), 42)] as [(CGSize, CGFloat)] {
@@ -197,15 +207,20 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ResultFold.drawn(ResultFold.Shape(image: .zero, spots: []), in: CGSize(width: 10, height: 10)), .zero)
     }
 
-    /// Bei der Frage steht die Nummer über dem Sofa, nicht darauf, und bleibt im Bild.
-    func testNumberStandsAboveTheSofa() throws {
+    /// Bei der Frage steht die Nummer halb auf der Lehne: Sie berührt das Sofa, verdeckt seine Mitte nicht und bleibt im Bild.
+    func testNumberStandsOnTheSofa() throws {
         let sofa: DetectedItem = try demo().items[0]
         let image = CGSize(width: 1_600, height: 1_280)
         let at = CGPoint(x: CGFloat(try XCTUnwrap(sofa.spotX)) / 1000, y: CGFloat(try XCTUnwrap(sofa.spotY)) / 1000)
         let drawn: CGRect = ResultFold.drawn(ResultFold.Shape(image: image, spots: [at]), in: CGSize(width: 420, height: 210))
         let lift: CGFloat = ResultFold.lift(share: sofa.twinShare(photo: image), drawn: drawn.size)
         let y: CGFloat = drawn.minY + at.y * drawn.height - lift
-        XCTAssertGreaterThanOrEqual(lift, 40, "halbes Sofa und halbe Nummer")
+        let half: CGFloat = ResultFold.askedMark / 2
+        // Oberkante der Lehne im Beispielfoto: 46 % der Bildhöhe.
+        let back: CGFloat = drawn.minY + 0.462 * drawn.height
+        XCTAssertLessThan(y - half, back, "ragt über die Kante")
+        XCTAssertGreaterThan(y + half, back + half * 0.75, "liegt auf dem Sofa, schwebt nicht an der Wand")
+        XCTAssertGreaterThan(lift, half, "die Mitte bleibt frei")
         XCTAssertGreaterThanOrEqual(y, 20)
     }
 
