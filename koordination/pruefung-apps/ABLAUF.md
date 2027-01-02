@@ -697,6 +697,14 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Ohne Fehler getestet und übernommen: Wandklar 170, Notenpult 261, GainPlate 3.054, Pulsbuch 190, Formwerk 205. Damit 117 Stände seit dem 1.1.
 - GitHub verwarf die Testversion von Menuewahl nach drei Stunden Warten; neu erst mit der neuen Hauptseite.
 
+### Nachtrag 2.1.2027, 15:35 Uhr Wien
+
+- **Blindvergleich r99 am Gerät:** gewonnen Finmetra Hauptseite „Bachforelle?“ 3:0 (7,1:6,7), Kilovia offene Fahrt 2:1 (7,5:7,3). Verloren Finmetra Schonzeit 0:3 (6,5:7,2) und Kilovia erste Fahrt 0:3: Verbot steht wieder rot mit Zeichen über dem Foto samt Messlinien, Fahrzeugzeile steht wieder über „Bereit für die erste Fahrt“ (Runde 164).
+- **Lehre:** Die Regel „Foto randlos oben“ gilt nicht für Verbote. Ein Verbot gehört als erste Zeile über das Foto.
+- **Strenge Noten am Gerät (note8, zwei Prüfer):** Rondaro 7,65 (vorher 6,95), Leichtraum 7,6 (7,1), Ketoblick 7,55, Aspekta 7,15 (6,95, noch mit hellem Streifen), FotoSaldo 7,4, Farbsaison 7,4, LimitBell 7,15, Menüwahl 7,1. Schnitt aller 59: 7,40.
+- **Lehre:** Zwölf grüne Haken auf dem Auto lasen beide Prüfer als „Auto in Ordnung“. Ohne Fund zeigen die Stationen jetzt neutrale Kameras, die Einschränkung (Probefahrt, Werkstatt) steht kräftig (Runde 165). Haken nur für Erledigtes, nie für „geprüft und gut“.
+- Übernommen: Ketoblick 128, Astrologie 160 Tests ohne Fehler, zusammen 128 Stände.
+
 ### Nachtrag 2.1.2027, 14:30 Uhr Wien
 - **Am Gerät bestätigt (je 3:0):** Menüwahl 7,4:7,0, Aspekta 7,6:6,8 (beide Zustände), Rondaro 7,5:6,3 (ein und mehrere Schäden), Leichtraum 7,4:6,1. Alle übernommen außer Aspekta (Runde 160 läuft).
 - **Neue Entwürfe r96 und r98, je 3:0:** Rasenrat, Trinota, Pfotencheck (Runde 162), Pictolex und Gradino (im Bau). **r95 verloren:** ManuLinea (Wort unter Wort bleibt), Etikami (freigestelltes Teil bleibt). Lehre: Der Umbau „ein Foto randlos“ gewinnt nur, wo heute ein Foto zwischen weißen Bändern sitzt, nicht wo die Seite schon ein eigenes Bild hat.
