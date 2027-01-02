@@ -313,3 +313,5 @@
 "check.gap" = "Illegible spot";
 "check.more" = "%d more";
 "check.all" = "All uncertain spots";
+"sight.line" = "In view: original line %1$d of %2$d";
+"sight.lines" = "In view: original lines %1$d–%2$d of %3$d";

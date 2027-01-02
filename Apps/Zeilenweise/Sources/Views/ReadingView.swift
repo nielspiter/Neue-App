@@ -577,14 +577,17 @@ struct ReadingView: View {
     private func sentence(_ block: SentenceBlock, isActive: Bool) -> some View {
         let now = block.lines.map { page.line($0, language: shown.language ?? page.baseLanguage) }
         let isStale = shown.language != nil && now.contains(where: \.translationIsStale)
+        let isNew = isBold && shown.language != nil && !page.edits.showsPhoto
         return SentenceRow(block: block, source: pageSource, language: shown.language, strips: strips, large: isActive ? active : nil, isModern: shown == .modern,
                            marks: marks(in: block), isStale: isStale, isEdited: now.contains(where: \.isEdited),
                            spots: Dictionary(block.lines.map { ($0.id, spots($0)) }, uniquingKeysWith: { one, _ in one }),
                            onSelect: { select($0, block: block.id) }, onWord: { open($0, in: $1) }, onEdit: { edit($0) },
-                           place: isBold && shown.language != nil && !page.edits.showsPhoto ? linePlace(block) : nil)
+                           place: isNew ? linePlace(block) : nil, pairs: pairs, zoom: zoom ?? 2,
+                           isSearching: findsWords && !block.lines.allSatisfy { tried.contains($0.id) || pairs[$0.id] != nil })
             .background {
                 if let anchor = block.anchor { frameReader(anchor.id) }
             }
+            .background { if isNew { SightReader(ids: block.lines.map(\.id)) } }
     }
 
     /// „Zeile 2 bis 4 von 14“
@@ -677,8 +680,10 @@ struct ReadingView: View {
         isBold && shown == .modern && !page.edits.showsPhoto && !typeSize.isAccessibilitySize && !images.isEmpty
     }
 
-    /// Kleines iPhone.
-    private var isTight: Bool { StyleMetrics.contentWidth < 350 }
+    /// Die Wörter der Handschrift werden gebraucht: unter ihnen das heutige Wort, in der Übersetzung gleich groß unter dem Satz.
+    private var findsWords: Bool {
+        isBold && shown != .original && !page.edits.showsPhoto && !typeSize.isAccessibilitySize && !images.isEmpty
+    }
 
     private var boldLesson: some View {
         VStack(spacing: 0) {
@@ -687,7 +692,7 @@ struct ReadingView: View {
         }
         .deskBackground()
         .safeAreaInset(edge: .bottom, spacing: 0) { boldBar }
-        .onChange(of: isWords) { _, _ in
+        .onChange(of: [isWords, findsWords]) { _, _ in
             let text = page
             Task {
                 for line in reading.lines { await pair(line, in: text) }
@@ -701,7 +706,7 @@ struct ReadingView: View {
             Group {
                 if isWords {
                     // Keine Reihe steht beim Öffnen halb hinter der Leiste.
-                    FoldBlocks(fold: fold) {
+                    FoldBlocks(fold: fold, luft: 8) {
                         boldHeading
                         wordRows
                         boldExtras
@@ -726,14 +731,19 @@ struct ReadingView: View {
             .background { ScrollMarker(desk: desk) }
             .background {
                 GeometryReader { geo in
-                    Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(offset: -geo.frame(in: .named("reading")).minY))
+                    let offset: CGFloat = -geo.frame(in: .named("reading")).minY
+                    Color.clear.preference(key: ScrollKey.self, value: ScrollSnapshot(offset: offset))
+                        .preference(key: SightKey.self, value: SightFrames(offset: offset))
                 }
             }
         }
         .coordinateSpace(name: "reading")
+        .overlay(alignment: .bottom) { if !typeSize.isAccessibilitySize { SightEdge(sight: sight) } }
+        .onPreferenceChange(SightKey.self) { frames in
+            MainActor.assumeIsolated { sight.update(frames, fold: fold, lines: reading.lines) }
+        }
         .onPreferenceChange(ScrollKey.self) { snapshot in
             MainActor.assumeIsolated {
-                sight.update(snapshot, fold: fold, lines: reading.lines)
                 if let id = desk.update(snapshot) { remember(id) }
             }
         }
@@ -741,11 +751,16 @@ struct ReadingView: View {
     }
 
     private var boldHeading: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(page.sureNote).font(Typo.bold(isTight ? 26 : 32, .largeTitle)).foregroundStyle(Ink.text)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            WordCaption(title: caption, sight: isWords ? sight : nil)
+        VStack(alignment: .leading, spacing: 2) {
+            // Eine Zeile, damit mehr vom Brief zu sehen ist.
+            ViewThatFits(in: .horizontal) {
+                Text(page.sureNote).font(Typo.bold(22, .title2)).fixedSize()
+                Text(page.sureNote).font(Typo.bold(20, .title3)).fixedSize()
+                Text(page.sureNote).font(Typo.bold(20, .title3)).fixedSize(horizontal: false, vertical: true)
+            }
+            .foregroundStyle(Ink.text)
+            .accessibilityAddTraits(.isHeader)
+            Text(caption).font(Typo.small.monospacedDigit()).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
             translationStatus
         }
         .padding(.horizontal, StyleMetrics.margin)
@@ -764,7 +779,7 @@ struct ReadingView: View {
         let font = WordUnder.font()
         let items = WordFlow.items(page, pairs: pairs, zoom: zoom ?? 2, limit: limit) { WordUnder.width($0, font) }
         ForEach(items) { item in
-            block(item, font: font, limit: limit).layoutValue(key: FoldGap.self, value: FoldGap(usual: 14, least: 6, most: 24))
+            block(item, font: font, limit: limit).layoutValue(key: FoldGap.self, value: FoldGap(usual: 12, least: 4, most: 24))
         }
     }
 
@@ -774,10 +789,12 @@ struct ReadingView: View {
             pageLabel(number)
         case .strip(let line):
             wholeLine(line, limit: limit).modifier(LaidOut(isDown: isDown(line))).background { frameReader(line.id) }
+                .background { SightReader(ids: [line.id]) }
         case .row(let row):
             WordUnder(row: row, font: font, limit: limit, onWord: { open($0, in: $1) }, onEdit: { edit($0) })
                 .modifier(LaidOut(isDown: row.columns.first.map { isDown($0.line) } ?? true))
                 .background { rowFrames(row) }
+                .background { SightReader(ids: row.columns.map(\.line.id)) }
                 .modifier(SpokenRow(row: row, page: page, onWord: { open($0, in: $1) }, onEdit: { edit($0) }))
         }
     }
@@ -825,7 +842,7 @@ struct ReadingView: View {
 
     /// Sucht die Wörter einer Zeile in der Handschrift. Dauert es, steht sie bis dahin ganz da.
     private func pair(_ line: ReadLine, in text: PageText) async {
-        guard isWords, pairs[line.id] == nil, !tried.contains(line.id) else { return }
+        guard findsWords, pairs[line.id] == nil, !tried.contains(line.id) else { return }
         guard let row = WordPairs.whole(line, in: text) else { tried.insert(line.id); return }
         let clock = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(700))
@@ -893,21 +910,22 @@ struct ReadingView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Fest unten: das nächste unsichere Wort, der Hinweis, der Hauptknopf. Bei sehr großer Schrift stehen die ersten beiden oben in der Seite.
+    /// Fest unten: wo man gerade ist, das nächste unsichere Wort, der Hinweis, der Hauptknopf. Bei sehr großer Schrift stehen Wort und Hinweis oben in der Seite.
     private var boldBar: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             if !typeSize.isAccessibilitySize {
+                if isWords || (shown.language != nil && !page.edits.showsPhoto) { SightRow(sight: sight) }
                 checkCard
                 honest
             }
             mainButton.dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .padding(.horizontal, StyleMetrics.margin)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
         .background(Ink.desk.ignoresSafeArea(edges: .bottom))
-        // Übersetzung und Abschrift rollen in hohen Blöcken: Dort läuft der Text weich aus.
-        .fadesContentAbove(always: !isWords)
+        // Abschrift: hohe Streifen laufen weich aus. Sonst endet die Seite an einer ganzen Zeile (`SightEdge`).
+        .fadesContentAbove(always: shown == .original)
         .overlay(alignment: .top) { copiedNote }
     }
 
@@ -1269,6 +1287,11 @@ struct SentenceRow: View {
     /// Neue Gestaltung, Übersetzung: Zuerst steht der Satz da, darunter, aus welchen Briefzeilen er kommt. Die Handschrift zeigt nur der
     /// gewählte Satz, kräftig und genau so weit, wie er reicht; bei den anderen holt sie ein Tipp. `nil`: bisheriger Aufbau.
     var place: String? = nil
+    /// Die Handschrift in Wörter geteilt: So steht sie in der Übersetzung in derselben Größe wie über den heutigen Wörtern.
+    var pairs: [String: InkWordStore.Entry] = [:]
+    var zoom: CGFloat = 2
+    /// Die Wörter werden noch gesucht: Bis dahin bleibt der Platz leer.
+    var isSearching = false
     /// Wo der Text in der ersten Zeile beginnt und in der letzten endet (Anteil der Breite).
     @State private var start: CGFloat?
     @State private var end: CGFloat?
@@ -1288,14 +1311,15 @@ struct SentenceRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 MarkedLineText(text: block.raw, marks: marks.map(\.mark), font: isActive ? font : place == nil ? Typo.body : Typo.medium(19, .title3),
                                onMark: marks.isEmpty ? nil : { onWord(marks[$0].mark.word, marks[$0].line) })
+                    .background { if place != nil { SightReader(isSpan: true, line: textLine) } }
                 ForEach(doubts, id: \.self) { Text($0).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
             .padding(.horizontal, StyleMetrics.margin)
             if let place {
-                origin(place).padding(.horizontal, StyleMetrics.margin)
-                if hasPhoto, isActive { picture }
+                origin(place).padding(.horizontal, StyleMetrics.margin).background { SightReader(isSpan: true) }
+                if hasPhoto, isActive { handwriting }
             }
         }
         .padding(.top, StyleMetrics.rowTop)
@@ -1328,6 +1352,31 @@ struct SentenceRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Übliche Höhe einer Textzeile dieses Satzes.
+    private var textLine: CGFloat {
+        let size: CGFloat = isActive ? (block.lines.count > 1 ? 22 : 26) : 19
+        let style: UIFont.TextStyle = isActive ? (block.lines.count > 1 ? .title2 : .title1) : .title3
+        let base = UIFont.systemFont(ofSize: size, weight: .medium)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: base, maximumPointSize: Typo.largest(size)).lineHeight
+    }
+
+    /// Die Briefzeilen des gewählten Satzes, groß und auf Reihen umbrochen; ohne sicher gefundene Wörter die ganzen Zeilen.
+    @ViewBuilder private var handwriting: some View {
+        let limit: CGFloat = StyleMetrics.contentWidth
+        if let rows = WordFlow.inkRows(shownLines, of: block, in: page, pairs: pairs, zoom: zoom, limit: limit) {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(rows) { row in
+                    WordUnder(row: row, font: WordUnder.font(), limit: limit, isInkOnly: true, onWord: onWord, onEdit: onEdit)
+                        .background { SightReader(isSpan: true) }
+                }
+            }
+        } else if isSearching {
+            Color.clear.frame(height: 130)
+        } else {
+            picture.background { SightReader(isSpan: true) }
+        }
     }
 
     @ViewBuilder private var picture: some View {

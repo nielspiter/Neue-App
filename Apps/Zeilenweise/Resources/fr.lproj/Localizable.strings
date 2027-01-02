@@ -313,3 +313,5 @@
 "check.gap" = "Passage illisible";
 "check.more" = "%d de plus";
 "check.all" = "Tous les passages incertains";
+"sight.line" = "À l’écran : ligne %1$d sur %2$d de l’original";
+"sight.lines" = "À l’écran : lignes %1$d–%2$d sur %3$d de l’original";

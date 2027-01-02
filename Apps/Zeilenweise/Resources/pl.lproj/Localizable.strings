@@ -313,3 +313,5 @@
 "check.gap" = "Nieczytelne miejsce";
 "check.more" = "jeszcze %d";
 "check.all" = "Wszystkie niepewne miejsca";
+"sight.line" = "Widać: wiersz oryginału %1$d z %2$d";
+"sight.lines" = "Widać: wiersze oryginału %1$d–%2$d z %3$d";

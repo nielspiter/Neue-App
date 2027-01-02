@@ -313,3 +313,5 @@
 "check.gap" = "Unlesbare Stelle";
 "check.more" = "noch %d";
 "check.all" = "Alle unsicheren Stellen";
+"sight.line" = "Zu sehen: Originalzeile %1$d von %2$d";
+"sight.lines" = "Zu sehen: Originalzeilen %1$d–%2$d von %3$d";

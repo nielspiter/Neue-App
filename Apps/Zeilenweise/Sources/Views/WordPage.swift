@@ -86,6 +86,21 @@ enum WordFlow {
         return out
     }
 
+    /// Nur die Handschrift eines Satzes, in denselben Reihen und gleich groß wie über den heutigen Wörtern (Übersetzung). `nil`, wenn die
+    /// Wörter einer Zeile nicht sicher gefunden sind: Dann steht die ganze Briefzeile da.
+    static func inkRows(_ lines: [ReadLine], of block: SentenceBlock, in page: PageText, pairs: [String: InkWordStore.Entry], zoom: CGFloat,
+                        limit: CGFloat) -> [Row]? {
+        let parts: [WordRow] = block.passage.flatMap { WordPairs.rows(of: $0, in: page) } ?? []
+        var run: [Column] = []
+        for line in lines {
+            guard let entry = pairs[line.id], let row = WordPairs.whole(line, in: page),
+                  let own = columns(row, entry, zoom: zoom, limit: limit, width: { _ in 0 }) else { return nil }
+            let shown: Range<Int> = parts.first { $0.line.id == line.id }?.shown ?? 0..<row.words.count
+            for (group, column) in zip(entry.groups, own) where group.overlaps(shown) { run.append(column) }
+        }
+        return run.isEmpty ? nil : rows(run, limit: limit)
+    }
+
     private static func columns(_ row: WordRow, _ entry: InkWordStore.Entry, zoom: CGFloat, limit: CGFloat, width: (String) -> CGFloat) -> [Column]? {
         guard let pieces = entry.pieces, pieces.count == entry.groups.count, entry.groups.last?.upperBound == row.words.count else { return nil }
         var out: [Column] = []
@@ -172,7 +187,7 @@ enum WordFlow {
 
     static func zoom(ink: CGFloat, text: CGFloat, limit: CGFloat) -> CGFloat {
         guard ink > 0 else { return 2 }
-        let ratio: CGFloat = limit < 350 ? 1.5 : 1.65
+        let ratio: CGFloat = limit < 350 ? 1.4 : 1.55
         return min(2.4, max(1.2, ratio * text / ink))
     }
 }
@@ -182,6 +197,8 @@ struct WordUnder: View {
     let row: WordFlow.Row
     let font: UIFont
     let limit: CGFloat
+    /// Ohne heutige Wörter: nur die Handschrift.
+    var isInkOnly = false
     let onWord: (UncertainWord, ReadLine) -> Void
     let onEdit: (ReadLine) -> Void
 
@@ -209,7 +226,7 @@ struct WordUnder: View {
                 .overlay(alignment: .bottom) {
                     if column.isOpen { DotLine().stroke(Ink.unsure, style: DotLine.style).frame(height: 2) }
                 }
-            label(column)
+            if !isInkOnly { label(column) }
         }
         .contentShape(Rectangle())
         .onTapGesture { if let word = doubt(column) { onWord(word, column.line) } }
@@ -254,49 +271,143 @@ struct WordUnder: View {
     }
 }
 
-/// „Zeile 1 bis 2 von 14“: was beim Lesen gerade dasteht. Eigenes Objekt, damit beim Rollen nur diese Angabe neu gezeichnet wird.
+/// Was auf der Seite gerade zu sehen ist: die Briefzeilen und alles, was die feste Leiste nicht mittendrin abschneiden soll.
+struct SightFrames: Equatable {
+    /// Etwas, das nur ganz dasteht; bei Text jede Textzeile für sich (`line`: ihre Höhe).
+    struct Span: Equatable {
+        let top: CGFloat
+        let bottom: CGFloat
+        var line: CGFloat = 0
+    }
+
+    var offset: CGFloat = 0
+    var lines: [LineFrame] = []
+    var spans: [Span] = []
+}
+
+struct SightKey: PreferenceKey {
+    static let defaultValue = SightFrames()
+    static func reduce(value: inout SightFrames, nextValue: () -> SightFrames) {
+        let next = nextValue()
+        if next.offset != 0 { value.offset = next.offset }
+        value.lines += next.lines
+        value.spans += next.spans
+    }
+}
+
+/// „Zu sehen: Briefzeilen 1–2 von 14“, läuft beim Rollen mit. Eigenes Objekt, damit dabei nur diese Angabe neu gezeichnet wird.
 @MainActor
 @Observable
 final class WordSight {
     private(set) var text = ""
+    /// Unter der letzten sichtbaren Briefzeile kommen noch welche.
+    private(set) var goesOn = false
+    /// Die Seite ist gerollt: Jetzt läuft der Text unten weich aus.
+    private(set) var isRolled = false
+    /// So hoch ist unten zugedeckt, damit die Seite beim Öffnen an einer ganzen Zeile endet.
+    private(set) var cover: CGFloat = 0
 
-    /// Nur solange die Angabe selbst zu sehen ist.
-    func update(_ snapshot: ScrollSnapshot, fold: CGFloat, lines: [ReadLine]) {
-        guard snapshot.offset < 160, let place = Self.place(snapshot.frames, fold: fold, lines: lines) else { return }
-        let new = HomeView.place(from: place.first, to: place.last, in: lines)
+    func update(_ frames: SightFrames, fold: CGFloat, lines: [ReadLine]) {
+        let rolled = frames.offset > 1
+        if rolled != isRolled { isRolled = rolled }
+        let high: CGFloat = rolled ? 0 : Self.cover(frames.spans, fold: fold)
+        if abs(high - cover) > 0.5 { cover = high }
+        guard let place = Self.place(frames.lines, fold: fold, lines: lines) else { return }
+        let new = Self.text(from: place.first, to: place.last, in: lines)
         if new != text { text = new }
+        let more = place.last.id != lines.last?.id
+        if more != goesOn { goesOn = more }
     }
 
-    /// Erste und letzte Briefzeile derselben Seite, die in ganz sichtbaren Reihen beginnen.
+    /// Erste und letzte Briefzeile derselben Seite, von denen mindestens die Hälfte einer Reihe (bei hohen Blöcken zwei Textzeilen) dasteht.
     static func place(_ frames: [LineFrame], fold: CGFloat, lines: [ReadLine]) -> (first: ReadLine, last: ReadLine)? {
-        let seen = Set(frames.filter { $0.top >= -1 && $0.bottom <= fold + 1 }.map(\.id))
+        var seen = Set<String>()
+        for frame in frames {
+            let shown: CGFloat = min(frame.bottom, fold) - max(frame.top, 0)
+            let wanted: CGFloat = min((frame.bottom - frame.top) / 2, 50)
+            if shown > 0, shown >= wanted { seen.insert(frame.id) }
+        }
         let own = lines.filter { seen.contains($0.id) }
         guard let first = own.first, let last = own.last(where: { $0.page == first.page }) else { return nil }
         return (first, last)
     }
-}
 
-/// Name des Briefs und, bei Wort unter Wort, die Zeilen, die gerade dastehen.
-struct WordCaption: View {
-    let title: String
-    let sight: WordSight?
-
-    var body: some View {
-        let place: String = sight?.text ?? ""
-        Group {
-            if place.isEmpty {
-                name
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { Text(title).fixedSize(); Spacer(minLength: 0); Text(place).fixedSize() }
-                    VStack(alignment: .leading, spacing: 2) { name; Text(place).fixedSize(horizontal: false, vertical: true) }
-                }
-            }
-        }
-        .font(Typo.small.monospacedDigit()).foregroundStyle(Ink.muted)
+    static func text(from first: ReadLine, to last: ReadLine, in lines: [ReadLine]) -> String {
+        let own = lines.filter { $0.page == first.page }
+        let count: Int = max(own.count, own.map(\.line).max() ?? 1)
+        let place: String = first.id == last.id ? T("sight.line", first.line, count) : T("sight.lines", first.line, last.line, count)
+        let pages: Int = lines.map(\.page).max() ?? 1
+        return pages > 1 ? "\(place) · \(T("reading.page", first.page, pages))" : place
     }
 
-    private var name: some View { Text(title).fixedSize(horizontal: false, vertical: true) }
+    /// Was die Leiste anschneiden würde, ist bis zur letzten ganzen Zeile zugedeckt.
+    static func cover(_ spans: [SightFrames.Span], fold: CGFloat) -> CGFloat {
+        var end: CGFloat = fold
+        for span in spans where span.top < fold && span.bottom > fold {
+            var own: CGFloat = span.top
+            if span.line > 0 { own += ((fold - span.top) / span.line).rounded(.down) * span.line }
+            end = min(end, own)
+        }
+        return max(0, fold - end)
+    }
+}
+
+/// Unterkante der Lesung: beim Öffnen an einer ganzen Zeile, beim Rollen weich.
+struct SightEdge: View {
+    let sight: WordSight
+
+    var body: some View {
+        Group {
+            if sight.isRolled {
+                LinearGradient(colors: [Ink.desk.opacity(0), Ink.desk], startPoint: .top, endPoint: .bottom).frame(height: 20)
+            } else {
+                Ink.desk.frame(height: sight.cover)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Welche Briefzeilen gerade dastehen, und ob es weitergeht.
+struct SightRow: View {
+    let sight: WordSight
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(sight.text.isEmpty ? " " : sight.text).font(Typo.small.monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.down").font(Typo.bold(15, .subheadline))
+                .opacity(sight.goesOn ? 1 : 0)
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(Ink.muted)
+        .accessibilityIdentifier("reading.sight")
+    }
+}
+
+/// Meldet die Lage dieser Ansicht, siehe `SightFrames`.
+struct SightReader: View {
+    var ids: [String] = []
+    var isSpan = false
+    /// Höhe einer Textzeile; 0: nur als Ganzes.
+    var line: CGFloat = 0
+
+    var body: some View {
+        GeometryReader { geo in Color.clear.preference(key: SightKey.self, value: value(geo.frame(in: .named("reading")))) }
+    }
+
+    private func value(_ frame: CGRect) -> SightFrames {
+        var out = SightFrames()
+        out.lines = ids.map { LineFrame(id: $0, top: frame.minY, bottom: frame.maxY) }
+        if isSpan {
+            // Die wirkliche Zeilenhöhe: gemessene Höhe durch die Zahl der Zeilen.
+            let count: CGFloat = line > 0 ? max(1, (frame.height / line).rounded()) : 1
+            out.spans = [SightFrames.Span(top: frame.minY, bottom: frame.maxY, line: line > 0 ? frame.height / count : 0)]
+        }
+        return out
+    }
 }
 
 /// Eine Stelle, die der Nutzer noch prüfen soll.
@@ -367,8 +478,8 @@ struct CheckCard<Clip: View>: View {
             Image(systemName: "chevron.right").font(Typo.bold(13, .headline))
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 6)
-        .frame(minHeight: 52)
+        .padding(.vertical, 4)
+        .frame(minHeight: 44)
     }
 
     private var more: some View {
@@ -382,7 +493,7 @@ struct CheckCard<Clip: View>: View {
                 Image(systemName: "chevron.up.chevron.down").font(Typo.bold(11, .callout))
             }
             .padding(.horizontal, 14)
-            .frame(minHeight: 52)
+            .frame(minHeight: 44)
             .overlay(alignment: .leading) { Ink.unsure.opacity(0.3).frame(width: 1).padding(.vertical, 12) }
             .contentShape(Rectangle())
         }

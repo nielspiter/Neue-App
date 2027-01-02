@@ -313,3 +313,5 @@
 "check.gap" = "Punto illeggibile";
 "check.more" = "altri %d";
 "check.all" = "Tutti i punti incerti";
+"sight.line" = "In vista: riga %1$d di %2$d dell’originale";
+"sight.lines" = "In vista: righe %1$d–%2$d di %3$d dell’originale";

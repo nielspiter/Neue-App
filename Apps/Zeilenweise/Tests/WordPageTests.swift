@@ -103,11 +103,64 @@ final class WordPageTests: XCTestCase {
         XCTAssertEqual(rows.flatMap(\.columns).filter(\.startsLine).map(\.line.line), [1, 2])
     }
 
-    func testTheCaptionNamesTheLinesInSight() throws {
+    /// Die Angabe unten nennt die Briefzeilen, deren Reihen dastehen, und läuft beim Rollen mit.
+    func testTheSightNamesTheLinesOnScreen() throws {
         let lines = try page().reading.lines
-        let frames = lines.prefix(4).enumerated().map { LineFrame(id: $1.id, top: CGFloat($0) * 100 + 90, bottom: CGFloat($0) * 100 + 190) }
-        let place = try XCTUnwrap(WordSight.place(frames, fold: 300, lines: lines))
+        func frames(_ offset: CGFloat) -> [LineFrame] {
+            lines.enumerated().map { LineFrame(id: $1.id, top: CGFloat($0) * 100 + 90 - offset, bottom: CGFloat($0) * 100 + 190 - offset) }
+        }
+        let place = try XCTUnwrap(WordSight.place(frames(0), fold: 300, lines: lines))
         XCTAssertEqual([place.first.line, place.last.line], [1, 2])
+        let later = try XCTUnwrap(WordSight.place(frames(330), fold: 300, lines: lines))
+        XCTAssertEqual([later.first.line, later.last.line], [3, 5])
         XCTAssertNil(WordSight.place([], fold: 300, lines: lines))
+
+        let sight = WordSight()
+        sight.update(SightFrames(lines: frames(0)), fold: 300, lines: lines)
+        XCTAssertEqual(sight.text, T("sight.lines", 1, 2, 14))
+        XCTAssertTrue(sight.goesOn)
+        XCTAssertFalse(sight.isRolled)
+        sight.update(SightFrames(offset: 1200, lines: frames(1200)), fold: 300, lines: lines)
+        XCTAssertFalse(sight.goesOn, "Die letzte Zeile ist zu sehen")
+        XCTAssertTrue(sight.isRolled)
+    }
+
+    /// Eine Briefzeile, die über zwei Reihen läuft, gilt auch in der zweiten als sichtbar.
+    func testALineOnTwoRowsCountsOnBoth() throws {
+        let lines = try page().reading.lines
+        let frames = [LineFrame(id: lines[1].id, top: -100, bottom: -5), LineFrame(id: lines[1].id, top: 5, bottom: 100), LineFrame(id: lines[2].id, top: 110, bottom: 205)]
+        let place = try XCTUnwrap(WordSight.place(frames, fold: 210, lines: lines))
+        XCTAssertEqual([place.first.line, place.last.line], [2, 3])
+    }
+
+    /// Über der Leiste endet der Text an einer ganzen Zeile.
+    func testThePageEndsAtAWholeLine() {
+        let text = SightFrames.Span(top: 200, bottom: 320, line: 24)
+        XCTAssertEqual(WordSight.cover([text], fold: 260), 12, accuracy: 0.01)
+        XCTAssertEqual(WordSight.cover([text], fold: 330), 0)
+        XCTAssertEqual(WordSight.cover([text], fold: 190), 0)
+        XCTAssertEqual(WordSight.cover([text], fold: 210), 10, accuracy: 0.01)
+        XCTAssertEqual(WordSight.cover([SightFrames.Span(top: 240, bottom: 270)], fold: 260), 20, accuracy: 0.01)
+        XCTAssertEqual(WordSight.cover([], fold: 260), 0)
+    }
+
+    /// In der Übersetzung steht die Handschrift des ersten Satzes in denselben Reihen da, ohne das Wort des nächsten Satzes.
+    func testTheTranslationShowsTheSameHandwriting() async throws {
+        let source = try XCTUnwrap(Samples.sources(target: "en").first)
+        let text = source.page
+        let blocks = Passage.blocks(of: text.reading.lines, translation: { text.line($0, language: "en").translation }, source: { text.modern($0) })
+        let block = try XCTUnwrap(blocks.first)
+        XCTAssertNil(WordFlow.inkRows(block.lines, of: block, in: text, pairs: [:], zoom: 2, limit: 335))
+        var pairs: [String: InkWordStore.Entry] = [:]
+        for line in block.lines {
+            let row = try XCTUnwrap(WordPairs.whole(line, in: text))
+            let entry = await InkWordStore.whole(row, of: source)
+            pairs[line.id] = try XCTUnwrap(entry)
+        }
+        let rows = try XCTUnwrap(WordFlow.inkRows(block.lines, of: block, in: text, pairs: pairs, zoom: 2, limit: 335))
+        let words = rows.flatMap(\.columns).map(\.text)
+        XCTAssertEqual(words.first, "Lieber")
+        XCTAssertEqual(words.last, "fahren.")
+        XCTAssertGreaterThan(rows.count, 1, "umbrochen statt winzig")
     }
 }

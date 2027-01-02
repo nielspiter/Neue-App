@@ -318,6 +318,8 @@ struct FoldGap: Equatable, LayoutValueKey {
 struct FoldBlocks: Layout {
     /// Unterkante des sichtbaren Teils, ab der Oberkante dieser Blöcke.
     let fold: CGFloat
+    /// Luft bis zur festen Leiste, in der Lesung etwas weniger als über einem einzelnen Knopf.
+    var luft: CGFloat = FoldBlocks.edge
 
     /// So viel Luft bleibt mindestens bis zum Knopf.
     static let edge: CGFloat = 16
@@ -325,8 +327,8 @@ struct FoldBlocks: Layout {
     static let head = 2
 
     /// Obere Kanten der Blöcke und die ganze Höhe. Reine Rechnung (getestet).
-    static func arranged(_ heights: [CGFloat], gaps: [FoldGap], fold: CGFloat) -> (tops: [CGFloat], height: CGFloat) {
-        let room: CGFloat = fold - edge
+    static func arranged(_ heights: [CGFloat], gaps: [FoldGap], fold: CGFloat, luft: CGFloat = FoldBlocks.edge) -> (tops: [CGFloat], height: CGFloat) {
+        let room: CGFloat = fold - luft
         // So viele Blöcke stehen ganz im ersten Bild, notfalls enger.
         var count = min(head, heights.count)
         var tight: CGFloat = 0
@@ -371,7 +373,7 @@ struct FoldBlocks: Layout {
     private func arranged(_ width: CGFloat, _ subviews: Subviews) -> (tops: [CGFloat], height: CGFloat) {
         let heights: [CGFloat] = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
         let gaps: [FoldGap] = subviews.map { $0[FoldGap.self] }
-        return Self.arranged(heights, gaps: gaps, fold: fold)
+        return Self.arranged(heights, gaps: gaps, fold: fold, luft: luft)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

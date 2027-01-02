@@ -313,3 +313,5 @@
 "check.gap" = "Parte ilegible";
 "check.more" = "%d más";
 "check.all" = "Todas las partes dudosas";
+"sight.line" = "A la vista: línea %1$d de %2$d del original";
+"sight.lines" = "A la vista: líneas %1$d–%2$d de %3$d del original";
