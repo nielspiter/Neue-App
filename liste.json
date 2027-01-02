@@ -1,1 +1,65 @@
-[{"app": "Gruenteller", "zweig": "claude/pruef2-gruenteller", "fotos": false, "tests": "ja", "namen": ""}, {"app": "Stilfaden", "zweig": "claude/pruef-stilfaden-end", "fotos": true, "tests": "ja", "namen": "80n-heute,80n-heute-getragen,80n-heute-drei"}]
+[
+ {
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu"
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "07-wert-neu,07-wert-neu-pl,07-wert-neu-gefallen"
+ },
+ {
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,96-mahlzeiten-neu-leer,98-mahlzeiten-neu-pl"
+ },
+ {
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "20-pult-ruhe,21-pult-stumm,01-pult-ard"
+ },
+ {
+  "app": "Zyklus",
+  "zweig": "claude/pruef2-zyklus",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "31-fruchtbar-breit,03-heute"
+ },
+ {
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04n-kein-klares-zeichen-neu,04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu-pl"
+ },
+ {
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "3n-start-neu,3n-start-neu-voll,3n-start-neu-alles-haelt"
+ },
+ {
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Gruenteller",
+  "zweig": "claude/pruef2-gruenteller",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-woche-neu"
+ }
+]
