@@ -10,7 +10,7 @@ def mass(im):
     return L,med,(min(4,max(1,round(raw*2)/2)) if L<.3 and med>=.003 else 0),raw
 Z='/home/user/wt/bild/Apps/Lichtprobe/Resources/Beispiele/'
 bl=[]
-for n,d,g in [('meer',0,2.5),('meer-satt',0,2.5),('hund',-2,0),('markt',-2,0)]:
+for n,d,g in [('meer',0,2.5),('meer-satt',0,7),('hund',-2,0),('markt',-2,0)]:
     o=roh(lad(n),d) if d else lad(n); L,m,s,raw=mass(o); print(n,o.size,round(L,3),round(m,4),s,round(raw,2))
     v=o; f=ev(dreh(v,-g),s)
     H=900 if n=='markt' else 720 # Markt steht groß auf der Bezahlseite

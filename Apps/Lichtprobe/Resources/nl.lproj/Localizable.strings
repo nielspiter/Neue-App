@@ -63,8 +63,11 @@
 "frage.zuWarm" = "Hoe warm moet het ogen?";
 
 "handlung.dunkel" = "Lichter";
+"handlung.dunkel.deutlich" = "Veel lichter";
 "handlung.gesichtImSchatten" = "Persoon lichter";
+"handlung.gesichtImSchatten.deutlich" = "Persoon veel lichter";
 "handlung.hell" = "Donkerder";
+"handlung.hell.deutlich" = "Veel donkerder";
 "handlung.horizont" = "Rechtzetten";
 "handlung.unscharf" = "Onscherp";
 "handlung.zuBlau" = "Oogt koel";

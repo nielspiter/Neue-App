@@ -63,8 +63,11 @@
 "frage.zuWarm" = "Quão quente a queres?";
 
 "handlung.dunkel" = "Mais clara";
+"handlung.dunkel.deutlich" = "Muito mais clara";
 "handlung.gesichtImSchatten" = "Pessoa mais clara";
+"handlung.gesichtImSchatten.deutlich" = "Pessoa muito mais clara";
 "handlung.hell" = "Mais escura";
+"handlung.hell.deutlich" = "Muito mais escura";
 "handlung.horizont" = "Endireitar";
 "handlung.unscharf" = "Desfocada";
 "handlung.zuBlau" = "Parece fria";

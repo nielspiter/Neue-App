@@ -63,8 +63,11 @@
 "frage.zuWarm" = "How warm should it look?";
 
 "handlung.dunkel" = "Brighter";
+"handlung.dunkel.deutlich" = "Much brighter";
 "handlung.gesichtImSchatten" = "Person brighter";
+"handlung.gesichtImSchatten.deutlich" = "Person much brighter";
 "handlung.hell" = "Darker";
+"handlung.hell.deutlich" = "Much darker";
 "handlung.horizont" = "Straighten";
 "handlung.unscharf" = "Blurry";
 "handlung.zuBlau" = "Looks cool";

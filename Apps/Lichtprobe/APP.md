@@ -22,13 +22,14 @@ Aufbau-Variante: eigene (Foto randlos, Vergleichslinie und fünf Streifen, kein 
 ## Neue Gestaltung des Starts (nur zum Testen)
 - `VergleichStart` (`LookVariant.bold`, Aufbau 2.1.2027, Entwurf 3:0 vorgezogen): Foto randlos bis unter die Uhr mit einem Schnitt zwischen Original und Vorschlag (`VergleichFoto` mit `Titelbild`), derselbe runde Schieber (`Schieber`) wie im neuen Befund; darüber unten die weiße Fläche `StartBlatt` mit runden oberen Ecken: Frage, Knopf, Beispiel, Datenschutzsatz. Die Fläche nimmt, was sie braucht, das Foto bekommt den Rest. Das Beispiel trägt die Marke „Beispiel“.
 - Je Hälfte genau eine Aussage, weiß im Foto auf dunklem Verlauf („Zu dunkel, schief“ / „Hell, gerade“), kein zusätzliches „Original“/„Vorschlag“. Sie verschwindet, wenn die Linie sie erreicht. Beim eigenen Foto: links der Befund, rechts nur „Nachher“, weil die Restneigung nicht gespeichert ist.
-- Trennlinie beginnt erst unter Uhr und Insel; auf dem Start keine Horizontlinie (wirkte wie ein Bildfehler). Im Befund bleibt sie.
+- Trennlinie beginnt erst unter Uhr und Insel; weder Start noch Befund zeichnen eine Linie am Horizont (wirkte wie ein Bildfehler).
 - Große Schrift: Seite rollt, Knöpfe fest unten; bei Bedienungshilfen-Größen stehen die Aussagen unter der Frage statt im Foto.
 - 1.1.2027: Fünf gestaffelte Stufen auf dem Start wieder entfernt: Beide Prüfer hielten sie für einen Bildfehler.
 - Im neuen Befund heißt das Entzerren über vier Ecken „Perspektive korrigieren“ statt „Schräg richten“ (klang wie das Gegenteil von „Gerade drehen“).
-- Horizont im neuen Befund: nur links eine feine Linie mit weichen Enden, ohne Wort („schief“ steht schon in der Überschrift); zwei harte weiße Linien wirkten wie Kratzer.
+- Neuer Befund: keine Linie am Horizont, das Foto zeigt die Schieflage und die Zeile den Winkel. „Original“/„Vorschlag“ stehen dunkel auf Weiß. Je Zeile rechts ein echter Schalter; Antippen links öffnet die Streifen. Beim Licht Worte statt Stufen („Deutlich heller“ ab 1½ Stufen, `BefundText.wirkung`).
 - Der Befund nennt zusätzlich „Dein Original bleibt, wie es war.“ „Perspektive korrigieren“ ist ein nachrangiger Link unter dem Hauptknopf (als dritte Zeile ohne Haken verlor es 1:2). Sonst bleibt er unverändert (gewann im Blindvergleich).
 - Kein Kamera-Zeichen im Knopf: Gradino nimmt keine Fotos auf.
 - Umschalten: Profil, letzte Zeile unter „App“, nur in Testversionen; voreingestellt „Bisher“, Startargument `-lookVariant bold`. Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 - 1.1.2027: Eigenes Beispielfoto `meer-satt` (`AppRecipe.beispielFotoNeu`): Auf dem alten lag kein Schleier, die Datei selbst war gleichmäßig abgedunkelt und darum grau. „Beispiel“ steht dunkel auf Weiß.
 - 1.1.2027: Die Seite „Jetzt hell und gerade“ verlor am Gerät 0:3 (7,6:7,8) gegen den Vorher-Nachher-Schieber und wurde zurückgenommen.
+- 2.1.2027: `meer-satt` ist jetzt 7° schief (vorher 2,5°, auf dem Start kaum zu sehen), durch echte Drehung des Brandungsfotos mit passendem Ausschnitt. Der Befund nennt den gemessenen Winkel, nichts steht fest im Text.

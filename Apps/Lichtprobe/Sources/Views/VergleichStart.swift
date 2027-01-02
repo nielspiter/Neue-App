@@ -178,7 +178,6 @@ struct VergleichStart: View {
         Titelbild(links: gross ? nil : stand.links, rechts: gross ? nil : stand.rechts, uhr: uhr, verdeckt: StartBlatt.rundung)
     }
 
-    /// Ohne Linie am Horizont: Hier sah sie aus wie ein Bildfehler. Im Befund bleibt sie.
     @ViewBuilder
     private func vergleich(_ uhr: CGFloat) -> some View {
         if let vorher = stand.vorher, let nachher = stand.nachher {

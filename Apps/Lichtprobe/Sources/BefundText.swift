@@ -50,6 +50,20 @@ enum BefundText {
     /// Was Gradino mit diesem Punkt tut: „Heller“, „Gerade drehen“. Farbe ist Geschmack und wird nur genannt.
     static func handlung(_ art: BefundArt) -> String { T("handlung.\(art.rawValue)") }
 
+    /// Ab so vielen Stufen heißt es „deutlich“.
+    static let deutlichAb = 1.5
+
+    /// Neue Gestaltung: beim Licht mit der Stärke in Worten („Deutlich heller“) statt in Stufen.
+    static func wirkung(_ b: Befund) -> String {
+        let licht: Bool = [.dunkel, .hell, .gesichtImSchatten].contains(b.art)
+        return licht && b.wert >= deutlichAb ? T("handlung.\(b.art.rawValue).deutlich") : handlung(b.art)
+    }
+
+    /// Der Wert neben `wirkung`: Beim Licht steckt er schon im Wort.
+    static func wertKurz(_ b: Befund) -> String {
+        [.dunkel, .hell, .gesichtImSchatten].contains(b.art) ? "" : wert(b)
+    }
+
     /// Was der Hauptknopf richtet: alles Reparierbare außer der Farbe.
     static func richtbar(_ befunde: [Befund]) -> [Befund] { befunde.filter { $0.reparierbar && !$0.art.istFarbe } }
 

@@ -12,7 +12,7 @@ Quelle „GB82“: https://github.com/gianni-rosato/gb82-image-set, CC0 1.0.
 | --- | --- | --- | --- |
 | beispiel-brandung.jpg | imazen-26 Nr. 11402 | Public Domain | nein; die Schieflage (4,3°) ist echt |
 | beispiel-meer.jpg | dieselbe | Public Domain | Ausschnitt im Hochformat, vergrößert, leicht geschärft, auf 2,5° Schieflage gedreht und 2 Blenden dunkler gemacht |
-| beispiel-meer-satt.jpg | dieselbe | Public Domain | derselbe Ausschnitt, ebenso schief und dunkel, dabei kontrastreicher und farbiger gerechnet (neue Gestaltung des Starts) |
+| beispiel-meer-satt.jpg | dieselbe | Public Domain | ähnlicher Ausschnitt, auf 7° Schieflage gedreht, ebenso dunkel, dabei kontrastreicher und farbiger gerechnet (neue Gestaltung des Starts) |
 | beispiel-strand.jpg | lichtprobe-strand.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | 4° schief gemacht; die Personen gibt es nicht |
 | beispiel-portraet.jpg | lichtprobe-portraet.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Person und Raum 0,85 Blenden dunkler, Fenster 0,65 Blenden heller gemacht (Gegenlicht); die Frau gibt es nicht |
 | beispiel-wanderung.jpg | lichtprobe-wanderung.png | Beispielbild, mit KI erzeugt (OpenAI), Dezember 2026 | Ausschnitt |

@@ -251,7 +251,7 @@ struct BefundSeite: View {
             ForEach(Array(zeilen.enumerated()), id: \.element.id) { i, b in
                 if i > 0 { Haarlinie() }
                 let schalter: (() -> Void)? = schaltbar && b.reparierbar && !b.art.istFarbe ? { schalte(b.art) } : nil
-                BefundZeile(befund: b, allein: zeilen.count == 1, an: !aus.contains(b.art), schalte: schalter) { streifen = b.art }
+                BefundZeile(befund: b, allein: zeilen.count == 1, an: !aus.contains(b.art), neu: neu, schalte: schalter) { streifen = b.art }
             }
         }
         .padding(.top, 6)
@@ -466,17 +466,37 @@ struct BefundZeile: View {
     /// Einzige Zeile: Der Knopf sagt schon, was passiert („Gerade drehen“), also nennt die Zeile die Sache („Horizont“).
     var allein = false
     var an = true
+    /// Neue Gestaltung: rechts ein echter Schalter, und beim Licht Worte statt Stufen („Deutlich heller“).
+    var neu = false
     /// Nur, wenn mehrere Sachen gerichtet werden: Diese eine lässt sich abschalten.
     var schalte: (() -> Void)? = nil
     let aktion: () -> Void
     @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
-        HStack(spacing: 4) {
-            if let schalte { schalter(schalte) }
-            inhalt
+        if neu {
+            HStack(spacing: 12) {
+                inhalt.frame(maxWidth: .infinity, alignment: .leading)
+                if let schalte { kippschalter(schalte) }
+            }
+        } else {
+            HStack(spacing: 4) {
+                if let schalte { schalter(schalte) }
+                inhalt
+            }
         }
     }
+
+    private func kippschalter(_ aktion: @escaping () -> Void) -> some View {
+        let stellung = Binding<Bool>(get: { an }, set: { wert in if wert != an { aktion() } })
+        return Toggle(handlung, isOn: stellung)
+            .labelsHidden()
+            .tint(Farbe.akzent)
+            .fixedSize()
+            .accessibilityValue(T(an ? "befund.an" : "befund.aus"))
+    }
+
+    private var handlung: String { neu ? BefundText.wirkung(befund) : BefundText.handlung(befund.art) }
 
     private func schalter(_ aktion: @escaping () -> Void) -> some View {
         Button(action: aktion) {
@@ -504,11 +524,13 @@ struct BefundZeile: View {
     }
 
     private var gross: Bool { schrift.isAccessibilitySize }
+    private var mitSchalter: Bool { neu && schalte != nil }
 
     private var zeile: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: mitSchalter ? 10 : 14) {
             // Bei sehr großer Schrift gehört die Breite dem Text: So stehen Wort und Wert in einer Zeile, bündig untereinander.
-            if !gross && schalte == nil { zeichen.frame(width: 28) }
+            // Neue Gestaltung: Bei mehreren Zeilen stehen alle Wörter ohne Zeichen bündig links.
+            if !gross && schalte == nil && (allein || !neu) { zeichen.frame(width: 28) }
             VStack(alignment: .leading, spacing: 1) {
                 if gross {
                     ViewThatFits(in: .horizontal) {
@@ -531,17 +553,20 @@ struct BefundZeile: View {
             }
             .frame(maxWidth: gross ? .infinity : nil, alignment: .leading) // auch umgebrochen bündig, Pfeile untereinander
             if !gross {
-                Spacer(minLength: 8)
+                // Steht rechts der Schalter, gehören Winkel und Pfeil zum Wort.
+                if !mitSchalter { Spacer(minLength: 8) }
                 wert
             }
             if befund.reparierbar { Pfeil() }
+            // Der leere Raum bis zum Schalter gehört zum Knopf.
+            if mitSchalter && !gross { Spacer(minLength: 0) }
         }
         .padding(.vertical, gross ? 10 : 6)
         .frame(minHeight: 52)
     }
 
     private var name: some View {
-        Text(allein ? T("punkt.\(befund.art.rawValue)") : BefundText.handlung(befund.art))
+        Text(allein ? T("punkt.\(befund.art.rawValue)") : handlung)
             .schrift(.text)
             .foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
@@ -549,10 +574,10 @@ struct BefundZeile: View {
 
     @ViewBuilder
     private var wert: some View {
-        let text = BefundText.wert(befund)
+        let text = neu ? BefundText.wertKurz(befund) : BefundText.wert(befund)
         if !text.isEmpty {
-            Text(text).schrift(befund.art.istFarbe ? .text : .wert).monospacedDigit()
-                .foregroundStyle(befund.art.istFarbe ? Farbe.akzent : Farbe.tinte)
+            Text(text).schrift(befund.art.istFarbe || mitSchalter ? .text : .wert).monospacedDigit()
+                .foregroundStyle(befund.art.istFarbe ? Farbe.akzent : (mitSchalter ? Farbe.leise : Farbe.tinte))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

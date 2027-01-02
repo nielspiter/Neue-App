@@ -63,8 +63,11 @@
 "frage.zuWarm" = "¿Cómo de cálida la quieres?";
 
 "handlung.dunkel" = "Más clara";
+"handlung.dunkel.deutlich" = "Mucho más clara";
 "handlung.gesichtImSchatten" = "Persona más clara";
+"handlung.gesichtImSchatten.deutlich" = "Persona mucho más clara";
 "handlung.hell" = "Más oscura";
+"handlung.hell.deutlich" = "Mucho más oscura";
 "handlung.horizont" = "Enderezar";
 "handlung.unscharf" = "Borrosa";
 "handlung.zuBlau" = "Parece fría";

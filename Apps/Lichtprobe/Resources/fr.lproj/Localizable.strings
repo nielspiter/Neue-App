@@ -63,8 +63,11 @@
 "frage.zuWarm" = "Chaude à quel point ?";
 
 "handlung.dunkel" = "Plus claire";
+"handlung.dunkel.deutlich" = "Bien plus claire";
 "handlung.gesichtImSchatten" = "Personne plus claire";
+"handlung.gesichtImSchatten.deutlich" = "Personne bien plus claire";
 "handlung.hell" = "Plus sombre";
+"handlung.hell.deutlich" = "Bien plus sombre";
 "handlung.horizont" = "Redresser";
 "handlung.unscharf" = "Floue";
 "handlung.zuBlau" = "Semble froide";

@@ -12,11 +12,13 @@ def sichern(im,n,g,q=88): im.resize(g,Image.LANCZOS).save(Z+f'beispiel-{n}.jpg',
 # Meer (Start): das gemeinfreie Brandungsfoto (Horizont dort 4,3 Grad schief), auf 2,5 Grad gedreht, Ausschnitt im Hochformat, 2 Blenden zu dunkel.
 m=Image.open(Z+'beispiel-brandung.jpg').convert('RGB').rotate(-1.42,Image.BICUBIC).crop((40,25,680,878)).resize((1020,1360),Image.LANCZOS)
 sichern(roh(m.filter(ImageFilter.UnsharpMask(1.6,50,2)),-2),'meer',(1020,1360),92)
-# Meer für die neue Gestaltung: derselbe Ausschnitt, ebenso dunkel, aber mit Kontrast (Gamma 1,45) und Farbe (1,3) statt gleichmäßig grau.
+# Meer für die neue Gestaltung: dasselbe Foto, aber auf 7 Grad gedreht (2,5 Grad sah man auf dem Start kaum), ebenso dunkel, mit Kontrast (Gamma 1,45)
+# und Farbe (1,3) statt gleichmäßig grau. Der Ausschnitt liegt ganz im gedrehten Foto: keine leeren Ecken.
 def satt(im,gamma=1.45,hell=.27,farbe=1.3):
     w=np.array([.2126,.7152,.0722]); a=lin(np.asarray(im,float)/255); a=a*(np.maximum(a@w,1e-5)**(gamma-1))[...,None]*hell
     g=(a@w)[...,None]; return Image.fromarray((np.clip(gam(np.clip(g+(a-g)*farbe,0,1)),0,1)*255).round().astype('uint8'))
-sichern(satt(m.filter(ImageFilter.UnsharpMask(1.6,50,2))),'meer-satt',(1020,1360),92)
+n=Image.open(Z+'beispiel-brandung.jpg').convert('RGB').rotate(3.12,Image.BICUBIC).crop((50,42,650,842)).resize((1020,1360),Image.LANCZOS)
+sichern(satt(n.filter(ImageFilter.UnsharpMask(1.6,50,2))),'meer-satt',(1020,1360),92)
 # Strand: Horizont im Original fast gerade (0,2 Grad), hier 4 Grad schief, sonst unverändert.
 sichern(dreh(lade('strand'),4.1).crop((0,70,1024,1435)),'strand',(1020,1360),88)
 # Porträt: Die Kamera hat auf das Fenster belichtet. Maske = alles außer dem Fenster.

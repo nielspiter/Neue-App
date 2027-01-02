@@ -38,7 +38,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, nachher.size), "sonst passen die Hälften nicht aneinander")
         XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, bild.extent.size), "sonst springt das Foto, wenn es scharf wird")
         let horizont = try XCTUnwrap(messung.horizont)
-        XCTAssertGreaterThan(abs(horizont.grad), 1.5, "links muss das Foto sichtbar schief sein")
+        XCTAssertEqual(horizont.grad, 7, accuracy: 0.5, "auf der halben Breite muss man die Schieflage sofort sehen")
     }
 
     /// Das Beispiel der neuen Gestaltung ist dunkel, aber nicht grau: gleicher Befund wie bisher, tiefere Schatten. Nach dem Richten ist alles weg.
@@ -120,13 +120,23 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Die Horizontlinie läuft an beiden Enden weich aus, sonst sieht sie aus wie ein Kratzer.
-    func testHorizontlinieHatWeicheEnden() {
-        let enden = VergleichFoto.weicheEnden
-        XCTAssertEqual(enden.first?.deckung, 0)
-        XCTAssertEqual(enden.last?.deckung, 0)
-        XCTAssertEqual(enden.map(\.ort), enden.map(\.ort).sorted())
-        XCTAssertEqual(enden.map(\.deckung).max(), 1)
+    /// Neue Befundzeilen: beim Licht Worte statt Stufen, beim Horizont der Winkel; in jeder Sprache.
+    func testBefundzeileSagtDieStaerkeInWorten() {
+        let alt = UserDefaults.standard.string(forKey: AppSprache.key)
+        defer { UserDefaults.standard.set(alt, forKey: AppSprache.key) }
+        for sprache in AppSprache.supported {
+            UserDefaults.standard.set(sprache, forKey: AppSprache.key)
+            for art in [BefundArt.dunkel, .hell, .gesichtImSchatten] {
+                let wenig = Befund(art: art, wert: 1), viel = Befund(art: art, wert: 2)
+                XCTAssertEqual(BefundText.wirkung(wenig), BefundText.handlung(art), sprache)
+                XCTAssertNotEqual(BefundText.wirkung(viel), BefundText.handlung(art), sprache)
+                XCTAssertFalse(BefundText.wirkung(viel).hasPrefix("handlung."), "\(sprache): Text fehlt")
+                XCTAssertEqual(BefundText.wertKurz(viel), "", sprache)
+            }
+            let schief = Befund(art: .horizont, wert: 7)
+            XCTAssertEqual(BefundText.wirkung(schief), BefundText.handlung(.horizont), sprache)
+            XCTAssertEqual(BefundText.wertKurz(schief), BefundText.wert(schief), sprache)
+        }
     }
 
     /// „Schräg richten“ klang wie das Gegenteil von „Gerade drehen“.

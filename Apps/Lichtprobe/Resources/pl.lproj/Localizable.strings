@@ -63,8 +63,11 @@
 "frage.zuWarm" = "Jak ciepłe ma być?";
 
 "handlung.dunkel" = "Jaśniej";
+"handlung.dunkel.deutlich" = "Dużo jaśniej";
 "handlung.gesichtImSchatten" = "Jaśniejsza osoba";
+"handlung.gesichtImSchatten.deutlich" = "Dużo jaśniejsza osoba";
 "handlung.hell" = "Ciemniej";
+"handlung.hell.deutlich" = "Dużo ciemniej";
 "handlung.horizont" = "Wyprostuj";
 "handlung.unscharf" = "Nieostre";
 "handlung.zuBlau" = "Wygląda chłodno";

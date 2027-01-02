@@ -63,8 +63,11 @@
 "frage.zuWarm" = "Quanto calda la vuoi?";
 
 "handlung.dunkel" = "Più chiara";
+"handlung.dunkel.deutlich" = "Molto più chiara";
 "handlung.gesichtImSchatten" = "Persona più chiara";
+"handlung.gesichtImSchatten.deutlich" = "Persona molto più chiara";
 "handlung.hell" = "Più scura";
+"handlung.hell.deutlich" = "Molto più scura";
 "handlung.horizont" = "Raddrizza";
 "handlung.unscharf" = "Sfocata";
 "handlung.zuBlau" = "Sembra fredda";

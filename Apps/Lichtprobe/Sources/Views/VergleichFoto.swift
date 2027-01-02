@@ -3,13 +3,13 @@ import UIKit
 import PhotoCore
 
 /// Original und Vorschlag übereinander, geteilt durch eine ziehbare Linie. Links steht das Original, rechts der Vorschlag.
-/// Die schiefe Horizontlinie links und die waagrechte rechts enden immer an der Kante.
+/// Bisherige Gestaltung: Die schiefe Horizontlinie links und die waagrechte rechts enden immer an der Kante. Die neue zeichnet keine.
 struct VergleichFoto: View {
     let original: UIImage
     let vorschlag: UIImage
     /// Lage der Linie, 0 = nur Vorschlag, 1 = nur Original.
     @Binding var kante: CGFloat
-    /// Nur, wenn der Horizont ein Befund ist.
+    /// Nur, wenn der Horizont ein Befund ist. Auch ohne gezeichnete Linie weicht ihm der Griff aus.
     var horizont: Horizont?
     /// Nur, wenn das Gesicht im Schatten liegt (0…1, Ursprung unten links).
     var gesicht: CGRect?
@@ -24,7 +24,7 @@ struct VergleichFoto: View {
     var lage: CGFloat = 0.5
     /// Nur neuer Start: Das Foto liegt unter der Uhr, unten überlappt von der weißen Fläche, und trägt die Aussagen statt der Marken.
     var titelbild: Titelbild?
-    /// Neue Gestaltung: runder weißer Schieber statt des Griffs mit den fünf Balken.
+    /// Neue Gestaltung: runder weißer Schieber statt des Griffs mit den fünf Balken, Marken dunkel auf Weiß, keine Linien am Horizont.
     var schieber = false
     /// Nur der Griff bewegt die Linie: für Seiten und Listen, auf denen das Foto beim Rollen nicht stören darf.
     var nurGriff = false
@@ -150,7 +150,7 @@ struct VergleichFoto: View {
 
     /// Wird die eigene Seite schmaler als die Marke mit ihrem Rand, verschwindet die Marke.
     private func marke(_ text: String, platz: CGFloat, _ ecke: Alignment, _ groesse: CGSize) -> some View {
-        FotoMarke(text: text)
+        FotoMarke(text: text, hell: schieber)
             .padding(12)
             .frame(width: groesse.width, height: groesse.height, alignment: ecke)
             .opacity(ruhig || platz < Self.markenBreite(text) + 18 ? 0 : 1)
@@ -173,9 +173,8 @@ struct VergleichFoto: View {
     private func zeichnungen(_ r: CGRect, _ groesse: CGSize) -> some View {
         let x = kante * groesse.width
         return ZStack(alignment: .topLeading) {
-            if let horizont, schieber {
-                schief(horizont, r, bis: x - 4)
-            } else if let horizont {
+            // Neue Gestaltung ohne Linie: Auf dem Foto wirkte sie wie ein Kratzer. Schief und gerade zeigt das Foto selbst, der Winkel steht darunter.
+            if let horizont, !schieber {
                 HorizontLinie(horizont: horizont, rahmen: r, von: unterUhr && Self.amKnopf(horizont, r) ? 72 : 0, bis: x - 4, gerade: false)
                     .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 HorizontLinie(horizont: horizont, rahmen: r, von: x + 4, bis: groesse.width, gerade: true)
@@ -194,27 +193,6 @@ struct VergleichFoto: View {
         .opacity(ruhig ? 0 : 1)
         .allowsHitTesting(false)
     }
-}
-
-extension VergleichFoto {
-    /// Neue Gestaltung: nur links, mit weichen Enden und ohne Wort: „schief“ steht schon in der Überschrift. Zwei harte weiße Linien sahen aus wie Kratzer;
-    /// dass es rechts gerade ist, zeigt das Foto selbst.
-    private func schief(_ h: Horizont, _ r: CGRect, bis: CGFloat) -> some View {
-        let von: CGFloat = unterUhr && Self.amKnopf(h, r) ? 72 : 0
-        let breite: CGFloat = max(0, bis - von)
-        let linie = HorizontLinie(horizont: h, rahmen: r, von: von, bis: bis, gerade: false)
-        return linie
-            .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
-            .mask(alignment: .topLeading) {
-                LinearGradient(stops: Self.weicheEnden.map { .init(color: .black.opacity($0.deckung), location: $0.ort) },
-                               startPoint: .leading, endPoint: .trailing)
-                    .frame(width: breite)
-                    .offset(x: von)
-            }
-    }
-
-    /// Deckung der Linie entlang ihrer Länge: an beiden Enden läuft sie aus.
-    nonisolated static let weicheEnden: [(ort: CGFloat, deckung: Double)] = [(0, 0), (0.3, 1), (0.7, 1), (1, 0)]
 }
 
 /// Maße und Aussagen des Fotos auf dem neuen Start.

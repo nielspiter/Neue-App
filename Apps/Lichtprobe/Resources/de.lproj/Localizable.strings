@@ -63,8 +63,11 @@
 "frage.zuWarm" = "Wie warm soll es wirken?";
 
 "handlung.dunkel" = "Heller";
+"handlung.dunkel.deutlich" = "Deutlich heller";
 "handlung.gesichtImSchatten" = "Person heller";
+"handlung.gesichtImSchatten.deutlich" = "Person deutlich heller";
 "handlung.hell" = "Dunkler";
+"handlung.hell.deutlich" = "Deutlich dunkler";
 "handlung.horizont" = "Gerade drehen";
 "handlung.unscharf" = "Unscharf";
 "handlung.zuBlau" = "Wirkt kühl";
