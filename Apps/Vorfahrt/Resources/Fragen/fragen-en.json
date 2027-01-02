@@ -251,12 +251,12 @@
    {
     "text": "Hold it only when the engine is fully switched off",
     "correct": true,
-    "why": "Only with the engine fully off are you no longer driving."
+    "why": "Only then are you no longer driving."
    },
    {
     "text": "It is allowed during the automatic engine stop at traffic lights",
     "correct": false,
-    "why": "The automatic stop does not count as switching off."
+    "why": "The engine does not count as switched off."
    },
    {
     "text": "Hands-free calls are allowed",
@@ -5729,17 +5729,17 @@
    {
     "text": "The blue car from the right",
     "correct": true,
-    "why": "Priority to the right: blue goes before you."
+    "why": "Priority to the right."
    },
    {
     "text": "The grey car coming towards me",
     "correct": true,
-    "why": "When turning left you let oncoming traffic pass."
+    "why": "Turning left, you wait."
    },
    {
     "text": "Nobody",
     "correct": false,
-    "why": "Two rules apply against you here."
+    "why": "You wait for both."
    }
   ],
   "explanation": "You wait for both: blue comes from your right (StVO § 8), grey comes towards you while you turn left (StVO § 9 para. 3). Grey goes first, because for blue, grey comes from the right.",

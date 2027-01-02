@@ -191,6 +191,8 @@
 "quiz.finish" = "Concludi";
 "quiz.flag" = "Salva domanda";
 "quiz.minutesLeft" = "ancora %ld\U00A0min di prova";
+"quiz.more" = "Spiegazione con fonte";
+"quiz.more.plain" = "Spiegazione";
 "quiz.next" = "Avanti";
 "quiz.quit.msg" = "Le tue risposte fin qui restano salvate.";
 "quiz.quit.title" = "Terminare il giro?";

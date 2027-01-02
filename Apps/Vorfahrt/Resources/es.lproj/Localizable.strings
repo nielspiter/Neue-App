@@ -191,6 +191,8 @@
 "quiz.finish" = "Terminar";
 "quiz.flag" = "Guardar pregunta";
 "quiz.minutesLeft" = "quedan %ld\U00A0min de práctica";
+"quiz.more" = "Explicación con fuente";
+"quiz.more.plain" = "Explicación";
 "quiz.next" = "Siguiente";
 "quiz.quit.msg" = "Tus respuestas hasta aquí quedan guardadas.";
 "quiz.quit.title" = "¿Terminar la ronda?";

@@ -23,9 +23,9 @@ struct QuestionBody: View {
             QuestionFigure(question: question, revealed: revealed, large: typeSize.isAccessibilitySize)
             VStack(alignment: .leading, spacing: 0) {
                 if revealed { verdict } else { ask }
-                if question.isNumber { numberField.padding(.top, 14) } else { answers.padding(.top, revealed ? 10 : 2) }
+                if question.isNumber { numberField.padding(.top, 14) } else { answers.padding(.top, revealed ? 8 : 2) }
             }
-            .padding(.horizontal, 24).padding(.top, hasFigure ? 16 : 10)
+            .padding(.horizontal, 24).padding(.top, hasFigure ? 16 : revealed ? 6 : 10)
         }
     }
 
@@ -267,7 +267,7 @@ struct AnswerRow: View {
     var body: some View {
         HStack(alignment: outcome == nil ? .center : .top, spacing: big ? 12 : 14) {
             AnswerBox(outcome: outcome, chosen: chosen)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(big ? Hyphens.soft(text, language: ContentLang.current) : text).font(AppFont.text(17))
                     .foregroundStyle(outcome == .neutral ? Palette.reading : Palette.ink)
                     .accessibilityLabel(text)
@@ -277,7 +277,8 @@ struct AnswerRow: View {
             .padding(.top, outcome == nil ? 0 : 2)
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 11)
+        // Nach dem Prüfen enger: So bleibt auch auf dem kleinen iPhone Platz für die Erklärung darunter.
+        .padding(.vertical, outcome == nil ? 11 : 8)
         .frame(minHeight: 56)
         // Gleiche Obergrenze wie die Frage: Sonst wären die Antworten größer als sie und lange Wörter zerbrächen.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -350,7 +351,7 @@ struct AnswerBox: View {
 }
 
 /// Kopf einer Frage: Schließen, Straßenbalken, rechts eine Aktion. Der Balken zeigt den Stand (Vorlesehilfen lesen „Frage 8 von 15“ und das
-/// Thema); in der Prüfung stehen darunter Nummer und Restzeit, in der Auflösung einer Kreuzung nur die Nummer.
+/// Thema); nur in der Prüfung stehen darunter Nummer und Restzeit.
 struct QuestionHeader<Trailing: View>: View {
     let index: Int
     let total: Int
@@ -359,8 +360,6 @@ struct QuestionHeader<Trailing: View>: View {
     /// Zeile unter dem Balken, nur in der Prüfung (Restzeit).
     var detail: String?
     var detailColor = Palette.muted
-    /// Nur die Nummer unter dem Balken, ohne Restzeit.
-    var showsCount = false
     /// Schon beantwortete Fragen (gelbe Markierungen).
     let done: Int
     let closeLabel: String
@@ -377,7 +376,7 @@ struct QuestionHeader<Trailing: View>: View {
                     .accessibilityLabel(T("exam.question", index + 1, total) + (spoken.isEmpty ? "" : ", " + spoken))
                 trailing()
             }
-            if let detail { line(detail) } else if showsCount { line("") }
+            if let detail { line(detail) }
         }
         .padding(.horizontal, 24).padding(.top, 2).padding(.bottom, 12)
         // Bei sehr großer Schrift rollt die Seite fast immer: klare Kante statt angeschnittener Zeile im Nichts.
@@ -392,9 +391,7 @@ struct QuestionHeader<Trailing: View>: View {
             Text(T("quiz.count", index + 1, total)).font(AppFont.text(15, weight: .semibold)).foregroundStyle(Palette.ink)
                 .accessibilityHidden(true)
             if !big { Spacer(minLength: 0) }
-            if !detail.isEmpty {
-                Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
-            }
+            Text(detail).font(AppFont.text(15)).foregroundStyle(detailColor).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -419,6 +416,9 @@ struct QuizView: View {
     @State private var checked = false
     @State private var wrong: [Question] = []
     @State private var notice: Notice?
+    /// Die Erklärung beginnt erst unter dem Rand: Dann sagt eine Zeile am Fuß, dass sie folgt.
+    @State private var ruleBelow = false
+    @State private var sight = RuleSight()
     @FocusState private var typing: Bool
 
     private var q: Question? {
@@ -438,11 +438,11 @@ struct QuizView: View {
                 header(q)
                 ScrollViewReader { proxy in
                     ScrollView {
-                        VStack(alignment: .leading, spacing: checked && q.scene != nil ? 0 : hasFigure(q) ? 4 : 16) {
+                        VStack(alignment: .leading, spacing: ruleGap(q)) {
                             QuestionBody(question: q, selected: $selected, number: $numberText, revealed: checked, focus: $typing)
                             if checked {
                                 // Unter einem Bild ist kein Platz mehr: Dort steht die Regel hinter einem Knopf, statt halb am Fuß zu hängen.
-                                Explanation(question: q, showsNumber: !isRight(q), folds: hasFigure(q), pairs: q.scene != nil) {
+                                Explanation(question: q, showsNumber: !isRight(q), folds: hasFigure(q), onEnd: { noteRule(end: $0) }) {
                                     Task {
                                         try? await Task.sleep(nanoseconds: 60_000_000)
                                         withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("rule", anchor: .bottom) }
@@ -455,6 +455,16 @@ struct QuizView: View {
                         .id("top")
                     }
                     .shotScroll()
+                    .coordinateSpace(.named(RuleSight.space))
+                    .background {
+                        GeometryReader { page in
+                            let height: CGFloat = page.size.height
+                            Color.clear
+                                .onAppear { noteRule(page: height) }
+                                .onChange(of: height) { _, new in noteRule(page: new) }
+                        }
+                    }
+                    .overlay(alignment: .bottom) { if checked, ruleBelow { ruleHint(q, proxy) } }
                     .scrollDismissesKeyboard(.interactively)
                     .id(q.id)
                     .onChange(of: checked) { _, on in
@@ -472,11 +482,46 @@ struct QuizView: View {
     private func header(_ q: Question) -> some View {
         let flagged = store.state(q.id).flagged
         return QuestionHeader(index: offset + index, total: offset + questions.count,
-                              spoken: T(q.topic.titleKey), showsCount: checked && q.scene != nil,
+                              spoken: T(q.topic.titleKey),
                               done: offset + index + (checked ? 1 : 0), closeLabel: T("quiz.quit.title"), onClose: close) {
             LanguageSwitch()
             IconButton(symbol: flagged ? "bookmark.fill" : "bookmark", label: flagged ? T("quiz.unflag") : T("quiz.flag")) { store.toggleFlag(q) }
         }
+    }
+
+    /// „Erklärung mit Quelle ↓“ am unteren Rand, solange sie noch nicht zu sehen ist. Ein Tipp führt hin.
+    private func ruleHint(_ q: Question, _ proxy: ScrollViewProxy) -> some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("rule", anchor: .bottom) }
+        } label: {
+            HStack(spacing: 8) {
+                Text(T(RuleSight.title(q))).font(AppFont.bodyBold).foregroundStyle(Palette.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 8)
+                Chevron(symbol: "chevron.down")
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Palette.bg)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(QuietPress())
+        .overlay(alignment: .top) { StopLine() }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// Abstand zur Erklärung: nach dem Prüfen knapp, damit sie auch auf dem kleinen iPhone noch zu sehen ist.
+    private func ruleGap(_ q: Question) -> CGFloat {
+        if checked, q.scene != nil { return 0 }
+        if hasFigure(q) { return 4 }
+        return checked ? 10 : 16
+    }
+
+    private func noteRule(end: CGFloat? = nil, page: CGFloat? = nil) {
+        if let end { sight.end = end }
+        if let page { sight.page = page }
+        let below: Bool = RuleSight.isBelow(end: sight.end, page: sight.page)
+        if below != ruleBelow { ruleBelow = below }
     }
 
     private func close() {
@@ -514,7 +559,7 @@ struct QuizView: View {
             Haptic.result(right)
             checked = true
         } else if index + 1 < questions.count {
-            index += 1; selected = []; numberText = ""; checked = false
+            index += 1; selected = []; numberText = ""; checked = false; ruleBelow = false
         } else {
             onFinish(wrong)
         }
@@ -571,14 +616,34 @@ struct QuizView: View {
     }
 }
 
-/// Unter den Antworten: bei Zahlenfragen der richtige Wert, dann die Regel dahinter mit Fundstelle.
+/// Merkt sich, wo die Erklärung endet und wie hoch der sichtbare Ausschnitt ist. Kein `Observable`: Rollen soll nichts neu zeichnen.
+final class RuleSight {
+    static let space = "quizPage"
+    var end: CGFloat = 0
+    var page: CGFloat = 0
+
+    /// Nicht jede Erklärung hat eine Fundstelle (Faustformeln, Technik): „mit Quelle“ steht nur da, wo es stimmt.
+    static func title(_ q: Question) -> String {
+        let hasSource: Bool = q.explanation.contains("§") || q.explanation.contains("FeV") || q.explanation.contains("StVO")
+        return hasSource ? "quiz.more" : "quiz.more.plain"
+    }
+
+    /// Der erste Satz der Erklärung (oder der Knopf dazu) ist noch nicht ganz zu sehen.
+    static func isBelow(end: CGFloat, page: CGFloat) -> Bool {
+        guard end > 0, page > 0 else { return false }
+        return end > page + 1
+    }
+}
+
+/// Unter den Antworten: bei Zahlenfragen der richtige Wert, dann die Regel dahinter mit Fundstelle. Unter einem Bild steht zuerst nur
+/// „Regel dazu“; „Thema nachlesen“ folgt auf die aufgeklappte Regel.
 struct Explanation: View {
     let question: Question
     var showsNumber = false
     /// Regel erst nach Antippen zeigen.
     var folds = false
-    /// Beide Verweise nebeneinander, wenn sie in eine Zeile passen.
-    var pairs = false
+    /// Untere Kante des ersten Satzes oder des Knopfs dazu, im sichtbaren Ausschnitt.
+    var onEnd: (CGFloat) -> Void = { _ in }
     var onOpen: () -> Void = {}
     @State private var open = false
     @State private var reading = false
@@ -591,23 +656,27 @@ struct Explanation: View {
                     .font(AppFont.bodyBold).foregroundStyle(Palette.ink)
             }
             if folds, !open {
-                if pairs {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 0) { ruleLink; Spacer(minLength: 20); readLink }
-                        VStack(alignment: .leading, spacing: 0) { ruleLink; readLink }
-                    }
-                } else {
-                    ruleLink
-                }
+                ruleLink.background { endProbe }
             } else {
                 Text(parts.tip).font(AppFont.body).foregroundStyle(Palette.ink).padding(.top, folds ? 10 : 0)
+                    .background { endProbe }
                 if !parts.rest.isEmpty { Text(parts.rest).font(AppFont.body).foregroundStyle(Palette.reading) }
+                readLink
             }
-            if !(folds && !open && pairs) { readLink }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(isPresented: $reading) { TopicReader(topic: question.topic) }
+    }
+
+    private var endProbe: some View {
+        GeometryReader { proxy in
+            let end: CGFloat = proxy.frame(in: .named(RuleSight.space)).maxY
+            Color.clear
+                .onAppear { onEnd(end) }
+                .onChange(of: end) { _, new in onEnd(new) }
+        }
+        .accessibilityHidden(true)
     }
 
     private var ruleLink: some View { UnderlineButton(title: T("quiz.rule")) { open = true; onOpen() } }

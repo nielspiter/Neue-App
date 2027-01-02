@@ -191,6 +191,8 @@
 "quiz.finish" = "Finish";
 "quiz.flag" = "Save question";
 "quiz.minutesLeft" = "%ld\U00A0min practice time left";
+"quiz.more" = "Explanation with source";
+"quiz.more.plain" = "Explanation";
 "quiz.next" = "Next";
 "quiz.quit.msg" = "Your answers so far stay saved.";
 "quiz.quit.title" = "End this round?";

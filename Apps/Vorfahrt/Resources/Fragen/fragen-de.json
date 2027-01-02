@@ -251,17 +251,17 @@
    {
     "text": "In die Hand nehmen nur bei ganz ausgeschaltetem Motor",
     "correct": true,
-    "why": "Erst wenn der Motor ganz aus ist, gelten Sie nicht mehr als fahrend."
+    "why": "Nur dann gelten Sie nicht mehr als fahrend."
    },
    {
     "text": "Beim automatischen Motor-Stopp an der Ampel ist es erlaubt",
     "correct": false,
-    "why": "Der automatische Stopp zählt nicht als ausgeschalteter Motor."
+    "why": "Der Motor gilt dabei nicht als ausgeschaltet."
    },
    {
     "text": "Telefonieren mit Freisprechanlage ist erlaubt",
     "correct": true,
-    "why": "Ihre Hände bleiben frei. Ablenken kann ein Gespräch trotzdem."
+    "why": "Die Hände bleiben frei, ablenken kann es trotzdem."
    }
   ],
   "explanation": "Der Start-Stopp-Halt zählt nicht als ausgeschaltet (StVO § 23)."
@@ -5729,17 +5729,17 @@
    {
     "text": "Das blaue Auto von rechts",
     "correct": true,
-    "why": "Rechts vor links: Blau fährt vor Ihnen."
+    "why": "Rechts vor links."
    },
    {
     "text": "Das graue Auto, das entgegenkommt",
     "correct": true,
-    "why": "Beim Linksabbiegen lassen Sie den Gegenverkehr durch."
+    "why": "Linksabbieger warten."
    },
    {
     "text": "Niemanden",
     "correct": false,
-    "why": "Hier gelten gleich zwei Regeln gegen Sie."
+    "why": "Sie warten auf beide."
    }
   ],
   "explanation": "Sie warten auf beide: Blau kommt für Sie von rechts (StVO § 8), Grau kommt Ihnen beim Linksabbiegen entgegen (StVO § 9 Abs. 3). Grau fährt zuerst, denn für Blau kommt Grau von rechts.",

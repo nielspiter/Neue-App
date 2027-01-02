@@ -868,6 +868,37 @@ final class VorfahrtTests: XCTestCase {
         }
     }
 
+    /// Neben der Kreuzung steht je Auto nur ein kurzer Satz; die ganze Regel mit beiden Fundstellen bleibt dahinter.
+    func testJunctionReasonsStayShort() throws {
+        for lang in ["de", "en"] {
+            let p35 = try XCTUnwrap(bank(lang).first { $0.id == "p35" })
+            for answer in p35.answers { XCTAssertLessThanOrEqual((answer.why ?? "").count, 28, lang) }
+            XCTAssertTrue(p35.explanation.contains("StVO § 8"), lang)
+            XCTAssertTrue(p35.explanation.contains("StVO § 9"), lang)
+        }
+    }
+
+    /// Solange der erste Satz der Erklärung nicht ganz zu sehen ist, sagt eine Zeile am Fuß, dass sie folgt.
+    func testHintWhileTheRuleIsBelow() {
+        XCTAssertTrue(RuleSight.isBelow(end: 640, page: 514))
+        XCTAssertTrue(RuleSight.isBelow(end: 520, page: 514), "angeschnitten zählt als verdeckt")
+        XCTAssertFalse(RuleSight.isBelow(end: 480, page: 514))
+        XCTAssertFalse(RuleSight.isBelow(end: 0, page: 514), "noch nicht gemessen")
+        XCTAssertTrue(bank("de").contains { RuleSight.title($0) == "quiz.more.plain" }, "Faustformeln haben keine Fundstelle")
+    }
+
+    /// Auf dem iPhone SE in zwei Zeilen: Vermerk und Begründung der Handy-Frage.
+    func testPhoneReasonsFitTwoLines() throws {
+        let regular = try XCTUnwrap(UIFont(name: "NataSans-Regular", size: 16))
+        let q = try XCTUnwrap(bank("de").first { $0.id == "v08" })
+        XCTAssertEqual(RuleSight.title(q), "quiz.more")
+        for answer in q.answers {
+            let text: String = "Falsch gewählt. " + (answer.why ?? "")
+            let width: CGFloat = (text as NSString).size(withAttributes: [.font: regular]).width
+            XCTAssertLessThan(width, 2 * 287 * 0.94, text)
+        }
+    }
+
     /// Die Kreuzung der Auflösung nutzt den Platz großer iPhones und lässt auf dem kleinen Raum für die Sätze darunter.
     @MainActor func testSolvedJunctionFitsThePage() {
         XCTAssertEqual(JunctionView.solvedHeight(page: 460), 210)

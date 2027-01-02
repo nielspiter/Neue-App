@@ -191,6 +191,8 @@
 "quiz.finish" = "Abschließen";
 "quiz.flag" = "Frage merken";
 "quiz.minutesLeft" = "noch %ld\U00A0Min. Übungszeit";
+"quiz.more" = "Erklärung mit Quelle";
+"quiz.more.plain" = "Erklärung";
 "quiz.next" = "Weiter";
 "quiz.quit.msg" = "Ihre Antworten bis hierher bleiben gespeichert.";
 "quiz.quit.title" = "Runde beenden?";

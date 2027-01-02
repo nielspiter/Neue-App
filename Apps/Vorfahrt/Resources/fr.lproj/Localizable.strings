@@ -191,6 +191,8 @@
 "quiz.finish" = "Terminer";
 "quiz.flag" = "Marquer la question";
 "quiz.minutesLeft" = "encore %ld\U00A0min d’entraînement";
+"quiz.more" = "Explication avec source";
+"quiz.more.plain" = "Explication";
 "quiz.next" = "Suivant";
 "quiz.quit.msg" = "Vos réponses jusqu’ici restent enregistrées.";
 "quiz.quit.title" = "Arrêter la série\U00A0?";

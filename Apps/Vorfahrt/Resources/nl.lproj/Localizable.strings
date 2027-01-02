@@ -191,6 +191,8 @@
 "quiz.finish" = "Afronden";
 "quiz.flag" = "Vraag bewaren";
 "quiz.minutesLeft" = "nog %ld\U00A0min oefentijd";
+"quiz.more" = "Uitleg met bron";
+"quiz.more.plain" = "Uitleg";
 "quiz.next" = "Verder";
 "quiz.quit.msg" = "Je antwoorden tot nu toe blijven bewaard.";
 "quiz.quit.title" = "Ronde stoppen?";

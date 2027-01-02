@@ -191,6 +191,8 @@
 "quiz.finish" = "Zakończ";
 "quiz.flag" = "Zapisz pytanie";
 "quiz.minutesLeft" = "jeszcze %ld\U00A0min ćwiczenia";
+"quiz.more" = "Wyjaśnienie ze źródłem";
+"quiz.more.plain" = "Wyjaśnienie";
 "quiz.next" = "Dalej";
 "quiz.quit.msg" = "Twoje dotychczasowe odpowiedzi zostają zapisane.";
 "quiz.quit.title" = "Zakończyć rundę?";
