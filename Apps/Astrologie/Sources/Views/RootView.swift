@@ -31,6 +31,7 @@ struct RootView: View {
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Binding var tab: String
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @State private var showScan = false
     @State private var showQuickEntry = false
     @State private var showBirth = false
@@ -53,7 +54,7 @@ struct RootView: View {
                 ShellTab(id: "chart", title: T("tab.chart"), systemImage: TabSymbol.chart) {
                     ChartScreen(birth: birth, onSetup: { showBirth = true })
                 },
-                ShellTab(id: "diary", title: T("tab.diary"), systemImage: TabSymbol.diary) {
+                ShellTab(id: "diary", title: T("tab.diary"), systemImage: TabSymbol.diaryTab(LookVariant.shown(lookRaw))) {
                     DiaryScreen(birth: birth, onPhoto: { showScan = true }, onText: { showQuickEntry = true })
                 },
                 ShellTab(id: "sky", title: T("tab.sky"), systemImage: TabSymbol.sky) {

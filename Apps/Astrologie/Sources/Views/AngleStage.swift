@@ -3,8 +3,8 @@ import UIKit
 import PhotoCore
 
 /// Bild der neuen Gestaltung von „Heute“ (`LookVariant.bold`): der Nachthimmel bis hinter die Uhr (`TodaySky`), darin der Himmelskörper von
-/// heute groß und angeschnitten und die Stelle bei der Geburt. „Gleiche Stelle“: Der Geburtsplanet liegt auf dem Rand des Monds. Sonst steht
-/// er links davon, und eine Linie verbindet beide. Die Abstände sind nicht maßstäblich (das steht im Bild): Nur die Reihenfolge stimmt, ein
+/// heute groß und angeschnitten und die Stelle bei der Geburt. Der Geburtsplanet steht links davon, und eine Linie verbindet beide; bei „gleiche
+/// Stelle“ steht er dicht neben dem Mond. Die Abstände sind nicht maßstäblich (das steht im Bild): Nur die Reihenfolge stimmt, ein
 /// größerer Winkel steht weiter auseinander. Die gerechneten Winkel zeigt „So gerechnet“ (`AngleDome`). Am ruhigen Tag steht der Mond allein.
 struct StageScene: Equatable {
     var transiting: Planet = .moon
@@ -43,7 +43,7 @@ struct StageScene: Equatable {
 struct StageWords: Equatable {
     /// „Mond heute“, auf dem Mond.
     var sky: String
-    /// „Dein Saturn“, darunter `origin`: „bei deiner Geburt“. Bei „gleiche Stelle“ sagt das schon der Satz.
+    /// „Dein Saturn“, darunter `origin`: „bei deiner Geburt“.
     var birth: String?
     var origin: String?
     /// „angespannt“ an der Linie, wenn sich beide gegenüberstehen. Sonst sagt es schon der Satz darunter, und zweimal wäre zu viel.
@@ -57,7 +57,7 @@ struct StageWords: Equatable {
         let isMeeting: Bool = scene.kind == .conjunction
         sky = T("stage.today", TransitText.body(scene.transiting))
         birth = T("stage.your.\(scene.natal.rawValue)")
-        origin = isMeeting ? nil : T("stage.atbirth")
+        origin = T("stage.atbirth")
         word = scene.kind == .opposition ? Self.word(scene.kind) : nil
         sentence = Self.sentence(scene.transiting, scene.kind, scene.natal)
         unseen = isMeeting ? T("word.conjunction").firstUpper : nil
@@ -160,7 +160,7 @@ struct SkyMap {
         let from: CGPoint
         let to: CGPoint
     }
-    /// Linie zwischen den Körpern; nil bei „gleiche Stelle“ und am ruhigen Tag.
+    /// Linie zwischen den Körpern; nil am ruhigen Tag.
     let link: Link?
 
     /// Abstand der beiden Körper, 0 bis 1. Nicht maßstäblich, aber ein größerer Winkel steht weiter auseinander.
@@ -174,6 +174,10 @@ struct SkyMap {
         }
     }
 
+    /// „Gleiche Stelle“: so weit ist der Planet vom Rand des Monds entfernt, und so lang ist die Linie dazwischen ohne ihre Enden.
+    static let meetingGap: CGFloat = 30
+    private static let meetingEnd: CGFloat = 5
+
     /// So weit reicht ein Körper zur Seite: Saturns Ring ragt über die Kugel hinaus.
     static func side(_ planet: Planet?, _ radius: CGFloat) -> CGFloat { planet == .saturn ? radius * 1.9 : radius }
 
@@ -185,11 +189,10 @@ struct SkyMap {
         let isMeeting: Bool = scene.kind == .conjunction
         let isLarge: Bool = h >= 190
         let nameSize: CGFloat = (isLarge ? 16 : 15) * scale
-        let noteSize: CGFloat = (isLarge ? 14 : 13) * scale
+        let noteSize: CGFloat = (isLarge ? 15 : 14) * scale
 
         // Der Mond: rechts und unten angeschnitten. Mit einer Linie daneben ist er kleiner, damit sie Platz hat.
-        let isWide: Bool = isMeeting || scene.isAlone
-        let radius: CGFloat = isWide ? min(h * 0.72, w * 0.36) : min(h * 0.6, w * 0.27)
+        let radius: CGFloat = scene.isAlone ? min(h * 0.72, w * 0.36) : min(h * 0.6, w * 0.27)
         let moonY: CGFloat = max(10 + radius, h - radius * 0.72)
         let moon = StageDisc(center: CGPoint(x: w - radius * 0.8, y: moonY), radius: radius)
         let moonLeft: CGFloat = moon.box.minX
@@ -207,25 +210,7 @@ struct SkyMap {
         var disc: StageDisc?
         var line: Link?
 
-        if isMeeting {
-            let r: CGFloat = max(18, radius * (scene.natal == .saturn ? 0.2 : 0.25))
-            let side: CGFloat = Self.side(scene.natal, r)
-            var y: CGFloat = min(moonY + radius * 0.3, h - r - 14)
-            // Kleiner Himmel: Der Planet steht über dem Schild, nicht daneben.
-            let planetEnd: CGFloat = moonLeft + radius * 0.1 + side + 8
-            let pillStart: CGFloat = pillRight - wish.box.width - 20
-            let isTight: Bool = planetEnd > pillStart
-            if isTight { y = min(y, pillTop - 4 - r) }
-            let up: CGFloat = (y - moonY) / radius
-            let across: CGFloat = radius * max(0, 1 - up * up).squareRoot()
-            let center = CGPoint(x: moon.center.x - across, y: y)
-            disc = StageDisc(center: center, radius: r)
-            let name = StageLine.fitting(words.birth ?? "", size: nameSize, isStrong: true, width: moonLeft - 4 - Ink.gutter)
-            let start: CGFloat = max(Ink.gutter, min(center.x - name.box.width / 2, moonLeft - 4 - name.box.width))
-            let top: CGFloat = y - r - 4 - name.box.height
-            let place = CGRect(x: start, y: top, width: name.box.width, height: name.box.height)
-            found.append(StageLabel(role: .birth, rect: place, lines: [name]))
-        } else if !scene.isAlone {
+        if !scene.isAlone {
             let r: CGFloat = max(20, radius * 0.24)
             let side: CGFloat = Self.side(scene.natal, r)
             let room: CGFloat = moonLeft - 8 - Ink.gutter
@@ -234,10 +219,21 @@ struct SkyMap {
             let width: CGFloat = names.map(\.box.width).max() ?? 0
             let height: CGFloat = names.reduce(0) { $0 + $1.box.height }
 
+            let note = StageLine.fitting(T("stage.sketch"), size: 14 * scale, isStrong: false, width: moonLeft - Ink.gutter)
+            let low = CGRect(x: Ink.gutter, y: h - 6 - note.box.height, width: note.box.width, height: note.box.height)
+
             let far: CGFloat = Ink.gutter + side
             let near: CGFloat = max(far + 24, moonLeft - 34 - side)
-            let x: CGFloat = near + (far - near) * Self.reach(scene.kind)
-            let y: CGFloat = max(10 + height + 6 + r, h * 0.42)
+            let highest: CGFloat = 10 + height + 6 + r
+            var x: CGFloat = near + (far - near) * Self.reach(scene.kind)
+            var y: CGFloat = max(highest, h * 0.42)
+            if isMeeting {
+                // Dicht neben dem Mond, möglichst auf der Höhe seiner Mitte: Die kurze Linie liegt dann fast waagrecht.
+                y = max(highest, min(moonY, low.minY - 8 - r))
+                let apart: CGFloat = radius + Self.meetingGap + side
+                let rise: CGFloat = moonY - y
+                x = max(far, moon.center.x - max(0, apart * apart - rise * rise).squareRoot())
+            }
             let center = CGPoint(x: x, y: y)
             disc = StageDisc(center: center, radius: r)
             pillLeft = x + side + 8
@@ -251,8 +247,9 @@ struct SkyMap {
             let long: CGFloat = (dx * dx + dy * dy).squareRoot()
             let ux: CGFloat = dx / long
             let uy: CGFloat = dy / long
-            let out: CGFloat = side + 7
-            let rest: CGFloat = long - radius - 7
+            let end: CGFloat = isMeeting ? Self.meetingEnd : 7
+            let out: CGFloat = side + end
+            let rest: CGFloat = long - radius - end
             let from = CGPoint(x: x + ux * out, y: y + uy * out)
             let to = CGPoint(x: x + ux * rest, y: y + uy * rest)
             line = Link(from: from, to: to)
@@ -266,8 +263,6 @@ struct SkyMap {
                 found.append(StageLabel(role: .word, rect: spot, lines: [text]))
                 pillLeft = max(pillLeft, spot.maxX + 8)
             }
-            let note = StageLine.fitting(T("stage.sketch"), size: 12 * scale, isStrong: false, width: moonLeft - Ink.gutter)
-            let low = CGRect(x: Ink.gutter, y: h - 6 - note.box.height, width: note.box.width, height: note.box.height)
             found.append(StageLabel(role: .note, rect: low, lines: [note]))
             pillLeft = max(pillLeft, low.maxX + 8)
         }
@@ -300,7 +295,7 @@ struct TodaySky: View {
     private static let tense = Color(hex: 0xF3B3DC)
     private static let birthOnSky = Color(hex: 0xFF9A57)
     private static let onMoon = Color(hex: 0x10153A)
-    private static let quiet = Color(hex: 0xCBD3F3)
+    private static let quiet = Color(hex: 0xE6EBFF)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -387,31 +382,16 @@ struct TodaySky: View {
             line.addLine(to: link.to)
             context.stroke(line, with: .color(tint), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: scene.isTense ? [7, 7] : []))
         }
-        if let disc = map.birth { drawBirth(context, disc, moon: map.sky) }
+        if let disc = map.birth { drawBirth(context, disc) }
         for label in map.labels { drawLabel(context, label, tint: tint) }
     }
 
-    private func drawBirth(_ context: GraphicsContext, _ disc: StageDisc, moon: StageDisc) {
+    private func drawBirth(_ context: GraphicsContext, _ disc: StageDisc) {
         guard let natal = scene.natal else {
             context.stroke(Self.circle(disc), with: .color(Ink.birth), style: StrokeStyle(lineWidth: 3, dash: [5, 4]))
             return
         }
-        if scene.kind == .conjunction { drawGap(context, disc, natal: natal, moon: moon) }
         Self.drawBody(context, natal, disc, look: Self.full(scene.look))
-    }
-
-    /// Ein dunkler Rand trennt die Kugel vom Mond, auch Saturns hellen Ring. Nur auf dem Mond: Daneben ist es schon dunkel.
-    private func drawGap(_ context: GraphicsContext, _ disc: StageDisc, natal: Planet, moon: StageDisc) {
-        var layer = context
-        layer.clip(to: Self.circle(moon))
-        let around = StageDisc(center: disc.center, radius: disc.radius + 4)
-        layer.fill(Self.circle(around), with: .color(Self.middle))
-        guard natal == .saturn else { return }
-        let wide: CGFloat = disc.radius * 1.86 + 3
-        let high: CGFloat = disc.radius * 0.66 + 3
-        let turn = CGAffineTransform(translationX: disc.center.x, y: disc.center.y).rotated(by: -20 * .pi / 180)
-        let ring = Path(ellipseIn: CGRect(x: -wide, y: -high, width: 2 * wide, height: 2 * high))
-        layer.fill(ring.applying(turn), with: .color(Self.middle))
     }
 
     /// Die Phase bei der Geburt ist hier nicht gerechnet: Der Geburtsmond ist eine volle Scheibe.
@@ -428,10 +408,13 @@ struct TodaySky: View {
         case .moon:
             MoonDisc.draw(in: context, center: c, radius: r, look: look)
         case .sun:
-            let shade = Gradient(colors: [Color(hex: 0xFFF6D6), Color(hex: 0xF6C643)])
+            PlanetBall.glow(context, at: c, radius: r * 1.4, color: Color(hex: 0xFFD873), strength: 0.5)
+            let shade = Gradient(colors: [Color(hex: 0xFFF9E2), Color(hex: 0xFFD65C), Color(hex: 0xF0A02E)])
             context.fill(circle(disc), with: .radialGradient(shade, center: c, startRadius: 0, endRadius: r))
+        case .mercury, .venus, .mars, .jupiter, .uranus, .neptune, .pluto:
+            StageBall.draw(StageBall.skin(body), in: context, center: c, radius: r)
         default:
-            // `PlanetBall` zeichnet Kugeln mit 8 Punkt Halbmesser; hier dieselben, nur größer.
+            // Saturn. `PlanetBall` zeichnet Kugeln mit 8 Punkt Halbmesser; hier dieselbe, nur größer.
             var layer = context
             layer.translateBy(x: c.x, y: c.y)
             layer.scaleBy(x: r / 8, y: r / 8)
@@ -459,6 +442,121 @@ struct TodaySky: View {
             context.draw(text, at: CGPoint(x: label.rect.midX, y: y + height / 2), anchor: .center)
             y += height
         }
+    }
+}
+
+/// Große Planetenkugeln im Bild von „Heute“: so plastisch wie Saturn, mit weicher Nachtseite, Glanz und der Zeichnung, an der man den Planeten erkennt
+/// (Streifen, Flecken, Polkappe). Die kleinen in „Himmel“ zeichnet weiter `PlanetBall`.
+enum StageBall {
+    /// Ein weicher Fleck; Lage und halbe Breite und Höhe in Teilen des Halbmessers, Ursprung in der Mitte.
+    struct Mark {
+        let x: CGFloat
+        let y: CGFloat
+        let width: CGFloat
+        let height: CGFloat
+        let color: UInt32
+        let opacity: Double
+    }
+
+    struct Skin {
+        let light: UInt32
+        let base: UInt32
+        let dark: UInt32
+        /// Wie weich die Flecken sind, in Teilen des Halbmessers.
+        let blur: CGFloat
+        let marks: [Mark]
+    }
+
+    static func skin(_ body: Planet) -> Skin {
+        switch body {
+        case .mercury:
+            return Skin(light: 0xF4F0EA, base: 0xA9A29C, dark: 0x3B3736, blur: 0.07, marks: [
+                Mark(x: -0.35, y: 0.1, width: 0.3, height: 0.2, color: 0x6E6762, opacity: 0.6),
+                Mark(x: 0.25, y: -0.35, width: 0.26, height: 0.18, color: 0x7A736D, opacity: 0.5),
+                Mark(x: 0.3, y: 0.4, width: 0.34, height: 0.22, color: 0x5E5854, opacity: 0.55),
+                Mark(x: -0.1, y: 0.65, width: 0.24, height: 0.14, color: 0x6E6762, opacity: 0.5),
+                Mark(x: -0.55, y: -0.35, width: 0.16, height: 0.12, color: 0xFFFFFF, opacity: 0.35),
+                Mark(x: 0.05, y: 0.05, width: 0.12, height: 0.09, color: 0xFFFFFF, opacity: 0.3)
+            ])
+        case .venus:
+            return Skin(light: 0xFFFBEA, base: 0xE6CF98, dark: 0x6E5428, blur: 0.09, marks: [
+                Mark(x: 0, y: -0.5, width: 1, height: 0.1, color: 0xC9A765, opacity: 0.45),
+                Mark(x: 0.1, y: -0.12, width: 1, height: 0.12, color: 0xFFF6DC, opacity: 0.6),
+                Mark(x: -0.1, y: 0.25, width: 1, height: 0.1, color: 0xC39F5C, opacity: 0.5),
+                Mark(x: 0.1, y: 0.6, width: 1, height: 0.12, color: 0xB48F50, opacity: 0.4)
+            ])
+        case .mars:
+            return Skin(light: 0xF8B58C, base: 0xCB5B38, dark: 0x4A1714, blur: 0.06, marks: [
+                Mark(x: -0.3, y: 0.12, width: 0.5, height: 0.14, color: 0x7C2C1E, opacity: 0.65),
+                Mark(x: 0.3, y: 0, width: 0.24, height: 0.26, color: 0x7C2C1E, opacity: 0.6),
+                Mark(x: 0.05, y: 0.45, width: 0.55, height: 0.1, color: 0x8A3423, opacity: 0.5),
+                Mark(x: -0.45, y: -0.35, width: 0.22, height: 0.12, color: 0xF7BE96, opacity: 0.5),
+                Mark(x: 0.45, y: -0.45, width: 0.2, height: 0.1, color: 0xE9966A, opacity: 0.5),
+                Mark(x: 0, y: -0.95, width: 0.36, height: 0.14, color: 0xFFF3EA, opacity: 0.95)
+            ])
+        case .jupiter:
+            return Skin(light: 0xFFF4E0, base: 0xDDB994, dark: 0x5A3A28, blur: 0.05, marks: [
+                Mark(x: 0, y: -0.62, width: 1, height: 0.09, color: 0xB98562, opacity: 0.5),
+                Mark(x: 0, y: -0.26, width: 1, height: 0.13, color: 0xA8683F, opacity: 0.7),
+                Mark(x: 0, y: 0.02, width: 1, height: 0.09, color: 0xFFF3E0, opacity: 0.7),
+                Mark(x: 0, y: 0.28, width: 1, height: 0.12, color: 0xB07247, opacity: 0.65),
+                Mark(x: 0, y: 0.62, width: 1, height: 0.08, color: 0xB98562, opacity: 0.45),
+                Mark(x: 0.3, y: 0.34, width: 0.2, height: 0.12, color: 0xC2492B, opacity: 0.85)
+            ])
+        case .uranus:
+            return Skin(light: 0xE4FAFA, base: 0x8CCBD3, dark: 0x23525F, blur: 0.12, marks: [
+                Mark(x: 0, y: -0.45, width: 1, height: 0.14, color: 0xD9F6F6, opacity: 0.45),
+                Mark(x: 0, y: 0.3, width: 1, height: 0.12, color: 0x5FA6B2, opacity: 0.4)
+            ])
+        case .neptune:
+            return Skin(light: 0xB9D0FF, base: 0x4A72DC, dark: 0x14235F, blur: 0.07, marks: [
+                Mark(x: 0, y: -0.4, width: 1, height: 0.1, color: 0x2E51B4, opacity: 0.5),
+                Mark(x: 0, y: 0.3, width: 1, height: 0.12, color: 0x2E51B4, opacity: 0.5),
+                Mark(x: -0.2, y: 0.05, width: 0.26, height: 0.13, color: 0x21398C, opacity: 0.7),
+                Mark(x: -0.12, y: 0.22, width: 0.24, height: 0.035, color: 0xFFFFFF, opacity: 0.75),
+                Mark(x: 0.35, y: -0.5, width: 0.26, height: 0.03, color: 0xFFFFFF, opacity: 0.55)
+            ])
+        default:
+            return Skin(light: 0xF7E9DA, base: 0xC2A389, dark: 0x46332A, blur: 0.07, marks: [
+                Mark(x: -0.55, y: 0.05, width: 0.4, height: 0.2, color: 0x6D4534, opacity: 0.65),
+                Mark(x: 0.12, y: 0.2, width: 0.34, height: 0.3, color: 0xFFF6EA, opacity: 0.8),
+                Mark(x: 0.6, y: 0.15, width: 0.3, height: 0.16, color: 0x7A5040, opacity: 0.5),
+                Mark(x: 0, y: -0.6, width: 0.6, height: 0.12, color: 0x9A745E, opacity: 0.45)
+            ])
+        }
+    }
+
+    static func draw(_ skin: Skin, in context: GraphicsContext, center c: CGPoint, radius r: CGFloat) {
+        let box = CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)
+        let light = CGPoint(x: c.x - r * 0.36, y: c.y - r * 0.42)
+        var ball = context
+        ball.clip(to: Path(ellipseIn: box))
+
+        let day = Gradient(stops: [
+            Gradient.Stop(color: Color(hex: skin.light), location: 0),
+            Gradient.Stop(color: Color(hex: skin.base), location: 0.42),
+            Gradient.Stop(color: Color(hex: skin.dark), location: 1)
+        ])
+        ball.fill(Path(box), with: .radialGradient(day, center: light, startRadius: 0, endRadius: r * 1.5))
+
+        ball.drawLayer { layer in
+            layer.addFilter(.blur(radius: max(0.5, r * skin.blur)))
+            layer.translateBy(x: c.x, y: c.y)
+            layer.rotate(by: .degrees(-14))
+            for mark in skin.marks {
+                let spot = CGRect(x: (mark.x - mark.width) * r, y: (mark.y - mark.height) * r, width: 2 * mark.width * r, height: 2 * mark.height * r)
+                layer.fill(Path(ellipseIn: spot), with: .color(Color(hex: mark.color).opacity(mark.opacity)))
+            }
+        }
+
+        // Die Nachtseite liegt über der Zeichnung und beginnt ohne Kante.
+        let night = Color(hex: 0x0B0F2A)
+        let shade = Gradient(colors: [night.opacity(0), night.opacity(0.78)])
+        ball.fill(Path(box), with: .radialGradient(shade, center: light, startRadius: r * 0.75, endRadius: r * 1.55))
+
+        let shine = Gradient(colors: [Color.white.opacity(0.38), Color.white.opacity(0)])
+        let gloss = CGRect(x: light.x - r * 0.55, y: light.y - r * 0.55, width: r * 1.1, height: r * 1.1)
+        ball.fill(Path(ellipseIn: gloss), with: .radialGradient(shine, center: light, startRadius: 0, endRadius: r * 0.55))
     }
 }
 

@@ -101,8 +101,9 @@ das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inT
 Dazu die Startseite „Heute“ (neu am 2.1.2027 nach einem Entwurf, der im Blindvergleich 3:0 gewann; `TodaySky` in `AngleStage.swift`): Der Nachthimmel reicht von ganz oben
 (hinter der Uhr, die hell ist) bis etwa zur halben Seite. Darin Datum und Tagessatz in Weiß, darunter der Mond in echter Phase, groß, rechts und unten angeschnitten, mit „Mond heute“.
 Das Bild beginnt erst unter dem Tagessatz, er liegt also nie auf dem Mond; die Schrift richtet sich nach der Länge (`TodayRoom.titleSize`).
-„Gleiche Stelle“: Der Geburtsplanet liegt auf dem Rand des Monds, sein Name („Dein Mars“, `stage.your.*`) direkt darüber. Übrige Winkel: Der Mond ist kleiner, der Planet steht links mit Namen und
-„bei deiner Geburt“, dazwischen eine Linie (günstig durchgezogen, angespannt gestrichelt, nur bei „gegenüber“ mit Wort). Die Abstände sind nicht maßstäblich, das steht im Bild; nur die Reihenfolge
+Links daneben steht der Geburtsplanet mit Namen („Dein Mars“, `stage.your.*`) und „bei deiner Geburt“, dazwischen eine Linie (günstig durchgezogen, angespannt gestrichelt, nur bei „gegenüber“
+mit Wort). Bei „gleiche Stelle“ steht er dicht am Mond mit kurzer Linie (auf dem Mond liegend sah er aus wie aufgeklebt). Die Kugeln zeichnet `StageBall` mit weicher Nachtseite und eigener Oberfläche, Saturn weiter `PlanetBall`. Der Reiter „Tagebuch“ trägt in der neuen
+Gestaltung ein Buch. Die Abstände sind nicht maßstäblich, das steht im Bild; nur die Reihenfolge
 stimmt (`SkyMap`, Tests `StageTests`). Ohne Winkel oder ohne Ort steht nur der Mond da. Die kleinen Sterne sind Schmuck. Die gerechneten Winkel zeigt „So gerechnet“.
 Darunter für jeden Tag dasselbe: ein Satz, warum, mit der Aussage („Gut für Ausdauer“), „Eher tun“ und „Eher lassen“ (Wort leise, Tipp halbfett), die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel
 „Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto oder nur Text) und der Schutzhinweis. Der Himmel bekommt die Höhe, die übrig bleibt (`SkyFirst`): Über dem Knopf ist nichts leer, auf dem SE ist er

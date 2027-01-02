@@ -105,21 +105,34 @@ final class StageTests: XCTestCase {
         }
     }
 
-    /// „Gleiche Stelle“: Der Geburtsplanet liegt auf dem Rand des Monds, sein Name direkt darüber im Dunkeln.
-    func testBirthPlanetTouchesTheMoon() throws {
+    /// Abstand zwischen den Rändern der beiden Körper.
+    private func gap(_ map: SkyMap, _ natal: Planet) throws -> CGFloat {
+        let birth = try XCTUnwrap(map.birth)
+        let apart: CGFloat = hypot(birth.center.x - map.sky.center.x, birth.center.y - map.sky.center.y)
+        return apart - map.sky.radius - SkyMap.side(natal, birth.radius)
+    }
+
+    /// „Gleiche Stelle“: Der Geburtsplanet steht dicht neben dem Mond, näher als bei jedem anderen Winkel, mit kurzer Linie und vollem Namen darüber.
+    func testBirthPlanetStandsCloseToTheMoon() throws {
         for option in AspektaLanguage.options {
             UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
             for natal in DailyReading.bodies {
                 for transiting in [Planet.moon, .mercury] {
                     let scene = try makeScene(.conjunction, sky: 70, apart: 1, transiting: transiting, natal: natal)
+                    let next = try makeScene(.sextile, sky: 70, apart: 60, transiting: transiting, natal: natal)
                     for room in rooms {
-                        for map in maps(StageScene(scene), StageWords(scene), room) {
+                        let others = maps(StageScene(next), StageWords(next), room)
+                        for (map, other) in zip(maps(StageScene(scene), StageWords(scene), room), others) {
                             let name = "\(option.id) \(natal) \(map.size)"
                             let birth = try XCTUnwrap(map.birth)
-                            let apart: CGFloat = hypot(birth.center.x - map.sky.center.x, birth.center.y - map.sky.center.y)
-                            XCTAssertEqual(apart, map.sky.radius, accuracy: 1, name)
-                            XCTAssertNil(map.link)
+                            let near: CGFloat = try gap(map, natal)
+                            XCTAssertEqual(near, SkyMap.meetingGap, accuracy: 1, name)
+                            let wider: CGFloat = try gap(other, natal)
+                            XCTAssertLessThan(near, wider, name)
+                            let link = try XCTUnwrap(map.link)
+                            XCTAssertEqual(hypot(link.to.x - link.from.x, link.to.y - link.from.y), 20, accuracy: 1, name)
                             let label = try XCTUnwrap(map.labels.first { $0.role == .birth })
+                            XCTAssertEqual(label.lines.count, 2, "auch „bei deiner Geburt“: \(name)")
                             XCTAssertLessThan(distance(label.rect, birth), birth.radius + 12, "direkt am Planeten: \(name)")
                             check(map, name)
                         }
@@ -127,6 +140,24 @@ final class StageTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Jeder Planet hat seine eigene Zeichnung, und alles liegt auf der Kugel.
+    func testEveryPlanetHasItsOwnSurface() {
+        let planets: [Planet] = [.mercury, .venus, .mars, .jupiter, .uranus, .neptune, .pluto]
+        let skins: [StageBall.Skin] = planets.map { StageBall.skin($0) }
+        XCTAssertEqual(Set(skins.map(\.base)).count, planets.count)
+        for skin in skins {
+            XCTAssertFalse(skin.marks.isEmpty)
+            for mark in skin.marks { XCTAssertLessThan(hypot(mark.x, mark.y), 1) }
+        }
+    }
+
+    /// Im Tagebuch-Reiter steht in der neuen Gestaltung ein Buch; die bisherige bleibt, wie sie war.
+    func testDiaryTabShowsABook() {
+        XCTAssertNotNil(UIImage(systemName: TabSymbol.diaryTab(.bold)))
+        XCTAssertNotEqual(TabSymbol.diaryTab(.bold), TabSymbol.diaryTab(.classic))
+        XCTAssertEqual(TabSymbol.diaryTab(.classic), "circle.dotted")
     }
 
     /// Nicht maßstäblich, aber nie falsch herum: Ein größerer Winkel steht weiter auseinander.

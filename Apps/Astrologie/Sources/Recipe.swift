@@ -148,6 +148,11 @@ enum TabSymbol {
     /// Rad mit Mitte. Ein halb gefüllter Kreis kehrte im Dunkeln scheinbar seine Hälften um.
     static let chart = "smallcircle.circle"
     static let diary = "circle.dotted"
+    /// Neue Gestaltung: ein Buch. Der gepunktete Kreis sah aus wie ein Ladezeichen.
+    static let diaryBold = "book.closed"
+
+    static func diaryTab(_ look: LookVariant) -> String { look == .bold ? diaryBold : diary }
+
     static let sky = "moon.stars"
     static let profile = "person"
 }
