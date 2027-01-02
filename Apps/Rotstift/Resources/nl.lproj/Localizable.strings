@@ -154,6 +154,9 @@
 "home.free.none" = "Gratis op";
 "home.first.body" = "Fotografeer huiswerk. Margino markeert waar het misgaat en stelt er een vraag over.";
 "home.privacy" = "Voor de controle gaat de foto naar %@. Eerst zoekt je iPhone boven aan het blad naar naam, klas, school en adres en maakt die zwart. Kijk in het voorbeeld of alles afgedekt is.";
+"home.first.title" = "Zie waar het misgaat";
+"home.first.yellow" = "Margino markeert de plek geel en stelt er een vraag over.";
+"home.privacy.short" = "De foto gaat voor de controle naar %@. Dek namen eerst af.";
 "next.discuss" = "Werk samen bekijken";
 "next.understand" = "Fouten begrijpen";
 "next.practice" = "Oefenopdrachten maken";

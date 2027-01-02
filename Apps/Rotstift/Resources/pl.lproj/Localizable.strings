@@ -154,6 +154,9 @@
 "home.free.none" = "Darmowe zużyte";
 "home.first.body" = "Sfotografuj zadanie domowe. Margino zaznacza, gdzie jest błąd, i zadaje pytanie.";
 "home.privacy" = "Do sprawdzenia zdjęcie trafia do %@. Wcześniej twój iPhone szuka na górze kartki imienia, klasy, szkoły i adresu i je zaczernia. Sprawdź w podglądzie, czy wszystko jest zakryte.";
+"home.first.title" = "Zobacz, gdzie jest błąd";
+"home.first.yellow" = "Margino zaznacza to miejsce na żółto i zadaje pytanie.";
+"home.privacy.short" = "Do sprawdzenia zdjęcie trafia do %@. Najpierw zakryj imiona i nazwiska.";
 "next.discuss" = "Obejrzyjcie pracę razem";
 "next.understand" = "Zrozumieć błędy";
 "next.practice" = "Rozwiązać ćwiczenia";

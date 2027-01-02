@@ -154,6 +154,9 @@
 "home.free.none" = "Gratuites épuisées";
 "home.first.body" = "Photographiez un devoir. Margino marque là où ça coince et pose une question.";
 "home.privacy" = "Pour l’analyse, la photo part chez %@. Avant, votre iPhone cherche le nom, la classe, l’école et l’adresse en haut de la feuille et les masque. Vérifiez dans l’aperçu que tout est bien caché.";
+"home.first.title" = "Voyez où ça coince";
+"home.first.yellow" = "Margino marque l’endroit en jaune et pose une question.";
+"home.privacy.short" = "La photo part chez %@ pour l’analyse. Masquez d’abord les noms.";
 "next.discuss" = "Regarder le devoir ensemble";
 "next.understand" = "Comprendre les erreurs";
 "next.practice" = "Faire les exercices";

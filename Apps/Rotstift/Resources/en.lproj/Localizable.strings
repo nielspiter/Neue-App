@@ -154,6 +154,9 @@
 "home.free.none" = "No free ones left";
 "home.first.body" = "Photograph some homework. Margino marks where it goes wrong and asks a question about it.";
 "home.privacy" = "For the check, the photo goes to %@. Before that, your iPhone looks for name, class, school and address at the top of the sheet and blacks them out. Check the preview to make sure everything is covered.";
+"home.first.title" = "See where it goes wrong";
+"home.first.yellow" = "Margino marks the spot in yellow and asks a question about it.";
+"home.privacy.short" = "The photo goes to %@ for the check. Cover names first.";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
 "next.practice" = "Solve the exercises";

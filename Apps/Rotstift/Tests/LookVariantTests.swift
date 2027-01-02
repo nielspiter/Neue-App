@@ -164,11 +164,41 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(InkEdge.lastColumn(pixels: pixels, rows: 0..<10), 150)
     }
 
-    func testNoteNamesTheTeacherAndWhatIsFree() {
-        XCTAssertEqual(HomeView.note(freeLeft: nil), T("result.disclaimer"))
-        XCTAssertTrue(HomeView.note(freeLeft: 0).hasPrefix(T("result.disclaimer")))
-        XCTAssertTrue(HomeView.note(freeLeft: 0).contains(T("home.free.none")))
-        XCTAssertTrue(HomeView.note(freeLeft: 2).contains(T("home.free", 2)))
+    /// Was gratis bleibt, steht für sich, nie im Hinweis zur KI.
+    func testFreeNoteStandsAlone() {
+        XCTAssertNil(HomeView.freeNote(nil))
+        XCTAssertEqual(HomeView.freeNote(0), T("home.free.none"))
+        XCTAssertEqual(HomeView.freeNote(2), T("home.free", 2))
+    }
+
+    /// Leere Seite: Der kurze Hinweis nennt den Dienst; der volle Wortlaut ist länger und nennt ihn auch.
+    func testShortPrivacyNoteNamesTheService() {
+        let short: String = T("home.privacy.short", "OpenAI")
+        XCTAssertTrue(short.contains("OpenAI"))
+        XCTAssertTrue(T("home.privacy", "OpenAI").contains("OpenAI"))
+        XCTAssertLessThan(short.count, T("home.privacy", "OpenAI").count)
+    }
+
+    /// Passen nicht alle Zeilen, endet das Blatt nach der letzten ganzen; passt alles, wird nichts verdeckt.
+    func testSheetEndsAfterAWholeRow() throws {
+        let all = marks(16, gap: 0.05)
+        let fit = SheetFit.make(bounds(all, end: 0.95), ratio: page, size: CGSize(width: 375, height: 200), focus: all[0].y)
+        let cut: CGFloat = try XCTUnwrap(fit.cut)
+        XCTAssertLessThanOrEqual(cut, 200 - SheetFit.cover)
+        let shown: [PhotoMark] = all.filter { height($0.y, fit) < cut }
+        let last: PhotoMark = try XCTUnwrap(shown.last)
+        XCTAssertEqual(cut - height(last.y, fit), CGFloat(0.05 * SheetBounds.below) * fit.page.height, accuracy: 0.5)
+        XCTAssertEqual(shown.count + fit.hidden, 16)
+        let end = SheetFit.make(bounds(all, end: 0.95), ratio: page, size: CGSize(width: 375, height: 200), focus: all[15].y)
+        XCTAssertNil(end.cut, "die letzte Zeile ist da, darunter kommt nichts")
+        XCTAssertNil(SheetFit.make(bounds(marks(6)), ratio: page, size: CGSize(width: 375, height: 300)).cut)
+    }
+
+    /// Kleines iPhone, leere Seite: Mit dem Schild „Beispiel“ sind trotzdem alle sechs Zeilen zu sehen.
+    func testExampleSheetFitsTheSmallPhone() {
+        let fit = SheetFit.make(bounds(ExampleWork.marks), ratio: page, size: CGSize(width: 375, height: 270), extra: SheetFit.label)
+        XCTAssertEqual(fit.hidden, 0)
+        XCTAssertNil(fit.cut)
     }
 
     func testCloseUpShowsTheWholeAnswer() throws {

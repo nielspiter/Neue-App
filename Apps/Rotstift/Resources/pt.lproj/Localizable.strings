@@ -154,6 +154,9 @@
 "home.free.none" = "Sem grátis";
 "home.first.body" = "Fotografa um trabalho de casa. O Margino marca onde há um erro e faz uma pergunta.";
 "home.privacy" = "Para a análise, a foto vai para %@. Antes disso, o teu iPhone procura o nome, a turma, a escola e a morada no topo da folha e tapa-os. Confirma na pré-visualização se está tudo tapado.";
+"home.first.title" = "Vê onde está o erro";
+"home.first.yellow" = "O Margino marca o sítio a amarelo e faz uma pergunta.";
+"home.privacy.short" = "A foto vai para %@ para análise. Tapa primeiro os nomes.";
 "next.discuss" = "Ver o trabalho juntos";
 "next.understand" = "Perceber os erros";
 "next.practice" = "Resolver os exercícios";

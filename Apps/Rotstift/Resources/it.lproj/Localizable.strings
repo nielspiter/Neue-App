@@ -154,6 +154,9 @@
 "home.free.none" = "Gratis finite";
 "home.first.body" = "Fotografa un compito. Margino segna dove c’è un errore e fa una domanda.";
 "home.privacy" = "Per l’analisi la foto va a %@. Prima il tuo iPhone cerca nome, classe, scuola e indirizzo in alto sul foglio e li oscura. Controlla nell’anteprima che sia tutto coperto.";
+"home.first.title" = "Scopri dov’è l’errore";
+"home.first.yellow" = "Margino segna il punto in giallo e fa una domanda.";
+"home.privacy.short" = "La foto va a %@ per l’analisi. Prima copri i nomi.";
 "next.discuss" = "Guardare il compito insieme";
 "next.understand" = "Capire gli errori";
 "next.practice" = "Fare gli esercizi";

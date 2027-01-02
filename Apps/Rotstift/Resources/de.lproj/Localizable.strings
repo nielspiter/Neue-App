@@ -154,6 +154,9 @@
 "home.free.none" = "Gratis verbraucht";
 "home.first.body" = "Fotografiere eine Hausaufgabe. Margino markiert, wo es hakt, und stellt dazu eine Frage.";
 "home.privacy" = "Zur Auswertung geht das Foto an %@. Vorher sucht dein iPhone oben auf dem Blatt nach Name, Klasse, Schule und Anschrift und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist.";
+"home.first.title" = "Sieh, wo es hakt";
+"home.first.yellow" = "Margino markiert die Stelle gelb und stellt eine Frage dazu.";
+"home.privacy.short" = "Das Foto geht zur Auswertung an %@. Deck Namen vorher ab.";
 "next.discuss" = "Arbeit gemeinsam ansehen";
 "next.understand" = "Fehler verstehen";
 "next.practice" = "Übungsaufgaben lösen";

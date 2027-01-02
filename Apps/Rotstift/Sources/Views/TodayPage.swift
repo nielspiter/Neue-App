@@ -78,7 +78,7 @@ struct TodayFrame<Head: View, Photo: View, Card: View>: View {
             VStack(alignment: .leading, spacing: 0) { head }.frame(maxWidth: .infinity, alignment: .leading)
             ZStack { photo }.frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 0) { card }
-                .padding(.top, 18)
+                .padding(.top, UIScreen.main.bounds.height < 700 ? 14 : 18)
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background { ground }
@@ -184,16 +184,16 @@ struct TodayPage<Buttons: View, Note: View, Next: View>: View {
         .padding(.bottom, 4)
     }
 
-    /// „Einmaleins und Plus/Minus · Mathe, heute“ klein in einer Zeile; passt das nicht, nur das Thema.
+    /// „Einmaleins und Plus/Minus · Mathe, heute“ in einer Zeile, lieber etwas kleiner als ohne den Tag; passt auch das nicht, nur das Thema.
     private var topic: some View {
         let title: String = work.displayTitle.keepingSlashTogether
         return ViewThatFits(in: .horizontal) {
-            Text(title + " · " + HomeView.dayLine(work)).lineLimit(1)
-            Text(title).lineLimit(1)
-            Text(title).wraps()
+            Text(title + " · " + HomeView.dayLine(work)).sized(15, .semibold).lineLimit(1)
+            Text(title + " · " + HomeView.dayLine(work)).sized(14, .semibold).lineLimit(1)
+            Text(title).sized(15, .semibold).lineLimit(1)
+            Text(title).sized(15, .semibold).wraps()
         }
-        .sized(13)
-        .foregroundStyle(Color.subtleText)
+        .foregroundStyle(Color.ink)
     }
 
     // MARK: Karte
@@ -246,7 +246,7 @@ struct TodayPage<Buttons: View, Note: View, Next: View>: View {
         let neutral = OpenCheckCard.neutral(task)
         // Was beim Entscheiden hilft, nie die andere Lesart.
         let hint: String = digits ? T("open.compare.sheet") : neutral.detail
-        return VStack(alignment: .leading, spacing: isSmall ? 12 : 16) {
+        return VStack(alignment: .leading, spacing: isSmall ? 10 : 16) {
             Button { Haptics.tick(); onRead() } label: { unclear(task, index: index, title: neutral.title, hint: hint) }
                 .buttonStyle(.plain)
                 .accessibilityLabel([task.label, neutral.title, hint].filter { !$0.isEmpty }.joined(separator: ". "))
@@ -290,9 +290,9 @@ struct TodayPage<Buttons: View, Note: View, Next: View>: View {
 
 // MARK: - Noch kein Blatt
 
-/// Vor dem ersten Foto derselbe Aufbau mit dem Beispielblatt: So sieht es nachher aus.
+/// Vor dem ersten Foto derselbe Aufbau mit dem Beispielblatt: So sieht es nachher aus. In der Karte steht nur eine Aussage; was mit dem
+/// Foto geschieht, steht unter dem Knopf (`PhotoGoesTo`).
 struct TodayFirst<Title: View>: View {
-    let service: String
     @ViewBuilder let title: Title
 
     private var bounds: SheetBounds? { ExampleWork.image.map { SheetStage.bounds($0, marks: ExampleWork.marks) } }
@@ -302,22 +302,67 @@ struct TodayFirst<Title: View>: View {
             title
         } photo: {
             if let image = ExampleWork.image {
-                SheetStage(image: image, marks: ExampleWork.marks)
+                SheetStage(image: image, marks: ExampleWork.marks, exampleLabel: T("example.caption"))
                     .allowsHitTesting(false)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("example.a11y"))
             }
         } card: {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("example.sign")).sized(15).foregroundStyle(Color.subtleText).wraps()
-                    Text(T("example.think")).sized(21, .semibold).foregroundStyle(Color.ink).wraps()
-                }
-                Text(T("home.first.body")).sized(17).foregroundStyle(Color.ink).wraps()
-                Text(T("home.privacy", service)).sized(15).foregroundStyle(Color.subtleText).wraps()
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("home.first.title")).sized(26, .bold).foregroundStyle(Color.ink).wraps()
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("home.first.yellow")).sized(17).foregroundStyle(Color.ink).wraps()
             }
             .padding(.horizontal, Raster.side)
         }
+    }
+}
+
+/// Unter dem Hauptknopf, solange es noch kein Blatt gibt: wohin das Foto geht und dass Namen vorher abgedeckt werden. Antippen zeigt den
+/// vollen Wortlaut.
+struct PhotoGoesTo: View {
+    let service: String
+    @State private var showsAll = false
+
+    var body: some View {
+        Button { Haptics.tick(); showsAll = true } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("home.privacy.short", service)).sized(15).wraps()
+                HStack(spacing: 6) {
+                    Text(T("privacy.leaves")).sized(15, .semibold).wraps()
+                    RowChevron()
+                }
+            }
+            .foregroundStyle(Color.ink)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sheet(isPresented: $showsAll) { PhotoGoesToSheet(service: service) }
+    }
+}
+
+private struct PhotoGoesToSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let service: String
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                BlockTitle(T("privacy.leaves"))
+                Text(T("home.privacy", service)).sized(17).foregroundStyle(Color.ink).wraps()
+                Text(T("consent.note")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                Button(T("common.close")) { dismiss() }.buttonStyle(QuietButtonStyle(wide: true)).padding(.top, 8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Raster.side)
+            .padding(.top, 28)
+            .padding(.bottom, 20)
+        }
+        .background(Color.ground.ignoresSafeArea())
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 }
 

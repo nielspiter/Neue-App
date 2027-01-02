@@ -61,11 +61,15 @@ struct SheetFit: Equatable {
     let origin: CGPoint
     /// Zeilen, die keinen Platz haben.
     let hidden: Int
+    /// Hier endet die letzte ganze Zeile, wenn darunter noch weitere kämen; sonst `nil`.
+    var cut: CGFloat?
 
     /// Platz für die Zeichen links vor der Handschrift.
     static let lead: CGFloat = 50
     /// Luft zwischen dem Kopf und der ersten Zeile.
     static let topAir: CGFloat = 10
+    /// Luft zwischen der letzten Zeile und der Karte.
+    static let bottomAir: CGFloat = 4
     /// So weit liegt die Karte über dem Blatt.
     static let cover: CGFloat = 26
     /// Platz für „Rest der Arbeit ansehen“ oder die Seitenzahl.
@@ -79,13 +83,13 @@ struct SheetFit: Equatable {
         let whole: CGFloat = room / CGFloat(max(1 - bounds.start, 0.3))
         var most: CGFloat = room / CGFloat(max(bounds.end - bounds.start, 0.3))
         if !bounds.lines.isEmpty { most = min(most, tallestRow / max(CGFloat(bounds.gap) * ratio, 0.001)) }
-        return (least: whole * 0.85, most: max(most, whole))
+        return (least: whole * 0.78, most: max(most, whole))
     }
 
     /// `ratio`: Höhe der Seite je Breite. `focus`: Höhe der Zeile, um die es geht. `extra`: unten zusätzlich frei.
     static func make(_ bounds: SheetBounds, ratio: CGFloat, size: CGSize, focus: Double? = nil, extra: CGFloat = 0) -> SheetFit {
         let limits = widths(bounds, ratio: ratio, width: size.width)
-        let room: CGFloat = max(size.height - topAir - cover - extra, 30)
+        let room: CGFloat = max(size.height - topAir - cover - bottomAir - extra, 30)
         let span: CGFloat = max(CGFloat(bounds.bottom - bounds.top) * ratio, 0.01)
         let wanted: CGFloat = room / span
         if wanted >= limits.least || bounds.lines.count < 3 {
@@ -98,7 +102,12 @@ struct SheetFit: Equatable {
         let shown: CGFloat = max(CGFloat(height(bounds, rows)) * ratio, 0.01)
         let width: CGFloat = min(max(left / shown, limits.least), limits.most)
         let top: Double = max(bounds.lines[rows.lowerBound] - bounds.gap * SheetBounds.above, 0)
-        return place(top: top, width: width, bounds: bounds, ratio: ratio, hidden: bounds.lines.count - rows.count)
+        var fit = place(top: top, width: width, bounds: bounds, ratio: ratio, hidden: bounds.lines.count - rows.count)
+        if rows.upperBound < bounds.lines.count - 1 {
+            let end: Double = bounds.lines[rows.upperBound] + bounds.gap * SheetBounds.below
+            fit.cut = CGFloat(end) * fit.page.height - fit.origin.y
+        }
+        return fit
     }
 
     private static func place(top: Double, width: CGFloat, bounds: SheetBounds, ratio: CGFloat, hidden: Int) -> SheetFit {
@@ -134,7 +143,7 @@ struct SheetFit: Equatable {
     /// Genau so hoch wie alle Zeilen.
     static func natural(_ bounds: SheetBounds, ratio: CGFloat, width: CGFloat) -> CGFloat {
         let most: CGFloat = widths(bounds, ratio: ratio, width: width).most
-        return CGFloat(bounds.bottom - bounds.top) * most * ratio + topAir + cover
+        return CGFloat(bounds.bottom - bounds.top) * most * ratio + topAir + bottomAir + cover
     }
 
     /// Nahaufnahme nur der Antwort; `nil`, wenn sie dafür zu lang ist.
@@ -169,6 +178,8 @@ struct SheetStage: View {
     var solved: [Int: String] = [:]
     /// „Seite 1 von 2“.
     var pageLabel: String?
+    /// „Beispiel“: dunkles Schild auf dem Blatt. Das Blatt gehört dann niemandem, „Rest der Arbeit ansehen“ entfällt.
+    var exampleLabel: String?
     var onMarkTap: ((Int) -> Void)?
 
     static func bounds(_ image: UIImage, marks: [PhotoMark], solved: [Int: String] = [:]) -> SheetBounds {
@@ -190,7 +201,7 @@ struct SheetStage: View {
     private func fit(_ size: CGSize) -> SheetFit {
         let line: Double? = marks.first { $0.task == focus }?.y
         return SheetFit.make(SheetStage.bounds(image, marks: marks, solved: solved), ratio: image.sheetRatio, size: size, focus: line,
-                             extra: pageLabel == nil ? 0 : SheetFit.label)
+                             extra: pageLabel == nil && exampleLabel == nil ? 0 : SheetFit.label)
     }
 
     private func layers(_ size: CGSize, fit: SheetFit) -> some View {
@@ -216,7 +227,7 @@ struct SheetStage: View {
             Color.ground
             SheetPicture(image: image, area: area, page: page)
             edges(size, fit: fit)
-            ForEach(drawn) { mark in marker(mark, area: area, page: page, size: size) }
+            ForEach(drawn.filter { isShown($0, fit: fit) }) { mark in marker(mark, area: area, page: page, size: size) }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .compositingGroup()
@@ -247,7 +258,32 @@ struct SheetStage: View {
                 LinearGradient(colors: [clear, Color.ground], startPoint: .top, endPoint: .bottom)
                     .frame(width: size.width, height: soft).offset(y: bottom - soft)
             }
+            if let cut = fit.cut, cut < size.height { afterLastRow(size, cut: cut) }
         }
+    }
+
+    /// Unter der letzten ganzen Zeile läuft das Papier aus: Keine Aufgabe steht halb hinter der Karte.
+    private func afterLastRow(_ size: CGSize, cut: CGFloat) -> some View {
+        let soft: CGFloat = 8
+        return VStack(spacing: 0) {
+            LinearGradient(colors: [Color.ground.opacity(0), Color.ground], startPoint: .top, endPoint: .bottom).frame(height: soft)
+            Color.ground.frame(height: max(size.height - cut, 0))
+        }
+        .frame(width: size.width)
+        .offset(y: cut - soft / 2)
+    }
+
+    private func isShown(_ mark: PhotoMark, fit: SheetFit) -> Bool {
+        guard let cut = fit.cut else { return true }
+        // Stellen derselben Zeile liegen oft etwas versetzt: Ist die erste zu sehen, sind es alle.
+        let row: [PhotoMark] = marks.filter { abs($0.y - mark.y) <= 0.022 } + [mark]
+        let top: CGFloat = CGFloat(row.map(\.y).min() ?? mark.y)
+        return top * fit.page.height - fit.origin.y < cut
+    }
+
+    /// Diese Stelle gehört zur Frage in der Karte.
+    private func isAsked(_ mark: PhotoMark) -> Bool {
+        mark.task == focus && solved[mark.task] == nil && (mark.kind == .cross || mark.kind == .half)
     }
 
     @ViewBuilder private func marker(_ mark: PhotoMark, area: CGRect, page: CGSize, size: CGSize) -> some View {
@@ -264,6 +300,13 @@ struct SheetStage: View {
                     .offset(x: rect.minX, y: rect.minY)
             } else {
                 MarkerPatch(image: image, area: area, page: page, size: size, rect: rect, radius: min(rect.height * 0.14, 8))
+                if isAsked(mark) {
+                    // Derselbe kräftige Rand wie am leeren Feld in der Karte.
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(Color.ink, lineWidth: 2.5)
+                        .frame(width: rect.width + 8, height: rect.height + 4)
+                        .offset(x: rect.minX - 4, y: rect.minY - 2)
+                }
             }
         }
     }
@@ -277,7 +320,7 @@ struct SheetStage: View {
         let glyph: CGFloat = PhotoMarkLayout.size(spacing: gap, wanted: 28)
         let row: CGFloat = min(max(gap, 44), 64)
         return ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-            if all[index] > 0, all[index] < size.height {
+            if all[index] > 0, all[index] < (fit.cut ?? size.height) {
                 group(line, glyph: glyph).position(x: SheetFit.lead / 2, y: all[index])
                 if let onMarkTap, let target = SheetStage.target(line) {
                     Button { Haptics.tick(); onMarkTap(target) } label: {
@@ -301,6 +344,9 @@ struct SheetStage: View {
         return HStack(spacing: 2) {
             ForEach(line) { mark in
                 MarginGlyph(sign: solved[mark.task] == nil ? MarginSign(mark.kind) : .right, size: size)
+                    .overlay {
+                        if isAsked(mark), size > PhotoMarkLayout.dot { Circle().strokeBorder(Color.ink, lineWidth: 2.5).padding(-3) }
+                    }
             }
         }
     }
@@ -309,11 +355,19 @@ struct SheetStage: View {
 
     @ViewBuilder private func labels(hidden: Int) -> some View {
         HStack(spacing: 8) {
-            if let pageLabel { capsule(pageLabel, chevron: false) }
+            if let exampleLabel { exampleSign(exampleLabel) } else if let pageLabel { capsule(pageLabel, chevron: false) }
             Spacer(minLength: 0)
-            if hidden > 0 { capsule(T("result.rest"), chevron: true) }
+            if hidden > 0, exampleLabel == nil { capsule(T("result.rest"), chevron: true) }
         }
         .allowsHitTesting(false)
+    }
+
+    private func exampleSign(_ text: String) -> some View {
+        Text(text).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+            .foregroundStyle(Color.onInk)
+            .padding(.horizontal, 12)
+            .frame(height: 30)
+            .background(Color.ink, in: Capsule())
     }
 
     private func capsule(_ text: String, chevron: Bool) -> some View {

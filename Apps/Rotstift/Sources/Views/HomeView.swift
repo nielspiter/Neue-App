@@ -184,15 +184,15 @@ struct HomeView: View {
             }
             .id(work.id)
         } else {
-            TodayFirst(service: core.config.aiService.name) { PageTitle(T("tab.home")) { freeLeft } }
+            TodayFirst { PageTitle(T("tab.home")) { freeLeft } }
         }
     }
 
     /// Hauptknopf, Kamera und darunter der Hinweis; fest über der Menüleiste, nie weggerollt.
     private var todayFoot: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: UIScreen.main.bounds.height < 700 ? 8 : 12) {
             todayButtons
-            if corrections.first != nil { todayNote }
+            if corrections.first != nil { todayNote } else { PhotoGoesTo(service: core.config.aiService.name) }
         }
     }
 
@@ -208,16 +208,20 @@ struct HomeView: View {
         }
     }
 
-    /// „Vorschlag der KI … Gratis verbraucht.“
+    /// „Vorschlag der KI, ohne Gewähr …“ kräftig; darunter getrennt und leiser, wie viele Fotos noch gratis sind.
     private var todayNote: some View {
-        Text(HomeView.note(freeLeft: core.purchases.hasAccess ? nil : ScreenshotSupport.freeLeft(core.gate.freeScansLeft)))
-            .sized(13).foregroundStyle(Color.subtleText).wraps()
+        VStack(alignment: .leading, spacing: 2) {
+            Text(T("result.disclaimer")).sized(14, .medium).foregroundStyle(Color.ink).wraps()
+            if let free = HomeView.freeNote(core.purchases.hasAccess ? nil : ScreenshotSupport.freeLeft(core.gate.freeScansLeft)) {
+                Text(free).sized(13).foregroundStyle(Color.subtleText).wraps()
+            }
+        }
     }
 
-    static func note(freeLeft: Int?) -> String {
-        guard let freeLeft else { return T("result.disclaimer") }
-        let free: String = freeLeft == 0 ? T("home.free.none") : T("home.free", freeLeft)
-        return T("result.disclaimer") + " " + free + "."
+    /// „Gratis verbraucht“ oder „Noch 2 gratis“; mit Premium nichts.
+    static func freeNote(_ left: Int?) -> String? {
+        guard let left else { return nil }
+        return left == 0 ? T("home.free.none") : T("home.free", left)
     }
 
     static func index(of job: Job) -> Int {
