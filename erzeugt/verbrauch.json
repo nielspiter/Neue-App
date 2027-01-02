@@ -11667,5 +11667,602 @@
    "quality",
    "size"
   ]
+ },
+ "restlos3-egg": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 103,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 103
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1552
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-tomato": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 104,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 104
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1553
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-zucchini": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 98,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 98
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1547
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-pepper": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1548
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-potato": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 103,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 103
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1552
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-carrot": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 105,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 105
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1554
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-broccoli": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1548
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-greens": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 105,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 105
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1554
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-rice": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 104,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 104
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1553
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-cheese": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 106,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 106
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1555
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-feta": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 110,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 110
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1559
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-yogurt": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 108,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 108
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1557
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-milk": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 104,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 104
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1553
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-pasta": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 102,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 102
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1551
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-bread": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 105,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 105
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1554
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-oats": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 102,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 102
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1551
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-apple": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 99,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 99
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1548
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-lemon": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1550
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-onion": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 97,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 97
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1546
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-garlic": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 101,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 101
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1550
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-chicken": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 108,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 108
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1557
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-fish": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 107,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 107
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1556
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-sausage": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 107,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 107
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1556
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-herbs": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 102,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 102
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1551
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "restlos3-jar": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 107,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 107
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1556
+  },
+  "felder": [
+   "background",
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
+ },
+ "rasen-hahnenfuss": {
+  "ok": true,
+  "usage": {
+   "input_tokens": 83,
+   "input_tokens_details": {
+    "image_tokens": 0,
+    "text_tokens": 83
+   },
+   "output_tokens": 1449,
+   "output_tokens_details": {
+    "image_tokens": 1449,
+    "text_tokens": 0
+   },
+   "total_tokens": 1532
+  },
+  "felder": [
+   "model",
+   "prompt",
+   "quality",
+   "size"
+  ]
  }
 }
