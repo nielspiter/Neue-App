@@ -1,44 +1,58 @@
 [
  {
-  "app": "Spurenfrei",
-  "zweig": "claude/pruef2-spurenfrei",
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
   "fotos": true,
   "tests": "ja",
-  "namen": "3n-ergebnis-neu-kein-treffer,9n-pl-kein-treffer-neu,8n-dunkel-kein-treffer-neu,3n-ergebnis-neu"
+  "namen": "02n-start-neu,02n-start-neu-dunkel,02n-start-neu-polnisch,02n-start-neu-nur-videos"
  },
  {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
   "fotos": true,
   "tests": "ja",
-  "namen": "01n-start-neu-ergebnis,18n-start-neu-pl-ergebnis,02n-befund-neu-ergebnis,36h-befund-neu-dunkel-ergebnis"
+  "namen": "privat-w01n-start-neu,privat-w01n-start-polnisch-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w02n-teil-alles-da-neu"
  },
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "Boerse",
+  "zweig": "claude/pruef2-boerse",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-passt-pl,04n-ergebnis-neu-passt-dunkel,04n-ergebnis-neu-lieber-nicht"
+  "namen": "3n-depot-neu,3n-depot-neu-dunkel,3n-depot-neu-viele-rest,5n-ertraege-neu,5n-ertraege-neu-dunkel"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "Wegbuch",
+  "zweig": "claude/pruef2-wegbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl,04n-vorsicht-neu,04n-unklar-neu"
+  "namen": "03n-eingang-neu,03n-eingang-neu-dritte-gewaehlt,16n-erste-fahrt-neu,19n-dunkel-eingang-neu,26n-pl-eingang-neu"
  },
  {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
+  "app": "Wortlaut",
+  "zweig": "claude/pruef2-wortlaut",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-start-neu-pl,02n-neu-schmaler,08n-start-neu-dunkel"
+  "namen": "05-zusammenfassung-neu,05-zusammenfassung-neu-langes-zitat,05-zusammenfassung-neu-alles-erledigt,05-zusammenfassung-neu-pl"
  },
  {
-  "app": "Blattkunde",
-  "zweig": "claude/pruef2-blattkunde",
+  "app": "Schaltpult",
+  "zweig": "claude/pruef2-schaltpult",
   "fotos": true,
   "tests": "ja",
-  "namen": "v1-unsicher-neu,v1-unsicher-pl-neu,v1-unsicher-dunkel-neu,v3-giftig-neu"
+  "namen": "01-pult-ard,20-pult-ruhe,21-pult-stumm,50-gross-pult,81-320-pult"
+ },
+ {
+  "app": "Pendelplan",
+  "zweig": "claude/pruef2-pendelplan",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-heute,16-heute-dunkel,20-pl-heute,03-brief-pruefen"
+ },
+ {
+  "app": "Zyklus",
+  "zweig": "claude/pruef2-zyklus",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-heute,31-fruchtbar-breit,L-it-heute,L-pl-heute"
  }
 ]
