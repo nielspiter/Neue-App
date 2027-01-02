@@ -236,10 +236,9 @@ struct BoldHomeStage: View {
             if let story, !label.isEmpty { placed(story, place) }
             if let story, let date { dated(story, place, date) }
         }
-        .frame(width: size.width, height: size.height, alignment: .topLeading)
-        // Die Zeilen darunter beginnen mit derselben feinen Linie wie überall; die Figur endet mit Abstand darüber. Erst nach dem Rahmen, sonst läge
-        // die Linie am Rand der Figur und schnitte sie ab.
+        // Die Zeilen darunter beginnen mit derselben feinen Linie wie überall; die Figur steht auf ihr (Blindvergleich r81: besser als mit Spalt).
         .overlay(alignment: .bottom) { Hairline().padding(.horizontal, FormLayout.margin).accessibilityHidden(true) }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
     private var showsGap: Bool { story.map { $0.sides.shoulders != .same } ?? false }
