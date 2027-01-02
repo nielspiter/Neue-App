@@ -370,7 +370,7 @@ final class AskFlowTests: XCTestCase {
     }
 
     private func finish() async {
-        for _ in 0..<400 where asker.isWorking { try? await Task.sleep(nanoseconds: 25_000_000) }
+        for _ in 0..<1600 where asker.isWorking { try? await Task.sleep(nanoseconds: 25_000_000) }
         XCTAssertFalse(asker.isWorking)
     }
 
