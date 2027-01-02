@@ -1139,6 +1139,10 @@
 "clear.title" = "Vor dem Verkauf klären";
 "clear.lead" = "Bitte frage vor einem Verkauf bei der zuständigen Behörde nach. Bis dahin gibt es hier keinen Verkaufsrat und keinen Anzeigentext.";
 "clear.until" = "Bis dahin zeigt diese Seite keinen Preis, keinen Verkaufsrat und keinen Anzeigentext.";
+"clear.price" = "Preis offen";
+"scale.note.high" = "Geschätzt für Privatverkauf, recht verlässlich";
+"scale.note.medium" = "Geschätzt für Privatverkauf, mittlere Sicherheit";
+"scale.note.low" = "Geschätzt für Privatverkauf, unsicher";
 "clear.flea" = "Erst mit der zuständigen Behörde klären, daher kein Kaufrat";
 "clear.guide" = "Leitfaden dazu lesen";
 "clear.protected_species" = "Hinweis auf Elfenbein, Schildpatt oder andere geschützte Arten. Dafür gelten je nach Land eigene Regeln, oft auch für alte Stücke. Zuständig ist meist die Naturschutz- oder Artenschutzbehörde.";

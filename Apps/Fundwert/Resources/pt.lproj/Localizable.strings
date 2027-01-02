@@ -1139,6 +1139,10 @@
 "clear.title" = "Esclarecer antes de vender";
 "clear.lead" = "Pergunta à autoridade competente antes de vender. Até lá, não há aqui conselhos de venda nem texto de anúncio.";
 "clear.until" = "Até lá, esta página não mostra preço, conselhos de venda nem texto de anúncio.";
+"clear.price" = "Preço pendente";
+"scale.note.high" = "Estimativa para venda privada, bastante fiável";
+"scale.note.medium" = "Estimativa para venda privada, fiabilidade média";
+"scale.note.low" = "Estimativa para venda privada, incerta";
 "clear.flea" = "Primeiro é preciso esclarecer com a autoridade competente, por isso não há conselho de compra";
 "clear.guide" = "Ler o guia";
 "clear.protected_species" = "Indícios de marfim, tartaruga ou outra espécie protegida. As regras variam consoante o país e muitas vezes também se aplicam a peças antigas. Em geral, é competente a autoridade de conservação da natureza.";

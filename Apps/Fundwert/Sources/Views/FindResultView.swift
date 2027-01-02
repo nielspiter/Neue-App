@@ -241,15 +241,15 @@ struct FindResultView: View {
     // MARK: Neue Gestaltung: Das Brett ist der Preis
 
     /// Im ersten Bild Spanne, Stück auf dem Brett, Schalter für den Zustand und Nachbau; der KI-Hinweis steht fest über dem Knopf.
-    /// Ist vor dem Verkauf etwas mit einer Behörde zu klären, fehlen Spanne, Skala und Schalter: Oben stehen Name und Hinweis mit beiden
-    /// Antworten, das Stück bekommt den Platz. Nach der Antwort erscheint der Preis.
+    /// Ist vor dem Verkauf etwas mit einer Behörde zu klären, fehlen Spanne, Skala und Schalter: Der Kopf bleibt an seiner Stelle und sagt
+    /// „Preis offen“, darunter der Hinweis mit beiden Antworten, dann das Stück. Nach der Antwort erscheint der Preis.
     /// Fehlendes Foto, Verkaufen und Gründe beginnen genau darunter. In größter Schrift ist die Reihenfolge dieselbe, das Stück kleiner.
     private var brettSeite: some View {
         GeometryReader { geo in
             let kante: CGFloat = gross || liestVor ? 0 : geo.frame(in: .global).maxY
             ScrollViewReader { proxy in
                 ScrollView {
-                    Brettaufteilung(ausschnitt: geo.size.height, unten: gross ? Brettaufteilung.mindestensGross : Brettaufteilung.mindestens) {
+                    Brettaufteilung(ausschnitt: geo.size.height, unten: gross || erstKlaeren ? Brettaufteilung.mindestensGross : Brettaufteilung.mindestens) {
                         VStack(alignment: .leading, spacing: 0) {
                             behoerdenHinweis(offen: false)
                             ersteZeilen(muster: true, kante: 0)
@@ -300,10 +300,12 @@ struct FindResultView: View {
     private var skalaUndSchalter: some View {
         let stufen: [Brettstufe] = Valuation.stufen(analysis)
         let eigene: String = Valuation.conditionStage(analysis.condition)
+        // Preis und Zustand sind zwei Gruppen: dazwischen mehr Luft als in ihnen.
         return VStack(spacing: 6) {
             Brettskala(analysis: analysis, stage: stage)
+            if analysis.valueConfidence != nil { Blaulegende(sicherheit: Certainty(analysis.valueConfidence)) }
             if stufen.count > 1 {
-                Zustandstitel(wieFoto: stage == eigene)
+                Zustandstitel(wieFoto: stage == eigene).padding(.top, Bildschirm.hoehe < 750 ? 6 : 12)
                 Zustandsschalter(stufen: stufen, eigene: eigene, auswahl: $stage)
             }
         }
@@ -316,8 +318,9 @@ struct FindResultView: View {
             if !erstKlaeren { skalaUndSchalter }
             if let bekannt { bekanntZeile(bekannt).nurGanz(bis: kante) }
             Group {
-                if muster, gross {
-                    // In größter Schrift beginnt der Nachbau unter dem ersten Bild; der Platz gehört dem Stück.
+                if muster, gross || (erstKlaeren && Bildschirm.hoehe < 750) {
+                    // In größter Schrift und mit dem Hinweis auf dem kleinsten iPhone beginnt der Nachbau unter dem ersten Bild; der Platz
+                    // gehört dem Stück.
                     EmptyView()
                 } else if muster {
                     InvAbschnitt(title: T("flea.repro.\(risk)"), dot: riskColor) { EmptyView() }
@@ -455,6 +458,8 @@ struct FindResultView: View {
     private var warumZeile: some View {
         InvAbschnitt(title: T("short.why"), startsOpen: ScreenshotSupport.opensRows) {
             line(Valuation.whyText(analysis))
+            // Neue Gestaltung: die Grundlage der Spanne im Wortlaut der Auswertung; ohne Preis auch keine Grundlage.
+            if istNeu, !erstKlaeren, let grundlage = analysis.valueBasis, !grundlage.isEmpty { line(T("certainty.value") + ": " + grundlage) }
             if !analysis.schaeden.isEmpty { StatusPunkt(text: T("vitrine.spot", analysis.schaeden), color: Inv.warn) }
             if let extra = facts { line(extra, secondary: true) }
             InvLink(title: T("detail.catalog")) { showCatalog = true }
@@ -527,7 +532,9 @@ struct FindResultView: View {
             }
             Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.leise)
         } else {
-            Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }.buttonStyle(.haupt)
+            // Neue Gestaltung, solange etwas zu klären ist: Sichern geht, führt aber nicht.
+            Button(savedFind == nil ? T("result.save") : T("result.open")) { saveToCollection() }
+                .buttonStyle(InvKnopf(art: istNeu && erstKlaeren ? .leise : .haupt))
         }
     }
 

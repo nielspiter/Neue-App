@@ -55,12 +55,13 @@ struct Brettaufteilung: Layout {
     }
 }
 
-/// Spanne, Name und Zeit. Für jeden Zustand ist gleich viel Platz frei, damit beim Umschalten nichts springt.
+/// Spanne, Name und Zeit. Für jeden Zustand ist gleich viel Platz frei, damit beim Umschalten nichts springt. Ohne Preis steht an seiner
+/// Stelle „Preis offen“; Name und Zeit bleiben, wo sie immer stehen.
 struct Brettkopf: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let analysis: AntiqueAnalysis
     let stage: String
-    /// Vor dem Verkauf ist etwas mit einer Behörde zu klären: Bis zur Antwort steht hier kein Preis, der Name führt.
+    /// Vor dem Verkauf ist etwas mit einer Behörde zu klären: Bis zur Antwort steht hier kein Preis.
     var erstKlaeren = false
 
     private var unklar: Bool { Valuation.isValueUnclear(analysis) }
@@ -68,14 +69,12 @@ struct Brettkopf: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !erstKlaeren {
-                ZStack(alignment: .topLeading) {
-                    ForEach(stufen) { zahl($0.wert).hidden() }
-                    zahl(Valuation.range(for: analysis, stage: stage))
-                }
+            ZStack(alignment: erstKlaeren ? .leading : .topLeading) {
+                ForEach(stufen) { zahl($0.wert).hidden() }
+                if erstKlaeren { offen } else { zahl(Valuation.range(for: analysis, stage: stage)) }
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(analysis.object.title).font(InvFont.begrenzt(erstKlaeren ? 24 : 17, bis: erstKlaeren ? 36 : 30, weight: .semibold)).foregroundStyle(Inv.ink)
+                Text(analysis.object.title).font(InvFont.begrenzt(17, bis: 30, weight: .semibold)).foregroundStyle(Inv.ink)
                     .accessibilityAddTraits(.isHeader)
                 if unklar, !erstKlaeren { StatusPunkt(text: T("row.unclear"), color: Inv.offen) }
                 ZStack(alignment: .topLeading) {
@@ -90,8 +89,15 @@ struct Brettkopf: View {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: stage)
     }
 
+    private var groesse: CGFloat { Bildschirm.hoehe < 750 ? 52 : 66 }
+
+    private var offen: some View {
+        Text(T("clear.price")).font(InvFont.wert(groesse)).foregroundStyle(Inv.blue)
+            .lineLimit(1).minimumScaleFactor(0.4)
+    }
+
     private func zahl(_ wert: PriceEstimate) -> some View {
-        WertZahl(estimate: wert, size: Bildschirm.hoehe < 750 ? 52 : 66, color: unklar ? Inv.blue : Inv.ink)
+        WertZahl(estimate: wert, size: groesse, color: unklar ? Inv.blue : Inv.ink)
     }
 
     /// Gilt der große Preis nicht für das Foto, steht dabei, für welchen Zustand er gilt.
@@ -184,6 +190,34 @@ struct Brettskala: View {
     private func preis(_ value: Double, _ currency: String, _ farbe: Color) -> some View {
         Text(Geld.format(value, currency: currency)).font(InvFont.begrenzt(19, bis: 26, weight: .semibold)).foregroundStyle(farbe)
             .lineLimit(1).minimumScaleFactor(0.5)
+    }
+}
+
+/// Erklärt das Blau gleich unter seinen Zahlen: wofür der Preis geschätzt ist und wie sicher. Nur was die Auswertung nennt
+/// (`value` = Preis bei privatem Verkauf, `value_confidence`); die Grundlage im Wortlaut steht unter „Woran erkannt“.
+struct Blaulegende: View {
+    let sicherheit: Certainty
+
+    static func satz(_ sicherheit: Certainty) -> String { T("scale.note.\(sicherheit.rawValue)") }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            zeile(15).lineLimit(1)
+            zeile(14).lineLimit(1)
+            zeile(13).lineLimit(1)
+            zeile(14).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func zeile(_ groesse: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            // So blass wie der Teil auf dem Brett, wenn der Wert unklar ist.
+            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Inv.stamp.opacity(sicherheit == .low ? 0.4 : 1))
+                .frame(width: 11, height: 11).accessibilityHidden(true)
+            Text(Self.satz(sicherheit)).font(InvFont.begrenzt(groesse, bis: 20, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
+        }
     }
 }
 
@@ -296,8 +330,9 @@ struct Zustandstitel: View {
     }
 }
 
-/// Zustand von schlecht nach gut als ein Schalter. Passen die Wörter nicht nebeneinander, werden sie kleiner, dann zweizeilig, zuletzt
-/// steht jeder Zustand in einer eigenen Zeile. Kein Wort bricht im Wort.
+/// Zustand von schlecht nach gut als ein Schalter; unter jedem Wort steht seine Spanne aus der Auswertung.
+/// Passen die Wörter nicht nebeneinander, werden sie kleiner, dann zweizeilig, zuletzt steht jeder Zustand in einer eigenen Zeile.
+/// Kein Wort bricht im Wort.
 struct Zustandsschalter: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -320,6 +355,7 @@ struct Zustandsschalter: View {
             ViewThatFits(in: .horizontal) {
                 reihe(15, zweizeilig: false)
                 reihe(14, zweizeilig: false)
+                reihe(13, zweizeilig: false)
                 reihe(13, zweizeilig: true)
                 liste
             }
@@ -354,18 +390,23 @@ struct Zustandsschalter: View {
         let titel: String = zweizeilig ? Self.umbrochen(stufe.titel) : stufe.titel
         let vorgelesen: [String] = [stufe.titel, Money.span(stufe.wert), stufe.id == eigene ? T("vitrine.photo") : ""]
         return Button { waehle(stufe.id) } label: {
-            ZStack {
-                // Fett ist breiter: Der Platz dafür ist immer frei, sonst rücken die Nachbarn beim Umschalten.
-                Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: .semibold)).hidden()
-                Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular))
-                    // Auch die anderen Zustände sind wählbar: volle Tinte, den gewählten zeigen Feld und fette Schrift.
-                    .foregroundStyle(Inv.ink)
+            VStack(spacing: 1) {
+                ZStack {
+                    // Fett ist breiter: Der Platz dafür ist immer frei, sonst rücken die Nachbarn beim Umschalten.
+                    Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: .semibold)).hidden()
+                    Text(titel).font(InvFont.begrenzt(groesse, bis: hoechstens, relativeTo: .subheadline, weight: gewaehlt ? .semibold : .regular))
+                        // Auch die anderen Zustände sind wählbar: volle Tinte, den gewählten zeigen Feld und fette Schrift.
+                        .foregroundStyle(Inv.ink)
+                }
+                Text(Money.span(stufe.wert)).monospacedDigit()
+                    .font(InvFont.begrenzt(13, bis: fest ? 16 : 100, relativeTo: .footnote))
+                    .foregroundStyle(gewaehlt ? Inv.ink : Inv.blue)
             }
             .multilineTextAlignment(.center)
             .fixedSize()
             .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -1139,6 +1139,10 @@
 "clear.title" = "À vérifier avant de vendre";
 "clear.lead" = "Renseigne-toi auprès de l'autorité compétente avant de vendre. D'ici là, il n'y a ici ni conseil de vente ni texte d'annonce.";
 "clear.until" = "D'ici là, cette page n'affiche ni prix, ni conseil de vente, ni texte d'annonce.";
+"clear.price" = "Prix en attente";
+"scale.note.high" = "Estimé pour une vente privée, assez fiable";
+"scale.note.medium" = "Estimé pour une vente privée, fiabilité moyenne";
+"scale.note.low" = "Estimé pour une vente privée, incertain";
 "clear.flea" = "À vérifier d'abord avec l'autorité compétente, donc pas de conseil d'achat";
 "clear.guide" = "Lire le guide";
 "clear.protected_species" = "Indices d'ivoire, d'écaille de tortue ou d'une autre espèce protégée. Les règles varient selon le pays et concernent souvent aussi les pièces anciennes. L'autorité chargée de la protection de la nature est en général compétente.";

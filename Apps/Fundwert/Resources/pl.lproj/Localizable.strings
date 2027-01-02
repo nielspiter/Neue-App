@@ -1139,6 +1139,10 @@
 "clear.title" = "Wyjaśnij przed sprzedażą";
 "clear.lead" = "Przed sprzedażą zapytaj właściwy urząd. Do tego czasu nie ma tu porad dotyczących sprzedaży ani tekstu ogłoszenia.";
 "clear.until" = "Do tego czasu ta strona nie pokazuje ceny, porad dotyczących sprzedaży ani tekstu ogłoszenia.";
+"clear.price" = "Cena wstrzymana";
+"scale.note.high" = "Szacunek dla sprzedaży prywatnej, dość pewny";
+"scale.note.medium" = "Szacunek dla sprzedaży prywatnej, średnio pewny";
+"scale.note.low" = "Szacunek dla sprzedaży prywatnej, niepewny";
 "clear.flea" = "Najpierw wyjaśnij to we właściwym urzędzie, dlatego bez porady zakupowej";
 "clear.guide" = "Przeczytaj poradnik";
 "clear.protected_species" = "Możliwa kość słoniowa, szylkret lub inny gatunek chroniony. Przepisy zależą od kraju i często dotyczą też starych przedmiotów. Zwykle właściwy jest urząd ochrony przyrody.";

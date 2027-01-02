@@ -46,13 +46,34 @@ final class NeueGestaltungTests: XCTestCase {
             let kopf: CGFloat = hoehe(Brettkopf(analysis: analysis, stage: eigene), breite)
             let zeilen = VStack(spacing: 0) {
                 Brettskala(analysis: analysis, stage: eigene)
+                Blaulegende(sicherheit: .medium).padding(.top, 6)
                 Zustandstitel(wieFoto: true).padding(.top, 6)
                 Zustandsschalter(stufen: Valuation.stufen(analysis), eigene: eigene, auswahl: .constant(eigene)).padding(.top, 6)
                 InvAbschnitt(title: T("flea.repro.medium"), dot: Inv.warn) { EmptyView() }
             }
             let rest: CGFloat = hoehe(zeilen, breite) + 26
-            XCTAssertGreaterThanOrEqual(ausschnitt - kopf - rest, 170, option.id)
+            XCTAssertGreaterThanOrEqual(ausschnitt - kopf - rest, Brettaufteilung.mindestens, option.id)
         }
+    }
+
+    /// Das Blau ist in jeder Sprache erklärt, für jede Sicherheit mit eigenen Worten; ohne Angabe gilt der Wert als unsicher.
+    func testBlueIsExplainedWithItsCertainty() {
+        let vorher = UserDefaults.standard.string(forKey: FundLanguage.key)
+        defer { UserDefaults.standard.set(vorher, forKey: FundLanguage.key) }
+        for option in FundLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: FundLanguage.key)
+            let saetze: [String] = [Certainty.high, .medium, .low].map { Blaulegende.satz($0) }
+            XCTAssertEqual(Set(saetze).count, 3, option.id)
+            XCTAssertFalse(saetze.contains { $0.hasPrefix("scale.note") }, option.id)
+        }
+        XCTAssertEqual(Certainty(nil), .low)
+    }
+
+    /// Die beiden Antworten passen auf dem kleinsten iPhone einzeilig nebeneinander oder stehen untereinander, nie höher.
+    func testAnswersStayOnOneLine() {
+        let paar = Antwortpaar(nein: {}, gefragt: {})
+        XCTAssertEqual(hoehe(paar, 600), 46, accuracy: 0.5)
+        XCTAssertLessThanOrEqual(hoehe(paar, 311), 100.5)
     }
 
     /// Beim Umschalten springt nichts: Kopf und Skala sind für jeden Zustand gleich hoch.
@@ -66,13 +87,15 @@ final class NeueGestaltungTests: XCTestCase {
         }
     }
 
-    /// Ist etwas mit einer Behörde zu klären, steht kein Preis da: Der Kopf wird niedriger, das Brett bleibt ohne blauen Teil, und die Seite
+    /// Ist etwas mit einer Behörde zu klären, steht kein Preis da: Der Kopf bleibt gleich hoch, das Brett bleibt ohne blauen Teil, und die Seite
     /// sagt in jeder Sprache, was bis dahin fehlt.
     func testNoPriceWhileSomethingIsToBeCleared() throws {
         let analysis = try demo()
         let eigene: String = Valuation.conditionStage(analysis.condition)
-        let sonst: CGFloat = hoehe(Brettkopf(analysis: analysis, stage: eigene), 380)
-        XCTAssertLessThan(hoehe(Brettkopf(analysis: analysis, stage: eigene, erstKlaeren: true), 380), sonst - 20)
+        for breite in [335, 380] as [CGFloat] {
+            let sonst: CGFloat = hoehe(Brettkopf(analysis: analysis, stage: eigene), breite)
+            XCTAssertEqual(hoehe(Brettkopf(analysis: analysis, stage: eigene, erstKlaeren: true), breite), sonst, accuracy: 0.5, "\(breite)")
+        }
         let buehne = Brettbuehne(foto: StueckFoto(image: UIImage()), analysis: analysis, stage: eigene, erstKlaeren: true)
         XCTAssertNil(buehne.teil)
         XCTAssertNotNil(Brettbuehne(foto: StueckFoto(image: UIImage()), analysis: analysis, stage: eigene).teil)
@@ -83,6 +106,8 @@ final class NeueGestaltungTests: XCTestCase {
             XCTAssertEqual(KlaerungBlock.bitte.count, 2, option.id)
             XCTAssertTrue(T("clear.lead").hasPrefix(KlaerungBlock.bitte[0]), option.id)
             XCTAssertEqual(KlaerungBlock.bitte[1], T("clear.until"), option.id)
+            XCTAssertNotEqual(T("clear.price"), "clear.price", option.id)
+            XCTAssertFalse(T("clear.price").contains { $0.isNumber }, option.id)
         }
     }
 

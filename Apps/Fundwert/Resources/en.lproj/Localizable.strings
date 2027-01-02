@@ -1139,6 +1139,10 @@
 "clear.title" = "Check before selling";
 "clear.lead" = "Please ask the responsible authority before you sell. Until then, there is no selling advice and no listing text here.";
 "clear.until" = "Until then, this page shows no price, no selling advice and no listing text.";
+"clear.price" = "Price on hold";
+"scale.note.high" = "Estimated for private sale, fairly reliable";
+"scale.note.medium" = "Estimated for private sale, moderately reliable";
+"scale.note.low" = "Estimated for private sale, uncertain";
 "clear.flea" = "Check with the responsible authority first, so no buying advice";
 "clear.guide" = "Read the guide";
 "clear.protected_species" = "Signs of ivory, tortoiseshell or another protected species. Rules differ by country and often apply to old pieces too. The nature conservation or wildlife authority is usually responsible.";

@@ -7,7 +7,7 @@ struct KlaerungBlock: View {
     let gefunden: [Klaerung.Befund]
     /// Leer = nur lesen (in der vollständigen Einschätzung).
     var freigabe: Binding<String>?
-    /// Neue Gestaltung des Ergebnisses: mit Warnzeichen auf eigener Fläche, größer und jeder Satz für sich.
+    /// Neue Gestaltung des Ergebnisses: mit Warnzeichen auf eigener Fläche, eine Textgröße und jeder Satz für sich.
     private let gegliedert: Bool
     @State private var showGuide = false
     /// Zugeklappt stehen Titel, Grund und Bitte da; aufgeklappt auch die zuständige Stelle, der Leitfaden und die Antworten. In der neuen
@@ -52,7 +52,11 @@ struct KlaerungBlock: View {
                 }
                 InvLink(title: T("clear.guide")) { showGuide = true }
             }
-            if auf || gegliedert, let freigabe {
+            if gegliedert, let freigabe {
+                Antwortpaar(nein: { freigabe.wrappedValue = Klaerung.freigabe(.nein, gefunden) },
+                            gefragt: { freigabe.wrappedValue = Klaerung.freigabe(.gefragt, gefunden) })
+                    .padding(.top, 4)
+            } else if auf, let freigabe {
                 KnopfPaar {
                     Button(T("clear.no")) { freigabe.wrappedValue = Klaerung.freigabe(.nein, gefunden) }.buttonStyle(.leise)
                     Button(T("clear.asked")) { freigabe.wrappedValue = Klaerung.freigabe(.gefragt, gefunden) }.buttonStyle(.leise)
@@ -61,7 +65,7 @@ struct KlaerungBlock: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 12)
-        .padding(.horizontal, gegliedert ? 14 : 0)
+        .padding(.horizontal, gegliedert ? 12 : 0)
         .background {
             if gegliedert { RoundedRectangle.invCard.fill(Inv.warn.opacity(0.16)).overlay { RoundedRectangle.invCard.strokeBorder(Inv.warn, lineWidth: 1) } }
         }
@@ -91,9 +95,10 @@ extension KlaerungBlock {
         .contentShape(Rectangle())
     }
 
-    /// Titel und Grund wie in `kopf`, darunter erst die Bitte, dann was bis dahin gilt: Auf dieser Seite fehlt auch der Preis.
+    /// Überschrift, darunter worum es geht und was zu tun ist, mit Abstand was bis dahin fehlt: Auf dieser Seite auch der Preis.
+    /// Alles unter der Überschrift hat eine Größe.
     fileprivate func absaetze(_ arten: [Klaerung]) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "exclamationmark.triangle.fill").font(InvFont.begrenzt(17, bis: 28)).foregroundStyle(Inv.warn)
                     .accessibilityHidden(true)
@@ -102,13 +107,11 @@ extension KlaerungBlock {
                 Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Inv.blue)
                     .rotationEffect(.degrees(auf ? 180 : 0)).accessibilityHidden(true)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                // Die Bitte steht in normaler Größe, Grund und Folge etwas kleiner.
-                Text(arten.map(\.name).joined(separator: " · ")).font(InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline))
-                ForEach(Array(Self.bitte.enumerated()), id: \.offset) { index, satz in
-                    Text(satz).font(index == 0 ? InvFont.begrenzt(17, bis: 28) : InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline))
-                }
+            VStack(alignment: .leading, spacing: 1) {
+                absatz(arten.map(\.name).joined(separator: " · "), .semibold)
+                absatz(Self.bitte[0])
             }
+            absatz(Self.bitte[1])
         }
         .foregroundStyle(Inv.ink)
         .multilineTextAlignment(.leading)
@@ -117,12 +120,59 @@ extension KlaerungBlock {
         .contentShape(Rectangle())
     }
 
+    private func absatz(_ text: String, _ weight: Font.Weight = .regular) -> some View {
+        Text(text).font(InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline, weight: weight))
+    }
+
+    /// Immer zwei Sätze: was zu tun ist und was bis dahin fehlt.
     static var bitte: [String] { Array(saetze(T("clear.lead")).prefix(1)) + [T("clear.until")] }
 
     /// Einzelne Sätze, jeder mit seinem Punkt; kein Wort geht verloren.
     static func saetze(_ text: String) -> [String] {
         let teile: [String] = text.components(separatedBy: ". ")
         return teile.enumerated().map { index, teil in index < teile.count - 1 ? teil + "." : teil }
+    }
+}
+
+/// Die beiden Antworten im gegliederten Hinweis: gleich breit, gleich hoch und einzeilig; passt das nicht, untereinander.
+struct Antwortpaar: View {
+    let nein: () -> Void
+    let gefragt: () -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { beide }
+            VStack(spacing: 8) { beide }
+        }
+    }
+
+    @ViewBuilder
+    private var beide: some View {
+        knopf(T("clear.no"), nein)
+        knopf(T("clear.asked"), gefragt)
+    }
+
+    private func knopf(_ titel: String, _ tun: @escaping () -> Void) -> some View {
+        Button(action: tun) {
+            ZStack {
+                // Beide Wörter messen mit: So sind die Knöpfe gleich breit, und es zeigt sich, ob sie nebeneinander passen.
+                wort(T("clear.no")).hidden()
+                wort(T("clear.asked")).hidden()
+                wort(titel)
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(Inv.paper, in: Capsule())
+            .overlay { Capsule().strokeBorder(Inv.warn, lineWidth: 1) }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(titel)
+    }
+
+    private func wort(_ text: String) -> some View {
+        Text(text).font(InvFont.begrenzt(15, bis: 24, relativeTo: .subheadline, weight: .semibold)).foregroundStyle(Inv.ink)
+            .lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 

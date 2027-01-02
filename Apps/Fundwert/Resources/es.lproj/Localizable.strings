@@ -1139,6 +1139,10 @@
 "clear.title" = "Aclarar antes de vender";
 "clear.lead" = "Pregunta a la autoridad competente antes de vender. Hasta entonces, aquí no hay consejos de venta ni texto para el anuncio.";
 "clear.until" = "Hasta entonces, esta página no muestra precio, consejos de venta ni texto para el anuncio.";
+"clear.price" = "Precio pendiente";
+"scale.note.high" = "Estimado para venta privada, bastante fiable";
+"scale.note.medium" = "Estimado para venta privada, fiabilidad media";
+"scale.note.low" = "Estimado para venta privada, poco seguro";
 "clear.flea" = "Primero hay que consultarlo con la autoridad competente, por eso no hay consejo de compra";
 "clear.guide" = "Leer la guía";
 "clear.protected_species" = "Indicios de marfil, carey u otra especie protegida. Las normas cambian según el país y a menudo afectan también a piezas antiguas. Suele ser competente la autoridad de protección de la naturaleza.";

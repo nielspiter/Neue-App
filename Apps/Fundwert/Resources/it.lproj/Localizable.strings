@@ -1139,6 +1139,10 @@
 "clear.title" = "Da chiarire prima di vendere";
 "clear.lead" = "Chiedi all'autorità competente prima di vendere. Fino ad allora qui non trovi consigli di vendita né il testo dell'annuncio.";
 "clear.until" = "Fino ad allora questa pagina non mostra prezzo, consigli di vendita né testo dell'annuncio.";
+"clear.price" = "Prezzo in sospeso";
+"scale.note.high" = "Stima per vendita privata, abbastanza affidabile";
+"scale.note.medium" = "Stima per vendita privata, affidabilità media";
+"scale.note.low" = "Stima per vendita privata, incerta";
 "clear.flea" = "Prima da chiarire con l'autorità competente, quindi nessun consiglio d'acquisto";
 "clear.guide" = "Leggi la guida";
 "clear.protected_species" = "Indizi di avorio, tartaruga o altre specie protette. Le regole cambiano da paese a paese e spesso valgono anche per i pezzi antichi. Di solito è competente l'autorità per la tutela della natura.";
