@@ -513,8 +513,8 @@
 "look.bold" = "New";
 "flaeche.alter" = "%@ days ago";
 "flaeche.bezahlt" = "paid";
-"flaeche.wert" = "Area: value today.";
-"flaeche.mehr" = "Light blue: more than paid.";
+"flaeche.wert" = "Width: amount paid.";
+"flaeche.mehr" = "Light blue: worth more today.";
 "flaeche.weniger" = "Dashed: short of the purchase price.";
 "flaeche.ohne" = "Striped: purchase price missing.";
 "flaeche.ohne.kurz" = "Purchase price missing";

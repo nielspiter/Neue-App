@@ -513,8 +513,8 @@
 "look.bold" = "Nieuw";
 "flaeche.alter" = "%@ dagen geleden";
 "flaeche.bezahlt" = "betaald";
-"flaeche.wert" = "Oppervlak: waarde nu.";
-"flaeche.mehr" = "Lichtblauw: meer dan betaald.";
+"flaeche.wert" = "Breedte: betaald bedrag.";
+"flaeche.mehr" = "Lichtblauw: nu meer waard.";
 "flaeche.weniger" = "Gestippeld: tekort tot de aankoopprijs.";
 "flaeche.ohne" = "Gearceerd: aankoopprijs ontbreekt.";
 "flaeche.ohne.kurz" = "Aankoopprijs ontbreekt";

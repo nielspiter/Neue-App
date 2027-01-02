@@ -62,7 +62,8 @@ Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentli
 
 ## Neue Gestaltung des Depots (nur zum Testen)
 - `Flaechenblatt` (`LookVariant.bold`) statt Blattstapel: je Position eine Säule, Breite = bezahltes Geld, Höhe = heutiger Wert gegenüber dem Kaufpreis, die Fläche ist also der Wert heute. Linie „bezahlt“; hellblau darüber, gestrichelt darunter. Kein Rot und Grün, keine Prognose. Rechnung rein in `Depotflaeche`.
-- Tipp auf eine Säule hebt ihre Zeile hervor und nennt sie unter dem Diagramm; schmale Säulen haben kein Wort, aber die Farbmarke der Zeile. Ab der sechsten Position ein gemeinsamer Rest.
+- Tipp auf eine Säule hebt ihre Zeile hervor und nennt sie unter dem Diagramm; unter jeder Säule steht dieselbe Nummer wie vor ihrer Zeile (`Nummernmarke`), auf breiten zusätzlich das erste Wort. Ab der sechsten Position ein gemeinsamer Rest mit „+“. Auf niedrigen iPhones enger, damit „9 Belege …“ ganz über der Menüleiste steht.
+- Erträge (`JahresSaeulen`): zwölf Säulen im selben Maßstab ohne Mindesthöhe, nur der stärkste Monat trägt seine Summe; die Beträge stehen bei den Gutschriften darunter. Nach dem Vorjahr Mögliches gestrichelt, mit Monat und Betrag darunter.
 - Ohne Kaufpreis (Depotauszug, fehlender Kaufbeleg): schraffiert, „Kaufpreis fehlt“, nie ein Gewinn. Beträge verborgen: alle Säulen gleich hoch, Breite nur Anteil am Depotwert, keine Linie.
 - Stand älter als 60 Tage (`Depotflaeche.altAb`): Datum und Alter in Magenta, dazu „Neueren Depotauszug erfassen“.
 - Eine Position ohne Änderung seit dem Kauf: kein Diagramm. Leeres Depot: wie bisher.

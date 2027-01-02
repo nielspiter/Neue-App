@@ -87,18 +87,23 @@ struct Flaechenblatt: View {
                     .foregroundStyle(gewaehlt == nil ? stil.gedaempft : stil.tinte)
                     .fixedSize(horizontal: false, vertical: true)
                     .nebenbei()
-                    .padding(.top, 8)
+                    .padding(.top, eng ? 4 : 8)
                     .accessibilityHidden(true)
             } else {
                 Linie()
             }
-            liste.padding(.top, flaeche.lohnt ? 10 : 4)
+            liste.padding(.top, flaeche.lohnt && !eng ? 10 : 4)
         }
     }
 
     // MARK: Diagramm
 
-    private var hoehe: CGFloat { gross || Geraet.klein ? 150 : 216 }
+    /// Niedrige iPhones: Kopf, Flächen und fünf Zeilen stehen so eng, dass auch „9 Belege …“ noch ganz über der Menüleiste steht.
+    private var eng: Bool { Geraet.klein && !gross }
+    private var zeilenHoehe: CGFloat { eng ? 44 : 46 }
+    /// Höhe der Säulen; darunter kommt die Reihe mit ihren Nummern.
+    private var hoehe: CGFloat { eng ? 112 : gross ? 150 : 206 }
+    private static let nummernHoehe: CGFloat = 20
     /// „bezahlt“ steht rechts neben der Linie; mit verborgenen Beträgen gibt es keine.
     private static let wortSchrift: Font = Stil.schrift(.figtree, .semibold, 14, .subheadline)
     private var wortBreite: CGFloat {
@@ -109,7 +114,9 @@ struct Flaechenblatt: View {
 
     private func diagramm(_ flaeche: Depotflaeche) -> some View {
         GeometryReader { geo in
-            let felder = flaeche.felder(breite: max(1, geo.size.width - wortBreite), hoehe: geo.size.height, verborgen: verborgen)
+            let platz = CGSize(width: geo.size.width, height: max(1, geo.size.height - Self.nummernHoehe))
+            let breite: CGFloat = max(1, platz.width - wortBreite)
+            let felder = flaeche.felder(breite: breite, hoehe: platz.height, verborgen: verborgen)
             ZStack(alignment: .topLeading) {
                 ForEach(felder) { feld in
                     if let saeule = flaeche.saeulen.first(where: { $0.id == feld.id }) {
@@ -117,7 +124,8 @@ struct Flaechenblatt: View {
                             .opacity(gewaehlt == nil || gewaehlt == feld.id ? 1 : 0.4)
                     }
                 }
-                if !verborgen, flaeche.saeulen.contains(where: { $0.bezahlt != nil }) { bezahltLinie(flaeche, felder, geo.size) }
+                if !verborgen, flaeche.saeulen.contains(where: { $0.bezahlt != nil }) { bezahltLinie(flaeche, felder, platz) }
+                nummern(felder, breite: breite).offset(y: platz.height)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
@@ -126,7 +134,7 @@ struct Flaechenblatt: View {
                 withAnimation(ruhig ? nil : .easeOut(duration: 0.2)) { gewaehlt = gewaehlt == neu ? nil : neu }
             }
         }
-        .frame(height: hoehe)
+        .frame(height: hoehe + Self.nummernHoehe)
         // Die Zeilen darunter nennen jede Position mit Wert, Anteil und Unterschied.
         .accessibilityElement()
         .accessibilityLabel(legende(flaeche))
@@ -167,10 +175,23 @@ struct Flaechenblatt: View {
         }
     }
 
+    /// Unter jeder Säule dieselbe Nummer wie vor ihrer Zeile; der gemeinsame Rest hat ein Plus.
+    private func nummern(_ felder: [Depotflaeche.Feld], breite: CGFloat) -> some View {
+        let mitten: [CGFloat] = Depotflaeche.nummernLagen(felder, breite: breite)
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(zip(felder, mitten)), id: \.0.id) { feld, mitte in
+                Text(Depotflaeche.nummer(feld.id))
+                    .font(Self.saeulenSchrift).foregroundStyle(gewaehlt == nil || gewaehlt == feld.id ? stil.tinte : stil.gedaempft)
+                    .frame(width: Depotflaeche.nummernBreite, height: Self.nummernHoehe, alignment: .bottom)
+                    .offset(x: mitte - Depotflaeche.nummernBreite / 2)
+            }
+        }
+    }
+
     /// Feste Größe: Das Wort steht nur da, wo es ganz auf die Säule passt; die Liste nennt jede Position in der eingestellten Größe.
     private static let saeulenSchrift: Font = .custom("Figtree-SemiBold", fixedSize: 13)
 
-    /// Das erste Wort des Namens, wenn es auf die Säule passt, sonst `nil`: Dann führt die Farbmarke der Zeile zu ihr.
+    /// Das erste Wort des Namens, wenn es auf die Säule passt, sonst `nil`: Dann führt die Nummer zu ihrer Zeile.
     static func kurzwort(_ name: String, breite: CGFloat) -> String? {
         guard let wort = name.split(separator: " ").first.map(String.init) else { return nil }
         let weite: CGFloat = (wort as NSString).size(withAttributes: [.font: Stil.uiSchrift(.figtree, .semibold, 13)]).width
@@ -244,7 +265,7 @@ struct Flaechenblatt: View {
         let zeilen = self.zeilen
         let gesamt: Double = sortiert.reduce(0) { $0 + $1.wert }
         let breite: CGFloat = Geraet.breite - 2 * stil.rand
-        // Marke 14, zweimal 10 und 8 Abstand, Pfeil 12: 24 schmaler als die Ränder, mit denen `untereinander` rechnet.
+        // Marke 18, dreimal 8 Abstand, Pfeil 12: 24 schmaler als die Ränder, mit denen `untereinander` rechnet.
         let unter: Bool = gross || PositionsZeile.untereinander(zeilen.map { (name: $0.name, betrag: $0.betrag) }, breite: breite + 24, mitStrich: true, massstab: massstab)
         let rest = sortiert.count - zeilen.count
         return VStack(alignment: .leading, spacing: 0) {
@@ -261,8 +282,8 @@ struct Flaechenblatt: View {
         let hell: Bool = neu || gewaehlt == min(zeile.id, Depotflaeche.hoechstens)
         let zusatz: String? = neu && bestand != nil ? bestand : zeile.bezahlt == nil ? T("flaeche.ohne.kurz") : nil
         let anordnung = unter ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
-        return HStack(spacing: 10) {
-            Farbmarke(farbe: DepotView.farbe(zeile.id), schraffiert: zeile.bezahlt == nil && !verborgen)
+        return HStack(spacing: 8) {
+            Nummernmarke(rang: zeile.id, hohl: zeile.bezahlt == nil && !verborgen)
             anordnung {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(zeile.name.festeStriche).font(stil.text).foregroundStyle(stil.tinte)
@@ -275,8 +296,8 @@ struct Flaechenblatt: View {
             }
             Pfeil()
         }
-        .padding(.vertical, 5)
-        .frame(minHeight: 46)
+        .padding(.vertical, eng ? 4 : 5)
+        .frame(minHeight: zeilenHoehe)
         // Hinterlegt bis in den Seitenrand, damit der Text auf seiner Kante bleibt.
         .background { RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous).fill(stil.akzentHell).padding(.horizontal, -8).opacity(hell ? 1 : 0) }
         .contentShape(Rectangle())
@@ -295,13 +316,13 @@ struct Flaechenblatt: View {
     private func restZeile(_ rest: Int) -> some View {
         let hell: Bool = gewaehlt == Depotflaeche.hoechstens
         return Button { withAnimation(ruhig ? .easeOut(duration: 0.2) : .snappy) { alleOffen = true } } label: {
-            HStack(spacing: 10) {
-                Farbmarke(farbe: stil.bandRest)
+            HStack(spacing: 8) {
+                Nummernmarke(rang: Depotflaeche.hoechstens)
                 Text(Anzahl.text(rest, "depot.more")).font(stil.textStark).foregroundStyle(stil.akzent)
                 Spacer(minLength: 0)
                 Pfeil(nach: .unten, farbe: stil.akzent)
             }
-            .frame(minHeight: 46)
+            .frame(minHeight: zeilenHoehe)
             .background { RoundedRectangle(cornerRadius: stil.radiusKlein, style: .continuous).fill(stil.akzentHell).padding(.horizontal, -8).opacity(hell ? 1 : 0) }
             .contentShape(Rectangle())
         }
@@ -310,23 +331,26 @@ struct Flaechenblatt: View {
     }
 }
 
-/// Kleines Feld in der Farbe der Säule vor jedem Namen; schraffiert, wenn der Kaufpreis fehlt.
-struct Farbmarke: View {
-    let farbe: Color
-    var schraffiert = false
-    @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 14
+/// Die Nummer der Säule vor jedem Namen, in der Farbe der Säule. `hohl`: Der Kaufpreis fehlt, die Säule ist schraffiert. Ab der sechsten
+/// Position ein Plus wie unter dem gemeinsamen Rest.
+struct Nummernmarke: View {
+    let rang: Int
+    var hohl = false
+    @ScaledMetric(relativeTo: .body) private var mass: CGFloat = 18
+
+    private var rest: Bool { rang >= Depotflaeche.hoechstens }
 
     var body: some View {
-        let form = RoundedRectangle(cornerRadius: 3, style: .continuous)
-        Group {
-            if schraffiert {
-                Schraffur(abstand: 4).stroke(farbe, lineWidth: 1.5).background(stil.karte).clipShape(form).overlay { form.strokeBorder(farbe, lineWidth: 1) }
-            } else {
-                form.fill(farbe)
-            }
-        }
-        .frame(width: min(mass, 24), height: min(mass, 24))
-        .accessibilityHidden(true)
+        let form = RoundedRectangle(cornerRadius: 4, style: .continuous)
+        let seite: CGFloat = min(mass, 30)
+        let leer: Bool = hohl || rest
+        Text(Depotflaeche.nummer(rang))
+            .font(.custom("Figtree-SemiBold", fixedSize: seite * 0.68))
+            .foregroundStyle(leer ? stil.tinte : Flaechenblatt.aufSaeule(rang))
+            .frame(width: seite, height: seite)
+            .background { form.fill(leer ? stil.karte : DepotView.farbe(rang)) }
+            .overlay { if leer { form.strokeBorder(rest ? stil.pfeil : DepotView.farbe(rang), lineWidth: 1.5) } }
+            .accessibilityHidden(true)
     }
 }
 

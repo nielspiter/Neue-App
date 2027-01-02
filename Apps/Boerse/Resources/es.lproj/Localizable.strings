@@ -513,8 +513,8 @@
 "look.bold" = "Nuevo";
 "flaeche.alter" = "hace %@ días";
 "flaeche.bezahlt" = "pagado";
-"flaeche.wert" = "Superficie: valor actual.";
-"flaeche.mehr" = "Azul claro: más de lo pagado.";
+"flaeche.wert" = "Ancho: importe pagado.";
+"flaeche.mehr" = "Azul claro: hoy vale más.";
 "flaeche.weniger" = "Línea discontinua: falta hasta el precio de compra.";
 "flaeche.ohne" = "Rayado: falta el precio de compra.";
 "flaeche.ohne.kurz" = "Falta el precio de compra";

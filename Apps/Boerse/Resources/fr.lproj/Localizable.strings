@@ -513,8 +513,8 @@
 "look.bold" = "Nouvelle";
 "flaeche.alter" = "il y a %@ jours";
 "flaeche.bezahlt" = "payé";
-"flaeche.wert" = "Surface : valeur actuelle.";
-"flaeche.mehr" = "Bleu clair : plus que payé.";
+"flaeche.wert" = "Largeur : montant payé.";
+"flaeche.mehr" = "Bleu clair : vaut plus aujourd’hui.";
 "flaeche.weniger" = "Pointillé : manque jusqu’au prix d’achat.";
 "flaeche.ohne" = "Hachuré : prix d’achat manquant.";
 "flaeche.ohne.kurz" = "Prix d’achat manquant";

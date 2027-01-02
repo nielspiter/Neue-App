@@ -133,8 +133,12 @@ bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPref
 3n-depot-neu-unten -shotStage 2 -seedDemo YES -shotUnten YES -lookVariant bold
 3n-depot-neu-pl -shotStage 2 -seedDemo YES -seedZustand alt -lookVariant bold -app.language pl
 3n-depot-neu-fr -shotStage 2 -seedDemo YES -seedZustand ohnepreis -lookVariant bold -app.language fr
+5n-ertraege-neu -shotStage 2 -seedDemo YES -startTab ausschuettungen -lookVariant bold
+5n-ertraege-neu-pl -shotStage 2 -seedDemo YES -startTab ausschuettungen -lookVariant bold -app.language pl
+5n-ertraege-neu-groesste-schrift -shotStage 2 -seedDemo YES -startTab ausschuettungen -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 3n-depot-neu-groesste-schrift -shotStage 2 -seedDemo YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+5n-ertraege-neu-dunkel -shotStage 2 -seedDemo YES -startTab ausschuettungen -lookVariant bold
 3n-depot-neu-dunkel -shotStage 2 -seedDemo YES -lookVariant bold
 3n-depot-neu-alter-stand-dunkel -shotStage 2 -seedDemo YES -seedZustand alt -lookVariant bold
 3n-depot-neu-ohne-kaufpreis-dunkel -shotStage 2 -seedDemo YES -seedZustand ohnepreis -lookVariant bold

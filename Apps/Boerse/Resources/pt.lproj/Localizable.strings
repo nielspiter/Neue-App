@@ -513,8 +513,8 @@
 "look.bold" = "Novo";
 "flaeche.alter" = "há %@ dias";
 "flaeche.bezahlt" = "pago";
-"flaeche.wert" = "Área: valor atual.";
-"flaeche.mehr" = "Azul claro: mais do que foi pago.";
+"flaeche.wert" = "Largura: montante pago.";
+"flaeche.mehr" = "Azul claro: hoje vale mais.";
 "flaeche.weniger" = "Tracejado: falta até ao preço de compra.";
 "flaeche.ohne" = "Riscado: falta o preço de compra.";
 "flaeche.ohne.kurz" = "Falta o preço de compra";

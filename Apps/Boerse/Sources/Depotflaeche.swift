@@ -118,6 +118,26 @@ struct Depotflaeche: Equatable {
         return liste
     }
 
+    // MARK: Nummern
+
+    static let nummernBreite: CGFloat = 16
+
+    /// „1“ bis „5“ in der Reihenfolge der Liste, „+“ für den gemeinsamen Rest.
+    static func nummer(_ rang: Int) -> String { rang < hoechstens ? String(rang + 1) : "+" }
+
+    /// Mitte jeder Nummer: unter ihrer Säule, bei sehr schmalen Säulen so weit gerückt, dass sich keine zwei berühren und alle in `breite` bleiben.
+    static func nummernLagen(_ felder: [Feld], breite: CGFloat) -> [CGFloat] {
+        let halb: CGFloat = nummernBreite / 2
+        var mitten: [CGFloat] = felder.map { max(halb, $0.grund.midX) }
+        for i in mitten.indices.dropFirst() { mitten[i] = max(mitten[i], mitten[i - 1] + nummernBreite) }
+        var grenze: CGFloat = breite - halb
+        for i in mitten.indices.reversed() {
+            mitten[i] = min(mitten[i], grenze)
+            grenze = mitten[i] - nummernBreite
+        }
+        return mitten
+    }
+
     /// Die Säule am Finger; daneben die nächste, damit auch schmale zu treffen sind.
     static func treffer(_ felder: [Feld], x: CGFloat) -> Int? {
         func abstand(_ f: Feld) -> CGFloat { max(0, f.links - x, x - f.rechts) }

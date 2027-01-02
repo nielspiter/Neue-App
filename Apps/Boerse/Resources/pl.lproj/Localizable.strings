@@ -513,8 +513,8 @@
 "look.bold" = "Nowy";
 "flaeche.alter" = "%@ dni temu";
 "flaeche.bezahlt" = "zapłacono";
-"flaeche.wert" = "Pole: obecna wartość.";
-"flaeche.mehr" = "Jasnoniebieskie: więcej niż zapłacono.";
+"flaeche.wert" = "Szerokość: zapłacona kwota.";
+"flaeche.mehr" = "Jasnoniebieskie: dziś warte więcej.";
 "flaeche.weniger" = "Linia przerywana: brakuje do ceny zakupu.";
 "flaeche.ohne" = "W paski: brak ceny zakupu.";
 "flaeche.ohne.kurz" = "Brak ceny zakupu";

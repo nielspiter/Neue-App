@@ -87,6 +87,33 @@ final class FlaechenTests: XCTestCase {
         XCTAssertTrue(Depotflaeche([], namen: [:]).felder(breite: 300, hoehe: 100).isEmpty)
     }
 
+    /// Jede Säule hat eine eigene Nummer, auch wenn sie nur ein Strich ist: Keine zwei berühren sich, alle bleiben im Bild.
+    func testNummernUnterJederSaeule() {
+        let winzig: [PositionsDaten] = [papier("A", wert: 90_000, bezahlt: 80_000)] + (1..<9).map { papier("P\($0)", wert: Double(90 - $0), bezahlt: 50) }
+        let f = Depotflaeche(winzig, namen: [:], rest: "4 weitere")
+        let felder = f.felder(breite: 280, hoehe: 112)
+        let mitten = Depotflaeche.nummernLagen(felder, breite: 280)
+        XCTAssertEqual(mitten.count, 6)
+        for (a, b) in zip(mitten, mitten.dropFirst()) { XCTAssertGreaterThanOrEqual(b - a, Depotflaeche.nummernBreite - 0.001) }
+        XCTAssertLessThanOrEqual(mitten.last ?? 999, 280 - Depotflaeche.nummernBreite / 2 + 0.001)
+        XCTAssertGreaterThanOrEqual(mitten.first ?? -1, Depotflaeche.nummernBreite / 2)
+        XCTAssertEqual((0...5).map { Depotflaeche.nummer($0) }, ["1", "2", "3", "4", "5", "+"])
+        XCTAssertTrue(Depotflaeche.nummernLagen([], breite: 280).isEmpty)
+        // Breite Säulen: genau in der Mitte.
+        let breit = Depotflaeche([papier("A", wert: 600, bezahlt: 500), papier("B", wert: 500, bezahlt: 500)], namen: [:]).felder(breite: 303, hoehe: 112)
+        XCTAssertEqual(Depotflaeche.nummernLagen(breit, breite: 303), breit.map(\.grund.midX))
+    }
+
+    /// Erträge je Monat: wahre Verhältnisse auch neben einem Ausreißer, und der Betrag über der höchsten Säule bleibt im Bild.
+    func testJahresSaeulenOhneMindesthoehe() {
+        XCTAssertEqual(JahresSaeulen.saeule(365.4, groesster: 365.4, hoehe: 84), 84, accuracy: 0.001)
+        XCTAssertEqual(JahresSaeulen.saeule(16.8, groesster: 365.4, hoehe: 84), 84 * 16.8 / 365.4, accuracy: 0.001)
+        XCTAssertEqual(JahresSaeulen.saeule(0, groesster: 365.4, hoehe: 84), 0)
+        XCTAssertEqual(JahresSaeulen.betragLinks(mitte: 14, weite: 60, breite: 335), 0)
+        XCTAssertEqual(JahresSaeulen.betragLinks(mitte: 180, weite: 60, breite: 335), 150)
+        XCTAssertEqual(JahresSaeulen.betragLinks(mitte: 321, weite: 60, breite: 335), 275)
+    }
+
     /// Verborgene Beträge: alle gleich hoch, kein Mehr, kein Fehlen, keine Kaufpreise in der Breite.
     func testVerborgeneBetraegeVerratenNichts() {
         let a = Depotflaeche([papier("A", wert: 600, bezahlt: 100), papier("B", wert: 300, bezahlt: 900)], namen: [:])

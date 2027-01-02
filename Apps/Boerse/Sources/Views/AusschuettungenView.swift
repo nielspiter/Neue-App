@@ -7,6 +7,8 @@ import PhotoCore
 struct AusschuettungenView: View {
     @Environment(\.dynamicTypeSize) private var schriftgroesse
     @AppStorage(BetraegeAusblenden.key) private var betraegeAus = false
+    /// Neue Gestaltung zum Testen: zwölf Säulen statt einer Zeile je Monat.
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(CoreServices.self) private var core
     @Query(sort: \Buchung.datum, order: .reverse) private var buchungen: [Buchung]
     @Query private var positionen: [Position]
@@ -36,8 +38,7 @@ struct AusschuettungenView: View {
             HauptSeite(T("tab.payouts"), summe: zahlWeg ? daten.netto.geld : nil) { jahresWahl } inhalt: {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf(daten)
-                    MonatsBalken(werte: daten.monate.map { $0.reduce(0) { $0 + Rechner.netto($1) } }, moeglich: moeglich,
-                                 namen: (0..<12).map { monatsName($0) })
+                    balken(daten)
                     annahmen
                     gutschriften(daten, namen: namen).padding(.top, 18)
                     if Zugang.plus(core, positionen) {
@@ -211,6 +212,24 @@ struct AusschuettungenView: View {
             .frame(maxWidth: .infinity, minHeight: 51, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func balken(_ daten: Rechner.AusschuettungsJahr) -> some View {
+        let werte: [Double] = daten.monate.map { monat in monat.reduce(0) { $0 + Rechner.netto($1) } }
+        let namen: [String] = (0..<12).map { monatsName($0) }
+        if LookVariant.shown(lookRaw) == .bold {
+            JahresSaeulen(werte: werte, moeglich: moeglich, namen: namen, kuerzel: kuerzel)
+        } else {
+            MonatsBalken(werte: werte, moeglich: moeglich, namen: namen)
+        }
+    }
+
+    private var kuerzel: [String] {
+        let symbole = DateFormatter()
+        symbole.calendar = .app
+        symbole.locale = AppSprache.locale
+        return symbole.veryShortStandaloneMonthSymbols ?? []
     }
 
     private func monatsName(_ index: Int) -> String {
