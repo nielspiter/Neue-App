@@ -729,6 +729,7 @@
 "offers.lead.offered" = "Devis de %@";
 "offers.group.bill" = "À facturer";
 "offers.total" = "%@ au total";
+"offers.more" = "encore %@";
 "offers.paidOf" = "%1$@ déjà réglés sur %2$@";
 "offers.paidApart" = "%@ reçus, non déduits ici";
 "offers.notBilled" = "rien de facturé pour l’instant";

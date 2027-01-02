@@ -729,6 +729,7 @@
 "offers.lead.offered" = "%@ geoffreerd";
 "offers.group.bill" = "Te factureren";
 "offers.total" = "%@ in totaal";
+"offers.more" = "nog %@";
 "offers.paidOf" = "%1$@ van %2$@ al betaald";
 "offers.paidApart" = "%@ ontvangen, hier niet afgetrokken";
 "offers.notBilled" = "nog niets gefactureerd";

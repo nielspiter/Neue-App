@@ -141,7 +141,38 @@ final class OfferBoardTests: XCTestCase {
         XCTAssertEqual(job.cents + job.line.paidCents, job.line.offerCents)
         XCTAssertEqual(board.otherToBill.map(\.cents), [57_596])
         XCTAssertTrue(board.settled.isEmpty)
-        XCTAssertEqual(job.cents + board.otherToBill.reduce(0) { $0 + $1.cents }, board.toBillCents, "insgesamt samt dem Auftrag oben")
+        XCTAssertEqual(job.cents + board.otherToBill.reduce(0) { $0 + $1.cents }, board.toBillCents, "samt dem Auftrag oben")
+    }
+
+    /// Rechts in der Überschrift steht genau die Summe der Zeilen darunter, erst ab zwei Zeilen.
+    func testGroupSumsAreTheRowsBelow() throws {
+        let store = makeStore(SampleData.make())
+        XCTAssertNil(store.offerBoard.billSum, "nur ein weiterer Auftrag: sein Betrag steht schon daneben")
+        XCTAssertEqual(store.offerBoard.waitingSum, OfferBoard.GroupSum(cents: 507_416, isRest: false), "keines davon steht oben")
+        let first = try XCTUnwrap(store.offerBoard.waiting.first)
+        store.setDecision(.accepted, for: first.id)
+        let board = store.offerBoard
+        XCTAssertEqual(board.otherToBill.count, 2)
+        guard case .bill(let top) = board.lead else { return XCTFail("zugesagter Auftrag oben") }
+        let sum = try XCTUnwrap(board.billSum)
+        XCTAssertTrue(sum.isRest)
+        XCTAssertEqual(sum.cents, board.otherToBill.reduce(0) { $0 + $1.cents })
+        XCTAssertEqual(sum.cents, board.toBillCents - top.cents, "ohne den Betrag, der oben steht")
+        XCTAssertNil(board.waitingSum, "nur noch eines wartet")
+    }
+
+    /// Steht das erste wartende Angebot groß oben, zählt die Überschrift nur die übrigen.
+    func testWaitingSumLeavesOutTheLead() throws {
+        let store = makeStore(SampleData.offersWaiting())
+        XCTAssertNil(store.offerBoard.waitingSum, "nur ein weiteres")
+        XCTAssertNil(OfferBoard(documents: [], today: .now).billSum)
+        let mixed = makeStore(SampleData.offerMix())
+        for job in mixed.offerBoard.accepted { mixed.setDecision(.declined, for: job.id) }
+        let board = mixed.offerBoard
+        guard case .answer(let top) = board.lead else { return XCTFail("nichts zugesagt: ein wartendes steht oben") }
+        let sum = try XCTUnwrap(board.waitingSum)
+        XCTAssertTrue(sum.isRest)
+        XCTAssertEqual(sum.cents, board.waitingCents - top.totals.grossCents)
     }
 
     /// Die Aussage oben und die Rechnung, die der Knopf öffnet, nennen denselben Betrag.
@@ -229,18 +260,50 @@ final class OfferBoardTests: XCTestCase {
             let height = OfferFit.height(screen: screen, visible: visible, text: text, rowEnds: rows)
             XCTAssertTrue(rows.contains(visible - text - height), "\(screen): \(height)")
             XCTAssertGreaterThanOrEqual(height, 160)
-            XCTAssertLessThanOrEqual(height, screen * 0.5 + 1)
+            XCTAssertLessThanOrEqual(height, screen * 0.42 + 1)
             XCTAssertLessThan(height + text, visible, "Hauptknopf zu sehen")
         }
     }
 
     func testPictureWithoutRows() {
-        XCTAssertEqual(OfferFit.height(screen: 0, visible: 0, text: 0, rowEnds: []), 325, "vor dem Messen")
+        XCTAssertEqual(OfferFit.height(screen: 0, visible: 0, text: 0, rowEnds: []), 290, "vor dem Messen")
         XCTAssertEqual(OfferFit.height(screen: 800, visible: 700, text: 200, rowEnds: [], isAlone: true), 448, accuracy: 1)
         XCTAssertEqual(OfferFit.height(screen: 800, visible: 700, text: 400, rowEnds: [], isAlone: true), 300, "füllt genau den Rest")
         XCTAssertEqual(OfferFit.height(screen: 800, visible: 700, text: 450, rowEnds: [900]), 250, "der Knopf bleibt sichtbar")
         // Nur ein Zeichen: niedriger als ein Foto.
         let quiet = OfferFit.height(screen: 852, visible: 752, text: 186, rowEnds: [], isQuiet: true)
         XCTAssertLessThan(quiet, OfferFit.height(screen: 852, visible: 752, text: 186, rowEnds: []))
+    }
+
+    /// Mit den echten Zeilen: auf dem SE und auf großen iPhones ist in „Wartet auf Antwort“ mindestens ein Angebot ganz zu sehen.
+    func testThePictureLeavesRoomForAWaitingOffer() {
+        let small = OfferFit.height(screen: 667, visible: 613, text: 175, rowEnds: [118, 236, 320])
+        XCTAssertEqual(small, 202)
+        for (screen, visible) in [(CGFloat(812), CGFloat(724)), (852, 764), (874, 786), (956, 868)] {
+            let height = OfferFit.height(screen: screen, visible: visible, text: 174, rowEnds: [111, 225, 322])
+            XCTAssertLessThanOrEqual(height, screen * 0.38 + 1, "\(screen)")
+            XCTAssertGreaterThanOrEqual(height, 216, "\(screen)")
+            XCTAssertLessThanOrEqual(height + 174 + 225, visible, "\(screen)")
+        }
+    }
+
+    /// Über einer flachen Wand bleibt kein leerer Raum, und sie wird nie zu klein zum Lesen.
+    func testAMeasuredWallGetsOnlyTheHeightItNeeds() throws {
+        let flat = SiteMeasurement(parts: [SiteMeasurement.Part(length: "9,60", height: "2,50")])
+        let range = WallSketch.heights(flat, width: 402, top: 109)
+        XCTAssertEqual(range.upperBound, 109 + 78 + 2.5 * 336 / 9.6, accuracy: 0.5)
+        let height = OfferFit.height(screen: 874, visible: 786, text: 190, rowEnds: [], sketch: range)
+        XCTAssertLessThanOrEqual(height, range.upperBound + 1)
+        XCTAssertGreaterThanOrEqual(height, range.lowerBound)
+        let fitted = OfferFit.height(screen: 874, visible: 786, text: 190, rowEnds: [111, 225, 322], sketch: range)
+        XCTAssertEqual(fitted, 274)
+        for width in [CGFloat(0), 375, 440] {
+            for wall in [flat, .example, SiteMeasurement(), SiteMeasurement(parts: [SiteMeasurement.Part(length: "40", height: "1")])] {
+                let shown = WallSketch.heights(wall, width: width, top: 76)
+                XCTAssertGreaterThan(shown.lowerBound, 76 + 78)
+                XCTAssertTrue(shown.upperBound.isFinite)
+            }
+        }
+        XCTAssertEqual(flat.caption, T("measure.detail", T("measure.wall")))
     }
 }

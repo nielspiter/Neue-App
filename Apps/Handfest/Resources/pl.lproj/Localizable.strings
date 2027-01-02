@@ -729,6 +729,7 @@
 "offers.lead.offered" = "Oferta na %@";
 "offers.group.bill" = "Do zafakturowania";
 "offers.total" = "łącznie %@";
+"offers.more" = "kolejne %@";
 "offers.paidOf" = "już opłacono %1$@ z %2$@";
 "offers.paidApart" = "wpłynęło %@, tu nieodliczone";
 "offers.notBilled" = "jeszcze bez faktury";

@@ -155,11 +155,15 @@ struct GroupTitle: View {
     let title: String
     var trailing: String = ""
     var alert = false
+    /// Neben einer Summe lieber etwas kleiner als in zwei Zeilen.
+    var isOneLine = false
 
     var body: some View {
         SideBySide(alignment: .firstTextBaseline) {
             Text(title)
                 .font(.app(.title3, .semibold))
+                .lineLimit(isOneLine ? 1 : nil)
+                .minimumScaleFactor(isOneLine ? 0.75 : 1)
                 .foregroundStyle(alert ? Palette.alert : Palette.ink)
         } trailing: {
             if !trailing.isEmpty {

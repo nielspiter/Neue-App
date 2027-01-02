@@ -729,6 +729,7 @@
 "offers.lead.offered" = "Preventivo di %@";
 "offers.group.bill" = "Da fatturare";
 "offers.total" = "%@ in totale";
+"offers.more" = "altri %@";
 "offers.paidOf" = "%1$@ già pagati su %2$@";
 "offers.paidApart" = "%@ ricevuti, qui non detratti";
 "offers.notBilled" = "ancora nulla di fatturato";

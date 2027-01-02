@@ -14,6 +14,10 @@ struct WallSketch: View {
     var background: Color = Palette.soft
     /// Beim Aufmaß stehen Länge, Höhe und die Maße der Abzüge in der Zeichnung statt ganzer Meter und „Abzug“.
     var showsMeasures = false
+    /// Steht über der Wand und sagt, was die Zeichnung zeigt.
+    var caption: String?
+    /// Nur gestrichelt, ohne Farbe und Zahlen: Es ist noch nichts gemessen.
+    var isOutline = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(walls: [CGSize], openings: [CGSize] = [], mode: SiteMeasurement.Mode = .wall, quantityMilli: Int? = nil, background: Color = Palette.soft) {
@@ -24,15 +28,40 @@ struct WallSketch: View {
         self.background = background
     }
 
-    init(_ measurement: SiteMeasurement, showsMeasures: Bool = false) {
+    init(_ measurement: SiteMeasurement, showsMeasures: Bool = false, caption: String? = nil, isOutline: Bool = false) {
         self.init(walls: measurement.sizes(measurement.walls), openings: measurement.sizes(measurement.deductions),
                   mode: measurement.mode, quantityMilli: measurement.quantityMilli)
         self.showsMeasures = showsMeasures
+        self.caption = caption
+        self.isOutline = isOutline
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var labelSize: CGFloat { isLarge ? 17 : 13 }
-    private static let gap: CGFloat = 6
+    nonisolated private static let gap: CGFloat = 6
+    /// Platz über der Wand (ohne und mit Beschriftung), darunter und links für die Skalen, rechts der Rand.
+    nonisolated private static let above: CGFloat = 22
+    nonisolated private static let aboveCaption: CGFloat = 32
+    nonisolated private static let below: CGFloat = 46
+    nonisolated private static let leftEdge: CGFloat = 46
+    nonisolated private static let rightEdge: CGFloat = 20
+
+    /// Höhen, zwischen denen die Zeichnung mit Beschriftung gut aussieht: von gerade noch lesbar bis zur Wand in ganzer Breite. Höher
+    /// stünde darüber nur leerer Raum. `top`: Platz für Uhr und Titel darüber.
+    nonisolated static func heights(_ measurement: SiteMeasurement, width: CGFloat, top: CGFloat) -> ClosedRange<CGFloat> {
+        if measurement.mode == .length { return (top + 190)...(top + 190) }
+        let walls: [CGSize] = measurement.sizes(measurement.walls)
+        let total: CGFloat = walls.reduce(0) { $0 + $1.width }
+        let tallest: CGFloat = walls.map(\.height).max() ?? 0
+        let gaps: CGFloat = CGFloat(max(walls.count - 1, 0)) * gap
+        let free: CGFloat = max(width - leftEdge - rightEdge - gaps, 0)
+        let frame: CGFloat = top + aboveCaption + below
+        guard total > 0, free > 0 else { return (frame + 50)...(frame + 160) }
+        let wall: CGFloat = tallest * free / total
+        // In eine sehr flache Wand passt die Zahl nicht, sie steht darüber.
+        let full: CGFloat = frame + wall + (wall < 26 ? 36 : 0)
+        return min(frame + 50, full)...full
+    }
 
     var body: some View {
         Canvas { context, size in
@@ -54,18 +83,18 @@ struct WallSketch: View {
     // MARK: Fläche
 
     private func drawArea(_ context: GraphicsContext, size: CGSize) {
-        let isExample = walls.isEmpty
-        let shown = isExample ? [CGSize(width: 4.8, height: 2.5)] : walls
+        let isExample: Bool = walls.isEmpty || isOutline
+        let shown = walls.isEmpty ? [CGSize(width: 4.8, height: 2.5)] : walls
         // „2,50“ braucht links mehr Platz als „2“.
-        let normalLeft: CGFloat = isLarge ? 54 : 46
+        let normalLeft: CGFloat = isLarge ? 54 : Self.leftEdge
         let left: CGFloat = showsMeasures && !isExample ? normalLeft + 14 : normalLeft
-        let top: CGFloat = 22
-        let below: CGFloat = 46
+        let top: CGFloat = caption == nil ? Self.above : Self.aboveCaption
+        let below: CGFloat = Self.below
         let gaps = CGFloat(shown.count - 1) * Self.gap
         let total = shown.reduce(CGFloat(0)) { $0 + $1.width }
         let tallest = shown.map(\.height).max() ?? 1
         guard total > 0, tallest > 0, size.width > left + 60 + gaps, size.height > top + below + 10 else { return }
-        let free = size.width - left - 20
+        let free = size.width - left - Self.rightEdge
         let scale = min((free - gaps) / total, (size.height - top - below) / tallest)
         let width = total * scale + gaps
         let startX = left + (free - width) / 2
@@ -88,7 +117,12 @@ struct WallSketch: View {
         if !isExample {
             holes = place(openings, in: rects, scale: scale)
             for (hole, opening) in zip(holes, openings) { drawDeduction(context, in: hole, opening: opening) }
-            drawResult(context, walls: rects, holes: holes, canvas: size)
+            let isAbove: Bool = drawResult(context, walls: rects, holes: holes, canvas: size)
+            drawCaption(context, walls: rects, isResultAbove: isAbove)
+        } else if isOutline {
+            for hole in place(openings, in: rects, scale: scale) {
+                context.stroke(Path(hole), with: .color(Palette.faint), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            }
         }
         drawScales(context, walls: rects, sizes: shown, scale: scale, floor: floor, canvasWidth: size.width, showsNumbers: !isExample)
     }
@@ -127,21 +161,33 @@ struct WallSketch: View {
         context.draw(number(word), at: CGPoint(x: hole.midX, y: hole.midY), anchor: .center)
     }
 
-    /// Das Ergebnis steht im freien Teil links der Öffnungen, so groß, wie es dort passt.
-    private func drawResult(_ context: GraphicsContext, walls: [CGRect], holes: [CGRect], canvas: CGSize) {
-        guard let result else { return }
+    /// Über der linken Ecke der Wand, sonst über der Zahl, die dort steht.
+    private func drawCaption(_ context: GraphicsContext, walls: [CGRect], isResultAbove: Bool) {
+        guard let caption, let first = walls.first else { return }
+        let top: CGFloat = walls.map(\.minY).min() ?? first.minY
+        let raised: CGFloat = isResultAbove ? (top > 40 ? 36 : 20) : 0
+        context.draw(captionText(caption), at: CGPoint(x: first.minX, y: max(top - 8 - raised, 17)), anchor: .bottomLeading)
+    }
+
+    private func captionText(_ caption: String) -> Text {
+        Text(verbatim: caption).font(.appFixed(isLarge ? 17 : 15, .semibold)).foregroundColor(Palette.ink)
+    }
+
+    /// Das Ergebnis steht im freien Teil links der Öffnungen, so groß, wie es dort passt. `true`: Es steht über der Wand.
+    private func drawResult(_ context: GraphicsContext, walls: [CGRect], holes: [CGRect], canvas: CGSize) -> Bool {
+        guard let result else { return false }
         let spaces = walls.map { wall -> CGRect in
             let edge = holes.filter { $0.intersects(wall) }.map(\.minX).min() ?? wall.maxX
             return CGRect(x: wall.minX, y: wall.minY, width: edge - wall.minX, height: wall.height)
         }
-        guard let best = spaces.max(by: { $0.width < $1.width }), let last = walls.last, let first = walls.first else { return }
+        guard let best = spaces.max(by: { $0.width < $1.width }), let last = walls.last, let first = walls.first else { return false }
         let sizes: [CGFloat] = isLarge ? [64, 52, 40, 30] : [64, 52, 42, 32, 24]
         for size in sizes {
             let text = resultText(result, size: size, color: Palette.onLime)
             let measured = context.resolve(text).measure(in: CGSize(width: 2000, height: 200))
             if measured.width + 28 <= best.width, size * 1.05 <= best.height {
                 context.draw(text, at: CGPoint(x: best.minX + 16, y: best.midY), anchor: .leading)
-                return
+                return false
             }
         }
         // Schmal und hoch: rechts daneben ist Platz. Lang und flach: darüber.
@@ -150,11 +196,12 @@ struct WallSketch: View {
             let measured = context.resolve(text).measure(in: CGSize(width: 2000, height: 200))
             if last.maxX + 14 + measured.width <= canvas.width - 12 {
                 context.draw(text, at: CGPoint(x: last.maxX + 14, y: last.midY), anchor: .leading)
-                return
+                return false
             }
         }
         let top = walls.map(\.minY).min() ?? first.minY
         context.draw(resultText(result, size: top > 40 ? 28 : 15, color: Palette.ink), at: CGPoint(x: first.minX, y: top - 3), anchor: .bottomLeading)
+        return true
     }
 
     private func resultText(_ result: String, size: CGFloat, color: Color) -> Text {
@@ -250,8 +297,8 @@ struct WallSketch: View {
     // MARK: Strecke
 
     private func drawLength(_ context: GraphicsContext, size: CGSize) {
-        let isExample = walls.isEmpty
-        let total = isExample ? 4.8 : walls.reduce(CGFloat(0)) { $0 + $1.width }
+        let isExample: Bool = walls.isEmpty || isOutline
+        let total: CGFloat = walls.isEmpty ? 4.8 : walls.reduce(CGFloat(0)) { $0 + $1.width }
         guard total > 0 else { return }
         let scale = (size.width - 40) / total
         let strip = CGRect(x: 20, y: size.height * 0.6, width: total * scale, height: 14)
@@ -271,6 +318,7 @@ struct WallSketch: View {
         if let result {
             context.draw(resultText(result, size: 52, color: Palette.ink), at: CGPoint(x: size.width / 2, y: strip.minY - 44), anchor: .center)
         }
+        if let caption { context.draw(captionText(caption), at: CGPoint(x: strip.minX, y: 6), anchor: .topLeading) }
     }
 }
 

@@ -729,6 +729,7 @@
 "offers.lead.offered" = "%@ quoted";
 "offers.group.bill" = "To invoice";
 "offers.total" = "%@ in total";
+"offers.more" = "%@ more";
 "offers.paidOf" = "%1$@ of %2$@ already paid";
 "offers.paidApart" = "%@ received, not deducted here";
 "offers.notBilled" = "nothing invoiced yet";

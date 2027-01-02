@@ -729,6 +729,7 @@
 "offers.lead.offered" = "%@ angeboten";
 "offers.group.bill" = "Abrechnen";
 "offers.total" = "insgesamt %@";
+"offers.more" = "weitere %@";
 "offers.paidOf" = "%1$@ von %2$@ schon bezahlt";
 "offers.paidApart" = "%@ eingegangen, hier nicht abgezogen";
 "offers.notBilled" = "noch nichts berechnet";

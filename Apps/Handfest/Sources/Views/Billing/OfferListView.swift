@@ -18,9 +18,11 @@ struct OfferListView: View {
     @State private var answering: BillingDocument?
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     @Environment(CoreServices.self) private var core
-    /// Nur für die neue Gestaltung: gemessene Seite, Höhen unter dem Bild, das gerade sichtbare Foto und ob das Bild hinter der Uhr steht.
+    /// Nur für die neue Gestaltung: gemessene Seite, die Höhen unter dem Bild, das gerade sichtbare Foto und ob das Bild hinter der Uhr steht.
     @State private var page = OfferPage()
-    @State private var measured = OfferMeasures()
+    @State private var textHeight: CGFloat = 0
+    @State private var rowEnds: [UUID: CGFloat] = [:]
+    @Environment(\.shellBarCover) private var barCover
     @State private var shownPhoto: String?
     @State private var isHeroUp = true
 
@@ -76,7 +78,7 @@ struct OfferListView: View {
         }
         .onGeometryChange(for: OfferPage.self) { proxy in
             let insets = proxy.safeAreaInsets
-            return OfferPage(screen: proxy.size.height + insets.top + insets.bottom, visible: proxy.size.height + insets.top, clock: insets.top)
+            return OfferPage(width: proxy.size.width, visible: proxy.size.height + insets.top, clock: insets.top)
         } action: { new in
             // Auf Unterseiten fehlt die Menüleiste: Das Bild soll darunter nicht wachsen.
             if navigator.offerPath.isEmpty { page = new }
@@ -105,7 +107,7 @@ struct OfferListView: View {
             || store.loadProblem == .unavailable
     }
 
-    /// Das Bild oben: vom Auftrag, um den es dort geht; ohne Angebote eine gemessene Wand als Beispiel. Beim Suchen und bei sehr großer
+    /// Das Bild oben: vom Auftrag, um den es dort geht; ohne Angebote der Umriss einer Wand, ohne Zahl. Beim Suchen und bei sehr großer
     /// Schrift keines.
     private var heroPicture: WorkPicture? {
         guard isNew, !typeSize.isAccessibilitySize, !isSearching else { return nil }
@@ -121,6 +123,10 @@ struct OfferListView: View {
         guard case .photo(let name)? = picture else { return false }
         return name == shownPhoto
     }
+
+    /// Ganze Bildschirmhöhe und der Teil bis zur Menüleiste. Beides steht fest, die gemessene Seite endet etwas über der Leiste.
+    private var screen: CGFloat { UIScreen.main.bounds.height }
+    private var visibleHeight: CGFloat { barCover > 0 ? screen - barCover : page.visible }
 
     /// Abstand des Titels vom oberen Rand; iPhones mit Home-Taste haben unter der Uhr keinen freien Streifen.
     private var headTop: CGFloat { page.clock + (page.clock > 24 ? 2 : 8) }
@@ -148,7 +154,7 @@ struct OfferListView: View {
             SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8)
             found
         } else {
-            OfferBoardView(board: board, isCompact: OfferFit.isShort(page.screen), measured: $measured, answering: $answering)
+            OfferBoardView(board: board, isCompact: OfferFit.isShort(screen), textHeight: $textHeight, rowEnds: $rowEnds, answering: $answering)
         }
     }
 
@@ -157,6 +163,7 @@ struct OfferListView: View {
             Text(T("tab.offers"))
                 .font(.app(.title3, .semibold))
                 .foregroundStyle(onPhoto ? Color.white : Palette.ink)
+                .shadow(color: .black.opacity(onPhoto ? 0.35 : 0), radius: 5)
                 .lineLimit(1)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
@@ -184,26 +191,31 @@ struct OfferListView: View {
 
     private func heroView(_ picture: WorkPicture, _ board: OfferBoard) -> some View {
         let edge: CGFloat = page.clock + 12
-        return OfferHero(picture: picture, height: heroHeight(picture, board), top: headTop + 48, shownPhoto: $shownPhoto)
+        return OfferHero(picture: picture, height: heroHeight(picture, board), top: heroTop, isOutline: store.offers.isEmpty, shownPhoto: $shownPhoto)
             .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > edge } action: { isHeroUp = $0 }
     }
 
+    /// Platz für Uhr und Titel auf dem Bild.
+    private var heroTop: CGFloat { headTop + 48 }
+
     private func heroHeight(_ picture: WorkPicture, _ board: OfferBoard) -> CGFloat {
-        let ends: [CGFloat] = board.rowEnds(measured.rowEnds)
+        let ends: [CGFloat] = board.rowEnds(rowEnds)
         var isQuiet = false
+        var sketch: ClosedRange<CGFloat>?
         switch picture {
         case .drawing, .none: isQuiet = true
-        case .photo, .sketch: break
+        case .sketch(let measurement): sketch = WallSketch.heights(measurement, width: page.width, top: heroTop)
+        case .photo: break
         }
-        return OfferFit.height(screen: page.screen, visible: page.visible, text: measured.text, rowEnds: ends, isQuiet: isQuiet,
-                               isAlone: board.count == 1)
+        return OfferFit.height(screen: screen, visible: visibleHeight, text: textHeight, rowEnds: ends, isQuiet: isQuiet,
+                               isAlone: board.count == 1, sketch: sketch)
     }
 
     private var newEmptyState: some View {
         VStack(alignment: .leading, spacing: 8) { emptyWords }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 20)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured.text = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textHeight = $0 }
     }
 
     // MARK: Bisherige Gestaltung
@@ -426,9 +438,9 @@ struct OfferListView: View {
     }
 }
 
-/// Gemessene Seite der neuen Gestaltung: ganze Höhe, sichtbare Höhe bis zur Menüleiste und der Streifen der Uhr.
+/// Gemessene Seite der neuen Gestaltung: Breite, sichtbare Höhe (falls die Menüleiste noch nicht gemessen ist) und der Streifen der Uhr.
 struct OfferPage: Equatable, Sendable {
-    var screen: CGFloat = 0
+    var width: CGFloat = 0
     var visible: CGFloat = 0
     var clock: CGFloat = 0
 }

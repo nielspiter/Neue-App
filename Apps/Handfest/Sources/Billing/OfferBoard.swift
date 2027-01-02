@@ -3,7 +3,7 @@ import Foundation
 
 /// Neue Gestaltung der Angebote (`LookVariant.bold`): alle Angebote nach dem, was als Nächstes dran ist, in einem Durchgang gerechnet.
 /// Oben steht ein Auftrag mit seinem Betrag: der größte zugesagte, noch nicht berechnete; ist nichts zugesagt, das Angebot, das zuerst
-/// abläuft. Die Summen gehören in die Überschriften der Gruppen darunter.
+/// abläuft. In den Überschriften der Gruppen darunter steht die Summe ihrer Zeilen (`GroupSum`).
 struct OfferBoard: Equatable, Sendable {
     /// Ein zugesagtes Angebot, zu dem die (Schluss-)Rechnung noch nicht gesendet ist.
     struct Job: Equatable, Identifiable, Sendable {
@@ -83,7 +83,34 @@ struct OfferBoard: Equatable, Sendable {
         waiting.sort { ($0.dueDate ?? .distantFuture, $0.number) < ($1.dueDate ?? .distantFuture, $1.number) }
     }
 
-    /// Zugesagt und noch nicht berechnet.
+    /// Die Summe in der Überschrift einer Gruppe: immer genau die Zeilen darunter.
+    struct GroupSum: Equatable, Sendable {
+        let cents: Int
+        /// Ein Auftrag derselben Gruppe steht schon groß oben und ist hier nicht dabei.
+        let isRest: Bool
+    }
+
+    /// Erst ab zwei Zeilen: Bei einer steht der Betrag schon daneben.
+    private static func sum(_ rows: [Int], isRest: Bool) -> GroupSum? {
+        guard rows.count > 1 else { return nil }
+        return GroupSum(cents: rows.reduce(0, +), isRest: isRest)
+    }
+
+    /// „Abrechnen“, ohne den Auftrag, der oben groß steht.
+    var billSum: GroupSum? {
+        var isRest = false
+        if case .bill = lead { isRest = true }
+        return Self.sum(otherToBill.map(\.cents), isRest: isRest)
+    }
+
+    /// „Wartet auf Antwort“, ohne das Angebot, das oben groß steht.
+    var waitingSum: GroupSum? {
+        var isRest = false
+        if case .answer = lead { isRest = true }
+        return Self.sum(otherWaiting.map(\.totals.grossCents), isRest: isRest)
+    }
+
+    /// Alles, was zugesagt und noch nicht berechnet ist, samt dem Auftrag oben.
     var toBillCents: Int { accepted.reduce(0) { $0 + max(0, $1.cents) } }
     var waitingCents: Int { waiting.reduce(0) { $0 + $1.totals.grossCents } }
     var count: Int { accepted.count + waiting.count + drafts.count + done.count }
@@ -133,16 +160,21 @@ enum OfferFit {
 
     /// `visible`: vom oberen Bildschirmrand bis zur Menüleiste. `text`: alles zwischen Bild und Liste samt Hauptknopf. `rowEnds`: untere
     /// Kanten der Zeilen, gemessen ab dem Anfang der Liste. `isQuiet`: nur ein Zeichen, kein Foto und keine Wand. `isAlone`: nichts darunter.
-    static func height(screen: CGFloat, visible: CGFloat, text: CGFloat, rowEnds: [CGFloat], isQuiet: Bool = false, isAlone: Bool = false) -> CGFloat {
+    /// `sketch`: zwischen diesen Höhen sieht eine gemessene Wand gut aus (`WallSketch.heights`), darüber bliebe leerer Raum.
+    static func height(screen: CGFloat, visible: CGFloat, text: CGFloat, rowEnds: [CGFloat], isQuiet: Bool = false, isAlone: Bool = false,
+                       sketch: ClosedRange<CGFloat>? = nil) -> CGFloat {
         let page: CGFloat = screen > 0 ? screen : 812
         let isShort = Self.isShort(screen)
-        let share: CGFloat = isQuiet ? 0.28 : (isShort ? 0.36 : 0.4)
-        let ideal: CGFloat = page * share
+        let share: CGFloat = isQuiet ? 0.28 : (isShort ? 0.33 : 0.357)
+        let tallest: CGFloat = sketch?.upperBound ?? .infinity
+        let ideal: CGFloat = min(page * share, tallest)
         guard visible > 0, text > 0 else { return ideal.rounded(.up) }
-        let least: CGFloat = isQuiet || isShort ? 160 : 216
-        let usualMost: CGFloat = isQuiet ? 0.38 : 0.5
+        let usualMost: CGFloat = isShort ? 0.42 : (isQuiet ? 0.34 : 0.38)
         let aloneMost: CGFloat = isQuiet ? 0.42 : 0.56
-        let most: CGFloat = page * (isAlone ? aloneMost : usualMost)
+        // Etwas Luft über der Wand ist besser als eine angeschnittene Zeile.
+        let most: CGFloat = min(page * (isAlone ? aloneMost : usualMost), tallest + 24)
+        let usualLeast: CGFloat = isQuiet || isShort ? 160 : 216
+        let least: CGFloat = min(max(usualLeast, sketch?.lowerBound ?? 0), most)
         let room: CGFloat = visible - text
         if isAlone { return min(most, max(least, room)).rounded(.up) }
         let fitting: [CGFloat] = rowEnds.map { room - $0 }.filter { $0 >= least && $0 <= most }

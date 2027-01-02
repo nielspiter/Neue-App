@@ -16,6 +16,8 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
     @ViewBuilder let customers: () -> Customers
     @ViewBuilder let more: () -> More
     @State private var barHeight: CGFloat = 66
+    /// Was die Leiste samt Streifen darunter vom unteren Bildschirmrand aus verdeckt.
+    @State private var barCover: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -25,11 +27,14 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
                 page(customers(), id: "customers")
                 page(more(), id: "more")
             }
+            .environment(\.shellBarCover, barCover)
             if !hidesBar {
                 bar
                     .background {
                         GeometryReader { proxy in
-                            Color.clear.preference(key: ShellBarHeight.self, value: proxy.size.height)
+                            Color.clear
+                                .preference(key: ShellBarHeight.self, value: proxy.size.height)
+                                .preference(key: ShellBarCover.self, value: proxy.size.height + proxy.safeAreaInsets.bottom)
                         }
                     }
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
@@ -37,6 +42,7 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.15) : .snappy(duration: 0.25), value: hidesBar)
         .onPreferenceChange(ShellBarHeight.self) { if $0 > 0 { barHeight = $0 } }
+        .onPreferenceChange(ShellBarCover.self) { if $0 > 0 { barCover = $0 } }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
@@ -121,6 +127,23 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
 private struct ShellBarHeight: PreferenceKey {
     static let defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+private struct ShellBarCover: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+private struct ShellBarCoverKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// So viel verdeckt die Menüleiste vom unteren Bildschirmrand aus; 0 = noch nicht gemessen.
+    var shellBarCover: CGFloat {
+        get { self[ShellBarCoverKey.self] }
+        set { self[ShellBarCoverKey.self] = newValue }
+    }
 }
 
 /// Kopf einer Hauptseite: Titel ganz oben (ohne leere Zeile darüber), rechts Platz für einen Knopf.

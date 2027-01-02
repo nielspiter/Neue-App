@@ -115,13 +115,7 @@ struct MeasureSheet: View {
 
     // MARK: Wand, Boden oder Strecke
 
-    private static func title(_ mode: SiteMeasurement.Mode) -> String {
-        switch mode {
-        case .wall: T("measure.wall")
-        case .floor: T("measure.floor")
-        case .length: T("measure.strip")
-        }
-    }
+    private static func title(_ mode: SiteMeasurement.Mode) -> String { mode.title }
 
     /// Umschalter; bei sehr großer Schrift eine Auswahlzeile, damit kein Wort gequetscht wird.
     @ViewBuilder

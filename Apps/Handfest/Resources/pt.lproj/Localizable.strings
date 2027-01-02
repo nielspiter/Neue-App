@@ -729,6 +729,7 @@
 "offers.lead.offered" = "Orçamento de %@";
 "offers.group.bill" = "Por faturar";
 "offers.total" = "%@ no total";
+"offers.more" = "mais %@";
 "offers.paidOf" = "%1$@ de %2$@ já pagos";
 "offers.paidApart" = "%@ recebidos, não deduzidos aqui";
 "offers.notBilled" = "ainda nada faturado";

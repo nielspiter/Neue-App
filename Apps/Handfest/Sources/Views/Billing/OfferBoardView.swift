@@ -15,8 +15,10 @@ struct OfferBoardView: View {
     let board: OfferBoard
     /// Kleines iPhone.
     let isCompact: Bool
-    /// Höhen für das Bild darüber (`OfferFit`).
-    @Binding var measured: OfferMeasures
+    /// Für das Bild darüber (`OfferFit`): Höhe des Textes mit dem Hauptknopf und die untere Kante jeder Zeile. Zwei getrennte Werte, damit
+    /// eine Messung die andere nie überschreibt.
+    @Binding var textHeight: CGFloat
+    @Binding var rowEnds: [UUID: CGFloat]
     /// Fragt nach der Antwort des Kunden.
     @Binding var answering: BillingDocument?
 
@@ -27,9 +29,11 @@ struct OfferBoardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             lead
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured.text = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textHeight = $0 }
             list
                 .coordinateSpace(.named(offerListSpace))
+                // Zeilen, die beim Rollen verschwinden, behalten ihre Kante: Das Bild darf dabei nicht springen.
+                .onPreferenceChange(OfferRowEnds.self) { ends in rowEnds.merge(ends) { $1 } }
         }
     }
 
@@ -132,7 +136,7 @@ struct OfferBoardView: View {
         }
         .font(.app(.subheadline))
         .monospacedDigit()
-        .foregroundStyle(Palette.muted)
+        .foregroundStyle(Palette.ink.opacity(0.78))
         .padding(.top, 4)
     }
 
@@ -172,11 +176,11 @@ struct OfferBoardView: View {
         let hasLead = board.lead != OfferBoard.Lead.none
         return VStack(alignment: .leading, spacing: 0) {
             if !bill.isEmpty {
-                groupTitle(T("offers.group.bill"), sum: board.toBillCents, meaning: T("offers.toBillSum"))
+                groupTitle(T("offers.group.bill"), total: sumText(board.billSum), meaning: T("offers.toBillSum"))
                 ForEach(bill) { jobRow($0, hasLine: $0.id != bill.first?.id) }
             }
             if !waiting.isEmpty {
-                groupTitle(T("offers.group.waiting"), sum: board.waiting.count > 1 ? board.waitingCents : nil)
+                groupTitle(T("offers.group.waiting"), total: sumText(board.waitingSum))
                 ForEach(waiting.prefix(Self.early)) { waitingRow($0, hasLine: $0.id != waiting.first?.id) }
             }
             LazyVStack(alignment: .leading, spacing: 0) {
@@ -197,14 +201,21 @@ struct OfferBoardView: View {
         }
     }
 
-    /// Überschrift mit feiner Linie darüber. Rechts klein die Summe der ganzen Gruppe samt dem Auftrag, der oben groß steht, darum
-    /// „insgesamt“. `meaning`: was die Summe bedeutet, für VoiceOver ausgesprochen.
-    private func groupTitle(_ title: String, sum: Int? = nil, meaning: String = "", hasLine: Bool = true) -> some View {
-        let total = sum.map { T("offers.total", $0.euro) } ?? ""
-        let spoken = [title, total, meaning].filter { !$0.isEmpty }.joined(separator: ", ")
+    /// „weitere 575,96 €“, wenn ein Auftrag dieser Gruppe schon groß oben steht, sonst „insgesamt …“.
+    private func sumText(_ sum: OfferBoard.GroupSum?) -> String {
+        guard let sum else { return "" }
+        let amount: String = sum.cents.euro.unbroken
+        return sum.isRest ? T("offers.more", amount) : T("offers.total", amount)
+    }
+
+    /// Überschrift mit feiner Linie darüber. Rechts klein die Summe genau der Zeilen darunter (`OfferBoard.GroupSum`).
+    /// `meaning`: was die Summe bedeutet, für VoiceOver ausgesprochen.
+    private func groupTitle(_ title: String, total: String = "", meaning: String = "", hasLine: Bool = true) -> some View {
+        let isOneLine: Bool = !total.isEmpty && typeSize <= .large
+        let spoken = [title, total, total.isEmpty ? "" : meaning].filter { !$0.isEmpty }.joined(separator: ", ")
         return VStack(alignment: .leading, spacing: 0) {
             if hasLine { Hairline() }
-            GroupTitle(title: title, trailing: total)
+            GroupTitle(title: title, trailing: total, isOneLine: isOneLine)
                 .padding(.top, isLarge ? 0 : -6)
                 .padding(.bottom, 2)
                 .accessibilityLabel(spoken)
@@ -282,7 +293,11 @@ struct OfferBoardView: View {
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(offerListSpace)).maxY } action: { measured.rowEnds[doc.id] = $0 }
+        .background {
+            GeometryReader { proxy in
+                Color.clear.preference(key: OfferRowEnds.self, value: [doc.id: proxy.frame(in: .named(offerListSpace)).maxY])
+            }
+        }
     }
 
     /// Das kleine Bild einer Zeile, überall gleich groß: das Foto, sonst das Zeichen der Leistung.
@@ -336,10 +351,12 @@ struct OfferBoardView: View {
     }
 }
 
-/// Gemessene Höhen unter dem Bild: der Text mit dem Hauptknopf und die untere Kante jeder Zeile.
-struct OfferMeasures: Equatable {
-    var text: CGFloat = 0
-    var rowEnds: [UUID: CGFloat] = [:]
+/// Untere Kante jeder Zeile, ab dem Anfang der Liste.
+private struct OfferRowEnds: PreferenceKey {
+    static let defaultValue: [UUID: CGFloat] = [:]
+    static func reduce(value: inout [UUID: CGFloat], nextValue: () -> [UUID: CGFloat]) {
+        value.merge(nextValue()) { $1 }
+    }
 }
 
 private extension View {
@@ -361,6 +378,8 @@ struct OfferHero: View {
     let height: CGFloat
     /// Platz für Uhr und Titel.
     let top: CGFloat
+    /// Es gibt noch kein Angebot: Die Wand ist nur ein gestrichelter Umriss ohne Zahl.
+    var isOutline = false
     /// Das Foto, das gerade wirklich zu sehen ist: Danach richten sich Titel und Uhr.
     @Binding var shownPhoto: String?
     /// Die Datei dieses Fotos fehlt.
@@ -381,7 +400,8 @@ struct OfferHero: View {
         switch picture {
         case .photo(let name):
             if missingPhoto == name { sign(WorkDrawing.tool.symbol) } else { photo(name) }
-        case .sketch(let measurement): WallSketch(measurement).padding(.top, top)
+        case .sketch(let measurement):
+            WallSketch(measurement, caption: isOutline ? nil : measurement.caption, isOutline: isOutline).padding(.top, top)
         case .drawing(let drawing): sign(drawing.symbol)
         case .none: sign("doc.text")
         }
@@ -396,13 +416,15 @@ struct OfferHero: View {
         .overlay(alignment: .top) { shade.opacity(shownPhoto == name ? 1 : 0) }
     }
 
-    /// Dunkel genug für weiße Schrift, auch vor einer hellen Wand; darunter läuft er aus.
+    /// Dunkel genug für weiße Schrift, auch vor einer hellen Wand oder einem Fenster; darunter läuft er weich aus, der größte Teil des
+    /// Fotos behält seine Farben.
     private var shade: some View {
-        LinearGradient(stops: [Gradient.Stop(color: .black.opacity(0.6), location: 0),
-                               Gradient.Stop(color: .black.opacity(0.48), location: 0.55),
+        LinearGradient(stops: [Gradient.Stop(color: .black.opacity(0.7), location: 0),
+                               Gradient.Stop(color: .black.opacity(0.62), location: 0.48),
+                               Gradient.Stop(color: .black.opacity(0.26), location: 0.76),
                                Gradient.Stop(color: .black.opacity(0), location: 1)],
                        startPoint: .top, endPoint: .bottom)
-            .frame(height: min(height, top + 52))
+            .frame(height: min(height, top + 76))
             .allowsHitTesting(false)
     }
 
@@ -452,14 +474,22 @@ struct LeadPicture: View {
     private func wall(_ measurement: SiteMeasurement) -> some View {
         HStack(spacing: 16) {
             WallMini(measurement: measurement, background: Palette.band, size: CGSize(width: 132, height: shownHeight - 20))
-            if let area = measurement.areaText {
-                Text(area)
-                    .font(.app(.title3, .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink)
-                    .lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(measurement.caption)
+                    .font(.app(.footnote))
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(2)
                     .minimumScaleFactor(0.5)
+                if let area = measurement.areaText {
+                    Text(area)
+                        .font(.app(.title3, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                }
             }
+            .padding(.vertical, 8)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 16)

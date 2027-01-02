@@ -64,9 +64,22 @@ struct WorkFigure: View {
 }
 
 extension SiteMeasurement {
+    /// Was gemessen ist: „Aufmaß: Wand“. Einen Namen für den Raum kennt das Aufmaß nicht.
+    var caption: String { T("measure.detail", mode.title) }
+
     /// „12,00 m²“
     var areaText: String? {
         quantityMilli.map { (Self.metres($0) + " " + DocumentPDF.unitText(mode.unit)).unbroken }
+    }
+}
+
+extension SiteMeasurement.Mode {
+    var title: String {
+        switch self {
+        case .wall: return T("measure.wall")
+        case .floor: return T("measure.floor")
+        case .length: return T("measure.strip")
+        }
     }
 }
 
