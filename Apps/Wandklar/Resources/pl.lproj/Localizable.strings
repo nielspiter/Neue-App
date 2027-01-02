@@ -641,8 +641,7 @@
 "home.verdict.days" = "%@ działaj w najbliższych dniach.";
 "home.verdict.now" = "%@ działaj teraz.";
 "home.letter.button" = "Napisz do wynajmującego";
-"home.notMeasured" = "(oszacowane ze zdjęć)";
-"home.step.tenant" = "Napisz do wynajmującego i poproś o fachowca.";
+"home.notMeasured" = "(szacunkowo)";
 "home.single.next" = "Następne zdjęcie pokaże, czy plama rośnie.";
 "home.single.next.crack" = "Następne zdjęcie pokaże, czy pęknięcie rośnie.";
 "home.photo.last" = "Ostatnie zdjęcie: %@";

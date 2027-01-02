@@ -641,8 +641,7 @@
 "home.verdict.days" = "%@ in den nächsten Tagen handeln.";
 "home.verdict.now" = "%@ jetzt handeln.";
 "home.letter.button" = "Vermietung anschreiben";
-"home.notMeasured" = "(aus Fotos geschätzt)";
-"home.step.tenant" = "Vermietung anschreiben und um eine Fachfirma bitten.";
+"home.notMeasured" = "(geschätzt)";
 "home.single.next" = "Ob der Fleck wächst, zeigt das nächste Foto.";
 "home.single.next.crack" = "Ob der Riss wächst, zeigt das nächste Foto.";
 "home.photo.last" = "Letztes Foto: %@";

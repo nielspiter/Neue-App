@@ -641,8 +641,7 @@
 "home.verdict.days" = "%@, agissez ces prochains jours.";
 "home.verdict.now" = "%@, agissez maintenant.";
 "home.letter.button" = "Écrire au propriétaire";
-"home.notMeasured" = "(estimé d'après les photos)";
-"home.step.tenant" = "Écrire au propriétaire et demander un professionnel.";
+"home.notMeasured" = "(estimé)";
 "home.single.next" = "La prochaine photo dira si la tache grandit.";
 "home.single.next.crack" = "La prochaine photo dira si la fissure grandit.";
 "home.photo.last" = "Dernière photo : %@";

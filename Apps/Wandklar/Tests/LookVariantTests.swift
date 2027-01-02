@@ -337,14 +337,17 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(WandStartText.evidence(mixed, level: .actSoon)?.text, T("spots.trend.none"))
     }
 
-    /// Der Kasten nennt zuerst den Weg, den auch der Knopf geht; im Eigentum direkt die Fachfirma. Die Warnung selbst verliert nichts.
+    /// Was der Knopf schon sagt („Vermietung anschreiben“), steht nicht noch einmal im Kasten; im Eigentum steht dort zuerst die Fachfirma. Die Warnung selbst verliert nichts.
     func testStepsStandInOrderAndMatchTheButton() throws {
         let context = try memory()
         let grown = spot(DemoOutline.corner.map { $0 }, try demo(), context)
         let people: RemovalDecision = try XCTUnwrap(grown.decision(sensitive: true))
         let room: String = T("result.next.sensitive")
-        let tenant: [String] = WandStartText.steps(people, isTenant: true, letter: true)
-        XCTAssertEqual(tenant, [T("home.step.tenant"), room])
+        XCTAssertTrue(WandStartText.steps(people, isTenant: true, letter: true).isEmpty, "nur der Hinweis, der Schritt ist der Knopf")
+        XCTAssertTrue(people.text.body.contains(room), "der Satz zum Raum steht dann in der Begründung")
+        XCTAssertFalse(people.text.body.contains(T("home.letter.button")))
+        let tenant: [String] = WandStartText.steps(people, isTenant: true, letter: true, due: true)
+        XCTAssertEqual(tenant, [room], "danach folgt das fällige Kontrollfoto")
         XCTAssertEqual(WandStartText.steps(people, isTenant: false, letter: false), [T("result.today.owner"), room])
         XCTAssertTrue(WandStartText.steps(people, isTenant: true, letter: false).isEmpty, "schon gemeldet: der Kasten wie bisher")
         let reason: String = WandStartText.reason(people, steps: tenant)
@@ -360,6 +363,9 @@ final class LookVariantTests: XCTestCase {
         let wet: RemovalDecision = try XCTUnwrap(water.decision(sensitive: false))
         XCTAssertTrue(wet.hasOpenWaterDamage)
         XCTAssertEqual(WandStartText.steps(wet, isTenant: true, letter: true).first, T("result.today.water.tenant"), "erst anrufen, dann schreiben")
+        let wetPeople: RemovalDecision = try XCTUnwrap(water.decision(sensitive: true))
+        let wetSteps: [String] = WandStartText.steps(wetPeople, isTenant: true, letter: true)
+        XCTAssertTrue(wetSteps.contains(room) || wetPeople.text.body.contains(room), "der Satz zu empfindlichen Menschen bleibt")
     }
 
     /// Bei einem Foto steht kein Schild darauf: Dann nennt die Zeile darunter den Tag des gezeigten Fotos.

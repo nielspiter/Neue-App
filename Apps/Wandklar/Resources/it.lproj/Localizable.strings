@@ -641,8 +641,7 @@
 "home.verdict.days" = "%@ intervieni nei prossimi giorni.";
 "home.verdict.now" = "%@ intervieni ora.";
 "home.letter.button" = "Scrivi al padrone di casa";
-"home.notMeasured" = "(stimato dalle foto)";
-"home.step.tenant" = "Scrivere al padrone di casa e chiedere una ditta specializzata.";
+"home.notMeasured" = "(stimato)";
 "home.single.next" = "La prossima foto dirà se la macchia cresce.";
 "home.single.next.crack" = "La prossima foto dirà se la crepa cresce.";
 "home.photo.last" = "Ultima foto: %@";
