@@ -187,8 +187,8 @@
 "home.camera.new" = "Photographier une nouvelle pièce";
 "home.after.row" = "Photo « après » : %@";
 "home.done.zones" = "Déjà fait : %@";
-"home.open.tasks" = "Tâches restantes : %d";
-"home.progress" = "Fait : %d tâches sur %d";
+"home.more.one" = "1 autre tâche";
+"home.more.many" = "%d autres tâches";
 "home.new.photo.a11y" = "Photo « après » : %@";
 
 /* Uhr */

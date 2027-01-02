@@ -493,29 +493,12 @@ struct ZoneShape: Shape {
 private struct FocusVeil: View {
     let shape: ZoneShape
     let strength: Double
-    var color: Color = Style.page
 
     var body: some View {
-        Rectangle().fill(color.opacity(strength))
+        Rectangle().fill(Style.page.opacity(strength))
             .overlay { shape.fill(Color.black).blur(radius: 5).blendMode(.destinationOut) }
             .compositingGroup()
             .allowsHitTesting(false)
-    }
-}
-
-/// Gelber Umriss um die Zone, die dran ist, mit dunklem Saum: So hebt er sich von hellen und dunklen Fotos ab.
-private struct FocusFrame: View {
-    let shape: ZoneShape
-
-    var body: some View {
-        GeometryReader { geo in
-            let edge: Path = TodayRoom.outline(shape.path(in: CGRect(origin: .zero, size: geo.size)), frame: geo.size)
-            ZStack {
-                edge.stroke(Style.onYellow.opacity(0.6), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
-                edge.stroke(Style.yellow, style: StrokeStyle(lineWidth: 3.5, lineJoin: .round))
-            }
-        }
-        .allowsHitTesting(false)
     }
 }
 
@@ -541,7 +524,7 @@ struct TidyPhoto {
 }
 
 /// Was von den offenen Zonen stehen bleibt, mit weicher Grenze zum aufgeräumten Foto.
-private struct KeptMask: View {
+struct KeptMask: View {
     let zones: [Zone]
     let size: CGSize
 
@@ -687,49 +670,6 @@ extension View {
     }
 }
 
-/// Gelbes Schild mit dem Namen der Zone, die jetzt dran ist. Eine Linie führt zu einem Punkt genau auf ihr. Es ist kein Knopf.
-struct SpotFlag: View {
-    let text: String
-    let spot: CGPoint
-    let frame: CGSize
-    @ScaledMetric(relativeTo: .subheadline) private var unit: CGFloat = 15
-
-    var body: some View {
-        let size: CGFloat = min(unit, 20)
-        let font: UIFont = .systemFont(ofSize: size, weight: .semibold)
-        let words: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
-        let box = CGSize(width: min((words + 26).rounded(.up), frame.width * 0.6), height: (size + 15).rounded(.up))
-        let place: CGRect = TodayRoom.flag(spot, size: box, frame: frame)
-        ZStack {
-            line(to: place).stroke(Style.onYellow, lineWidth: 4)
-            line(to: place).stroke(Color.white, lineWidth: 2)
-            Circle().fill(Style.yellow)
-                .overlay { Circle().strokeBorder(Style.onYellow, lineWidth: 2) }
-                .frame(width: 14, height: 14)
-                .position(spot)
-            Text(text).font(.system(size: size, weight: .semibold)).foregroundStyle(Style.onYellow)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 12)
-                .frame(width: place.width, height: place.height)
-                .background(Style.yellow, in: Capsule())
-                .position(x: place.midX, y: place.midY)
-        }
-        .frame(width: frame.width, height: frame.height)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    private func line(to place: CGRect) -> Path {
-        let inner: CGRect = place.insetBy(dx: place.height / 2, dy: place.height / 2)
-        let end = CGPoint(x: min(max(spot.x, inner.minX), inner.maxX), y: place.midY)
-        var path = Path()
-        path.move(to: spot)
-        path.addLine(to: end)
-        return path
-    }
-}
-
 /// Ausschnitt um eine Zone oder ein Ding. `highlights` hellt alles daneben auf, mit Freisteller genau entlang der Kontur.
 struct FocusPhoto: View {
     @Environment(\.colorScheme) private var scheme
@@ -742,8 +682,6 @@ struct FocusPhoto: View {
     var veils: [Zone] = []
     /// Im Beispiel statt der leeren Flächen das aufgeräumte Foto.
     var tidy: TidyPhoto?
-    /// Diese Zone ist gelb umrandet und trägt ein Schild mit ihrem Namen, der Rest bleibt in voller Farbe. `nil` = das Foto wie aufgenommen.
-    var marked: Zone?
     /// Die Zone ist von oben bis unten zu sehen, auch wenn sie schmal ist.
     var showsAll = false
     let height: CGFloat
@@ -770,15 +708,6 @@ struct FocusPhoto: View {
                             drawn(image, crop)
                             veil(crop)
                         }
-                        if let marked {
-                            let whole = CGRect(origin: crop.offset, size: crop.size)
-                            let shape = ZoneShape(zone: marked, whole: whole, reachesOut: true)
-                            // Nur ein Hauch dunkler: Milchig oder grau sah das Foto abgeschaltet aus.
-                            FocusVeil(shape: shape, strength: 0.1, color: .black)
-                                .frame(width: geo.size.width, height: geo.size.height)
-                            FocusFrame(shape: shape)
-                                .frame(width: geo.size.width, height: geo.size.height)
-                        }
                         if highlights, let cutout {
                             let place = crop.rect(of: cutout.box)
                             Rectangle().fill(Style.page.opacity(0.84)).frame(width: geo.size.width, height: geo.size.height)
@@ -790,9 +719,6 @@ struct FocusPhoto: View {
                                 .photoTone(scheme)
                         } else if highlights, box != nil {
                             Veil(hole: crop.rect(of: area)).frame(width: geo.size.width, height: geo.size.height)
-                        }
-                        if let marked, let place = marked.box, let spot = TodayRoom.spot(crop.rect(of: place), frame: geo.size) {
-                            SpotFlag(text: marked.name, spot: spot, frame: geo.size)
                         }
                     }
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)

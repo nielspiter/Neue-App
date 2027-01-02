@@ -31,13 +31,15 @@ struct PageTitle: View {
     var trailing: CGFloat = 0
     /// So groß wird die Überschrift höchstens.
     var tallest: CGFloat = 56
+    /// Halbfett, auf der Karte von „Heute“.
+    var isStrong = false
     @ScaledMetric(relativeTo: .largeTitle) private var unit: CGFloat = 1
 
     var body: some View {
         let width = UIScreen.main.bounds.width - 2 * Style.gutter - trailing
-        let fitted = TitleFit.size(text, wanted: min(size * unit, tallest), width: width)
+        let fitted = TitleFit.size(text, wanted: min(size * unit, tallest), width: width, weight: isStrong ? .semibold : .regular)
         Text(text)
-            .font(.system(size: fitted))
+            .font(.system(size: fitted, weight: isStrong ? .semibold : .regular))
             .tracking(-0.03 * fitted)
             .foregroundStyle(Style.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -48,8 +50,8 @@ struct PageTitle: View {
 
 enum TitleFit {
     /// Größte Schrift bis `wanted`, bei der das längste Wort noch in die Breite passt.
-    static func size(_ text: String, wanted: CGFloat, width: CGFloat) -> CGFloat {
-        let font = UIFont.systemFont(ofSize: wanted)
+    static func size(_ text: String, wanted: CGFloat, width: CGFloat, weight: UIFont.Weight = .regular) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: wanted, weight: weight)
         let longest = text.split(whereSeparator: { $0 == " " || $0 == "\n" })
             .map { (String($0) as NSString).size(withAttributes: [.font: font, .kern: -0.03 * wanted]).width }
             .max() ?? 0

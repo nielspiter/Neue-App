@@ -33,14 +33,129 @@ final class TodayPageTests: XCTestCase {
         XCTAssertNil(HeroFit.size(pixels: .zero, room: room, display: 3))
     }
 
-    func testCropFillsTheSameAreaWithoutCuttingTheZone() {
-        let room = CGSize(width: 393, height: 410)
-        XCTAssertEqual(HeroFit.cropHeight(photo: CGSize(width: 1024, height: 1250), zone: zone, room: room), 410)
-        // Querformat, Zone über die ganze Breite: Das Foto bleibt ganz, statt an den Seiten zu fehlen.
-        let floor = PhotoBox(left: 0, top: 0.6, width: 1, height: 0.4)
-        XCTAssertEqual(HeroFit.cropHeight(photo: CGSize(width: 1600, height: 1200), zone: floor, room: room), 294.75, accuracy: 0.01)
-        XCTAssertEqual(HeroFit.cropHeight(photo: CGSize(width: 1600, height: 1200), zone: zone, room: room), 410)
-        XCTAssertEqual(HeroFit.cropHeight(photo: CGSize(width: 1600, height: 1200), zone: nil, room: room), 294.75, accuracy: 0.01)
+    func testOnlyLargeCutoutsReplaceThePhoto() {
+        XCTAssertTrue(HeroFit.isLarge(CGSize(width: 595, height: 901), display: 3))
+        XCTAssertFalse(HeroFit.isLarge(CGSize(width: 60, height: 90), display: 3))
+        // Was in der größten Fläche reicht, reicht auch auf dem kleinsten iPhone.
+        XCTAssertTrue(HeroFit.isLarge(CGSize(width: 200, height: 100), display: 3))
+        XCTAssertNotNil(HeroFit.size(pixels: CGSize(width: 200, height: 100), room: CGSize(width: 335, height: 160), display: 3))
+    }
+
+    // MARK: Foto mit Rahmen
+
+    private struct Case {
+        let photo: CGSize
+        let frame: CGSize
+        let top: CGFloat
+    }
+
+    /// Hochformat, Querformat und Quadrat auf großem und kleinstem iPhone.
+    private let cases: [Case] = [
+        Case(photo: CGSize(width: 1024, height: 1250), frame: CGSize(width: 393, height: 480), top: 59),
+        Case(photo: CGSize(width: 1050, height: 1400), frame: CGSize(width: 440, height: 560), top: 62),
+        Case(photo: CGSize(width: 1400, height: 1050), frame: CGSize(width: 393, height: 480), top: 59),
+        Case(photo: CGSize(width: 1400, height: 1050), frame: CGSize(width: 375, height: 300), top: 20),
+        Case(photo: CGSize(width: 1000, height: 1000), frame: CGSize(width: 375, height: 200), top: 20),
+    ]
+
+    private let places: [PhotoBox] = [
+        PhotoBox(left: 0.69, top: 0, width: 0.31, height: 0.66),
+        PhotoBox(left: 0, top: 0.63, width: 1, height: 0.37),
+        PhotoBox(left: 0.195, top: 0.34, width: 0.295, height: 0.37),
+        PhotoBox(left: 0.4, top: 0, width: 0.2, height: 0.08),
+        PhotoBox(left: 0.9, top: 0.93, width: 0.1, height: 0.07),
+        PhotoBox(left: 0, top: 0.4, width: 0.03, height: 0.03),
+    ]
+
+    private func made(_ one: Case, _ place: PhotoBox?) -> PhotoStage {
+        PhotoStage(photo: one.photo, zone: place, frame: one.frame, top: one.top, nearest: 2.5)
+    }
+
+    /// Der Rahmen ist rundum im Bild: unter der Uhr, über der Karte, innerhalb der Ränder.
+    func testFrameIsAlwaysClosedAndBelowTheClock() throws {
+        for one in cases {
+            for place in places {
+                let stage = made(one, place)
+                let mark = try XCTUnwrap(stage.mark)
+                let hint = "\(one.photo) \(one.frame) \(place)"
+                XCTAssertGreaterThanOrEqual(mark.minY, one.top + 7.9, hint)
+                XCTAssertLessThanOrEqual(mark.maxY, one.frame.height - PhotoStage.overlap - PhotoStage.side + 0.1, hint)
+                XCTAssertGreaterThanOrEqual(mark.minX, PhotoStage.side - 0.1, hint)
+                XCTAssertLessThanOrEqual(mark.maxX, one.frame.width - PhotoStage.side + 0.1, hint)
+                XCTAssertGreaterThanOrEqual(min(mark.width, mark.height), 43.9, hint)
+            }
+        }
+    }
+
+    /// Das Foto reicht an beide Seiten und behält seine Form. Oben und unten bleibt nur dann ein Streifen frei, wenn die Zone sonst verdeckt wäre.
+    func testPhotoFillsTheStage() {
+        for one in cases {
+            var all: [PhotoBox?] = places
+            all.append(nil)
+            for place in all {
+                let stage = made(one, place)
+                let hint = "\(one.photo) \(one.frame) \(String(describing: place))"
+                XCTAssertEqual(stage.size.height / stage.size.width, one.photo.height / one.photo.width, accuracy: 0.001, hint)
+                XCTAssertLessThanOrEqual(stage.offset.x, 0.01, hint)
+                XCTAssertGreaterThanOrEqual(stage.offset.x + stage.size.width, one.frame.width - 0.01, hint)
+                XCTAssertLessThanOrEqual(stage.offset.y, one.top + 0.01, hint)
+                XCTAssertGreaterThanOrEqual(stage.offset.y + stage.size.height, one.frame.height - PhotoStage.overlap - 0.01, hint)
+            }
+        }
+        let shelf = made(cases[0], places[0])
+        XCTAssertLessThanOrEqual(shelf.offset.y, 0, "randlos bis unter die Uhr")
+        XCTAssertEqual(shelf.size.width, 393, accuracy: 1, "der ganze Raum bleibt zu sehen")
+    }
+
+    /// Ein Fach ganz oben im Foto läge hinter der Uhr: Dann rückt das Foto darunter.
+    func testZoneBehindTheClockMovesIntoView() {
+        let one = cases[0]
+        let stage = made(one, PhotoBox(left: 0, top: 0, width: 1, height: 0.1))
+        XCTAssertEqual(stage.offset.y, one.top, accuracy: 0.01)
+    }
+
+    /// Das Schild berührt den Rahmen und liegt ganz im Bild.
+    func testTagTouchesTheFrameAndStaysInside() throws {
+        for one in cases {
+            for place in places {
+                let stage = made(one, place)
+                let mark = try XCTUnwrap(stage.mark)
+                let tag = PhotoStage.tag(CGSize(width: 170, height: 33), mark: mark, window: stage.window)
+                let hint = "\(one.frame) \(place)"
+                XCTAssertTrue(tag.intersects(mark), hint)
+                XCTAssertGreaterThanOrEqual(tag.minX, PhotoStage.side - 0.1, hint)
+                XCTAssertLessThanOrEqual(tag.maxX, one.frame.width - PhotoStage.side + 0.1, hint)
+                XCTAssertGreaterThanOrEqual(tag.minY, one.top, hint)
+                XCTAssertLessThanOrEqual(tag.maxY, one.frame.height - PhotoStage.overlap, hint)
+            }
+        }
+        // Regal: das Schild hängt unter dem Rahmen und verdeckt nichts davon.
+        let shelf = made(cases[0], places[0])
+        let mark = try XCTUnwrap(shelf.mark)
+        XCTAssertEqual(PhotoStage.tag(CGSize(width: 90, height: 33), mark: mark, window: shelf.window).minY, mark.maxY - 2, accuracy: 0.01)
+    }
+
+    func testCardGetsWhatItNeedsAndThePhotoTheRest() {
+        let usual = StageStack.split(page: 760, card: 290, least: 219, most: 900, overlap: 26)
+        XCTAssertEqual(usual.stage, 496)
+        XCTAssertEqual(usual.card, 290)
+        // Querformat: Das Foto bleibt flacher, die Karte reicht bis unten.
+        let wide = StageStack.split(page: 760, card: 290, least: 219, most: 380, overlap: 26)
+        XCTAssertEqual(wide.stage, 380)
+        XCTAssertEqual(wide.stage + wide.card - 26, 760)
+        // Große Schrift auf dem kleinsten iPhone: Das Foto behält sein Mindestmaß, die Seite rollt.
+        let small = StageStack.split(page: 610, card: 560, least: 180, most: 458, overlap: 26)
+        XCTAssertEqual(small.stage, 180)
+        XCTAssertEqual(small.card, 560)
+    }
+
+    func testLandscapePhotoIsNotStretchedToAStrip() {
+        let page = CGSize(width: 393, height: 760)
+        let wide = CGSize(width: 1600, height: 1200)
+        XCTAssertEqual(PhotoStage.tallest(photo: wide, zone: places[1], page: page), 380, accuracy: 0.01)
+        XCTAssertGreaterThan(PhotoStage.tallest(photo: wide, zone: zone, page: page), 760)
+        XCTAssertEqual(PhotoStage.tallest(photo: CGSize(width: 1024, height: 1250), zone: nil, page: page), 479.7, accuracy: 0.1)
+        XCTAssertEqual(PhotoStage.tallest(photo: .zero, zone: nil, page: page), 760)
     }
 
     /// Das Beispielbild füllt den freien Platz, statt klein in der Mitte zu stehen.
@@ -91,49 +206,18 @@ final class TodayPageTests: XCTestCase {
         XCTAssertNil(TodayRoom.marked("A", zones: [Zone(name: "A", box: PhotoBox(left: 0, top: 0, width: 1, height: 1))]), "das ganze Foto")
     }
 
-    /// Die Zone steht nur einmal unter der Überschrift oder im Foto, nie an beiden Stellen und nie an keiner.
-    func testZoneIsNamedOnlyOnce() throws {
-        let zones = try Fixture.demo("DemoPlan", "de").zones
-        XCTAssertTrue(TodayRoom.isNamedInPhoto("Boden", zones: zones, hasPhoto: true))
-        XCTAssertFalse(TodayRoom.isNamedInPhoto("Boden", zones: zones, hasPhoto: false), "ohne Foto kein Schild")
-        XCTAssertFalse(TodayRoom.isNamedInPhoto("Keller", zones: zones, hasPhoto: true), "Lage unbekannt")
-        let free = try XCTUnwrap(zones.first { $0.cutout != nil })
-        XCTAssertFalse(TodayRoom.isNamedInPhoto(free.name, zones: zones, hasPhoto: true), "freigestellt, ohne Schild")
-    }
-
-    /// Ein Regal am Bildrand ist ringsum eingefasst, auch dort, wo es aus dem Bild läuft.
-    func testOutlineStaysInsideThePhoto() {
-        let frame = CGSize(width: 393, height: 360)
-        let shelf = Path(CGRect(x: 260, y: -80, width: 300, height: 600))
-        let box: CGRect = TodayRoom.outline(shelf, frame: frame).boundingRect
-        XCTAssertEqual(box.minX, 260, accuracy: 0.5)
-        XCTAssertEqual(box.minY, 5, accuracy: 0.5)
-        XCTAssertEqual(box.maxX, 388, accuracy: 0.5)
-        XCTAssertEqual(box.maxY, 355, accuracy: 0.5)
-    }
-
-    /// Das Schild zeigt auf die Zone, liegt ganz im Bild und verdeckt die Stelle nicht, auch am Rand und auf dem kleinsten iPhone.
-    func testFlagPointsAtTheSpotAndStaysInside() throws {
-        let box = CGSize(width: 140, height: 30)
-        for frame in [CGSize(width: 393, height: 360), CGSize(width: 375, height: 150)] {
-            let inside = CGRect(origin: .zero, size: frame)
-            for x in [CGFloat(0.02), 0.3, 0.5, 0.85, 0.98] {
-                for y in [CGFloat(0.35), 0.5, 0.95] {
-                    let spot = CGPoint(x: frame.width * x, y: frame.height * y)
-                    let flag = TodayRoom.flag(spot, size: box, frame: frame)
-                    XCTAssertTrue(inside.contains(flag), "\(spot)")
-                    XCTAssertFalse(flag.insetBy(dx: -8, dy: -8).contains(spot), "\(spot)")
-                }
-            }
-        }
-        let shelf = try XCTUnwrap(TodayRoom.spot(CGRect(x: 300, y: -50, width: 200, height: 250), frame: CGSize(width: 400, height: 300)))
-        XCTAssertEqual(shelf, CGPoint(x: 350, y: 100), "Mitte des sichtbaren Teils")
-        XCTAssertNil(TodayRoom.spot(CGRect(x: 500, y: 0, width: 50, height: 50), frame: CGSize(width: 400, height: 300)))
+    /// Freigestellt steht nur die letzte offene Zone; vorher zeigt das Foto, welche Ecke gemeint ist.
+    func testOnlyTheLastZoneStandsFree() {
+        let shelf = PlanTask(title: "Regal", zone: "Regal"), chair = PlanTask(title: "Stuhl leeren", zone: "Stuhl")
+        let wipe = PlanTask(title: "Stuhl wischen", zone: "Stuhl"), done = PlanTask(title: "Boden", zone: "Boden", isDone: true)
+        XCTAssertFalse(TodayRoom.isLastZone([shelf, chair]))
+        XCTAssertTrue(TodayRoom.isLastZone([done, chair, wipe]))
+        XCTAssertFalse(TodayRoom.isLastZone([done]))
     }
 
     func testLongTaskGetsASmallerTitle() {
-        XCTAssertEqual(TodayRoom.titleSize("Den Kleiderstuhl leeren"), 34)
-        XCTAssertEqual(TodayRoom.titleSize("Bücher und Kleidung vom Boden auf vier Stapel legen"), 28)
+        XCTAssertEqual(TodayRoom.titleSize("Den Kleiderstuhl leeren"), 31)
+        XCTAssertEqual(TodayRoom.titleSize("Bücher und Kleidung vom Boden auf vier Stapel legen"), 27)
     }
 
     /// Der Schatten liegt dort, wo das Ding aufsteht, nicht darüber.

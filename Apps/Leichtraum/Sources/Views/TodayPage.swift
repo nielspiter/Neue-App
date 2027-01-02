@@ -2,14 +2,16 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Neue Gestaltung (`LookVariant.bold`) von „Heute“, solange eine Aufgabe offen ist: Was gerade dran ist, liegt freigestellt und groß auf der
-/// Seite. Oben steht, was zu tun ist, darunter klein, wie weit es noch ist. Geschaffte Zonen stehen in einer Zeile unter dem Bild. Ein Tipp auf das Bild öffnet den Raum mit Grund und Schritten aller Aufgaben.
+/// Neue Gestaltung (`LookVariant.bold`) von „Heute“, solange eine Aufgabe offen ist: das Raumfoto in voller Farbe, randlos bis unter die Uhr, mit
+/// gelbem Rahmen um die Ecke, die dran ist, darunter eine Karte mit Aufgabe und Knopf. Ist nur noch eine Ecke offen und lässt sie sich sauber
+/// lösen, steht sie stattdessen freigestellt und groß auf der Seite. Ein Tipp auf das Bild öffnet den Raum mit Grund und Schritten aller Aufgaben.
 struct TodayPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.displayScale) private var displayScale
     let space: Space
     let task: PlanTask
-    /// Unter der Aufgabe: „Noch eine Ecke, dann fertig“ oder „Jetzt: Regal“. `nil`, wenn das Schild im Foto die Zone schon nennt.
-    let line: String?
+    /// Die letzte offene Aufgabe überhaupt: „Noch eine Ecke, dann fertig“.
+    let isLast: Bool
     /// Geschaffte Zonen, die schon genannt werden: Eine neue erscheint erst, wenn der Block darüber zu ist.
     let done: Set<String>
     /// Länge des nächsten Blocks.
@@ -20,111 +22,168 @@ struct TodayPage: View {
     let onStart: (Space) -> Void
     let onAfter: (Space) -> Void
 
+    private struct Found {
+        let name: String
+        let image: UIImage
+    }
+
+    /// Freisteller der letzten Zone aus einem eigenen Foto.
+    @State private var found: Found?
+
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var zone: Zone? { space.zones.first { $0.name == task.zone } }
 
     var body: some View {
-        GeometryReader { page in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head
-                    // In größter Schrift kommt auch der Knopf vor dem Bild und rollt mit.
-                    if isLarge { largeStart }
-                    hero
-                    facts
-                }
-                .padding(.bottom, TodayRoom.end)
-                // Mindestens so hoch wie die Seite: Das Bild bekommt allen Platz, den Überschrift und Aufgabe frei lassen.
-                .frame(minHeight: page.size.height, alignment: .top)
+        let isAlone: Bool = TodayRoom.isLastZone(space.tasks)
+        let own: UIImage? = isAlone ? zone?.cutout.flatMap { UIImage(named: $0) } : nil
+        let name: String? = isAlone && own == nil ? Cutouts.name(zone?.box, photo: space.beforePhoto) : nil
+        let free: UIImage? = name != nil && found?.name == name ? found?.image : nil
+        ZStack {
+            if let own {
+                freePage(own, feet: GroundShadow.feet(zone?.cutout))
+            } else if let free {
+                freePage(free, feet: [])
+            } else {
+                photoPage
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
-        .leichtPage()
-        .bottomArea(isShown: !isLarge) {
-            VStack(spacing: 0) {
-                startButton
-                LimitMenu(namesMost: true) { _ in LimitLink() }
+        .onChange(of: name, initial: true) { _, name in
+            if let name, let known = Cutouts.known(name) { take(known, name) }
+        }
+        .task(id: name) { await search(name) }
+    }
+
+    // MARK: Freisteller der letzten Ecke
+
+    private func take(_ cutout: Cutout, _ name: String) {
+        guard found?.name != name, let box = zone?.box, HeroFit.isSafe(cutout.box, zone: box) else { return }
+        guard HeroFit.isLarge(HeroFit.pixels(cutout.image), display: displayScale) else { return }
+        found = Found(name: name, image: cutout.image)
+    }
+
+    /// Meist ist die Kontur gleich da. Dauert es länger, bleibt das Foto mit Rahmen bis zum nächsten Öffnen: Die Seite baut sich nicht um,
+    /// während man sie liest.
+    @MainActor private func search(_ name: String?) async {
+        guard let name, found?.name != name, let box = zone?.box, let photo = PhotoStore.sharp(space.beforePhoto) else { return }
+        let start = Date()
+        guard let result = await Cutouts.find(name, box: box, photo: photo) else { return }
+        guard !Task.isCancelled, Date().timeIntervalSince(start) < 0.7 else { return }
+        withAnimation(.easeInOut(duration: 0.25)) { take(result, name) }
+    }
+
+    // MARK: Foto und Karte
+
+    private var photoPage: some View {
+        let image: UIImage? = PhotoStore.image(space.beforePhoto)
+        let marked: Zone? = image == nil ? nil : TodayRoom.marked(task.zone, zones: space.zones)
+        return PhotoCardPage(least: isLarge ? TodayRoom.leastLarge : TodayRoom.least) { page in
+            guard let image else { return page.height * 0.4 }
+            return PhotoStage.tallest(photo: image.size, zone: marked?.box, page: page)
+        } photo: { top in
+            NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: {
+                picture(image, marked, top)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("home.open.hint"))
+        } card: {
+            VStack(alignment: .leading, spacing: 0) {
+                title
+                if isLarge { startButton.padding(.top, 14) }
+                VStack(alignment: .leading, spacing: 4) {
+                    if let now = nowLine(isNamed: marked != nil) { caption(now) }
+                    freeAgain
+                }
+                .padding(.top, 8)
+                Spacer(minLength: isLarge ? 8 : 18)
+                actions
             }
         }
     }
 
-    /// Die Höhe kommt direkt aus dem Aufbau, nicht aus einer nachträglichen Messung: Die blieb am Gerät beim kleinsten Wert stehen.
-    private var hero: some View {
+    @ViewBuilder private func picture(_ image: UIImage?, _ marked: Zone?, _ top: CGFloat) -> some View {
+        if let image {
+            RoomPhoto(image: image, tidy: space.tidy(), marked: marked, top: top)
+        } else {
+            NoPhoto(kind: space.kind)
+        }
+    }
+
+    // MARK: Letzte Ecke, freigestellt
+
+    private func freePage(_ picture: UIImage, feet: [CGPoint]) -> some View {
+        GeometryReader { page in
+            ScrollView {
+                StageStack(page: page.size.height) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            title
+                            if let now = nowLine(isNamed: false) { caption(now) }
+                        }
+                        .padding(.horizontal, Style.gutter)
+                        .padding(.top, 8)
+                        hero(picture, feet)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        if isLarge { startButton.padding(.bottom, 10) }
+                        freeAgain
+                        Spacer(minLength: isLarge ? 8 : 14)
+                        actions
+                    }
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 8)
+                    .padding(.bottom, 8)
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .leichtPage()
+        }
+    }
+
+    private func hero(_ picture: UIImage, _ feet: [CGPoint]) -> some View {
         GeometryReader { room in
             NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: {
-                ZoneHero(space: space, zoneName: task.zone, width: room.size.width, height: room.size.height)
+                ZoneHero(picture: picture, feet: feet, room: room.size)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken)
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("home.open.hint"))
         }
-        .frame(minHeight: isLarge ? TodayRoom.large : TodayRoom.least, maxHeight: isLarge ? TodayRoom.large : .infinity)
+        .frame(minHeight: isLarge ? TodayRoom.leastLarge : TodayRoom.least, maxHeight: .infinity)
         .padding(.top, TodayRoom.gap)
         // Im Dunkeln reicht der Lichtschein hinter Überschrift und Aufgabe.
         .zIndex(-1)
     }
 
+    // MARK: Worte
+
     /// Die Aufgabe ist die Überschrift: Sie sagt, was zu tun ist.
-    private var head: some View {
-        let size: CGFloat = TodayRoom.titleSize(task.title)
-        return VStack(alignment: .leading, spacing: 4) {
-            if isLarge {
-                PageTitle(text: task.title, size: size, tallest: 44).padding(.horizontal, Style.gutter).padding(.top, 8)
-            } else {
-                PageHeader(title: task.title, size: size, tallest: 44) { RoundButton(symbol: "camera", label: T("home.camera.new"), action: onScan) }
-            }
-            if let line {
-                Text(line).font(.body).foregroundStyle(Style.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .padding(.horizontal, Style.gutter)
-            }
-        }
+    private var title: some View {
+        PageTitle(text: task.title, size: TodayRoom.titleSize(task.title), tallest: 44, isStrong: true)
     }
 
-    private var startButton: some View {
-        Button { onStart(space) } label: { Text(isLarge ? T("home.start.short", minutes) : startText(minutes)) }
-            .buttonStyle(.yellow)
+    /// „Noch eine Ecke, dann fertig“ oder „Jetzt: Regal“; steht die Zone schon auf dem Schild im Foto, entfällt „Jetzt“.
+    private func nowLine(isNamed: Bool) -> String? {
+        if isLast { return T("home.left.last") }
+        return isNamed ? nil : T("home.now", task.zone.isEmpty ? space.name : task.zone)
     }
 
-    private var largeStart: some View {
-        VStack(spacing: 4) {
-            startButton
-            LimitMenu(namesMost: true) { _ in LimitLink() }
-        }
-        .padding(.horizontal, Style.gutter)
-        .padding(.vertical, 12)
+    private func caption(_ text: String) -> some View {
+        Text(text).font(.body).foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    // MARK: Unter dem Bild
-
-    private var facts: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Eine Zeile: Sind noch mehrere offen, nennt sie den Stand und führt zu allen, sonst nennt sie das Geschaffte.
-            if space.openTasks > 1 { allTasks } else { freeAgain }
-            if let ready {
-                Button { onAfter(ready) } label: { ValueRow(title: T("home.after.row", ready.name), symbol: "camera") }
-                    .buttonStyle(.plain)
-            }
-            if isLarge {
-                Button(action: onScan) { Label(T("home.camera.short"), systemImage: "camera") }
-                    .buttonStyle(.soft)
-                    .padding(.top, 24)
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .padding(.horizontal, Style.gutter)
-        .padding(.top, isLarge ? 16 : 8)
-    }
-
-    /// „Schon geschafft: Regal, Boden“, ohne Haken: Der stünde direkt unter dem Bild der offenen Aufgabe und hakte scheinbar sie ab.
+    /// „Schon geschafft: Regal, Boden“, ohne Haken: Der stünde neben der offenen Aufgabe und hakte scheinbar sie ab.
     /// Der Platz der Zeile ist schon frei, bevor sie erscheint: So rückt nichts.
     @ViewBuilder private var freeAgain: some View {
         let reached: Set<String> = space.goneZones
         let shown: Set<String> = done.intersection(reached)
         let names: [String] = space.zones.map(\.name).filter { (shown.isEmpty ? reached : shown).contains($0) }
         if !names.isEmpty {
-            Text(T("home.done.zones", TodayRoom.short(names))).font(.body).foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
+            caption(T("home.done.zones", TodayRoom.short(names)))
                 .opacity(shown.isEmpty ? 0 : 1)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("home.done.zones", names.joined(separator: ", ")))
@@ -132,40 +191,104 @@ struct TodayPage: View {
         }
     }
 
-    /// „Geschafft: 1 von 9 Aufgaben“; ist noch nichts geschafft, „Offene Aufgaben: 9“.
-    private var progress: String {
-        let all: Int = space.tasks.count
-        let reached: Int = all - space.openTasks
-        return reached > 0 ? T("home.progress", reached, all) : T("home.open.tasks", space.openTasks)
+    /// „Zimmerecke. Offen: Stuhl links“
+    private var spoken: String {
+        guard !task.zone.isEmpty else { return space.name }
+        let place: String? = ZoneLayout.of(space.zones).place(of: task.zone).word
+        let open: String = place.map { "\(task.zone) \($0)" } ?? task.zone
+        return "\(space.name). \(T("photo.a11y.open", open))"
+    }
+
+    // MARK: Knöpfe
+
+    private var startButton: some View {
+        Button { onStart(space) } label: {
+            Text(isLarge ? T("home.start.short", minutes) : startText(minutes)).frame(minHeight: CameraCircle.side)
+        }
+        .buttonStyle(.yellow)
+    }
+
+    /// In beiden Fassungen gleich und an derselben Stelle. In größter Schrift steht der gelbe Knopf schon weiter oben.
+    private var actions: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !isLarge {
+                HStack(spacing: 10) {
+                    startButton
+                    CameraCircle(action: onScan)
+                }
+                .padding(.bottom, 6)
+            }
+            links.dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            if let ready {
+                Button { onAfter(ready) } label: { ValueRow(title: T("home.after.row", ready.name), symbol: "camera") }
+                    .buttonStyle(.plain)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            }
+            if isLarge {
+                Button(action: onScan) { Label(T("home.camera.short"), systemImage: "camera") }
+                    .buttonStyle(.soft)
+                    .padding(.top, 16)
+                    .padding(.bottom, 16)
+            }
+        }
+    }
+
+    /// „Dauer ändern“ links, „8 weitere Aufgaben“ rechts; passt das nicht nebeneinander, untereinander.
+    private var links: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                duration
+                Spacer(minLength: 16)
+                moreTasks
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                duration
+                moreTasks
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var duration: some View {
+        LimitMenu(namesMost: true) { _ in TodayLink(text: T("limit.change"), symbol: "chevron.down") }
     }
 
     /// Sind noch mehr Aufgaben offen, führt eine Zeile zu allen.
-    private var allTasks: some View {
-        NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: {
-            HStack(spacing: 6) {
-                Text(progress).font(.body)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.leading)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
+    @ViewBuilder private var moreTasks: some View {
+        let others: Int = space.openTasks - 1
+        if others > 0 {
+            NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: {
+                TodayLink(text: others == 1 ? T("home.more.one") : T("home.more.many", others), symbol: "chevron.right")
             }
-            .foregroundStyle(Style.ink)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityHint(T("home.open.hint"))
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(T("home.open.hint"))
+    }
+}
+
+/// Kräftige Worte mit Winkel: zum Antippen, aber ohne Fläche, damit der gelbe Knopf führt.
+private struct TodayLink: View {
+    let text: String
+    let symbol: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(text).font(.callout.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
+            Image(systemName: symbol).font(.footnote.weight(.bold)).accessibilityHidden(true)
+        }
+        .foregroundStyle(Style.ink)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 }
 
 /// Maße der Seite. Reine Rechnung (getestet).
 enum TodayRoom {
     static let gap: CGFloat = 8
-    static let end: CGFloat = 16
     /// Niedriger wird das Bild nicht; dann rollt die Seite.
-    static let least: CGFloat = 150
-
-    /// Feste Höhe in den Bedienungshilfen-Größen.
-    static let large: CGFloat = 260
+    static let least: CGFloat = 160
+    /// Dasselbe in den Bedienungshilfen-Größen: Dort zählt, dass der Knopf im ersten Blick steht.
+    static let leastLarge: CGFloat = 120
 
     /// Höchstens drei Namen, dann „+2“. VoiceOver liest alle.
     static func short(_ names: [String]) -> String {
@@ -174,7 +297,7 @@ enum TodayRoom {
     }
 
     /// Eine lange Aufgabe steht kleiner, damit dem Bild genug Platz bleibt.
-    static func titleSize(_ title: String) -> CGFloat { title.count > 34 ? 28 : 34 }
+    static func titleSize(_ title: String) -> CGFloat { title.count > 34 ? 27 : 31 }
 
     /// „Noch eine Ecke, dann fertig“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
     static func isLast(_ tasks: [PlanTask], othersOpen: Bool) -> Bool {
@@ -182,54 +305,13 @@ enum TodayRoom {
         return open == 1 && tasks.count > 1 && !othersOpen
     }
 
+    /// Nur noch eine Zone hat offene Aufgaben: Sie darf freigestellt und groß stehen. Sonst zeigt das Foto, welche Ecke gemeint ist.
+    static func isLastZone(_ tasks: [PlanTask]) -> Bool { Set(tasks.filter { !$0.isDone }.map(\.zone)).count == 1 }
+
     /// Die Zone, die im Foto hervortritt. `nil`, wenn die App ihre Lage nicht kennt oder die Zone ohnehin das ganze Foto ist.
     static func marked(_ name: String, zones: [Zone]) -> Zone? {
         guard ZoneLayout.of(zones) != .whole, let zone = zones.first(where: { $0.name == name }), let box = zone.box else { return nil }
         return box.width > 0.9 && box.height > 0.9 ? nil : zone
-    }
-
-    /// Nennt schon das Schild im Foto die Zone? Dann entfällt „Jetzt: Regal“ darüber. Ein mitgelieferter Freisteller trägt kein Schild.
-    static func isNamedInPhoto(_ name: String, zones: [Zone], hasPhoto: Bool) -> Bool {
-        guard hasPhoto, let zone = marked(name, zones: zones) else { return false }
-        return zone.cutout == nil
-    }
-
-    /// Der sichtbare Teil der Zone als geschlossener Umriss: Wo sie über den Rand hinausgeht, läuft er knapp innen am Bildrand entlang.
-    static func outline(_ zone: Path, frame: CGSize) -> Path {
-        let inner: CGRect = CGRect(origin: .zero, size: frame).insetBy(dx: 5, dy: 5)
-        return zone.intersection(Path(roundedRect: inner, cornerRadius: 10))
-    }
-
-    /// Die Mitte dessen, was von der Zone im Ausschnitt zu sehen ist. `nil`, wenn sie ganz außerhalb liegt.
-    static func spot(_ zone: CGRect, frame: CGSize) -> CGPoint? {
-        let seen: CGRect = zone.intersection(CGRect(origin: .zero, size: frame))
-        guard !seen.isNull, seen.width > 1, seen.height > 1 else { return nil }
-        return CGPoint(x: seen.midX, y: seen.midY)
-    }
-
-    /// Platz des Schilds: neben der Stelle zur freieren Seite und etwas darunter, unten am Rand darüber. Es liegt ganz im Bild und nie auf der Stelle.
-    static func flag(_ spot: CGPoint, size: CGSize, frame: CGSize) -> CGRect {
-        let edge: CGFloat = 12, away: CGFloat = 30
-        let drop: CGFloat = size.height / 2 + 22
-        let wanted: CGFloat = spot.x > frame.width / 2 ? spot.x - away - size.width : spot.x + away
-        let x: CGFloat = max(edge, min(wanted, frame.width - edge - size.width))
-        let isLow: Bool = spot.y + drop + size.height / 2 > frame.height - edge
-        let middle: CGFloat = isLow ? spot.y - drop : spot.y + drop
-        return CGRect(x: x, y: middle - size.height / 2, width: size.width, height: size.height)
-    }
-}
-
-/// „Dauer ändern“ unter dem gelben Knopf, in Textgröße und Tinte, aber ohne Fläche. Die Zahl steht erst im Menü: Auf der Seite führt die Zeit auf dem Knopf.
-struct LimitLink: View {
-    var body: some View {
-        HStack(spacing: 6) {
-            Text(T("limit.change")).lineLimit(1).minimumScaleFactor(0.6)
-            Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
-        }
-        .font(.body)
-        .foregroundStyle(Style.ink)
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .contentShape(Rectangle())
     }
 }
 
@@ -255,117 +337,36 @@ enum HeroFit {
         return max(size.width, size.height) >= needed ? size : nil
     }
 
-    /// Höhe des Fotoausschnitts in derselben Fläche: füllt sie, solange die Zone dabei in ganzer Breite zu sehen bleibt.
-    static func cropHeight(photo: CGSize, zone: PhotoBox?, room: CGSize) -> CGFloat {
-        guard photo.width > 0, photo.height > 0, room.width > 0 else { return room.height }
-        let whole: CGFloat = room.width * photo.height / photo.width
-        let share: CGFloat = CGFloat(min(1, max(0.05, zone?.width ?? 1)))
-        return min(room.height, whole / share)
+    /// Reichen die Bildpunkte auch für die größte Fläche? Dann reichen sie für jede kleinere.
+    static func isLarge(_ pixels: CGSize, display: CGFloat) -> Bool {
+        size(pixels: pixels, room: CGSize(width: 400, height: 400), display: display) != nil
+    }
+
+    static func pixels(_ image: UIImage) -> CGSize {
+        CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
     }
 }
 
-/// Die Zone, die dran ist: freigestellt, wenn das iPhone eine saubere Kontur findet, sonst der Ausschnitt des Fotos. Die Fläche bleibt gleich,
-/// darum rückt nichts, wenn der Freisteller fertig ist.
+/// Die letzte offene Zone, freigestellt und so groß, wie Platz ist.
 struct ZoneHero: View {
     @Environment(\.displayScale) private var displayScale
     @Environment(\.colorScheme) private var scheme
-    let space: Space
-    let zoneName: String
-    let width: CGFloat
-    let height: CGFloat
-
-    private struct Found {
-        let name: String
-        let image: UIImage
-    }
-
-    @State private var found: Found?
-    /// Für diese Kennung wird nicht länger gewartet: Der Ausschnitt darf erscheinen.
-    @State private var givenUp: String?
+    let picture: UIImage
+    let feet: [CGPoint]
+    let room: CGSize
 
     var body: some View {
-        let zone: Zone? = space.zones.first { $0.name == zoneName }
-        let own: UIImage? = zone?.cutout.flatMap { UIImage(named: $0) }
-        let name: String? = own == nil ? Cutouts.name(zone?.box, photo: space.beforePhoto) : nil
-        let picture: UIImage? = own ?? cutout(name, zone)
-        let wide: CGFloat = width > 0 ? width : UIScreen.main.bounds.width
         // Im Dunkeln bleibt oben und unten Luft für den Lichtschein.
         let edge: CGFloat = scheme == .dark ? 16 : 0
-        let free = CGSize(width: wide - 2 * Style.gutter, height: height - 2 * edge)
+        let free = CGSize(width: room.width - 2 * Style.gutter, height: room.height - 2 * edge)
         ZStack {
-            if let picture, let size = HeroFit.size(pixels: Self.pixels(picture), room: free, display: displayScale) {
-                FreeThing(image: picture, size: size, feet: own == nil ? [] : GroundShadow.feet(zone?.cutout))
-                    .frame(width: wide, height: height)
-                    .background { if scheme == .dark { Glow(thing: size, room: CGSize(width: wide, height: height)) } }
-                    .transition(.opacity)
-            } else {
-                crop(zone, CGSize(width: wide, height: height))
-                    .opacity(name == nil || picture != nil || givenUp == name ? 1 : 0)
+            if let size = HeroFit.size(pixels: HeroFit.pixels(picture), room: free, display: displayScale) {
+                FreeThing(image: picture, size: size, feet: feet)
+                    .background { if scheme == .dark { Glow(thing: size, room: room) } }
             }
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: height)
+        .frame(width: room.width, height: room.height)
         .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-        .task(id: name) { await search(name, zone) }
-        .task(id: name) {
-            // Meist ist die Kontur gleich da. Dauert es länger, steht so lange der Ausschnitt.
-            try? await Task.sleep(for: .milliseconds(700))
-            if !Task.isCancelled { giveUp(name) }
-        }
-    }
-
-    private static func pixels(_ image: UIImage) -> CGSize {
-        CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
-    }
-
-    private func cutout(_ name: String?, _ zone: Zone?) -> UIImage? {
-        guard let name else { return nil }
-        if let found, found.name == name { return found.image }
-        guard let known = Cutouts.known(name), let box = zone?.box, HeroFit.isSafe(known.box, zone: box) else { return nil }
-        return known.image
-    }
-
-    @MainActor private func search(_ name: String?, _ zone: Zone?) async {
-        guard let name, let box = zone?.box, let photo = PhotoStore.sharp(space.beforePhoto) else {
-            giveUp(name)
-            return
-        }
-        let result: Cutout? = await Cutouts.find(name, box: box, photo: photo)
-        guard !Task.isCancelled else { return }
-        if let result, HeroFit.isSafe(result.box, zone: box) {
-            withAnimation(.easeInOut(duration: 0.25)) { found = Found(name: name, image: result.image) }
-        } else {
-            giveUp(name)
-        }
-    }
-
-    @MainActor private func giveUp(_ name: String?) {
-        guard givenUp != name else { return }
-        withAnimation(.easeInOut(duration: 0.2)) { givenUp = name }
-    }
-
-    @ViewBuilder private func crop(_ zone: Zone?, _ room: CGSize) -> some View {
-        if let image = PhotoStore.image(space.beforePhoto) {
-            let near: PhotoBox? = space.tileCloseUps[zoneName] ?? zone?.box
-            let veils: [Zone] = space.goneAreas.filter { $0.name != zoneName }.map(\.closed)
-            let tidy: TidyPhoto? = space.tidy()
-            // Das Foto bleibt in voller Farbe, ein gelber Umriss und ein Schild zeigen die Zone: So ist zu sehen, welche Stelle gemeint ist.
-            let marked: Zone? = TodayRoom.marked(zoneName, zones: space.zones)
-            FocusPhoto(image: image, box: near, veils: veils, tidy: tidy, marked: marked, showsAll: true,
-                       height: HeroFit.cropHeight(photo: image.size, zone: near, room: room))
-        } else {
-            NoPhoto(kind: space.kind)
-        }
-    }
-
-    /// „Zimmerecke. Offen: Stuhl links“
-    private var spoken: String {
-        guard !zoneName.isEmpty else { return space.name }
-        let place: String? = ZoneLayout.of(space.zones).place(of: zoneName).word
-        let open: String = place.map { "\(zoneName) \($0)" } ?? zoneName
-        return "\(space.name). \(T("photo.a11y.open", open))"
     }
 }
 

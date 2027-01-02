@@ -187,8 +187,8 @@
 "home.camera.new" = "Photograph a new space";
 "home.after.row" = "After photo: %@";
 "home.done.zones" = "Already done: %@";
-"home.open.tasks" = "Open tasks: %d";
-"home.progress" = "Done: %d of %d tasks";
+"home.more.one" = "1 more task";
+"home.more.many" = "%d more tasks";
 "home.new.photo.a11y" = "After photo: %@";
 
 /* Uhr */

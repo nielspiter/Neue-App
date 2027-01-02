@@ -22,16 +22,18 @@ Halb verdeckte Dinge sind immer ein rechteckiger Ausschnitt, kein ausgeschnitten
 **Letzte Zone:** Ist nur noch eine offen, zeigt „Heute“ sie ganz und so groß, wie über dem Knopf Platz ist. Die geschafften stehen als leere Fächer
 dort, wo sie im Foto liegen: darüber oder darunter. Im Beispiel steht „Boden, wieder Platz“ in derselben Schrift, ohne Schild, auf dem freien Boden selbst.
 
-**Neue Gestaltung von „Heute“** (Runde 19, nur in Testversionen): Was dran ist, steht freigestellt und groß auf der leeren Seite. Darunter die Aufgabe und
-eine Zeile „Schon geschafft: …“ ohne Haken. Als einzige Ausnahme vom Schattenverbot liegt unter dem Ding ein weicher Bodenschatten. Im Dunkeln bleibt
-der Seitengrund dunkel, hinter dem Ding liegt ein weicher, runder Lichtschein, der ohne Kante ausläuft: Davor sind auch schwarze Stuhlbeine zu sehen. Ist die Kontur nicht sicher, steht an derselben Stelle der Ausschnitt des Fotos;
-kennt die App die Lage der Zone, bleibt diese klar und der Rest tritt zurück. Eine Zeit führt: die auf dem Knopf. Das Limit steht im Menü „Dauer ändern“ darunter.
-Bei der letzten offenen Aufgabe heißt die Seite „Noch eine Ecke“; was zu tun ist, steht nur unter dem Bild („Letzte Aufgabe“ hieße auch „zuletzt erledigt“). Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
+**Neue Gestaltung von „Heute“** (nur in Testversionen): Das Raumfoto steht in voller Farbe, randlos bis unter die Uhr; nichts ist aufgehellt. Ein gelber,
+rundum geschlossener Rahmen mit Schild zeigt die Ecke, die dran ist. Darunter liegt eine Karte mit runden oberen Ecken: die Aufgabe halbfett, „Schon geschafft: …“
+ohne Haken, der gelbe Knopf und daneben die Kamera (58 Punkt, so hoch wie der Knopf). Worte zum Antippen haben immer einen Winkel.
+Die letzte offene Ecke steht freigestellt und groß auf der leeren Seite, mit denselben Knöpfen. Als einzige Ausnahme vom Schattenverbot liegt unter dem Ding
+ein weicher Bodenschatten. Im Dunkeln liegt hinter dem Ding ein weicher, runder Lichtschein, der ohne Kante ausläuft: Davor sind auch schwarze Stuhlbeine zu sehen.
+Ist die Kontur nicht sicher, bleibt es beim Foto mit Rahmen. Eine Zeit führt: die auf dem Knopf. Das Limit steht im Menü „Dauer ändern“.
+Bei der letzten offenen Aufgabe steht „Noch eine Ecke, dann fertig“ unter der Aufgabe („Letzte Aufgabe“ hieße auch „zuletzt erledigt“). Der Grund der Aufgabe steht im Raum (Tipp auf das Bild).
 
 **Leere Seiten** („Räume“, „Losgelassen“, „Ich“) zeigen das Verschwinden am Beispielfoto, mit dem Wort „Beispiel“ und einem Satz dazu. Ein blasses
 Fach mit Haken steht auf „Ich“ nur, wenn schon etwas geschafft ist.
 
-**Runde Knöpfe** sind überall gleich: 44 Punkt, flach, grau, ohne Rand. Unterseiten haben darum einen eigenen Kopf.
+**Runde Knöpfe** sind überall gleich: 44 Punkt, flach, grau, ohne Rand (neben dem gelben Knopf auf „Heute“, neue Gestaltung, 58). Unterseiten haben darum einen eigenen Kopf.
 
 **Fragen** am Anfang sind große Textzeilen mit Haarlinien, ohne Kästen und ohne Zeichen.
 
@@ -51,5 +53,5 @@ Haken (kein Pfeil, der gehört zum Teilen), Ich eine Person. Das App-Zeichen zei
 - Ringe, Fortschrittsbalken, Prozent, Konfetti, Karten mit Kennzahlen, Schatten.
 - Serien auf „Heute“ und jeder Satz, der ein schlechtes Gewissen macht.
 - Noten oder Urteile über den Raum, Geldbeträge zu Dingen.
-- Mehr als eine gelbe Fläche je Seite.
+- Mehr als eine gelbe Fläche je Seite (Ausnahme: Rahmen und Schild im Foto auf „Heute“, neue Gestaltung).
 - Gerechnete Beispielbilder ohne das Wort „Beispiel“.

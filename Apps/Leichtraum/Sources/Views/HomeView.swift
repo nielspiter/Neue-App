@@ -28,23 +28,24 @@ struct HomeView: View {
     private var openSpaces: [Space] { spaces.filter { !$0.isFinished } }
     private var nextSpace: Space? { openSpaces.first { $0.nextTask != nil } }
     private var readyForAfter: Space? { openSpaces.first { $0.nextTask == nil } }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
     private var limit: Int { storedLimit > 0 ? storedLimit : AppRecipe.sessionMinutes }
 
     var body: some View {
         NavigationStack {
             Group {
                 if let space = nextSpace, let task = space.nextTask {
-                    if LookVariant.shown(lookRaw) == .bold {
+                    if isBold {
                         today(space, task)
                     } else {
                         working(space, task)
                     }
                 } else if let space = readyForAfter {
-                    allDone(space)
+                    if isBold, let image = PhotoStore.image(space.beforePhoto) { boldDone(space, image) } else { allDone(space) }
                 } else if let last = spaces.first {
-                    nextCorner(last)
+                    if isBold, let image = PhotoStore.image(last.afterPhoto) { boldNext(last, image) } else { nextCorner(last) }
                 } else {
-                    firstPhoto
+                    if isBold, let image = Demo.image(.drawerBefore) { boldFirst(image) } else { firstPhoto }
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
@@ -124,21 +125,16 @@ struct HomeView: View {
         .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
     }
 
-    /// Neue Gestaltung: was gerade dran ist, freigestellt und groß.
+    /// Neue Gestaltung: Raumfoto mit gerahmter Ecke und Karte.
     private func today(_ space: Space, _ task: PlanTask) -> some View {
         let isKnown = shownSpace == space.persistentModelID
         let done: Set<String> = isKnown ? gone.union(fading) : space.goneZones
-        return TodayPage(space: space, task: task, line: shownLine(space, task), done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
+        let id: PersistentIdentifier = space.persistentModelID
+        let othersOpen: Bool = openSpaces.contains { $0.persistentModelID != id && $0.nextTask != nil }
+        let isLast: Bool = TodayRoom.isLast(space.tasks, othersOpen: othersOpen)
+        return TodayPage(space: space, task: task, isLast: isLast, done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
                          ready: readyForAfter, onScan: onScan, onStart: onStart, onAfter: onAfter)
             .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
-    }
-
-    /// Steht die Zone schon auf dem Schild im Foto, entfällt „Jetzt: Regal“. „Noch eine Ecke, dann fertig“ bleibt immer.
-    private func shownLine(_ space: Space, _ task: PlanTask) -> String? {
-        let hasPhoto: Bool = PhotoStore.image(space.beforePhoto) != nil
-        let isNamed: Bool = TodayRoom.isNamedInPhoto(task.zone, zones: space.zones, hasPhoto: hasPhoto)
-        let line: String = todayLine(space, task)
-        return isNamed && line == T("home.now", task.zone) ? nil : line
     }
 
     private static let photoGap: CGFloat = 8
@@ -168,15 +164,6 @@ struct HomeView: View {
         let zone = task.zone.isEmpty ? space.name : task.zone
         let openZones = Set(space.tasks.filter { !$0.isDone }.map(\.zone))
         return openZones.count == 1 && space.tasks.contains { $0.isDone } ? T("home.left.one", zone) : T("home.now", zone)
-    }
-
-    /// Neue Gestaltung, unter der Aufgabe: „Noch eine Ecke, dann fertig“, wenn es die letzte offene überhaupt ist, sonst „Jetzt: Stuhl“.
-    /// „Letzte Aufgabe“ hieße auch „zuletzt erledigt“.
-    private func todayLine(_ space: Space, _ task: PlanTask) -> String {
-        let id: PersistentIdentifier = space.persistentModelID
-        let othersOpen: Bool = openSpaces.contains { $0.persistentModelID != id && $0.nextTask != nil }
-        if TodayRoom.isLast(space.tasks, othersOpen: othersOpen) { return T("home.left.last") }
-        return T("home.now", task.zone.isEmpty ? space.name : task.zone)
     }
 
     private func picture(_ space: Space) -> some View {
@@ -295,6 +282,39 @@ struct HomeView: View {
         }
         .leichtPage()
         .bottomArea { Button(T("scan.title"), action: onScan).buttonStyle(.yellow) }
+    }
+
+    // MARK: Leerstände in der neuen Gestaltung
+
+    /// „Noch 2 Fotos gratis“; mit Abo nichts.
+    private var freeLeft: String? { core.purchases.hasAccess ? nil : FreeText.left(core.gate.freeScansLeft) }
+
+    /// Alles abgehakt: das Vorher-Foto als Erinnerung, von wo aus das Nachher-Foto entsteht.
+    private func boldDone(_ space: Space, _ image: UIImage) -> some View {
+        let isEmpty: Bool = space.tasks.isEmpty
+        let gone: Set<String> = space.goneZones
+        let names: String = space.zones.map(\.name).filter { gone.contains($0) }.joined(separator: ", ")
+        return TodayMoment(image: image, tag: isEmpty ? nil : T("compare.before"),
+                           spoken: isEmpty ? space.name : "\(space.name). \(T("compare.before"))",
+                           title: isEmpty ? T("home.empty.title") : T("after.finished", space.name),
+                           text: T(isEmpty ? "home.empty.sub" : "home.after.sub"),
+                           note: names.isEmpty || isEmpty ? nil : T("home.done.zones", names),
+                           button: T(space.afterPhoto == nil ? "space.after" : "space.after.again"),
+                           action: { onAfter(space) }, onScan: onScan, more: {
+            NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: { ValueRow(title: T("home.open")) }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+        })
+    }
+
+    private func boldNext(_ last: Space, _ image: UIImage) -> some View {
+        TodayMoment(image: image, spoken: T("home.new.photo.a11y", last.name), title: T("home.new.title"), text: T("home.new.sub", last.name),
+                    note: freeLeft, button: T("spaces.new"), action: onScan, more: { Color.clear.frame(height: 8) })
+    }
+
+    private func boldFirst(_ image: UIImage) -> some View {
+        TodayMoment(image: image, tag: T("example"), title: T("home.first.title"), text: T("home.first.sub"),
+                    note: freeLeft, button: T("scan.title"), action: onScan, more: { Color.clear.frame(height: 8) })
     }
 
     @ViewBuilder private var freeNote: some View {

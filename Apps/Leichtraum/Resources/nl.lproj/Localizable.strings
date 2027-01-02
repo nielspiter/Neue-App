@@ -187,8 +187,8 @@
 "home.camera.new" = "Nieuwe ruimte fotograferen";
 "home.after.row" = "Foto erna: %@";
 "home.done.zones" = "Al klaar: %@";
-"home.open.tasks" = "Open taken: %d";
-"home.progress" = "Klaar: %d van %d taken";
+"home.more.one" = "Nog 1 taak";
+"home.more.many" = "Nog %d taken";
 "home.new.photo.a11y" = "Foto erna: %@";
 
 /* Uhr */
