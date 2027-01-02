@@ -50,11 +50,8 @@ struct PlantView: View {
     let model: PlantModel
     let entry: PlantEntry?
     @Binding var selected: Int?
-    /// Höhe dessen, was auf der Seite über und unter der Pflanze steht; 0 = nicht gemessen.
-    var others: CGFloat = 0
     let openEntry: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.pageRoom) private var pageRoom
     /// Startet das Wachsen. In Ruhe ist immer die fertige Pflanze gezeichnet, auch wenn die Bewegung nie läuft.
     @State private var growth = 0
     /// Nur beim ersten Öffnen nach dem Start der App.
@@ -85,11 +82,8 @@ struct PlantView: View {
     /// Die Höhe hängt nicht von der Breite ab.
     private func makeLayout(width: CGFloat) -> PlantLayout {
         let isCompact: Bool = UIScreen.main.bounds.height < PlantLayout.compactScreen
-        return PlantLayout(model, width: width, entryDay: entry?.day, isCompact: isCompact, room: room)
+        return PlantLayout(model, width: width, entryDay: entry?.day, isCompact: isCompact)
     }
-
-    /// Was von der Seite für die Pflanze bleibt, mit etwas Luft über der Linie der Knöpfe.
-    private var room: CGFloat? { pageRoom > 0 && others > 0 ? pageRoom - others - 18 : nil }
 
     private func grow() {
         guard !Self.hasGrown else { return }
@@ -424,12 +418,12 @@ private struct PlantLabels: View {
     @ViewBuilder private var focusLabels: some View {
         let right = layout.x - layout.fertileWidth / 2 - 10
         ForEach(layout.fertileEnds(entryY: entryY), id: \.day) { end in
-            let date = Text(NoBreak.all(model.date(end.day).dayMonth)).font(Typo.body).foregroundColor(Palette.fertileText)
+            let date = Text(NoBreak.all(model.date(end.day).dayMonth)).font(Typo.label).foregroundColor(Palette.fertileText)
             place(date, x: right, y: end.y, width: right - Metrics.gutter, anchor: .trailing)
         }
         if let top = layout.tops.first {
-            place(ink(PlantText.span(model), size: Typo.body), x: rightX, y: top.center.y - 10, width: rightWidth, anchor: .leading)
-            place(mute(T("cal.upcoming.start"), size: Typo.body), x: rightX, y: top.center.y + 11, width: rightWidth, anchor: .leading)
+            place(ink(PlantText.span(model)), x: rightX, y: top.center.y - 9, width: rightWidth, anchor: .leading)
+            place(mute(T("cal.upcoming.start")), x: rightX, y: top.center.y + 10, width: rightWidth, anchor: .leading)
         }
     }
 
@@ -483,8 +477,7 @@ private struct PlantLabels: View {
 
     private var today: some View {
         // Ein einziger Text: So werden beide Teile gemeinsam kleiner, und der Zyklustag verliert auf schmalen iPhones nie seine Zahl.
-        (Text(T("today.title")).font(Typo.bodyStrong).foregroundColor(Palette.ink)
-            + mute("  " + PlantText.todayDetail(model), size: model.isFertileFocus ? Typo.body : Typo.label))
+        (Text(T("today.title")).font(Typo.bodyStrong).foregroundColor(Palette.ink) + mute("  " + PlantText.todayDetail(model)))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .frame(width: max(10, rightWidth), alignment: .leading)
@@ -515,10 +508,10 @@ private struct PlantLabels: View {
         if let middle = focusY {
             let hasDates: Bool = layout.fertileEnds(entryY: entryY).isEmpty
             let y: CGFloat = hasDates ? middle - 10 : middle
-            place(Text(T("flower.fertile")).font(Typo.bodyStrong).foregroundColor(Palette.fertileText), x: rightX, y: y,
+            place(Text(T("flower.fertile")).font(Typo.labelStrong).foregroundColor(Palette.fertileText), x: rightX, y: y,
                   width: rightWidth, anchor: .leading)
             if hasDates {
-                place(ink(PlantText.fertile(model), strong: false, size: Typo.body), x: rightX, y: y + 21, width: rightWidth, anchor: .leading)
+                place(ink(PlantText.fertile(model), strong: false), x: rightX, y: y + 20, width: rightWidth, anchor: .leading)
             }
         }
     }
@@ -530,7 +523,7 @@ private struct PlantLabels: View {
             }
         } else if model.isFertileFocus {
             let from: String = T("plant.from", NoBreak.all(model.start.dayMonth))
-            place(ink(T("legend.period"), size: Typo.body) + ink(" " + from, strong: false, size: Typo.body), x: rightX, y: layout.y(1), width: rightWidth, anchor: .leading)
+            place(ink(T("legend.period")) + ink(" " + from, strong: false), x: rightX, y: layout.y(1), width: rightWidth, anchor: .leading)
         } else if model.stage == .late {
             let x = layout.x + 58, room = width - x - Metrics.gutter
             let from = mute(" " + T("plant.from", NoBreak.all(model.start.dayMonth)))

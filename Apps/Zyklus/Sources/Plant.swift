@@ -250,52 +250,30 @@ struct PlantLayout: Equatable, Sendable {
     /// So hoch ist das kleinste iPhone höchstens; dort rückt das Bild zusammen, damit es über den Knöpfen Platz hat.
     static let compactScreen: CGFloat = 700
 
-    /// Kinderwunsch: So hoch wird oder so flach bleibt die Pflanze, wenn sie den freien Platz über den Knöpfen füllt.
-    static let focusRoom: ClosedRange<CGFloat> = 290...560
-    /// Darunter rücken Blüte, Fläche und Periode zusammen.
-    static let focusTight: CGFloat = 400
-
-    /// `entryDay`: Tag des letzten Eintrags, der als Blatt am Stiel hängt. `room`: freie Höhe über den Knöpfen (nur Kinderwunsch);
-    /// nil = noch nicht gemessen.
-    init(_ model: PlantModel, width: CGFloat = 393, entryDay: Int? = nil, isCompact: Bool = false, room: CGFloat? = nil) {
+    /// `entryDay`: Tag des letzten Eintrags, der als Blatt am Stiel hängt.
+    init(_ model: PlantModel, width: CGFloat = 393, entryDay: Int? = nil, isCompact: Bool = false) {
         self.model = model
-        // Ohne Eintrag stehen links nur kurze Angaben: Der Stiel rückt dorthin, und die Worte rechts haben mehr Platz.
-        let isShifted: Bool = model.isFertileFocus && entryDay == nil && room != nil
-        x = (width / 2).rounded(.down) - (isShifted ? 34 : 10)
+        x = (width / 2).rounded(.down) - 10
         let today = model.today
         dotSpacing = min(Self.dotStep, 54 / CGFloat(max(1, model.fertileAhead.count - 1)))
         let bloomed = min(model.periodDays, max(0, today - 1))
         var anchors: [Anchor] = []
         if model.isFertileFocus, let fertile = model.fertile {
-            let target: CGFloat? = room.map { min(max($0, Self.focusRoom.lowerBound), Self.focusRoom.upperBound) }
-            let isTight: Bool = target.map { $0 < Self.focusTight } ?? false
-            // Mitte des letzten fruchtbaren Tages.
-            let head: CGFloat = isTight ? 68 : 88
-            let periodStep: CGFloat = isTight ? 8 : Self.periodStep
-            fork = isTight ? 50 : 64
+            fork = 64
             past = nil
-            tops = [Top(day: model.span.expected, center: CGPoint(x: x, y: isTight ? 24 : 34), radius: isTight ? 16 : 18, isLikely: true)]
+            tops = [Top(day: model.span.expected, center: CGPoint(x: x, y: 34), radius: 18, isLikely: true)]
             passed = []
             labelsPeriodDays = false
             let isBefore = today < fertile.lowerBound
             let lowDay = isBefore ? today : fertile.lowerBound
             let between = max(0, lowDay - 1 - bloomed)
-            let step = between == 0 ? 0 : min(6.2, (isTight ? 14 : 30) / CGFloat(between))
+            let step = between == 0 ? 0 : min(6.2, 30 / CGFloat(between))
             // Ein breites Fenster nutzt die Höhe, die der Rest der Pflanze frei lässt.
-            let below: CGFloat = 26 + CGFloat(between) * step + CGFloat(max(0, bloomed - 1)) * periodStep + 16
-            let rest: CGFloat = head + (isBefore ? 34 : 0) + below
+            let rest: CGFloat = 88 + (isBefore ? 34 : 0) + 26 + CGFloat(between) * step + CGFloat(max(0, bloomed - 1)) * Self.periodStep + 16
             let usual = 6 * Self.focusStep
-            let steps = CGFloat(max(1, fertile.count - 1))
-            if let target {
-                // Mit Ziffern höchstens 40 Punkte je Tag, damit die Reihe eine Reihe bleibt, und nie so eng, dass sie sich berühren.
-                let most: CGFloat = fertile.count < Self.wideDays ? 40 : 60
-                let least: CGFloat = fertile.count < Self.wideDays ? 19 : 2
-                focusSpacing = min(most, max(least, (target - rest) / steps))
-            } else {
-                let length = fertile.count < Self.wideDays ? usual : min(248, max(usual, Self.focusHeight - rest))
-                focusSpacing = min(Self.focusStep, length / steps)
-            }
-            let base = head + CGFloat(fertile.count - 1) * focusSpacing
+            let room = fertile.count < Self.wideDays ? usual : min(248, max(usual, Self.focusHeight - rest))
+            focusSpacing = min(Self.focusStep, room / CGFloat(max(1, fertile.count - 1)))
+            let base = 88 + CGFloat(fertile.count - 1) * focusSpacing
             focusBase = base
             // Tiefster Punkt über dem Stück bis zur Periode: heute oder der erste fruchtbare Tag.
             let low = isBefore ? base + 34 : base
@@ -304,7 +282,7 @@ struct PlantLayout: Equatable, Sendable {
             anchors = [Anchor(day: today, y: now)]
             if today > lowDay { anchors.append(Anchor(day: lowDay, y: low)) }
             if between > 0 { anchors.append(Anchor(day: lowDay - 1, y: low + 26)) }
-            anchors += Self.period(bloomed, from: low + 26 + CGFloat(between) * step, step: periodStep)
+            anchors += Self.period(bloomed, from: low + 26 + CGFloat(between) * step, step: Self.periodStep)
         } else if model.stage == .late {
             focusBase = 0
             focusSpacing = Self.focusStep

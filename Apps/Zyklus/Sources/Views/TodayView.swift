@@ -21,9 +21,6 @@ struct TodayView: View {
     @State private var chosenDay: Int?
     /// Die Periode wurde gerade erst eingetragen: Die Blüte öffnet sich.
     @State private var opens = false
-    /// Höhe des Kopfs und der Zeilen unter der Pflanze: Was übrig ist, füllt die Pflanze beim Kinderwunsch.
-    @State private var aboveHeight: CGFloat = 0
-    @State private var belowHeight: CGFloat = 0
     let onAdd: (Date) -> Void
 
     private var today: Date { store.today }
@@ -138,38 +135,30 @@ struct TodayView: View {
         if let head = TodayHead.make(f, today: today, fertile: fertile),
            let model = PlantModel.make(spans: spans, flows: flows, forecast: f, showFertile: store.showsFertile(logs),
                                        focusFertile: fertile != nil) {
-            VStack(alignment: .leading, spacing: 0) {
-                self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true,
-                          showsFertile: model.fertile != nil)
-                largeFoot(f, spans)
-                if head.isLate {
-                    NoteText(LateText.make(f))
-                        .padding(.horizontal, Metrics.gutter)
-                        .padding(.top, 10)
-                }
-                openQuestion(spans)
+            self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true,
+                      showsFertile: model.fertile != nil)
+            largeFoot(f, spans)
+            if head.isLate {
+                NoteText(LateText.make(f))
+                    .padding(.horizontal, Metrics.gutter)
+                    .padding(.top, 10)
             }
-            // Beim Antippen eines Tages wechselt nur die Zeile; die Pflanze soll dabei nicht springen.
-            .readsHeight { if chosenDay == nil || aboveHeight == 0 { aboveHeight = $0 } }
+            openQuestion(spans)
             let entry = plantEntry(model)
             if typeSize.isAccessibilitySize {
                 PlantList(model: model, entry: entry ?? lastEntry, openEntry: openLast)
                     .padding(.horizontal, Metrics.gutter - 4)
                     .padding(.top, 20)
             } else {
-                PlantView(model: model, entry: entry, selected: $chosenDay, others: aboveHeight + belowHeight, openEntry: openLast)
+                PlantView(model: model, entry: entry, selected: $chosenDay, openEntry: openLast)
                     .padding(.top, model.stage == .waiting ? 0 : 8)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                undoRow
-                if let note = periodNote(f, spans) {
-                    NoteText(note, font: Typo.note)
-                        .padding(.horizontal, Metrics.gutter)
-                        .padding(.top, 12)
-                }
+            undoRow
+            if let note = periodNote(f, spans) {
+                NoteText(note, font: Typo.note)
+                    .padding(.horizontal, Metrics.gutter)
+                    .padding(.top, 12)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .readsHeight { belowHeight = $0 }
         } else {
             largeFoot(f, spans)
         }
