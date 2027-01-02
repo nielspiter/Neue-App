@@ -396,6 +396,10 @@ final class Nachpruefung2Tests: XCTestCase {
         XCTAssertEqual(chosen(open, "8").studentAnswer, "28 cm")
         XCTAssertEqual(chosen(open, "8").verdict, .correct)
         XCTAssertEqual(chosen(open, "4").verdict, .wrong)
+        // Die Rückfrage nennt die ganze Antwort; selbst eingetippt zählt sie ganz, nicht nur als Ziffer.
+        XCTAssertEqual(ReadingChoice.read(for: open), "24 cm")
+        XCTAssertEqual(chosen(open, "28 cm").studentAnswer, "28 cm")
+        XCTAssertEqual(chosen(open, "24 cm").studentAnswer, "24 cm")
         XCTAssertNil(ReadingChoice.options(for: try task("Umfang", read: "244 cm", right: "284 cm", verdict: "wrong", note: "4 oder 8?")))
         XCTAssertNil(ReadingChoice.options(for: try task("Umfang", read: "17 cm", right: "11 cm", verdict: "wrong", note: "7 oder 1?")))
     }

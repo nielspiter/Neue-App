@@ -282,8 +282,10 @@ enum ReadingChoice {
     }
 
     /// Nur die gelesene Lesart, ohne die andere: Steht die Lösung daneben, verrät schon die Auswahl, was richtig ist.
+    /// Immer die ganze Antwort, auch wenn der Hinweis nur eine Ziffer darin meint.
     static func read(for task: TaskResult) -> String? {
-        task.unreadable ? nil : pair(for: task)?.read
+        guard !task.unreadable, pair(for: task) != nil else { return nil }
+        return task.studentAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func pair(for task: TaskResult) -> Pair? {
@@ -309,7 +311,8 @@ enum ReadingChoice {
 
     /// Die ganze Antwort mit der gewählten Lesart. `nil`: Es ist nicht sicher, welche Stelle gemeint ist.
     static func answer(with option: String, for task: TaskResult) -> String? {
-        guard let pair = pair(for: task), !pair.isWhole else { return option }
+        // Selbst eingetippt ist immer die ganze Antwort, nur eine Lesart aus dem Hinweis ersetzt ihren Teil.
+        guard let pair = pair(for: task), !pair.isWhole, option == pair.read || option == pair.other else { return option }
         let read = task.studentAnswer
         guard let place = places(of: pair.read, in: read).first, places(of: pair.other, in: read).isEmpty else { return nil }
         if option == pair.read { return read }
