@@ -19,6 +19,6 @@ Weiteres Papier direkt in eine Mappe. Beispiel-Akte nur im Testbau (`-seedDemo Y
 Neue Gestaltung zum Testen (1.1.2027, ersetzt den Papierstapel, der am Gerät gegen „Bisher“ verlor): „Akte“ wie bisher, aber ohne Klammerkasten
 (die Fundstelle steht nach dem Antippen der Frist auf dem Papier in der Klammer), fehlende Fristen als Zeile direkt unter der großen Frist (`OpenPoint`)
 Abgelaufenes führt allein groß, die nächste Frist steht dann als Zeile darunter (`NextLine`),
-und flachere Mappen-Bilder nur mit Titel oder Firmenzeichen, ohne Kleintext und Anschnitt, Passfoto klein neben der Aufschrift (`Logic/TileFace.swift`). Umschalten unter „Ich“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
+unter dem roten Datum steht, was zu klären ist (`Kind.overdueQuestion`), Daten immer mit ausgeschriebenem Monat, und Mappen-Bilder als oberer Ausschnitt der echten ersten Seite, alle im selben Maßstab, flach ohne Schatten; leere Mappe: ein Zeichen (`Logic/TileFace.swift`). Umschalten unter „Ich“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Aufbau-Variante (docs/VARIANTEN.md auf cznay1): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold.

@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Eine abgelaufene Frist groß in Rot, in beiden Gestaltungen von „Akte“, daneben gleich der Knopf zum Abhaken; bei sehr großer Schrift
-/// darunter. Sind es mehrere, führt „+2 weitere“ zu „Fristen“.
+/// darunter. In der neuen Gestaltung hat das Datum die ganze Zeile, darunter steht, was zu klären ist, mit dem
+/// Knopf. Sind es mehrere, führt „+2 weitere“ zu „Fristen“.
 struct OverdueHead: View {
     let doc: Doc
     let deadline: Deadline
@@ -20,12 +21,11 @@ struct OverdueHead: View {
     private var isLong: Bool { deadline.kind == .cancelBy }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     /// Der Knopf steht unter dem Datum statt daneben.
-    private var isStacked: Bool { isLong || isLarge }
+    private var isStacked: Bool { isLong || isLarge || isCalm }
 
     var body: some View {
         let title = deadline.kind.doneButton
         let points: CGFloat = min(UIFontMetrics(forTextStyle: .body).scaledValue(for: 17), 21)
-        let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
         VStack(alignment: .leading, spacing: 4) {
             Button { nav.openDoc = doc } label: { titleRow.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
@@ -33,27 +33,58 @@ struct OverdueHead: View {
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(spoken)
                 .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
-            layout {
-                Button { nav.openDoc = doc } label: {
-                    day(room: isStacked ? Typo.contentWidth : Typo.contentWidth - Self.pillWidth(title, points) - 24).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHidden(true)
-                // Der Abstandhalter hat auf beiden Seiten 12 Punkt, darum oben 24.
-                if !isStacked { Spacer(minLength: 0) }
-                if isLarge {
-                    Button(title) { store.finish(doc) }.buttonStyle(.pillMain)
-                } else {
-                    Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points))
-                }
-            }
+            if isCalm { calmDay } else { dayAndButton(title, points) }
             // Unklar gelesen: Das steht schon hier, nicht erst auf dem Papier.
             if deadline.certainty == .likely {
                 Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
             }
+            if isCalm { toDo(title, points).padding(.top, 2) }
             if more > 0 { moreRow }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// „Bisher“: das Datum und daneben der Knopf.
+    private func dayAndButton(_ title: String, _ points: CGFloat) -> some View {
+        let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Button { nav.openDoc = doc } label: {
+                day(room: isStacked ? Typo.contentWidth : Typo.contentWidth - Self.pillWidth(title, points) - 24).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
+            // Der Abstandhalter hat auf beiden Seiten 12 Punkt, darum oben 24.
+            if !isStacked { Spacer(minLength: 0) }
+            if isLarge {
+                Button(title) { store.finish(doc) }.buttonStyle(.pillMain)
+            } else {
+                Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points))
+            }
+        }
+    }
+
+    /// Das Datum in voller Breite: Es wird für den Knopf nie kleiner.
+    private var calmDay: some View {
+        Button { nav.openDoc = doc } label: { day(room: Typo.contentWidth).contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true)
+    }
+
+    /// Was zu klären ist und der Knopf, der es abhakt; ein langer Knopf oder sehr große Schrift steht darunter.
+    private func toDo(_ title: String, _ points: CGFloat) -> some View {
+        let isBelow = isLong || isLarge
+        let row = isBelow ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        return row {
+            Text(deadline.kind.overdueQuestion).font(Typo.text(16)).foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if isLarge {
+                Button(title) { store.finish(doc) }.buttonStyle(.pillMain)
+            } else {
+                Button(title) { store.finish(doc) }.buttonStyle(StackDoneStyle(points: points))
+            }
+        }
     }
 
     private var daysAgo: Int { max(1, -daysUntil(deadline.date, from: today)) }

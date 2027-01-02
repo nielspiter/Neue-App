@@ -386,7 +386,7 @@ enum PageThumbs {
         return made
     }
 
-    /// Ruhiges Bild einer Mappe in der neuen Gestaltung (`TileFace`).
+    /// Oberer Ausschnitt der ersten Seite für eine Mappe in der neuen Gestaltung (`TileFace`).
     static func tile(for url: URL) async -> UIImage? {
         let key = "\(url.lastPathComponent)|kachel" as NSString
         if let hit = cache.object(forKey: key) { return hit }

@@ -274,6 +274,12 @@
 "folder.deadlines.few" = "%d termijnen ontbreken";
 "deadline.missing" = "Termijn ontbreekt";
 "deadline.missingFor" = "%@: termijn ontbreekt";
+"deadline.addFor" = "%@: termijn toevoegen";
+"overdue.ask.expires" = "Al verlengd of vervangen?";
+"overdue.ask.cancelBy" = "Opgezegd? Anders kan het contract doorlopen.";
+"overdue.ask.contractEnd" = "Contract verlengd of opgezegd?";
+"overdue.ask.inspection" = "Keuring al gedaan?";
+"overdue.ask.warrantyEnd" = "Was er nog een gebrek te melden?";
 "folder.gaps" = "%d documenten ontbreken";
 "folder.gaps.one" = "%d document ontbreekt";
 "folder.gaps.few" = "%d documenten ontbreken";

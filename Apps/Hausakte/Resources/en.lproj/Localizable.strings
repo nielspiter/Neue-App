@@ -274,6 +274,12 @@
 "folder.deadlines.few" = "%d deadlines missing";
 "deadline.missing" = "Deadline missing";
 "deadline.missingFor" = "%@: deadline missing";
+"deadline.addFor" = "%@: add deadline";
+"overdue.ask.expires" = "Already renewed or replaced?";
+"overdue.ask.cancelBy" = "Cancelled? If not, the contract may continue.";
+"overdue.ask.contractEnd" = "Contract renewed or cancelled?";
+"overdue.ask.inspection" = "Inspection already done?";
+"overdue.ask.warrantyEnd" = "Was there still a defect to report?";
 "folder.gaps" = "%d documents missing";
 "folder.gaps.one" = "%d document missing";
 "folder.gaps.few" = "%d documents missing";

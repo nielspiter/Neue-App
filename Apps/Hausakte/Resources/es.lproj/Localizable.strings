@@ -274,6 +274,12 @@
 "folder.deadlines.few" = "Faltan %d plazos";
 "deadline.missing" = "Falta el plazo";
 "deadline.missingFor" = "%@: falta el plazo";
+"deadline.addFor" = "%@: añadir el plazo";
+"overdue.ask.expires" = "¿Ya está renovado o sustituido?";
+"overdue.ask.cancelBy" = "¿Cancelado? Si no, el contrato puede continuar.";
+"overdue.ask.contractEnd" = "¿Contrato renovado o cancelado?";
+"overdue.ask.inspection" = "¿Inspección ya hecha?";
+"overdue.ask.warrantyEnd" = "¿Quedaba algún defecto por comunicar?";
 "folder.gaps" = "Faltan %d documentos";
 "folder.gaps.one" = "Falta %d documento";
 "folder.gaps.few" = "Faltan %d documentos";

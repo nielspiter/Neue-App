@@ -90,17 +90,19 @@ final class LookVariantTests: XCTestCase {
         let store = DocStore(root: root), nav = AppNav()
         for code in AppLang.codes {
             UserDefaults.standard.set(code, forKey: AppLang.key)
-            for kind in [Deadline.Kind.contractEnd, .cancelBy] {
+            for kind in Deadline.Kind.allCases {
                 let deadline = Deadline(kind: kind, date: today.addingTimeInterval(-4 * 86_400), certainty: .manual)
                 let doc = Doc(title: "Stromvertrag", kind: .utility, folder: .home, pageCount: 1, pageTexts: ["x"], deadline: deadline)
                 for size in [DynamicTypeSize.large, .accessibility2] {
                     let width = Typo.contentWidth
-                    let view = OverdueHead(doc: doc, deadline: deadline, today: today, more: 1, onEdit: {})
-                        .environment(store).environment(nav).environment(\.dynamicTypeSize, size)
-                    let host = UIHostingController(rootView: view)
-                    let fit = host.sizeThatFits(in: CGSize(width: width, height: 2_000))
-                    XCTAssertLessThanOrEqual(fit.width, width + 1, "\(code) \(kind) \(size)")
-                    XCTAssertGreaterThan(fit.height, 100, "\(code) \(kind) \(size)")
+                    for isCalm in [false, true] {
+                        let view = OverdueHead(doc: doc, deadline: deadline, today: today, more: 1, isCalm: isCalm, onEdit: {})
+                            .environment(store).environment(nav).environment(\.dynamicTypeSize, size)
+                        let host = UIHostingController(rootView: view)
+                        let fit = host.sizeThatFits(in: CGSize(width: width, height: 2_000))
+                        XCTAssertLessThanOrEqual(fit.width, width + 1, "\(code) \(kind) \(size) \(isCalm)")
+                        XCTAssertGreaterThan(fit.height, 100, "\(code) \(kind) \(size) \(isCalm)")
+                    }
                 }
             }
         }
@@ -116,8 +118,27 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(TileFace.ratio, PaperHead.ratio, "flacher als bisher, damit mehr Mappen auf die Seite passen")
     }
 
-    /// Ausweise: Die Aufschrift über dem Foto wird gefunden, das Foto nimmt höchstens ein Viertel der Breite ein.
-    func testCardShowsItsHeadingBesideASmallPhoto() throws {
+    /// Jedes Papier im selben Maßstab: fast die ganze Seitenbreite, ganz auf der Seite, im Verhältnis der Kachel.
+    func testEveryTileHasTheSameScale() throws {
+        for kind in DemoPaper.Kind.allCases {
+            let cg = try XCTUnwrap(DemoPaper.scan(kind).cgImage)
+            let gray = try XCTUnwrap(PaperHead.measured(cg))
+            let area = TileFace.crop(gray.values, cols: gray.cols, rows: gray.rows)
+            XCTAssertEqual(area.width, CGFloat(gray.cols) * PaperHead.share, accuracy: CGFloat(gray.cols) * 0.06, "\(kind)")
+            XCTAssertEqual(area.height / area.width, TileFace.ratio, accuracy: 0.01, "\(kind)")
+            XCTAssertGreaterThanOrEqual(area.minX, 0, "\(kind)")
+            XCTAssertGreaterThanOrEqual(area.minY, 0, "\(kind)")
+            XCTAssertLessThanOrEqual(area.maxX, CGFloat(gray.cols), "\(kind)")
+            XCTAssertLessThanOrEqual(area.maxY, CGFloat(gray.rows), "\(kind)")
+            let end = TileFace.bottom(gray.values, cols: gray.cols, area: area)
+            XCTAssertGreaterThan(end - area.minY, area.height * 0.8, "gefüllt, nicht halb leer: \(kind)")
+            XCTAssertLessThanOrEqual(end, area.maxY, "\(kind)")
+        }
+        XCTAssertEqual(TileFace.crop([], cols: 0, rows: 0), .zero)
+    }
+
+    /// Ausweise: Die ganze Aufschrift und der größte Teil des Passfotos sind im Ausschnitt, der leere Bogen nicht.
+    func testCardShowsItsHeadingAndThePhoto() throws {
         for kind in [DemoPaper.Kind.idCard, .passport] {
             let cg = try XCTUnwrap(DemoPaper.scan(kind).cgImage)
             let gray = try XCTUnwrap(PaperHead.measured(cg))
@@ -127,26 +148,29 @@ final class LookVariantTests: XCTestCase {
             XCTAssertLessThan(heading.maxY, photo.minY, "\(kind)")
             XCTAssertEqual(heading.minX, photo.minX, accuracy: 12, "\(kind)")
             XCTAssertLessThan(heading.maxX, card.midX + card.width * 0.2, "ohne den Zusatz rechts")
-            XCTAssertLessThan(photo.width * TileFace.photoHeight / photo.height, TileFace.size.width * 0.25, "\(kind)")
+            let area = TileFace.crop(gray.values, cols: gray.cols, rows: gray.rows)
+            XCTAssertTrue(area.contains(heading), "\(kind)")
+            XCTAssertTrue(card.contains(area), "ohne den leeren Bogen: \(kind)")
+            XCTAssertGreaterThan(area.intersection(photo).height, photo.height * 0.7, "\(kind)")
         }
     }
 
-    /// Ein Titel steht allein: Luft nur dort, wo keine Nachbarzeile steht.
-    func testTitleStandsAlone() {
-        let cols = 595, rows = 842
+    /// Unten endet der Ausschnitt zwischen zwei Zeilen; ohne Lücke am Rand selbst.
+    func testTileNeverCutsThroughALine() {
+        let cols = 200, rows = 200
         var gray = [UInt8](repeating: 255, count: cols * rows)
         func fill(_ r: CGRect) {
             for y in Int(r.minY)..<Int(r.maxY) { for x in Int(r.minX)..<Int(r.maxX) { gray[y * cols + x] = 30 } }
         }
-        let title = CGRect(x: 60, y: 60, width: 200, height: 25)
-        fill(title)
-        fill(CGRect(x: 60, y: 87, width: 120, height: 9))
-        XCTAssertEqual(TileFace.clear(gray, cols: cols, rows: rows, around: title), CGRect(x: 56, y: 56, width: 208, height: 31))
-        XCTAssertEqual(TileFace.clear([], cols: 0, rows: 0, around: title), .zero)
+        let area = CGRect(x: 0, y: 0, width: 200, height: 84)
+        fill(CGRect(x: 20, y: 78, width: 100, height: 12))
+        XCTAssertEqual(TileFace.bottom(gray, cols: cols, area: area), 77)
+        fill(CGRect(x: 20, y: 40, width: 100, height: 60))
+        XCTAssertEqual(TileFace.bottom(gray, cols: cols, area: area), 84)
     }
 
-    /// Fahrzeugschein: nur die Aufschrift, in jeder Sprache ohne Rahmen, zweite Spalte und Kleintext.
-    func testCardWithoutPhotoShowsOnlyItsHeading() throws {
+    /// Fahrzeugschein: Der Ausschnitt beginnt in jeder Sprache an der Ecke der Karte, nicht auf dem leeren Bogen darüber.
+    func testCardWithoutPhotoBeginsAtItsCorner() throws {
         let before = UserDefaults.standard.string(forKey: AppLang.key)
         defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
         for code in AppLang.codes {
@@ -154,15 +178,42 @@ final class LookVariantTests: XCTestCase {
             let cg = try XCTUnwrap(DemoPaper.scan(.registration).cgImage)
             let gray = try XCTUnwrap(PaperHead.measured(cg))
             let card = try XCTUnwrap(PaperHead.card(gray.values, cols: gray.cols, rows: gray.rows), code)
-            let corner = TileFace.cardArea(gray.values, cols: gray.cols, rows: gray.rows, card: card)
-            let found = try XCTUnwrap(TileFace.cardHeading(gray.values, cols: gray.cols, area: corner), code)
-            XCTAssertEqual(found.minX, 36, accuracy: 5, code)
-            XCTAssertGreaterThan(found.minY, 226, code)
-            XCTAssertLessThan(found.maxX, 200, code)
-            XCTAssertLessThan(found.maxY, 275, code)
-            if DemoWords.text("registration").contains("\n") { XCTAssertGreaterThan(found.height, 18, "beide Zeilen, " + code) }
+            let area = TileFace.crop(gray.values, cols: gray.cols, rows: gray.rows)
+            XCTAssertTrue(card.contains(area), code)
+            XCTAssertEqual(area.minY, card.minY, accuracy: 10, code)
+            XCTAssertTrue(area.contains(CGRect(x: 36, y: 232, width: 158, height: 30)), "ganze Aufschrift, " + code)
         }
-        XCTAssertNil(TileFace.cardHeading([], cols: 0, area: .zero))
+    }
+
+    // MARK: Abgelaufen und fehlend
+
+    /// Unter dem roten Datum steht je Art, was zu klären ist; fehlende Fristen sagen, was zu tun ist.
+    func testOverdueAndMissingSayWhatToDo() {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            let questions: [String] = Deadline.Kind.allCases.map(\.overdueQuestion)
+            XCTAssertEqual(Set(questions).count, Deadline.Kind.allCases.count, code)
+            for question in questions { XCTAssertTrue(question.contains("?"), "\(code): \(question)") }
+            let doc = Doc(title: DocKind.carInsurance.title, kind: .carInsurance, folder: .car, pageCount: 1, pageTexts: ["x"])
+            XCTAssertTrue(MissingLine.action([doc]).hasPrefix(MissingLine.short(doc.shortTitle)), code)
+            XCTAssertNotEqual(MissingLine.action([doc]), MissingLine.text([doc]), code)
+        }
+    }
+
+    /// Die Rechnung unter dem großen Datum schreibt den Monat aus wie das Datum selbst.
+    func testReckoningUsesTheSameDateFormat() throws {
+        let before = UserDefaults.standard.string(forKey: AppLang.key)
+        defer { UserDefaults.standard.set(before, forKey: AppLang.key) }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let found = try XCTUnwrap(DeadlineFinder.find(pages: ["Kündigungsfrist 3 Monate zum 15.05.2027"], now: today)?.deadline)
+        let text = try XCTUnwrap(found.plainExplanation(from: today))
+        XCTAssertTrue(text.contains("15.\u{00A0}Mai"), text)
+        XCTAssertFalse(text.contains("15.05."), text)
+        var unclear = found
+        unclear.certainty = .likely
+        XCTAssertNil(unclear.plainExplanation(from: today))
     }
 
     // MARK: Beispiel-Akte am Tag des Geräts

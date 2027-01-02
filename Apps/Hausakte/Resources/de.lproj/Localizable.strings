@@ -274,6 +274,12 @@
 "folder.deadlines.few" = "%d Fristen fehlen";
 "deadline.missing" = "Frist fehlt";
 "deadline.missingFor" = "%@: Frist fehlt";
+"deadline.addFor" = "%@: Frist ergänzen";
+"overdue.ask.expires" = "Schon verlängert oder ersetzt?";
+"overdue.ask.cancelBy" = "Gekündigt? Sonst kann der Vertrag weiterlaufen.";
+"overdue.ask.contractEnd" = "Vertrag verlängert oder gekündigt?";
+"overdue.ask.inspection" = "Prüfung schon gemacht?";
+"overdue.ask.warrantyEnd" = "Gab es noch einen Mangel zu melden?";
 "folder.gaps" = "%d Papiere fehlen";
 "folder.gaps.one" = "%d Papier fehlt";
 "folder.gaps.few" = "%d Papiere fehlen";

@@ -274,6 +274,12 @@
 "folder.deadlines.few" = "%d échéances manquantes";
 "deadline.missing" = "Échéance manquante";
 "deadline.missingFor" = "%@ : échéance manquante";
+"deadline.addFor" = "%@ : ajouter l’échéance";
+"overdue.ask.expires" = "Déjà renouvelé ou remplacé ?";
+"overdue.ask.cancelBy" = "Résilié ? Sinon, le contrat peut continuer.";
+"overdue.ask.contractEnd" = "Contrat renouvelé ou résilié ?";
+"overdue.ask.inspection" = "Contrôle déjà effectué ?";
+"overdue.ask.warrantyEnd" = "Restait-il un défaut à signaler ?";
 "folder.gaps" = "%d documents manquants";
 "folder.gaps.one" = "%d document manquant";
 "folder.gaps.few" = "%d documents manquants";

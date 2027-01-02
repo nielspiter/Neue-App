@@ -518,21 +518,41 @@ struct PaperPreview: View {
     }
 }
 
-/// Ruhiges, flaches Bild einer Mappe in der neuen Gestaltung von „Akte“ (`TileFace`).
+/// Vorschau einer Mappe in der neuen Gestaltung von „Akte“: der obere Ausschnitt der echten Seite (`TileFace`), flach und ohne Schatten.
+/// Ohne Papier oder ohne lesbares Bild überall dasselbe Zeichen.
 struct PaperTile: View {
-    let url: URL
+    /// `nil`: In der Mappe liegt noch nichts.
+    let url: URL?
     let width: CGFloat
+    @Environment(\.colorScheme) private var scheme
     @State private var image: UIImage?
+    @State private var isUnreadable = false
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         ZStack {
-            Color.white
-            if let image { Image(uiImage: image).resizable().interpolation(.high) }
+            Palette.surface
+            if let image {
+                Image(uiImage: image).resizable().interpolation(.high).brightness(scheme == .dark ? -0.07 : 0)
+            } else if url == nil || isUnreadable {
+                GlyphView(glyph: .shelf, size: 26, weight: 1.6).foregroundStyle(Palette.sub)
+            }
         }
         .frame(width: width, height: width * TileFace.ratio)
-        .paperSheet(10, isMini: true)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Palette.hair, lineWidth: 1))
         .accessibilityHidden(true)
-        .task(id: url) { await ShotSignal.during { image = await PageThumbs.tile(for: url) } }
+        .task(id: url) {
+            guard let url else {
+                image = nil
+                return
+            }
+            await ShotSignal.during {
+                let found = await PageThumbs.tile(for: url)
+                image = found
+                isUnreadable = found == nil
+            }
+        }
     }
 }
 

@@ -231,7 +231,7 @@ struct CompactDeadline: View {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, isCompact: true, size: size, hasReckoning: d.quote == nil)
-                        DeadlineOrigin(deadline: d, isCalm: isCalm).padding(.top, 6)
+                        DeadlineOrigin(deadline: d, today: today, isCalm: isCalm).padding(.top, 6)
                         if !isCalm || d.quote == nil { proof(d).padding(.top, 8) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -276,7 +276,7 @@ struct NextDeadline: View {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
                         DeadlineHead(doc: doc, deadline: d, today: today, hasTimeLeft: true, hasReckoning: d.quote == nil)
-                        DeadlineOrigin(deadline: d, isCalm: isCalm).padding(.top, 8)
+                        DeadlineOrigin(deadline: d, today: today, isCalm: isCalm).padding(.top, 8)
                         if !isCalm || d.quote == nil { proof(d).padding(.top, 10) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -302,11 +302,12 @@ struct NextDeadline: View {
 /// Erklärt über der Zeile aus dem Papier, wie das große Datum und das Datum darin zusammengehören (`Deadline.origin`).
 struct DeadlineOrigin: View {
     let deadline: Deadline
+    let today: Date
     /// Ohne die Zeile aus dem Papier darunter steht hier nur eine Rechnung, die stimmt, nie „Im Papier:“.
     var isCalm = false
 
     var body: some View {
-        if let text = isCalm ? deadline.explanation : deadline.origin {
+        if let text = isCalm ? deadline.plainExplanation(from: today) : deadline.origin {
             Text(text).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -431,6 +432,14 @@ enum MissingLine {
         return T("deadline.missingFor", short(doc.shortTitle))
     }
 
+    /// Neue Gestaltung: sagt, was zu tun ist, statt nur, was fehlt („Kfz-Versicherung: Frist ergänzen“).
+    static func action(_ missing: [Doc]) -> String {
+        guard missing.count == 1, let doc = missing.first else {
+            return T("deadline.addFor", T("me.papers", count: missing.count))
+        }
+        return T("deadline.addFor", short(doc.shortTitle))
+    }
+
     /// Ein sehr langer Name wird gekürzt, damit das Ende der Zeile immer zu lesen ist.
     static func short(_ name: String, limit: Int = 28) -> String {
         name.count <= limit ? name : name.prefix(limit - 1).trimmingCharacters(in: .whitespaces) + "…"
@@ -446,7 +455,7 @@ struct OpenPoint: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 8) {
-                Text(MissingLine.text(missing)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+                Text(MissingLine.action(missing)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -462,7 +471,7 @@ struct OpenPoint: View {
     }
 }
 
-/// Neue Gestaltung: die nächste Frist, solange darüber eine abgelaufene groß steht. Eine Zeile wie `OpenPoint`: „Hausrat kündbar bis 15. Feb“.
+/// Neue Gestaltung: die nächste Frist, solange darüber eine abgelaufene groß steht. Eine Zeile wie `OpenPoint`: „Hausrat kündbar bis 15. Februar“.
 struct NextLine: View {
     let doc: Doc
     let today: Date
@@ -506,7 +515,7 @@ struct NextLine: View {
         let isSoon = isUrgent(daysUntil(d.date, from: today))
         let name = Text(MissingLine.short(doc.listTitle(among: store.docs))).font(Typo.text(16, .medium)).foregroundColor(Palette.ink)
         let kind = Text(" " + d.kind.shortLabel + " ").font(Typo.text(16)).foregroundColor(Palette.quiet)
-        let day = Text(d.date.plainShortDay(from: today)).font(Typo.text(16, .medium)).foregroundColor(isSoon ? Palette.warn : Palette.ink)
+        let day = Text(d.date.plainDay(from: today)).font(Typo.text(16, .medium)).foregroundColor(isSoon ? Palette.warn : Palette.ink)
         return name + kind + day
     }
 
@@ -522,7 +531,7 @@ struct NextLine: View {
 struct FolderGrid: View {
     /// Tipp auf die rote Zeile unter einer Mappe, mit ihren Papieren ohne Frist.
     let onEnter: ([Doc]) -> Void
-    /// Neue Gestaltung: flachere, ruhige Bilder (`PaperTile`); was fehlt, steht schon oben (`OpenPoint`).
+    /// Neue Gestaltung: der obere Ausschnitt des obersten Papiers (`PaperTile`); was fehlt, steht schon oben (`OpenPoint`).
     var isCalm = false
     /// Eine Reihe, die nicht ganz über die Leiste passt, erscheint erst beim Rollen.
     var showsWholeRows = false
@@ -589,21 +598,21 @@ struct FolderGrid: View {
     @ViewBuilder private func status(_ folder: Folder, count: Int, isNamed: Bool) -> some View {
         if let doc = store.upcoming(from: nav.today).first(where: { $0.folder == folder }), let next = doc.deadline {
             TileDeadline(kind: (isNamed ? MissingLine.short(doc.shortTitle) + " " : "") + next.kind.shortLabel,
-                         day: next.date.plainShortDay(from: nav.today))
+                         day: isCalm ? next.date.plainDay(from: nav.today) : next.date.plainShortDay(from: nav.today))
         } else {
             Text(count == 0 ? T("folder.empty") : T("me.papers", count: count)).fixedSize(horizontal: false, vertical: true)
         }
     }
 
     @ViewBuilder private func face(_ doc: Doc?, width: CGFloat) -> some View {
-        if let doc, isCalm {
-            PaperTile(url: store.pdfURL(for: doc), width: width)
+        if isCalm {
+            PaperTile(url: doc.map { store.pdfURL(for: $0) }, width: width)
         } else if let doc {
             PaperPreview(url: store.pdfURL(for: doc), width: width, radius: 10)
         } else {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(Palette.empty, style: StrokeStyle(lineWidth: 1.25, dash: [3.5, 3]))
-                .frame(width: width, height: width * (isCalm ? TileFace.ratio : PaperHead.ratio))
+                .frame(width: width, height: width * PaperHead.ratio)
                 .accessibilityHidden(true)
         }
     }

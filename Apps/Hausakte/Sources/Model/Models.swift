@@ -144,6 +144,17 @@ struct Deadline: Codable, Hashable, Sendable {
             }
         }
 
+        /// Was nach dem Ablauf zu klären ist, als Frage unter dem roten Datum.
+        var overdueQuestion: String {
+            switch self {
+            case .expires: return T("overdue.ask.expires")
+            case .cancelBy: return T("overdue.ask.cancelBy")
+            case .contractEnd: return T("overdue.ask.contractEnd")
+            case .inspection: return T("overdue.ask.inspection")
+            case .warrantyEnd: return T("overdue.ask.warrantyEnd")
+            }
+        }
+
         /// Wie viele Tage vorher erinnert wird (Vorschlag, änderbar).
         var defaultLeadDays: Int {
             switch self {
@@ -214,6 +225,11 @@ extension Deadline {
         guard quote != nil, certainty != .likely, let reckoning, reckoning.result == date else { return nil }
         return reckoning.text
     }
+
+    /// Dieselbe Rechnung mit ausgeschriebenem Monat, so wie das große Datum darüber: „3 Monate vor dem 15. Mai“.
+    func plainExplanation(from now: Date = AppClock.now) -> String? {
+        explanation == nil ? nil : reckoning?.plainText(from: now)
+    }
 }
 
 /// Rechenweg einer Frist: „3 Monate vor dem 15.05.2027“ oder „24 Monate ab 19.03.2025“.
@@ -229,6 +245,12 @@ struct Reckoning: Codable, Hashable, Sendable {
     var text: String? {
         guard let date = DayCode.date(base) else { return nil }
         return T(isAfter ? "reckon.from" : "reckon.before", span, date.numeric)
+    }
+
+    /// Wie `text`, der Monat ausgeschrieben.
+    func plainText(from now: Date = AppClock.now) -> String? {
+        guard let date = DayCode.date(base) else { return nil }
+        return T(isAfter ? "reckon.from" : "reckon.before", span, date.plainDay(from: now))
     }
 
     /// Das Ergebnis der Rechnung.
