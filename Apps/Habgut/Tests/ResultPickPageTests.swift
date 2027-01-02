@@ -50,23 +50,24 @@ final class ResultPickPageTests: XCTestCase {
         }
     }
 
-    /// Alle sieben Sachen passen auf dem Air unter das Foto, auf dem SE fünf und die Zeile „Noch 2 Sachen“.
+    /// Alle sieben Sachen passen auf dem Air unter das Foto, auf dem SE vier und die Zeile „Noch 3 Sachen“.
     func testFirstScreenShowsTheItems() throws {
         let spots: [CGPoint] = try demo().items.compactMap { entry in
             guard let x = entry.spotX, let y = entry.spotY else { return nil }
             return CGPoint(x: CGFloat(x) / 1000, y: CGFloat(y) / 1000)
         }
         let shape = ResultFold.Shape(image: CGSize(width: 1_600, height: 1_280), spots: spots)
-        for (width, room, count) in [(420, 600, 7), (375, 429, 5)] as [(CGFloat, CGFloat, Int)] {
+        for (width, room, count) in [(420, 600, 7), (375, 424, 4)] as [(CGFloat, CGFloat, Int)] {
             let one: CGFloat = ResultRow(width: width, typeSize: .large).height
-            let rows: [CGFloat] = Array(repeating: one, count: 7)
+            // Zuerst die Zeile mit der Auswahl und „Alle auswählen“.
+            let choice: CGFloat = 44
+            let rows: [CGFloat] = [choice] + Array(repeating: one, count: 7)
             let least: CGFloat = ResultFold.least([shape], width: width)
             let first = ResultFold.first(room: room, question: nil, rows: rows, least: least, most: ResultFold.most(width: width))
             XCTAssertEqual(first.isCut, count < 7)
             XCTAssertGreaterThanOrEqual(first.photo, least)
             let free: CGFloat = room - first.photo - (first.isCut ? ResultFold.hint : 0)
-            XCTAssertGreaterThanOrEqual(free + 0.5, one * CGFloat(count))
-            if count < 7 { XCTAssertGreaterThanOrEqual(first.photo, 160, "fünf Sachen, und das Foto bleibt so groß wie vorher") }
+            XCTAssertGreaterThanOrEqual(free + 0.5, choice + one * CGFloat(count))
         }
     }
 
@@ -111,7 +112,7 @@ final class ResultPickPageTests: XCTestCase {
 
     /// Die zwei Bilder zum Vergleichen sind groß, und Frage samt Antworten passt auch auf dem SE ganz unter das Foto.
     func testComparisonFitsTheFirstScreen() {
-        for (page, above) in [(CGSize(width: 420, height: 646), 58), (CGSize(width: 375, height: 486), 58)] as [(CGSize, CGFloat)] {
+        for (page, above) in [(CGSize(width: 420, height: 646), 42), (CGSize(width: 375, height: 486), 42)] as [(CGSize, CGFloat)] {
             let picture: CGFloat = ResultFold.twinPicture(page: page)
             XCTAssertGreaterThanOrEqual(picture, 90)
             // Überschrift, Beschriftung, Name, Preis, Antworten und Abstände.
@@ -123,6 +124,7 @@ final class ResultPickPageTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(first.photo, least)
             XCTAssertLessThanOrEqual(first.photo + question, page.height - above - ResultFold.hint + 0.01, "nichts von der Frage ist verdeckt")
             XCTAssertLessThanOrEqual(first.photo, page.width * 0.5)
+            XCTAssertEqual(ResultFold.isShortTag(first.photo), page.width == 375, "auf dem SE verdeckt das Schild nicht das Foto")
         }
     }
 
@@ -237,28 +239,26 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ScreenshotSupport.varied(found, as: "sonst"), found)
     }
 
-    /// Die Summe sagt, wofür sie steht: nur für die angehakten Sachen.
-    func testSumSaysWhatItCounts() {
-        let value: String = T("home.value.short").lowercased()
-        for count in [1, 2, 7] {
-            let text: String = ResultCaption.text(selected: count, of: 7, hasSum: true)
-            XCTAssertTrue(text.hasPrefix(T("result.picked", count) + ", "), text)
-            XCTAssertTrue(text.lowercased().hasSuffix(value), text)
+    /// Das Schild „Beispiel“ nimmt die erste Ecke ohne Nummer: oben rechts, unten rechts, unten links, oben links.
+    func testExampleTagNeverCoversANumber() {
+        let area = CGSize(width: 393, height: 178), long = CGSize(width: 205, height: 20), short = CGSize(width: 70, height: 20)
+        func mark(_ x: CGFloat, _ y: CGFloat) -> CGRect { CGRect(x: x - 14, y: y - 14, width: 28, height: 28) }
+        let topRight = mark(312, 20), bottomRight = mark(300, 158), bottomLeft = mark(90, 158)
+        func corner(_ marks: [CGRect], dots: Bool = false) -> (text: Int, right: Bool, top: Bool) {
+            let found = ResultFold.tag([long, short], marks: marks, dots: dots, in: area)
+            XCTAssertFalse(marks.contains { $0.intersects(found.frame) })
+            XCTAssertTrue(CGRect(origin: .zero, size: area).contains(found.frame))
+            return (found.text, found.frame.maxX > area.width - 13, found.frame.minY < 5)
         }
-        XCTAssertEqual(ResultCaption.text(selected: 2, of: 7, hasSum: false), T("result.picked", 2), "ausgewählt, aber ohne Wert")
-        XCTAssertEqual(ResultCaption.text(selected: 0, of: 7, hasSum: false), T("result.title", 7))
-    }
-
-    /// „Beispiel, nicht aus deinem Foto“ steht immer ganz da und nie auf dem Foto.
-    func testExampleTagIsNeverOnThePhoto() throws {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/Views/ResultPickPage.swift")
-        let code: String = try String(contentsOf: url, encoding: .utf8)
-        let start = try XCTUnwrap(code.range(of: "func onePhoto("))
-        let end = try XCTUnwrap(code.range(of: "private func markSize("))
-        XCTAssertFalse(code[start.lowerBound..<end.lowerBound].contains("demo"))
-        XCTAssertFalse(code.contains("result.demo.short"))
-        XCTAssertTrue(code.contains("if isDemo, !big {"))
-        XCTAssertTrue(code.contains("if isDemo, big {"))
+        XCTAssertTrue(corner([]) == (0, true, true))
+        XCTAssertTrue(corner([topRight]) == (0, true, false), "der Fernseher bleibt frei")
+        XCTAssertTrue(corner([topRight, bottomRight]) == (0, false, false))
+        XCTAssertTrue(corner([topRight, bottomRight, bottomLeft]) == (0, false, true))
+        XCTAssertEqual(corner([topRight, mark(250, 158), bottomLeft, mark(30, 20)]).text, 1, "dann der kurze Text")
+        XCTAssertTrue(corner([topRight], dots: true) == (0, false, true), "nicht auf den Seitenpunkten")
+        // Nirgends frei: Das Schild fehlt trotzdem nicht; es liegt unter den Nummern.
+        let full = ResultFold.tag([long, short], marks: [mark(340, 20), mark(340, 158), mark(40, 158), mark(40, 20)], dots: false, in: area)
+        XCTAssertEqual(full.text, 1)
+        XCTAssertFalse(full.frame.isEmpty)
     }
 }

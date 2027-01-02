@@ -48,10 +48,10 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 - **Neue Gestaltung zum Testen (`LookVariant.bold`):** „Zuhause“ als aufgeschnittenes Haus vor Blau, nur in Testversionen unter „Ich“ umschaltbar (`-lookVariant bold`); bei größter Schrift gilt die bisherige Seite. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
   Dazu die Schadensakte am Anfang (`ClaimStart.swift`: erst die Ursache, dann je Seite ein dringender Schritt, bis etwas markiert ist) und
   „kein Hausrat zu erkennen“ mit drei Schritten und „Von Hand eintragen“ (`NothingFoundPage.swift`).
-  Nach dem Foto (`ResultPickPage.swift`): oben Raum, „2 Sachen ausgewählt, neu etwa“ mit „Alle auswählen“ und der Summe, beim Beispiel das Schild über dem Foto, dann das Foto mit Nummern, darunter dieselben
+  Nach dem Foto (`ResultPickPage.swift`): oben Raum und Summe der ausgewählten Sachen, dann das Foto mit Nummern, darunter Anzahl, „Alle auswählen“ und dieselben
   Nummern als Liste mit Haken-Kreis, eine Sache je Zeile; bei mehreren Stücken steht „zusammen“ am Betrag. Erst bei einer ausgewählten Sache
-  fragt die Kapsel „Anzahl stimmt?“ oder „Größe 160 × 230 cm?“ und öffnet das Blatt dazu. Passt nicht alles ins erste Bild, steht unten „Noch 2 Sachen“
-  (Tippen rollt weiter; ist noch keine Sache zu sehen, „Alle 7 Sachen zeigen“). „Ist das zweimal dieselbe Sache?“ (Name darunter, Bilder „Foto 1“/„Foto 2“ oder „Neues Foto“/„Schon in der Liste“, Antworten „Ja, dieselbe“/„Nein, zwei Stück“) kommt vor der Liste, eine Frage nach der anderen,
+  fragt die Kapsel „Anzahl stimmt?“ oder „Größe 160 × 230 cm?“ und öffnet das Blatt dazu. Passt nicht alles ins erste Bild, steht unten „Noch 3 Sachen“
+  (Tippen rollt weiter; ist noch keine Sache zu sehen, „Alle 7 Sachen zeigen“, bei einer offenen Frage links daneben „2 Sachen ausgewählt“). „Ist das zweimal dieselbe Sache?“ (Name darunter, Bilder „Foto 1“/„Foto 2“ oder „Neues Foto“/„Schon in der Liste“, Antworten „Ja, dieselbe“/„Nein, zwei Stück“) kommt vor der Liste, eine Frage nach der anderen,
   das Foto ist dabei niedrig und zeigt nur diese Nummer, klein und halb auf der oberen Kante der Sache; steht sie allein auf einem von mehreren Fotos, ohne Nummer und im Ganzen; darunter stehen ihr Ausschnitt (auf einem Querfoto bei breiten, niedrigen Sachen enger) und das Bild der bekannten Sache je halb so breit wie die Seite, beide beschriftet;
   voller Name, Begründung, Seriennummer und Wertsachen-Hinweis stehen darunter unter „Anzahl und Einzelheiten“. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
 - **Sperre mit Face ID oder Code**, jährliche Erinnerung „Neues dazugekommen?“.

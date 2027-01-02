@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Ergebnis nach dem Foto in der neuen Gestaltung (`LookVariant.bold`): oben der Raum, wie viele Sachen ausgewählt sind und was sie neu
-/// kosten, dann das Foto mit Nummern, darunter dieselben Nummern als Liste zum Anhaken. Ist eine Sache vielleicht schon in der Liste, kommt zuerst diese eine Frage:
+/// Ergebnis nach dem Foto in der neuen Gestaltung (`LookVariant.bold`): oben der Raum und was die ausgewählten Sachen neu
+/// kosten, dann das Foto mit Nummern, darunter Auswahl und dieselben Nummern als Liste zum Anhaken. Ist eine Sache vielleicht schon in der Liste, kommt zuerst diese eine Frage:
 /// niedriges Foto, darunter beide Sachen groß nebeneinander und die zwei Antworten; die Liste folgt darunter. Nach Anzahl oder Größe fragt Habgut erst,
 /// wenn die Sache ausgewählt ist. Der Hinweis zur Schätzung steht fest über dem Hauptknopf.
 struct ResultPickPage<RoomMenu: View, Question: View>: View {
@@ -54,7 +54,7 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     }
                     .overlay(alignment: .bottom) {
                         if !big, let next = below.first {
-                            moreButton { change { reader.scrollTo(Self.rowPlace(next), anchor: .top) } }
+                            moreButton { change { reader.scrollTo(below.count == all.count ? Self.listPlace : Self.rowPlace(next), anchor: .top) } }
                         }
                     }
                     .onChange(of: geo.size.width, initial: true) { _, width in pageWidth = width }
@@ -82,11 +82,20 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
 
     private static var space: String { "result.scroll" }
     private static var photoPlace: String { "result.photo" }
+    private static var listPlace: String { "result.list" }
     private static func rowPlace(_ index: Int) -> String { "result.row.\(index)" }
 
     /// „Noch 3 Sachen“; steht bei einer offenen Frage noch keine Sache im Bild, zählt „Noch 7“ falsch: dann „Alle 7 Sachen zeigen“.
     private var belowTitle: String {
         below.count == all.count ? T("result.below.all", below.count) : T("result.below", below.count)
+    }
+
+    /// Solange unter einer offenen Frage noch keine Sache zu sehen ist, steht die Anzahl in derselben Zeile wie „Alle 8 Sachen zeigen“.
+    /// „Alle auswählen“ steht gleich darunter über der Liste.
+    private var belowPicked: String? {
+        guard shownTwin != nil, below.count == all.count else { return nil }
+        let picked: Int = pick.selected.count
+        return picked == 0 ? T("result.picked.none") : T("result.picked", picked)
     }
 
     private var moreLine: some View {
@@ -98,10 +107,30 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         .foregroundStyle(Tone.line)
     }
 
+    private func joinedLine(_ picked: String) -> some View {
+        HStack(spacing: 6) {
+            Text(picked).foregroundStyle(Tone.mute)
+            Spacer(minLength: 12)
+            Text(belowTitle).fontWeight(.semibold).foregroundStyle(Tone.line)
+            Image(systemName: "chevron.down").fontWeight(.semibold).imageScale(.small).foregroundStyle(Tone.line).accessibilityHidden(true)
+        }
+        .lineLimit(1)
+    }
+
     /// Was unter der Fußzeile liegt, ist angekündigt und mit einem Tippen da.
     private func moreButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            moreLine
+            Group {
+                if let picked = belowPicked {
+                    ViewThatFits(in: .horizontal) {
+                        joinedLine(picked).font(.subheadline)
+                        joinedLine(picked).font(.footnote)
+                        moreLine
+                    }
+                } else {
+                    moreLine
+                }
+            }
             .padding(.horizontal, PageGrid.side)
             .frame(maxWidth: .infinity)
             .frame(height: ResultFold.hint)
@@ -127,12 +156,9 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     .padding(.bottom, 10)
                     .layoutValue(key: ResultPartKey.self, value: .question)
             }
-            if big, analysis.items.count > 1 {
-                allButton
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .padding(.horizontal, PageGrid.side)
-                    .layoutValue(key: ResultPartKey.self, value: .row)
-            }
+            listHead
+                .id(Self.listPlace)
+                .layoutValue(key: ResultPartKey.self, value: .row)
             ForEach(answeredTwins, id: \.self) { index in
                 question(index, 0)
                     .padding(.horizontal, PageGrid.side)
@@ -166,16 +192,8 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     }
 
     private var topBar: some View {
-        HStack(alignment: .top, spacing: 12) {
-            if isDemo, !big {
-                // Das Schild steht über dem Foto, nicht darauf: Dort verdeckte es Sachen und Nummern.
-                VStack(alignment: .leading, spacing: 0) {
-                    roomMenu.padding(.bottom, -14)
-                    demoLine
-                }
-            } else {
-                roomMenu
-            }
+        HStack(spacing: 12) {
+            roomMenu
             Spacer(minLength: 0)
             RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
                 .accessibilityIdentifier("result.close")
@@ -191,33 +209,30 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
 
     private var head: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if isDemo, big { demoLine.fixedSize(horizontal: false, vertical: true) }
-            captionLine
+            // In sehr großer Schrift verdeckte das Schild das Foto.
+            if isDemo, big { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true) }
             sumLine
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PageGrid.side)
-        .padding(.bottom, 4)
+        .padding(.bottom, 6)
     }
 
-    private var demoLine: some View {
-        Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
-    }
-
-    private var caption: String { ResultCaption.text(selected: pick.selected.count, of: analysis.items.count, hasSum: sum.number != nil) }
-
-    /// Anzahl und „Alle auswählen“ in einer Zeile. Die Tippfläche ragt nach oben und unten hinaus, damit der Platz dem Foto und der Liste bleibt.
-    private var captionLine: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Text(caption).font(.subheadline).foregroundStyle(Tone.mute)
-                .lineLimit(big ? nil : 1).minimumScaleFactor(big ? 1 : 0.75)
-                .fixedSize(horizontal: false, vertical: big)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityHidden(sum.number != nil)
-            if !big, analysis.items.count > 1 { allButton.padding(.vertical, -13) }
+    /// Über der Liste, zu der beides gehört: wie viele ausgewählt sind und „Alle auswählen“.
+    private var listHead: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        let picked: Int = pick.selected.count
+        return layout {
+            Text(picked == 0 ? T("result.title", analysis.items.count) : T("result.picked", picked))
+                .font(.subheadline).foregroundStyle(Tone.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            if !big { Spacer(minLength: 0) }
+            if analysis.items.count > 1 { allButton }
         }
-        .zIndex(1)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .padding(.horizontal, PageGrid.side)
     }
 
     private var allButton: some View {
@@ -238,8 +253,16 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
     @ViewBuilder private var sumLine: some View {
         if let number = sum.number {
             VStack(alignment: .leading, spacing: 2) {
-                sumText(number).lineLimit(big ? 2 : 1).minimumScaleFactor(0.6)
-                    .accessibilityLabel(caption + " " + number)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 7) {
+                        about
+                        sumText(number).lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        about
+                        sumText(number).lineLimit(big ? 2 : 1).minimumScaleFactor(0.6)
+                    }
+                }
                 if sum.withoutValue > 0 {
                     Text(T("result.pick.novalue", sum.withoutValue)).font(.subheadline).foregroundStyle(Tone.mute)
                 }
@@ -256,6 +279,8 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                 .accessibilityIdentifier("result.prompt")
         }
     }
+
+    private var about: some View { Text(T("home.value.short")).font(.subheadline).foregroundStyle(Tone.mute) }
 
     private func sumText(_ number: String) -> some View {
         Text(number).font(.system(size: min(scaledSum, 48))).kerning(-0.6).monospacedDigit().foregroundStyle(Tone.ink)
@@ -307,6 +332,29 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
         }
     }
 
+    /// Das Schild steht in der ersten Ecke ohne Nummer. Auf einem flachen Foto (iPhone SE), und wenn der ganze Satz nirgends frei steht,
+    /// heißt es nur „Beispiel“.
+    private func demoTag(_ number: Int, drawn: CGRect, area: CGSize) -> some View {
+        let size: CGFloat = markSize(area.width)
+        let points: [CGPoint] = marked.compactMap { place($0, photo: number, drawn: drawn, area: area) }
+        let marks: [CGRect] = points.map { CGRect(x: $0.x - size / 2, y: $0.y - size / 2, width: size, height: size) }
+        let texts: [String] = ResultFold.isShortTag(area.height) ? [T("result.demo.short")] : [T("result.demo"), T("result.demo.short")]
+        let found = ResultFold.tag(texts.map(Self.tagSize), marks: marks, dots: images.count > 1, in: area)
+        return Text(texts[found.text]).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
+            .lineLimit(1)
+            .frame(width: found.frame.width, height: found.frame.height)
+            .background(Tone.page, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .position(x: found.frame.midX, y: found.frame.midY)
+            .allowsHitTesting(false)
+            .accessibilityLabel(T("result.demo"))
+    }
+
+    private static func tagSize(_ text: String) -> CGSize {
+        let font = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .semibold)
+        let raw: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
+        return CGSize(width: (raw * 1.04).rounded(.up) + 16, height: font.lineHeight.rounded(.up) + 4)
+    }
+
     @ViewBuilder private func onePhoto(_ number: Int, _ area: CGSize) -> some View {
         if images.indices.contains(number) {
             let drawn: CGRect = ResultFold.drawn(shapes[number], in: area)
@@ -316,6 +364,8 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     .position(x: drawn.midX, y: drawn.midY)
                     .allowsHitTesting(false)
                     .accessibilityLabel(T("result.photo.a11y"))
+                // Unter den Nummern: Auch ohne freie Ecke verdeckt das Schild keine.
+                if isDemo, !big { demoTag(number, drawn: drawn, area: area) }
                 ForEach(marked, id: \.self) { index in
                     if let point = place(index, photo: number, drawn: drawn, area: area) {
                         Button { toggle(index) } label: {
@@ -798,18 +848,6 @@ struct ResultSum: Equatable {
     var number: String? { range.isZero ? nil : range.nearestTen.headline(approximate: false) }
 }
 
-/// Zeile über der Summe.
-enum ResultCaption {
-    /// „2 Sachen ausgewählt, neu etwa“: Die Summe darunter zählt nur die angehakten Sachen, und das steht direkt an ihr. Ohne Summe nur die Anzahl.
-    static func text(selected: Int, of count: Int, hasSum: Bool) -> String {
-        guard selected > 0 else { return T("result.title", count) }
-        let picked: String = T("result.picked", selected)
-        guard hasSum else { return picked }
-        let value: String = T("home.value.short")
-        return picked + ", " + value.prefix(1).lowercased() + String(value.dropFirst())
-    }
-}
-
 /// Satz des Hinweises über dem Hauptknopf: so groß, dass er in zwei Zeilen passt, aber nie kleiner als 12,5 Punkt.
 struct ResultHint: Equatable {
     let factor: CGFloat
@@ -857,11 +895,8 @@ struct ResultRow {
         askFont = UIFont.systemFont(ofSize: small, weight: .semibold)
     }
 
-    /// Luft oben und unten: auf großen iPhones mehr, auf dem kleinsten so, dass fünf Sachen im ersten Bild stehen.
-    var air: CGFloat {
-        if width >= 410 { return 8 }
-        return width < 390 ? 4 : 6
-    }
+    /// Luft oben und unten: auf großen iPhones mehr, auf kleineren so, dass keine Sache aus dem ersten Bild fällt.
+    var air: CGFloat { width >= 410 ? 8 : 6 }
     /// Luft links und rechts der Rückfrage.
     var askGap: CGFloat { width >= 390 ? 12 : Self.gap }
     var mark: CGFloat { min(textLine + 8, 36) }
@@ -936,6 +971,34 @@ enum ResultFold {
     static func photoAsking(_ photo: CGFloat, gap: CGFloat, rows: [CGFloat], width: CGFloat) -> CGFloat? {
         guard gap >= 0, rows.prefix(2).reduce(0, +) > gap else { return nil }
         return photo + min(gap, width * 0.12)
+    }
+
+    /// So flach ist das Foto, dass auf dem Schild darin nur „Beispiel“ steht.
+    static func isShortTag(_ height: CGFloat) -> Bool { height < 150 }
+
+    /// Lage des Schilds „Beispiel“: der erste Text, der in einer Ecke keine Nummer und keine Seitenpunkte berührt; Ecken in der Reihenfolge
+    /// oben rechts, unten rechts, unten links, oben links. Ist keine frei, der kürzeste Text dort, wo er am wenigsten berührt.
+    static func tag(_ sizes: [CGSize], marks: [CGRect], dots: Bool, in area: CGSize) -> (text: Int, frame: CGRect) {
+        var blocked: [CGRect] = marks.map { $0.insetBy(dx: -2, dy: -2) }
+        // Die Seitenpunkte mehrerer Fotos stehen unten in der Mitte.
+        if dots { blocked.append(CGRect(x: area.width / 2 - 40, y: area.height - 36, width: 80, height: 36)) }
+        var best: (text: Int, frame: CGRect) = (0, .zero)
+        for (index, size) in sizes.enumerated() {
+            let left: CGFloat = 12, right: CGFloat = area.width - 12 - size.width
+            let top: CGFloat = 4, bottom: CGFloat = area.height - 4 - size.height
+            let corners: [CGPoint] = [CGPoint(x: right, y: top), CGPoint(x: right, y: bottom), CGPoint(x: left, y: bottom), CGPoint(x: left, y: top)]
+            var fewest: Int = Int.max
+            for corner in corners {
+                let frame = CGRect(origin: corner, size: size)
+                let hits: Int = blocked.filter { $0.intersects(frame) }.count
+                if hits == 0 { return (index, frame) }
+                if hits < fewest {
+                    fewest = hits
+                    best = (index, frame)
+                }
+            }
+        }
+        return best
     }
 
     /// Zwischen den zwei Bildern; genauso weit stehen die Antworten darunter auseinander.
