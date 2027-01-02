@@ -4,20 +4,41 @@
   "zweig": "claude/pruef2-haarbild",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu-immer-unsicher,02n-heute-neu-immer-unsicher-pl"
+  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,02n-heute-neu-immer-unsicher,02n-heute-neu-fr-deutlich-lichter"
  },
  {
   "app": "Habgut",
   "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-viele,19-foto-neu-pl"
+  "namen": "19-foto-neu,19-foto-neu-fotos,19-foto-neu-schon-da,klein-19-foto-neu-schon-da-pl"
  },
  {
   "app": "Astrologie",
   "zweig": "claude/pruef2-astrologie",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-konjunktion-neu,02-heute-neu"
+  "namen": "02-heute-konjunktion-neu,02-heute-ohne-winkel-neu,02-heute-neu,02-heute-konjunktion-neu-dunkel,02-heute-ohne-winkel-neu-pl"
+ },
+ {
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,k2-am-tisch-klein-neu-pl"
+ },
+ {
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-passt-dunkel,04n-ergebnis-neu-passt-pl,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-viele-zutaten,04n-ergebnis-neu"
+ },
+ {
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-pl,02n-heute-neu-nicht-dran,08n-heute-dunkel-neu-nach-foto"
  }
 ]
