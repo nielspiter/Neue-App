@@ -95,11 +95,8 @@ enum ValueChange {
         return TN("change.these", included)
     }
 
-    /// „2 × Lepus Magus, zusammen“, nur zum Vorlesen: Der Betrag gilt für alle Stücke, nicht für eines.
-    static func name(_ title: String, count: Int) -> String { count > 1 ? T("change.together", title) : title }
-
     static func spoken(_ move: Valuation.Move) -> String {
-        T("change.a11y", name(ValueHistoryChart.names([move.card]), count: move.card.pieces), amount(move.before), amount(move.now), signed(move.change))
+        T("change.a11y", ValueHistoryChart.names([move.card]), amount(move.before), amount(move.now), signed(move.change))
     }
 }
 
@@ -134,25 +131,11 @@ struct ChangeHeadline: View {
     }
 }
 
-/// „+17 € seit August 2026 für 6 von 8 Stück“: die Überschrift der Karten, die das ausmachen.
+/// „+17 € seit Juli für 6 von 8 Stück“: die Überschrift der Karten, die das ausmachen.
 struct ChangeTitle: View {
     let total: Double
     let since: String
     /// Leer, wenn alle Stücke einen Verlauf haben.
-    let scope: String
-
-    var body: some View {
-        let text = T("change.since", ValueChange.signed(total), since)
-        WithScope(title: Text(text).font(KWStyle.body(20, weight: .semibold, relativeTo: .title3, fitting: text)), scope: scope)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// Eine Überschrift und leise dahinter, wofür sie gilt; passt beides nicht in eine Zeile, steht es darunter.
-struct WithScope: View {
-    let title: Text
     let scope: String
 
     var body: some View {
@@ -166,8 +149,15 @@ struct WithScope: View {
                 if !scope.isEmpty { quiet }
             }
         }
-        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var title: some View {
+        let text = T("change.since", ValueChange.signed(total), since)
+        return Text(text).font(KWStyle.body(20, weight: .semibold, relativeTo: .title3, fitting: text))
     }
 
     private var quiet: some View {
@@ -187,8 +177,6 @@ struct ChangeTile: Identifiable {
     let spoken: String
     let step: CardStep
     var id: UUID { piece.id }
-    /// „2 × Lepus Magus“.
-    var name: String { ValueWall.title(piece) }
 
     init(piece: ValuePiece, main: String, detail: String, spoken: String, step: CardStep) {
         self.piece = piece
@@ -237,12 +225,6 @@ struct ChangeTiles: View {
         return needed > width && needed > 0 ? max(size * width / needed, 10) : size
     }
 
-    /// Namen stehen in einer Zeile, wenn sie dafür höchstens ein wenig kleiner werden; sonst brechen sie zwischen den Wörtern um.
-    static func nameSize(_ names: [String], size: CGFloat, width: CGFloat) -> CGFloat {
-        let oneLine: CGFloat = fitted(names, size: size, weight: .regular, width: width)
-        return oneLine >= size * 0.9 ? oneLine : fitted(names, size: size, weight: .regular, width: width, byWord: true)
-    }
-
     private func overhang(_ tile: ChangeTile) -> CGFloat {
         CGFloat(ValueSize.behind(tile.piece.count, isCoin: tile.piece.isCoin, width: width, least: 0)) * ValueSize.step
     }
@@ -257,7 +239,7 @@ struct ChangeTiles: View {
         let top: CGFloat = tiles.map(overhang).max() ?? 0
         let big = Self.fitted(tiles.map(\.main), size: KWStyle.scaled(28, .title2), weight: .semibold, width: column)
         let small = Self.fitted(tiles.map(\.detail), size: KWStyle.scaled(15, .subheadline), weight: .regular, width: column)
-        let name = Self.nameSize(tiles.map(\.name), size: KWStyle.scaled(13, .footnote), width: column)
+        let name = Self.fitted(tiles.map { ValueWall.title($0.piece) }, size: KWStyle.scaled(13, .footnote), weight: .regular, width: column, byWord: true)
         return HStack(alignment: .top, spacing: Self.gap) {
             ForEach(tiles) { tile in
                 link(tile) {
@@ -267,7 +249,7 @@ struct ChangeTiles: View {
                             .padding(.bottom, 10)
                         if !tile.main.isEmpty { mainText(tile, size: big) }
                         if !tile.detail.isEmpty { Text(tile.detail).font(.system(size: small)).monospacedDigit().lineLimit(1) }
-                        Text(tile.name).font(.system(size: name)).foregroundStyle(KWStyle.mute).lineLimit(2).padding(.top, 2)
+                        Text(ValueWall.title(tile.piece)).font(.system(size: name)).foregroundStyle(KWStyle.mute).lineLimit(2).padding(.top, 2)
                     }
                     .frame(width: column, alignment: .leading)
                 }
@@ -281,7 +263,7 @@ struct ChangeTiles: View {
         let picture: CGFloat = (most * scale).rounded(.down)
         let behind = overhang(tile)
         let room: CGFloat = width - picture - behind - 22
-        let title = tile.name
+        let title = ValueWall.title(tile.piece)
         let name = Self.fitted([title], size: KWStyle.scaled(20, .title3), weight: .semibold, width: room, byWord: true)
         let big = Self.fitted([tile.main], size: KWStyle.scaled(34, .title), weight: .semibold, width: room)
         let small = Self.fitted([tile.detail], size: KWStyle.scaled(17, .body), weight: .regular, width: room, byWord: true)
@@ -374,7 +356,7 @@ struct ChangeTileList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
             ForEach(tiles) { tile in
-                let title = tile.name
+                let title = ValueWall.title(tile.piece)
                 let detail = [tile.main, tile.detail].filter { !$0.isEmpty }.joined(separator: ", ")
                 NavigationLink(value: tile.step) {
                     HStack(spacing: 18) {
@@ -451,8 +433,8 @@ struct ChangeLine: View {
     let height: CGFloat
     let isLarge: Bool
 
-    private var big: CGFloat { isLarge ? 22 : min(KWStyle.scaled(17, .body), 21) }
-    private var small: CGFloat { isLarge ? 18 : min(KWStyle.scaled(15, .subheadline), 18) }
+    private var big: CGFloat { isLarge ? 22 : min(KWStyle.scaled(15, .subheadline), 20) }
+    private var small: CGFloat { isLarge ? 18 : min(KWStyle.scaled(13, .footnote), 17) }
     private var labelHeight: CGFloat { (big + small) * 1.22 }
 
     /// Lage der Punkte in einem Feld ohne Ränder für Betrag und Monat.

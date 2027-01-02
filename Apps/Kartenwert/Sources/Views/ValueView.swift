@@ -105,6 +105,7 @@ struct ValueView: View {
         let width = max(page.width - 2 * KWStyle.side, 200)
         let isTall = page.height > 640
         let included: Int = steady.reduce(0) { $0 + $1.pieces }
+        // Die Veränderung oben nennt schon „für 6 von 8 Stück“; bei der Linie steht dann „für diese 6 Stück“.
         let hasTitle: Bool = points.count >= 2 && !plan.shown.isEmpty
         let scope: String = ValueChange.lineScope(included: included, summary: summary, hasTitle: hasTitle)
         // Weitere Karten gehen vor; die übrigen Zeilen folgen dann beim Rollen.
@@ -194,14 +195,14 @@ struct ValueView: View {
             KWHairline()
             if points.count >= ChangeLine.least, let first = points.first, let last = points.last {
                 let before = ValueChange.amount(first.value), now = ValueChange.amount(last.value)
-                let title = T("change.history") + (scope.isEmpty ? "" : ", " + scope) + ", " + TN("history.a11y", points.count)
+                let title = T("change.history") + (scope.isEmpty ? "" : " " + scope) + ", " + TN("history.a11y", points.count)
                 NavigationLink(value: CardStep.value(.history)) { HistoryRow(points: points, scope: scope, isTall: isTall) }
                     .buttonStyle(.plain)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T("change.a11y", title, before, now, ValueChange.signed(ValueChange.cents(last.value - first.value))))
                     .accessibilityAddTraits(.isButton)
             } else {
-                NavigationLink(value: CardStep.value(.history)) { ValueRow(title: T("change.history"), detail: scope.isEmpty ? T("change.history.line") : scope, value: "") }
+                NavigationLink(value: CardStep.value(.history)) { ValueRow(title: T("change.history"), detail: T("change.history.line"), value: "") }
                     .buttonStyle(.plain)
             }
         }
@@ -368,7 +369,7 @@ private struct ValueRow: View {
     }
 }
 
-/// „Preisverlauf“ mit Pfeil, dahinter leise, für welche Stücke sie gilt, und darunter über die volle Breite die kleine Linie.
+/// „Preisverlauf“ mit Pfeil, darunter über die volle Breite die kleine Linie.
 private struct HistoryRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let points: [Valuation.MonthValue]
@@ -382,14 +383,17 @@ private struct HistoryRow: View {
         let title = T("change.history")
         VStack(alignment: .leading, spacing: isLarge ? 12 : 0) {
             HStack(spacing: 10) {
-                WithScope(title: Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: KWStyle.narrowest - 24)),
-                          scope: scope)
+                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: KWStyle.narrowest - 24))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !scope.isEmpty, !isLarge {
+                    Text(scope).font(KWStyle.body(14, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(KWStyle.mute)
             }
-            // Der Endwert klebt nicht an der Überschrift.
-            .padding(.bottom, isLarge ? 0 : 8)
-            ChangeLine(points: points, height: isLarge ? 84 : (isTall ? 84 : 64), isLarge: isLarge)
+            ChangeLine(points: points, height: isLarge ? 84 : (isTall ? 62 : 52), isLarge: isLarge)
         }
         .foregroundStyle(KWStyle.fg)
         .padding(.top, isLarge ? 14 : (isTall ? 8 : 6))

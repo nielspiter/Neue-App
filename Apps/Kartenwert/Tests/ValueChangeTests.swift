@@ -1,5 +1,4 @@
 import XCTest
-import UIKit
 import SwiftData
 import PhotoCore
 @testable import Kartenwert
@@ -125,26 +124,5 @@ final class ValueChangeTests: XCTestCase {
         XCTAssertEqual(ValueChange.lineScope(included: 3, summary: summary, hasTitle: false), text, "ohne Veränderung darüber stehen hier beide Zahlen")
         XCTAssertEqual(ValueChange.scope(included: summary.pieceCount, summary: summary), "")
         for hasTitle in [true, false] { XCTAssertEqual(ValueChange.lineScope(included: summary.pieceCount, summary: summary, hasTitle: hasTitle), "") }
-    }
-
-    /// Der Name nennt die Anzahl kurz; vorgelesen sagt ein Betrag für mehrere Stücke „zusammen“, ein einzelnes Stück nicht.
-    func testSeveralPiecesSayTogether() {
-        let plan = ValueChange.plan([card("A", from: 86, to: 96), card("B", from: 19, to: 21, count: 2)])
-        let single = ChangeTile(move: plan.shown[0]), several = ChangeTile(move: plan.shown[1])
-        XCTAssertEqual(single.name, "A")
-        XCTAssertEqual(several.name, ValueWall.title(several.piece))
-        XCTAssertTrue(several.name.contains("2"), several.name)
-        XCTAssertTrue(several.spoken.contains(T("change.together", several.name)), several.spoken)
-        XCTAssertFalse(single.spoken.contains(T("change.together", single.name)), single.spoken)
-    }
-
-    /// Ein Name, der fast passt, wird etwas kleiner statt umzubrechen; ein langer bleibt lesbar und bricht um.
-    func testNamesStayOnOneLineWhenTheyAlmostFit() {
-        let names = ["2 × Lepus Magus"]
-        let needed: CGFloat = (names[0] as NSString).size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: 13, weight: .regular)]).width * 1.06
-        XCTAssertEqual(ChangeTiles.nameSize(names, size: 13, width: needed + 1), 13)
-        let almost: CGFloat = ChangeTiles.nameSize(names, size: 13, width: needed * 0.95)
-        XCTAssertEqual(almost, 13 * 0.95, accuracy: 0.01)
-        XCTAssertEqual(ChangeTiles.nameSize(names, size: 13, width: needed * 0.7), 13, "zwei Zeilen in voller Größe")
     }
 }

@@ -716,7 +716,6 @@
 "change.these.one" = "voor %d stuk";
 "change.these.few" = "voor deze %d stuks";
 "change.these.other" = "voor deze %d stuks";
-"change.together" = "%@, samen";
 "change.paid.title" = "Aankoopprijs invullen";
 "change.paid.body" = "%@: dan zie je het verschil met nu";
 "change.rest.one" = "en nog %d";

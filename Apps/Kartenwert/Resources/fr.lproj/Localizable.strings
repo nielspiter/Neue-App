@@ -716,7 +716,6 @@
 "change.these.one" = "pour %d pièce";
 "change.these.few" = "pour ces %d pièces";
 "change.these.other" = "pour ces %d pièces";
-"change.together" = "%@, au total";
 "change.paid.title" = "Saisir le prix payé";
 "change.paid.body" = "%@ : tu verras la différence avec aujourd’hui";
 "change.rest.one" = "et %d autre";

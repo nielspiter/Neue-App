@@ -716,7 +716,6 @@
 "change.these.one" = "für %d Stück";
 "change.these.few" = "für diese %d Stück";
 "change.these.other" = "für diese %d Stück";
-"change.together" = "%@, zusammen";
 "change.paid.title" = "Kaufpreis eintragen";
 "change.paid.body" = "%@: Dann siehst du den Unterschied zu heute";
 "change.rest.one" = "und %d weitere";

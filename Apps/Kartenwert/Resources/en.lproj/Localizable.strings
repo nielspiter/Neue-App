@@ -716,7 +716,6 @@
 "change.these.one" = "for %d piece";
 "change.these.few" = "for these %d pieces";
 "change.these.other" = "for these %d pieces";
-"change.together" = "%@, together";
 "change.paid.title" = "Add what you paid";
 "change.paid.body" = "%@: then you see the difference to today";
 "change.rest.one" = "and %d more";
