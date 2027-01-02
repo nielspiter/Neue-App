@@ -84,13 +84,14 @@ struct TodayView: View {
     var body: some View {
         let story = latest.flatMap { HairMath.story(of: $0, in: checks) }
         let board = self.board(story)
+        let nextAtButton: Bool = showsNextAtButton(board)
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
                 GeometryReader { geo in
                     ScrollView {
                         PageStack(fold: isLarge ? nil : geo.size.height - 8) {
                             if let board {
-                                montagePage(board, size: geo.size)
+                                montagePage(board, size: geo.size, nextAtButton: nextAtButton)
                             } else {
                                 page(story)
                             }
@@ -106,9 +107,17 @@ struct TodayView: View {
                 }
             }
             if !isLarge {
-                buttons(story)
+                VStack(spacing: 6) {
+                    if nextAtButton {
+                        Button(action: onCheck) { NextCheckLine(title: T("today.new", daysLeft)) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(T("today.early"))
+                            .accessibilityIdentifier("today.slot")
+                    }
+                    buttons(story)
+                }
                     .padding(.horizontal, Ink.margin)
-                    .padding(.top, 10)
+                    .padding(.top, nextAtButton ? 4 : 10)
                     .padding(.bottom, showsSide(story) ? 6 : 14)
                     .background(Ink.page)
                     .softEdge()
@@ -439,18 +448,19 @@ struct TodayView: View {
 
     /// Reihenfolge: Urteil, zwei Fotos, die drei Bereiche zum Antippen, EIN Rat, der Pflichthinweis; darunter fest der Knopf. Alles bis dorthin steht
     /// im ersten Bild, die Fotos nehmen die Höhe, die übrig bleibt (`PageStack`). Was auf die Praxis oder die Behandlung verweist, liegt in einem
-    /// gemeinsamen Block (`AdviceBlock`). Ein Rat hat einen fetten Anfang, alles Weitere ist gewöhnlicher Text.
-    @ViewBuilder private func montagePage(_ board: Board, size: CGSize) -> some View {
+    /// gemeinsamen Block (`AdviceBlock`).
+    /// - Parameter nextAtButton: „Neuer Check in … Tagen“ steht schon fest über dem Knopf.
+    @ViewBuilder private func montagePage(_ board: Board, size: CGSize, nextAtButton: Bool) -> some View {
         let story: HairMath.Story? = board.story
         let reading: Reading = self.reading(board)
         let doctor: AdvicePoint? = doctorPoint
         let advice: MontageAdvice = MontageAdvice.make(doctor: doctor, lines: reading.lines, story: story)
         let namesPractice: Bool = reading.lines.contains { StoryNotes.isPracticeRow($0, story) }
-        let isSmall: Bool = !isLarge && Montage.isSmall(page: size.height)
+        let isSmall: Bool = !isLarge && Montage.isSmall(page: size.height + (nextAtButton ? Montage.nextLine : 0))
         let lead: Font = isLarge ? .body : .title3
         let between: CGFloat = self.between(board)
         let showsZones: Bool = !board.isOut && story != nil
-        let showsNext: Bool = !isDue && !board.isOut && board.pair.isComplete
+        let showsNext: Bool = !nextAtButton && hasNextLine(board)
         // Steht kein anderer Rat da, beginnt der erste Satz fett.
         let linesLead: Bool = !advice.isUrgent && !reading.showsSlowRow
         // Nennt kein Rat die Praxis, steht der Pflichthinweis ganz da, größer und in voller Schriftfarbe.
@@ -500,6 +510,16 @@ struct TodayView: View {
         if !isDue, !board.isOut, offersProbe, !wantsBetterPhoto(story) { probeRow }
         // Passt nicht wenigstens die zweite Zeile noch ins erste Bild, beginnt die Pflege erst darunter.
         routineList(room: careSteps.count > 1 ? 80 : 24)
+    }
+
+    /// Fehlt das zweite Foto, steht der nächste Check schon im leeren Platz; zählt das neueste nicht, hilft nur ein neues.
+    private func hasNextLine(_ board: Board) -> Bool { !isDue && !board.isOut && board.pair.isComplete }
+
+    private func showsNextAtButton(_ board: Board?) -> Bool {
+        // „Neuer Check in 26 Tagen“ direkt über „Neues Foto machen“ widerspräche sich: Dann steht die Zeile weiter unten.
+        guard let board, !isLarge, hasNextLine(board), !wantsBetterPhoto(board.story) else { return false }
+        let isUrgent: Bool = doctorPoint != nil || board.story?.verdict == .thinner
+        return Montage.showsNextAtButton(screen: UIScreen.main.bounds.height, isUrgent: isUrgent)
     }
 
     private var asksDoctorQuestion: Bool { latest.flatMap { DoctorHint($0) }?.question != nil }
@@ -671,11 +691,12 @@ struct TodayView: View {
     /// Ansatz, Oberkopf, Wirbel: jeder mit seinem eigenen Ergebnis, der gezeigte markiert. Antippen zeigt diesen Bereich in den großen Fotos.
     private func zoneRow(_ board: Board, _ story: HairMath.Story, isSmall: Bool) -> some View {
         let row: AnyLayout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: isSmall ? 4 : 6))
+        var words: [HairZone: String] = [:]
+        for zone in HairZone.allCases { words[zone] = Montage.word(zone, story: story, hasPhoto: latest?.zoneImage(zone) != nil) }
+        let isQuiet: Bool = Montage.isUniform(HairZone.allCases.compactMap { words[$0] })
         return row {
             ForEach(HairZone.allCases) { zone in
-                let hasPhoto: Bool = latest?.zoneImage(zone) != nil
-                ZoneStatus(zone: zone, word: Montage.word(zone, story: story, hasPhoto: hasPhoto),
-                           isShown: zone == board.zone) { picked = zone }
+                ZoneStatus(zone: zone, word: words[zone] ?? "", isShown: zone == board.zone, isQuiet: isQuiet) { picked = zone }
                     .disabled(pair(zone, story).after == nil)
             }
         }

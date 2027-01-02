@@ -215,6 +215,15 @@ enum Montage {
     /// Der Platz für den nächsten Check unter dem einzigen Foto.
     static let slot: CGFloat = 76
 
+    /// „Neuer Check in … Tagen“ direkt über dem festen Knopf.
+    static let nextLine: CGFloat = 28
+
+    /// Steht die Zeile zum nächsten Check am Knopf? Auf dem kleinsten iPhone (SE) hat ein Hinweis auf die Praxis Vorrang: Dann folgt sie unter ihm.
+    static func showsNextAtButton(screen: CGFloat, isUrgent: Bool) -> Bool { screen >= 700 || !isUrgent }
+
+    /// Haben alle Bereiche dasselbe Ergebnis? Dann sagt es schon die Überschrift, und es steht nur noch klein darunter.
+    static func isUniform(_ words: [String]) -> Bool { words.count > 1 && Set(words).count == 1 }
+
     /// Höhe der zwei Fotos zusammen. Sie nehmen, was neben Urteil, Pflichthinweis und Rat im ersten Bild übrig bleibt (`PageStack`): Auf
     /// kleinen iPhones werden eher die Fotos flacher, als dass ein Schutzhinweis herausfällt.
     /// - Parameters:
@@ -229,7 +238,7 @@ enum Montage {
             let rest: CGFloat = slot + between
             return PageFlex(min: 104 + rest, good: 180 + rest, max: (width * 0.7).rounded() + rest)
         }
-        return PageFlex(min: 2 * 52 + between, good: 2 * 100 + between, max: 2 * (width * 0.4).rounded() + between)
+        return PageFlex(min: 2 * 52 + between, good: 2 * 100 + between, max: 2 * (width * 0.46).rounded() + between)
     }
 
     /// Kleines iPhone, auch ohne festen Knopf (SE: knapp 600): kleinere Sätze und Abstände, damit der nächste Schritt ohne Rollen zu sehen ist.

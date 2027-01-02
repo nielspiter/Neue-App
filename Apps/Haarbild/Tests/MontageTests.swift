@@ -381,6 +381,19 @@ final class MontageTests: XCTestCase {
         XCTAssertEqual(point.sentence, T("advice.treat") + ". " + T("advice.treat.d"))
     }
 
+    func testTheNextCheckStandsAtTheButton() {
+        XCTAssertTrue(Montage.showsNextAtButton(screen: 852, isUrgent: false))
+        XCTAssertTrue(Montage.showsNextAtButton(screen: 852, isUrgent: true))
+        XCTAssertTrue(Montage.showsNextAtButton(screen: 667, isUrgent: false))
+        XCTAssertFalse(Montage.showsNextAtButton(screen: 667, isUrgent: true), "auf dem SE geht der Hinweis auf die Praxis vor")
+    }
+
+    func testEqualResultsAreQuiet() {
+        XCTAssertTrue(Montage.isUniform(["gleich", "gleich", "gleich"]))
+        XCTAssertFalse(Montage.isUniform(["lichter", "gleich", "gleich"]), "ein abweichender Bereich bleibt deutlich")
+        XCTAssertFalse(Montage.isUniform([]))
+    }
+
     func testEveryAdviceHasASign() {
         for sign in Montage.Sign.allCases { XCTAssertNotNil(UIImage(systemName: sign.rawValue), sign.rawValue) }
     }
