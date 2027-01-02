@@ -220,9 +220,9 @@
 "verdict.confirmSpecies" = "Confirme l'espèce";
 "verdict.confirmSpecies.d" = "La règle n'est juste qu'avec la bonne espèce. Touche le nom de l'espèce et confirme-la ou change-la.";
 "verdict.confirmSpecies.short" = "La règle n'est juste qu'ensuite.";
-"verdict.as.free.today" = "Comme %@ : pas de fermeture aujourd'hui";
-"verdict.as.free.day" = "Comme %@ : pas de fermeture ce jour-là";
-"verdict.as.open" = "Comme %@, confirme l'espèce";
+"verdict.as.free.today" = "Si c’est %@ : hors période de fermeture aujourd’hui";
+"verdict.as.free.day" = "Si c’est %@ : hors période de fermeture ce jour-là";
+"verdict.as.open" = "Si c’est %@, confirme l’espèce";
 "verdict.checkArea" = "Vérifie ton plan d'eau";
 "verdict.checkArea.d" = "Une règle plus stricte ne s'applique que dans certains plans d'eau.";
 "verdict.notVerified" = "Règles non vérifiées";
