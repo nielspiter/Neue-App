@@ -118,7 +118,7 @@ struct Linienlage: Equatable {
     }
 }
 
-/// Die Treppenlinie mit dem ersten, dem höchsten und dem heutigen Preis, darunter das gelbe Band und der letzte Tag.
+/// Die Treppenlinie mit dem ersten, dem höchsten und dem heutigen Preis, darunter das gelbe Band und die beiden Tage.
 struct Preislinie: View {
     /// Alle Preise, der älteste zuerst.
     let steps: [StairGeometry.Step]
@@ -161,7 +161,7 @@ struct Preislinie: View {
     }
 
     private func verlauf(_ bild: CGFloat, _ seite: CGFloat) -> some View {
-        let schild: CGSize = zeigtAnfang ? CGSize(width: anfangBreite, height: mass.line(.griff) + mass.line(.bild)) : .zero
+        let schild: CGSize = zeigtAnfang ? CGSize(width: anfangBreite, height: mass.line(.griff)) : .zero
         let spitze: CGSize = spitzeMass
         let darueber = Linienlage(steps, ziel: ziel, ende: ende, breite: bild, hoehe: hoehe, schild: schild, spitze: spitze.height)
         // Steigt der Preis gleich nach dem Anfang, stünde der erste über der höheren Stufe: Dann steht er in der Fläche am Anfang der Linie.
@@ -205,19 +205,11 @@ struct Preislinie: View {
     private var anfangPreis: String { steps.first?.price.money(currency) ?? "" }
     private var anfangTag: String { steps.first.map { Preisstand.beschriftung($0.date, now: now) } ?? "" }
 
-    private var anfangBreite: CGFloat {
-        let preis: CGFloat = Typo.width(anfangPreis, mass.size(.griff), .semibold)
-        let tag: CGFloat = Typo.width(anfangTag, mass.size(.bild), .regular)
-        return max(preis, tag) * 1.06
-    }
+    private var anfangBreite: CGFloat { Typo.width(anfangPreis, mass.size(.griff), .semibold) * 1.06 }
 
+    /// Nur der Betrag: Sein Tag steht unter dem Anfang der Linie.
     private var anfang: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(anfangPreis).schrift(.griff, .semibold)
-            Text(anfangTag).schrift(.bild)
-        }
-        .foregroundStyle(Palette.ink)
-        .lineLimit(1).fixedSize()
+        Text(anfangPreis).schrift(.griff, .semibold).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
     }
 
     /// Der höchste Preis, wenn er weder der erste noch der letzte ist; sonst leer.
@@ -265,18 +257,17 @@ struct Preislinie: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: Der letzte Tag
+    // MARK: Die beiden Tage
 
-    /// Genau unter dem Endpunkt der letzte Tag. Der erste steht schon bei seinem Preis; nur wenn es bloß einen Preis gibt, steht er hier links.
+    /// Links der Tag des ersten Preises unter dem Anfang der Linie, rechts genau unter dem Endpunkt der letzte. Derselbe Tag steht nur einmal da.
     private func tage(_ bild: CGFloat) -> some View {
         let rechts: CGFloat = Typo.width(letzterTag, mass.size(.bild), .regular)
         let einTag: Bool = steps.first.map { TextLanguage.calendar.isDate($0.date, inSameDayAs: ende) } ?? true
-        let zeigtErsten: Bool = !zeigtAnfang && !einTag
-        let links: CGFloat = zeigtErsten ? Typo.width(anfangTag, mass.size(.bild), .regular) : 0
+        let links: CGFloat = einTag ? 0 : Typo.width(anfangTag, mass.size(.bild), .regular)
         // Passen beide nicht unter die Linie, nehmen sie die ganze Breite.
         let passt: Bool = (links + rechts) * 1.06 + 12 <= bild
         return HStack(spacing: 0) {
-            if zeigtErsten { Text(anfangTag) }
+            if !einTag { Text(anfangTag) }
             Spacer(minLength: 0)
             Text(letzterTag)
         }
