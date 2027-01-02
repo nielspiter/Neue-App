@@ -379,6 +379,8 @@
 "tox.unsure" = "Identificação incerta: trate-a como tóxica.";
 "undo" = "Anular";
 "undo.name" = "Anular: %@";
+"a11y.closed" = "fechado";
+"a11y.open" = "aberto";
 "unsure.away" = "Por precaução, mantenha longe";
 "unsure.counts" = "Conta como uma nova identificação.";
 "unsure.free" = "Não conta como mais uma análise.";
@@ -389,7 +391,9 @@
 "unsure.photo.fruit" = "Fotografar o fruto";
 "unsure.photo.leaf_underside" = "Fotografar o verso de uma folha";
 "unsure.photo.whole_plant" = "Fotografar a planta inteira";
-"unsure.save" = "Guardar mesmo assim";
+"unsure.save" = "Guardar como incerta";
+"unsure.what" = "Em caso de dúvida: o que fazer?";
+"unsure.who" = "Pode ser tóxica para: %@";
 "water.a11y" = "%@, rega: %@";
 "water.check" = "É só uma orientação: primeiro meta um dedo na terra. Se ainda estiver húmida, espere.";
 "water.check.winter" = "No inverno, a app conta com intervalos maiores. É só uma orientação: primeiro meta um dedo na terra, mais cedo se o aquecimento secar o ar. Se ainda estiver húmida, espere.";

@@ -379,6 +379,8 @@
 "tox.unsure" = "Not identified for certain: treat it as toxic.";
 "undo" = "Undo";
 "undo.name" = "Undo: %@";
+"a11y.closed" = "collapsed";
+"a11y.open" = "expanded";
 "unsure.away" = "Keep it away to be safe";
 "unsure.counts" = "Counts as a new identification.";
 "unsure.free" = "Doesn't count as another analysis.";
@@ -389,7 +391,9 @@
 "unsure.photo.fruit" = "Photograph the fruit";
 "unsure.photo.leaf_underside" = "Photograph a leaf underside";
 "unsure.photo.whole_plant" = "Photograph the whole plant";
-"unsure.save" = "Save anyway";
+"unsure.save" = "Save as unsure";
+"unsure.what" = "In doubt: what to do?";
+"unsure.who" = "Could be toxic for: %@";
 "water.a11y" = "%@, watering: %@";
 "water.check" = "Only a rough guide: put a finger in the soil first. If it's still moist, wait.";
 "water.check.winter" = "In winter the app assumes longer gaps. Only a rough guide: put a finger in the soil first, sooner if heating dries the air. If it's still moist, wait.";

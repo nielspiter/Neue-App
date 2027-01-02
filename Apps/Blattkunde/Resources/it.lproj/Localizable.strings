@@ -379,6 +379,8 @@
 "tox.unsure" = "Identificazione non certa: la tratti come tossica.";
 "undo" = "Annulla";
 "undo.name" = "Annulla: %@";
+"a11y.closed" = "chiuso";
+"a11y.open" = "aperto";
 "unsure.away" = "Per prudenza la tenga lontana";
 "unsure.counts" = "Conta come una nuova identificazione.";
 "unsure.free" = "Non conta come un'altra analisi.";
@@ -389,7 +391,9 @@
 "unsure.photo.fruit" = "Fotografare il frutto";
 "unsure.photo.leaf_underside" = "Fotografare il retro di una foglia";
 "unsure.photo.whole_plant" = "Fotografare la pianta intera";
-"unsure.save" = "Salvare comunque";
+"unsure.save" = "Salvare come incerta";
+"unsure.what" = "Nel dubbio: che cosa fare?";
+"unsure.who" = "Può essere tossica per: %@";
 "water.a11y" = "%@, annaffiatura: %@";
 "water.check" = "È solo indicativo: prima infili un dito nel terreno. Se è ancora umido, aspetti.";
 "water.check.winter" = "In inverno l'app calcola intervalli più lunghi. È solo indicativo: prima infili un dito nel terreno, anche prima se il riscaldamento secca l'aria. Se è ancora umido, aspetti.";

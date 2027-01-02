@@ -405,12 +405,19 @@ extension Diagnosis {
     }
 }
 
-/// Neue Gestaltung: Die Statusleiste bleibt von der Kamera bis zum Ergebnis ausgeblendet. Kommt sie dazwischen zurück, rutscht auf iPhones
-/// mit Home-Taste die ganze Seite um ihre Höhe nach unten, und die unteren Knöpfe sind angeschnitten.
+/// Neue Gestaltung, nur iPhones mit Home-Taste: Die Statusleiste bleibt von der Kamera bis zum Ergebnis ausgeblendet. Kommt sie dort dazwischen
+/// zurück, rutscht die ganze Seite um ihre Höhe nach unten, und die unteren Knöpfe sind angeschnitten. Alle anderen iPhones halten den Platz
+/// oben immer frei: Dort stehen Uhrzeit und Batterie auf dem Ergebnis, lesbar durch den Schleier von `PhotoPage`.
 private struct SteadyTop: ViewModifier {
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     func body(content: Content) -> some View {
-        if LookVariant.shown(lookRaw) == .bold { content.statusBarHidden() } else { content }
+        if LookVariant.shown(lookRaw) == .bold, Self.hasHomeButton { content.statusBarHidden() } else { content }
+    }
+
+    /// Ohne Streifen am unteren Rand. Das ändert sich nicht, wenn die Statusleiste kommt oder geht.
+    @MainActor private static var hasHomeButton: Bool {
+        let windows: [UIWindow] = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
+        return (windows.first?.safeAreaInsets.bottom ?? 0) < 1
     }
 }

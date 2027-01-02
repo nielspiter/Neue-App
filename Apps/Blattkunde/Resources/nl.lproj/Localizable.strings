@@ -379,6 +379,8 @@
 "tox.unsure" = "Niet zeker herkend: behandel hem als giftig.";
 "undo" = "Ongedaan maken";
 "undo.name" = "Ongedaan maken: %@";
+"a11y.closed" = "gesloten";
+"a11y.open" = "open";
 "unsure.away" = "Voor de zekerheid weghouden";
 "unsure.counts" = "Telt als een nieuwe bepaling.";
 "unsure.free" = "Telt niet als extra analyse.";
@@ -389,7 +391,9 @@
 "unsure.photo.fruit" = "Vrucht fotograferen";
 "unsure.photo.leaf_underside" = "Onderkant van een blad fotograferen";
 "unsure.photo.whole_plant" = "Hele plant fotograferen";
-"unsure.save" = "Toch bewaren";
+"unsure.save" = "Als onzeker bewaren";
+"unsure.what" = "Bij twijfel: wat te doen?";
+"unsure.who" = "Kan giftig zijn voor: %@";
 "water.a11y" = "%@, water geven: %@";
 "water.check" = "Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.";
 "water.check.winter" = "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde, eerder bij droge verwarmingslucht. Is die nog vochtig, wacht dan.";

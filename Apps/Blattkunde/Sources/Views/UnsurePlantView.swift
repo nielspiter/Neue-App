@@ -18,6 +18,12 @@ enum UnsurePlant {
         return names.isEmpty ? nil : T("result.candidates", names.joined(separator: ", "))
     }
 
+    /// Botanische Namen dieser Kandidaten; leer, wenn die Antwort keine nennt.
+    static func otherBotanical(_ analysis: PlantID) -> String {
+        let names: [String] = analysis.otherCandidates
+        return analysis.lookalikes.filter { names.contains($0.commonName) }.map(\.botanicalName).filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     /// Unsicher, und keine Stufe warnt: Ein Feld sagt mehr als dreimal „unbekannt“. Ist etwas giftig oder leicht giftig, bleibt das
     /// Giftfeld mit allen Stufen stehen, ebenso bei sicherer Bestimmung.
     static func showsOneWarning(_ analysis: PlantID) -> Bool {
@@ -47,35 +53,69 @@ enum UnsurePlant {
     }
 }
 
-/// Ein zusammenhängendes Warnfeld: groß „fernhalten“, darunter von wem, dann der Grund, Hilfe holen und der weiße Knopf zum Anrufen.
+/// Ein Warnfeld: groß „fernhalten“, für wen sie giftig sein könnte, und „sofort Hilfe holen“ direkt über dem weißen Knopf
+/// zum Anrufen. Nur „wie giftig behandeln“ klappt darunter auf, in sehr großer Schrift immer offen.
 /// Weiß auf Orangerot, hell wie dunkel gleich. Steht nur da, wenn keine Stufe bekannt ist (`showsOneWarning`); sonst das Giftfeld.
 struct UnsureWarning: View {
     /// Haushalt im Profil geändert: sofort neu zeichnen.
     @AppStorage(Household.revisionKey) private var householdRevision = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showsMore = false
+
+    /// Schutzsätze, die immer zu sehen sind, in dieser Reihenfolge zwischen Überschrift und Anruf-Knopf.
+    static var alwaysShown: [String] { [T("unsure.who", UnsurePlant.everyone()), T("tox.band.help")] }
+    /// Nur diese Erklärung darf zugeklappt sein.
+    static var folded: String { T("tox.unsure") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             headline
-            Text(UnsurePlant.everyone())
-                .font(HerbFont.scaled(20, weight: .medium))
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 2) {
-                treat
-                Text(T("tox.band.help")).font(HerbFont.scaled(17))
+            ForEach(Self.alwaysShown, id: \.self) { line in
+                Text(line)
+                    .font(HerbFont.scaled(17, weight: .medium))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
             }
-            .padding(.top, 10)
             PoisonHelpRow(filled: true)
-                .padding(.top, 14)
+                .padding(.top, 12)
+            if typeSize.isAccessibilitySize {
+                treat.padding(.top, 14)
+            } else {
+                moreButton
+                if showsMore { treat.padding(.bottom, 12) }
+            }
         }
         .modifier(WholeWords(always: true))
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(.white)
         .padding(.horizontal, 20)
         .padding(.top, 14)
-        .padding(.bottom, 16)
+        .padding(.bottom, typeSize.isAccessibilitySize ? 16 : 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Herb.toxic)
         .id(householdRevision)
+    }
+
+    private var moreButton: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { showsMore.toggle() }
+        } label: {
+            HStack(spacing: 8) {
+                Text(T("unsure.what"))
+                    .font(HerbFont.scaled(17, weight: .semibold))
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.down")
+                    .font(HerbFont.scaled(15, weight: .semibold))
+                    .rotationEffect(.degrees(showsMore ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 46)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(T(showsMore ? "a11y.open" : "a11y.closed"))
     }
 
     /// Eine Zeile, wo es geht; sonst etwas kleiner, erst dann zwei Zeilen.
@@ -106,6 +146,6 @@ struct UnsureWarning: View {
     }
 
     private func treatText(_ size: CGFloat) -> some View {
-        Text(T("tox.unsure")).font(HerbFont.scaled(size, weight: .semibold))
+        Text(Self.folded).font(HerbFont.scaled(size, weight: .semibold))
     }
 }

@@ -379,6 +379,8 @@
 "tox.unsure" = "Rozpoznanie niepewne: traktować jak trującą.";
 "undo" = "Cofnij";
 "undo.name" = "Cofnij: %@";
+"a11y.closed" = "zwinięte";
+"a11y.open" = "rozwinięte";
 "unsure.away" = "Dla pewności trzymać z dala";
 "unsure.counts" = "Liczy się jako nowe rozpoznanie.";
 "unsure.free" = "Nie liczy się jako kolejna analiza.";
@@ -389,7 +391,9 @@
 "unsure.photo.fruit" = "Sfotografuj owoc";
 "unsure.photo.leaf_underside" = "Sfotografuj spód liścia";
 "unsure.photo.whole_plant" = "Sfotografuj całą roślinę";
-"unsure.save" = "Zapisz mimo to";
+"unsure.save" = "Zapisz jako niepewną";
+"unsure.what" = "W razie wątpliwości: co robić?";
+"unsure.who" = "Może być trująca, dotyczy: %@";
 "water.a11y" = "%@, podlewanie: %@";
 "water.check" = "To tylko wskazówka: najpierw włożyć palec w ziemię. Jeśli jest jeszcze wilgotna, poczekać.";
 "water.check.winter" = "Zimą aplikacja przyjmuje dłuższe odstępy. To tylko wskazówka: najpierw włożyć palec w ziemię, wcześniej przy suchym powietrzu z ogrzewania. Jeśli jest jeszcze wilgotna, poczekać.";
