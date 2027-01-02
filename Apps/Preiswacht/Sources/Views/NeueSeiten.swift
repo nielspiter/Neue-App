@@ -78,6 +78,7 @@ struct GanzerName: View {
     let name: String
     let platz: CGFloat
     var pfeil = false
+    var stil: Stil = .text
     var mass = Mass()
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -95,7 +96,7 @@ struct GanzerName: View {
     var body: some View {
         let big = typeSize.isAccessibilitySize
         let zeichen: CGFloat = pfeil ? 28 : 0
-        let size: CGFloat = Self.groesse(name, voll: mass.size(.text), platz: platz - zeichen)
+        let size: CGFloat = Self.groesse(name, voll: mass.size(stil), platz: platz - zeichen)
         let kurz: String = big ? name : Kuerzer.passend(name, breite: platz, size: size)
         satz(kurz, big: big)
             .font(.custom(Typo.face(.semibold), fixedSize: size)).foregroundStyle(Palette.ink)
@@ -169,7 +170,8 @@ struct BodenZeile: View {
     }
 }
 
-/// Eine weitere Wache als ruhige Zeile: Name, heutiger und eigener Preis, rechts, was noch fehlt.
+/// Eine weitere Wache als ruhige Zeile: links Name und heutiger Preis, rechts, was noch fehlt, und darunter als kleine Treppe, wie nah der Preis an der
+/// gelben Linie ist. Den Wunschpreis nennen die Seite der Wache und VoiceOver.
 struct Wachzeile: View {
     let watch: Watch
     let now: Date
@@ -193,8 +195,7 @@ struct Wachzeile: View {
         switch PriceRules.status(w) {
         case .left(let gap):
             let schluessel: String = Preisstand.istHeute(w, now: now) ? T("row.today") : T("row.last")
-            let ziel: String = w.targetPrice.map { $0.money(w.currency) } ?? ""
-            out = Inhalt(rechts: T("row.left", gap.money(w.currency)), unten: String(format: schluessel, preis, ziel))
+            out = Inhalt(rechts: T("row.left", gap.money(w.currency)), unten: String(format: schluessel, preis))
         case .reached:
             out = Inhalt(rechts: preis, unten: T("status.reached"), da: true)
         case .soldOut:
@@ -227,7 +228,9 @@ struct Wachzeile: View {
     var body: some View {
         let inhalt: Inhalt = Self.inhalt(watch, now: now)
         let ganz: CGFloat = Screen.width - 40
-        let betrag: CGFloat = inhalt.rechts.map { Typo.width($0, mass.size(.text), .semibold) * 1.06 + 12 } ?? 0
+        let nah: Bool = Naehe.zeigt(watch)
+        let zahl: CGFloat = inhalt.rechts.map { Typo.width($0, mass.size(.text), .semibold) * 1.06 } ?? 0
+        let betrag: CGFloat = inhalt.rechts == nil ? 0 : max(zahl, nah ? Naehe.breite : 0) + 12
         let neben: CGFloat = ganz - betrag - 25
         // Passt ein Wort des Namens nicht neben den Betrag, steht der darunter.
         let eng: Bool = typeSize.isAccessibilitySize || GanzerName.wort(watch.name, mass.size(.text)) > neben
@@ -237,6 +240,7 @@ struct Wachzeile: View {
                     GanzerName(name: watch.name, platz: ganz, pfeil: true)
                     if let rechts = inhalt.rechts { wert(rechts, inhalt) }
                     unten(inhalt)
+                    if nah { Naehe(watch: watch, now: now).padding(.top, 4) }
                 }
             } else {
                 HStack(spacing: 12) {
@@ -245,7 +249,12 @@ struct Wachzeile: View {
                         unten(inhalt)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    if let rechts = inhalt.rechts { wert(rechts, inhalt) }
+                    if let rechts = inhalt.rechts {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            wert(rechts, inhalt)
+                            if nah { Naehe(watch: watch, now: now) }
+                        }
+                    }
                     Zeichen(art: .weiter, size: 13, dick: 2.6).foregroundStyle(Palette.placeholder)
                 }
             }
@@ -259,14 +268,61 @@ struct Wachzeile: View {
     }
 
     private func unten(_ inhalt: Inhalt) -> some View {
-        let farbe: Color = inhalt.warnt ? Palette.up : inhalt.da ? Palette.accent : Palette.muted
+        let farbe: Color = inhalt.warnt ? Palette.up : inhalt.da ? Palette.accent : Palette.ink
         return VStack(alignment: .leading, spacing: 2) {
             Text(inhalt.unten).foregroundStyle(farbe)
             if let zusatz = inhalt.zusatz { Text(zusatz).foregroundStyle(Palette.muted) }
         }
-        .schrift(Screen.isSmall ? .klein : .neben)
+        .schrift(.neben)
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
+/// Wie nah eine weitere Wache ihrem Wunschpreis ist: ihre echten Preise als kleine Treppe über der gelben Linie, im selben Maßstab wie `ScaleStairs`.
+/// So ist über alle Zeilen zu vergleichen, welcher Preis am nächsten liegt.
+struct Naehe: View {
+    let watch: Watch
+    let now: Date
+
+    static let breite: CGFloat = 92
+    static let hoehe: CGFloat = 20
+    private static let linie: CGFloat = 3
+    private static let punkt: CGFloat = 3
+
+    /// Nur mit Preis und Wunschpreis in derselben Währung.
+    static func zeigt(_ w: Watch) -> Bool {
+        guard w.current != nil, w.targetPrice != nil, w.ohnePreis == nil else { return false }
+        if case .currency = PriceRules.status(w) { return false }
+        return true
+    }
+
+    /// Eckpunkte von links bis zum heutigen Punkt. Der Punkt liegt genau dann auf der gelben Linie, wenn der Wunschpreis erreicht ist.
+    static func ecken(_ steps: [StairGeometry.Step], ziel: Double, now: Date) -> [CGPoint] {
+        let hit: Bool = (steps.last?.price ?? .infinity) <= ziel + 0.004
+        let roh: [CGPoint] = ScaleStairs.corners(steps, target: ziel, now: now, end: breite - punkt, hit: hit)
+        let unten: CGFloat = hoehe - linie - punkt
+        // `ScaleStairs` rechnet mit der Linie bei 30 und 28 darüber.
+        var out: [CGPoint] = roh.map { (p: CGPoint) -> CGPoint in CGPoint(x: p.x, y: unten - (30 - p.y) * (unten - punkt) / 28) }
+        if hit, out.popLast() != nil { out.append(CGPoint(x: breite - punkt, y: hoehe - linie)) }
+        return out
+    }
+
+    var body: some View {
+        let ziel: Double = watch.targetPrice ?? 0
+        let ecken: [CGPoint] = Self.ecken(watch.steps, ziel: ziel, now: now)
+        let farbe: Color = Pruefstand.stoerung(watch) == nil ? Palette.accent : Palette.ghost
+        ZStack(alignment: .topLeading) {
+            Rectangle().fill(Palette.mark).frame(width: Self.breite, height: Self.linie).offset(y: Self.hoehe - Self.linie)
+            Path { $0.addLines(ecken) }
+                .stroke(farbe, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            if let ende = ecken.last {
+                Circle().fill(farbe).frame(width: 2 * Self.punkt, height: 2 * Self.punkt)
+                    .offset(x: ende.x - Self.punkt, y: ende.y - Self.punkt)
+            }
+        }
+        .frame(width: Self.breite, height: Self.hoehe, alignment: .topLeading)
+        .accessibilityHidden(true)
     }
 }
 

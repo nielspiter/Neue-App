@@ -972,18 +972,27 @@ struct Preisboden: View {
     var preis: String? = nil
     /// Sein Tag.
     var tag: String? = nil
+    /// Der Tag unter dem Endpunkt der Linie und die Breite des Bands.
+    var unterPunkt: Bandtag? = nil
+    var ganz: CGFloat = 0
+    var mass = Mass()
+
+    /// Flach wie eine Ziellinie, gerade hoch genug für eine Zeile.
+    private static let flach: CGFloat = 30
 
     var body: some View {
         inhalt
             .foregroundStyle(ziel == nil ? Palette.ink : Palette.onMark)
-            .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, minHeight: Screen.isSmall ? 42 : 52, alignment: .leading)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: Self.flach, alignment: .leading)
             .background(ziel == nil ? Palette.hair : Palette.mark)
             .accessibilityHidden(true)
     }
 
     @ViewBuilder private var inhalt: some View {
-        if let tag {
+        if let unterPunkt {
+            mitTag(unterPunkt)
+        } else if let tag {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 0) {
                     wunsch.fixedSize().padding(.leading, 20)
@@ -1001,10 +1010,28 @@ struct Preisboden: View {
         }
     }
 
-    /// Dass der Wunschpreis fehlt, steht schon ganz oben; hier, was das heißt.
-    private var wunsch: some View {
-        Text(ziel ?? T("target.clear")).schrift(ziel == nil ? .text : .abschnitt, ziel == nil ? .regular : .semibold)
+    private func mitTag(_ tag: Bandtag) -> some View {
+        let wort = Text(tag.wort).schrift(.bildBetrag, .semibold).lineLimit(1).fixedSize().offset(x: tag.links(ganz))
+        let breit: CGFloat = Typo.width(satz, mass.size(.text), gewicht) * 1.04
+        return Group {
+            if tag.nebenWunsch(breit, ganz: ganz) {
+                ZStack(alignment: .leading) {
+                    wunsch.lineLimit(1).fixedSize().padding(.leading, Stufenbild.rand)
+                    wort
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    wort
+                    wunsch.fixedSize(horizontal: false, vertical: true).padding(.horizontal, Stufenbild.rand)
+                }
+            }
+        }
     }
+
+    /// Dass der Wunschpreis fehlt, steht schon ganz oben; hier, was das heißt.
+    private var satz: String { ziel ?? T("target.clear") }
+    private var gewicht: Font.Weight { ziel == nil ? .regular : .semibold }
+    private var wunsch: some View { Text(satz).schrift(.text, gewicht) }
 
     private func stand(_ preis: String?, _ tag: String, _ seite: HorizontalAlignment) -> some View {
         VStack(alignment: seite, spacing: 0) {

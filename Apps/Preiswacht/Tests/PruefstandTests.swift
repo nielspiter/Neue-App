@@ -570,7 +570,7 @@ final class PruefstandTests: XCTestCase {
         }
     }
 
-    /// Steigt der Preis gleich nach dem Anfang, steht der erste bei seinem Tag unter dem Bild: In Bild und Fläche bleibt nur der höchste, rechts an
+    /// Steigt der Preis gleich nach dem Anfang, steht der erste nicht über der Linie, sondern darunter in der Fläche: Oben bleibt nur der höchste, rechts an
     /// seiner Spitze, frei von der Linie.
     func testStartPriceLeavesThePictureWhenThePeakFollows() throws {
         let schild = CGSize(width: 62, height: 22), text = CGSize(width: 58, height: 20)
@@ -585,7 +585,7 @@ final class PruefstandTests: XCTestCase {
                 XCTAssertTrue(linie(preise, tage: tage, hoehe: hoehe, schild: schild).verdeckt)
                 let lage = Linienlage(steps, ziel: 75, ende: ende, breite: bild.width, hoehe: hoehe, schild: .zero, spitze: text.height)
                 XCTAssertFalse(lage.verdeckt)
-                XCTAssertEqual(lage.ecken.first?.x, 0, "die Linie beginnt genau über Tag und Preis")
+                XCTAssertEqual(lage.ecken.first?.x, 0, "die Linie beginnt am linken Rand")
                 let ort = try XCTUnwrap(lage.spitzeOrt(preise, bild: bild, text: text, belegt: nil, rechts: true), "\(preise) \(hoehe)")
                 let spitze = CGRect(origin: ort, size: text)
                 XCTAssertTrue(CGRect(origin: .zero, size: bild).contains(spitze))
@@ -598,6 +598,59 @@ final class PruefstandTests: XCTestCase {
         }
         // Fällt der Preis zuerst, steht der erste wie gewohnt über dem Anfang der Linie.
         XCTAssertFalse(linie([93.9, 89.9, 76.9], tage: [36, 20, 2], schild: schild).verdeckt)
+    }
+
+    /// Der erste Preis mit seinem Tag steht unter dem Anfang der Linie nur, wenn er dort ganz in der Fläche liegt: frei von Linie und gelbem Band.
+    func testStartLabelFitsUnderTheLineOrNotAtAll() throws {
+        let text = CGSize(width: 126, height: 22)
+        let hoch = linie([93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 76.9], tage: [36, 34, 31, 28, 24, 15, 2], schild: .zero)
+        let ort = try XCTUnwrap(hoch.unterDemAnfang(text, hoehe: 200))
+        XCTAssertLessThanOrEqual(ort.y + text.height + 4, 200)
+        for (platz, stufe) in zip(hoch.stufen, hoch.hoehen) where platz.x < ort.x + text.width {
+            XCTAssertGreaterThanOrEqual(ort.y, 200 - stufe + 5.9, "nie auf der Linie")
+        }
+        XCTAssertNil(linie([76, 120, 90], tage: [36, 35, 1], schild: .zero).unterDemAnfang(text, hoehe: 200), "zu nah am Band")
+        XCTAssertNil(linie([], tage: []).unterDemAnfang(text, hoehe: 200))
+    }
+
+    /// „heute“ steht im Band genau unter dem Endpunkt, auch ganz rechts, und nie auf dem Wunschpreis.
+    func testDayStandsUnderTheEndOfTheLine() {
+        for ganz in [CGFloat(375), 393, 440] {
+            for breite in [CGFloat(40), 46, 90] {
+                let innen: CGFloat = ganz - 2 * Bandtag.seite
+                let rechts = Bandtag(wort: "heute", breite: breite, mitte: Bandtag.seite + innen - Bandtag.einzug(breite))
+                XCTAssertEqual(rechts.links(ganz) + breite / 2, rechts.mitte, accuracy: 0.01, "Treffer, \(ganz) \(breite)")
+                XCTAssertLessThanOrEqual(rechts.links(ganz) + breite, ganz - Bandtag.rand + 0.01)
+                let mitte = Bandtag(wort: "heute", breite: breite, mitte: Bandtag.seite + innen - 94)
+                XCTAssertEqual(mitte.links(ganz) + breite / 2, mitte.mitte, accuracy: 0.01)
+            }
+        }
+        let tag = Bandtag(wort: "heute", breite: 46, mitte: 260)
+        XCTAssertTrue(tag.nebenWunsch(120, ganz: 375))
+        XCTAssertFalse(tag.nebenWunsch(230, ganz: 375), "große Schrift: zwei Zeilen statt übereinander")
+    }
+
+    /// Die kleine Treppe einer Zeile: je näher am Wunschpreis, desto tiefer der Punkt; auf der gelben Linie liegt er nur, wenn der Preis da ist.
+    @MainActor
+    func testRowStairsShowHowCloseThePriceIs() {
+        let jetzt = Date()
+        func ende(_ preise: [Double], _ ziel: Double) -> CGPoint {
+            let steps: [StairGeometry.Step] = preise.enumerated().map { i, p in
+                .init(date: jetzt.addingTimeInterval(Double(i - preise.count) * 86_400), price: p)
+            }
+            let ecken: [CGPoint] = Naehe.ecken(steps, ziel: ziel, now: jetzt)
+            for ecke in ecken {
+                XCTAssertTrue(ecke.y >= 0 && ecke.y <= Naehe.hoehe, "\(preise)")
+                XCTAssertTrue(ecke.x >= 0 && ecke.x <= Naehe.breite, "\(preise)")
+            }
+            return ecken.last ?? .zero
+        }
+        let nah: CGPoint = ende([349, 284], 279), mittel: CGPoint = ende([529, 489], 449), fern: CGPoint = ende([129.95, 119.95], 99)
+        XCTAssertGreaterThan(nah.y, mittel.y)
+        XCTAssertGreaterThan(mittel.y, fern.y)
+        let da: CGPoint = ende([90, 75], 75)
+        XCTAssertGreaterThan(da.y, ende([90, 75.01], 75).y + 2, "ein Cent fehlt: Der Punkt liegt noch darüber")
+        XCTAssertTrue(Naehe.ecken([], ziel: 75, now: jetzt).isEmpty)
     }
 
     /// Ein einziger Preis ist eine ruhige Gerade in voller Breite, mit und ohne Wunschpreis.
@@ -735,11 +788,11 @@ final class PruefstandTests: XCTestCase {
         let w = wache()
         XCTAssertEqual(Kopfsatz.text(w), T("list.head.left", 20.0.money("EUR")))
         XCTAssertFalse(Preisstand.istHeute(w, now: jetzt), "vorgestern gelesen")
-        XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).unten, T("row.last", 120.0.money("EUR"), 100.0.money("EUR")))
+        XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).unten, T("row.last", 120.0.money("EUR")))
         w.links[0].readAt = jetzt
         XCTAssertTrue(Preisstand.istHeute(w, now: jetzt), "heute mit demselben Preis bestätigt")
         XCTAssertEqual(Preisstand.wort(w, now: jetzt), T("stair.today"))
-        XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).unten, T("row.today", 120.0.money("EUR"), 100.0.money("EUR")))
+        XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).unten, T("row.today", 120.0.money("EUR")))
         XCTAssertEqual(Wachzeile.inhalt(w, now: jetzt).rechts, T("row.left", 20.0.money("EUR")))
         w.links[0].inStock = false
         XCTAssertEqual(Kopfsatz.text(w), T("status.soldOut"))

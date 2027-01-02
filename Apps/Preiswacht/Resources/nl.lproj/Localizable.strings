@@ -333,6 +333,6 @@
 "stair.withShipping" = "Met verzending";
 "stair.some" = "De grafiek toont %1$d van %2$d prijzen sinds %3$@";
 "row.left" = "nog %@";
-"row.today" = "vandaag %1$@, uw prijs %2$@";
-"row.last" = "laatst %1$@, uw prijs %2$@";
+"row.today" = "vandaag %@";
+"row.last" = "laatst %@";
 "add.camera.denied" = "LimitBell mag de camera niet gebruiken. Sta dit toe in de iPhone-instellingen of kies een foto.";

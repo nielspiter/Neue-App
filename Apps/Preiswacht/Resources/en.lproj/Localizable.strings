@@ -333,6 +333,6 @@
 "stair.withShipping" = "With shipping";
 "stair.some" = "The chart shows %1$d of %2$d prices since %3$@";
 "row.left" = "%@ to go";
-"row.today" = "today %1$@, your price %2$@";
-"row.last" = "last %1$@, your price %2$@";
+"row.today" = "today %@";
+"row.last" = "last %@";
 "add.camera.denied" = "LimitBell is not allowed to use the camera. Allow it in your iPhone settings or choose a photo.";

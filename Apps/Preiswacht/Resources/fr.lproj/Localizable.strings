@@ -333,6 +333,6 @@
 "stair.withShipping" = "Livraison comprise";
 "stair.some" = "Le graphique montre %1$d prix sur %2$d depuis le %3$@";
 "row.left" = "encore %@";
-"row.today" = "aujourd’hui %1$@, votre prix %2$@";
-"row.last" = "dernier prix %1$@, votre prix %2$@";
+"row.today" = "aujourd’hui %@";
+"row.last" = "dernier prix %@";
 "add.camera.denied" = "LimitBell n’a pas accès à l’appareil photo. Autorisez-le dans les Réglages de l’iPhone ou choisissez une photo.";

@@ -138,6 +138,7 @@ probe-31-polnisch-gekauft -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTa
 03-wache-neu-ein-preis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotLampe eins -lookVariant bold
 03-wache-neu-viele-preise -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe viele -lookVariant bold
 03-wache-neu-teurer -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotRise YES -lookVariant bold
+03-wache-neu-gestiegen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotRise YES -lookVariant bold
 03-wache-neu-teurer-groesste-schrift -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotRise YES -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 03-wache-neu-ohne-wunschpreis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotCount 1 -shotLampe ohneziel -lookVariant bold
 03-wache-neu-nicht-lieferbar -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLampe ausverkauft -lookVariant bold

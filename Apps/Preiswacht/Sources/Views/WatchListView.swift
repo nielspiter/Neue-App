@@ -315,25 +315,25 @@ struct WatchListView: View {
             if warnt { MitteilungenAus(text: T("list.notif.off")).padding(.top, 12) }
             open(top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    GanzerName(name: top.name, platz: Screen.width - 40, pfeil: true)
+                    GanzerName(name: top.name, platz: Screen.width - 40, pfeil: true, stil: .abschnitt)
                     if trifft { neuerTreffer(top) }
                 }
                 .modifier(WacheVorlesen(watch: top))
             }
             .padding(.top, big ? 16 : eng ? 6 : 10)
-            // Bei sehr großer Schrift und mit der Linie steht der Weg zum Shop vor dem Bild.
+            // Sonst steht der Weg zum Shop gleich unter dem Bild; bei sehr großer Schrift wäre er dort nicht im ersten Blick.
             if trifft, knopfOben { zumShop(top).padding(.top, 16) }
         }
         .padding(.bottom, big ? 16 : eng ? (trifft ? 8 : 4) : 14)
     }
 
-    private var knopfOben: Bool { big || Preisbild.hier == .linie }
+    private var knopfOben: Bool { big }
 
     /// Die Ersparnis; der heutige Preis steht im Titel (`Kopfsatz`), bei den Balken groß darüber.
     @ViewBuilder private func neuerTreffer(_ top: Watch) -> some View {
         if Preisbild.hier == .balken { BigPrice(top.priceText) }
         if let weniger = top.wenigerAlsAmAnfang {
-            Text(weniger).schrift(.abschnitt, .semibold).foregroundStyle(Palette.accent).fixedSize(horizontal: false, vertical: true)
+            Text(weniger).schrift(.text, .semibold).foregroundStyle(Palette.accent).fixedSize(horizontal: false, vertical: true)
         }
         if let unter = top.unterWunsch { satz(unter, top.wenigerAlsAmAnfang == nil ? .semibold : .regular) }
         // Den Laden nennt sonst der Knopf.
@@ -381,13 +381,13 @@ struct WatchListView: View {
                 Preislinie(steps: top.steps, ziel: ziel, currency: top.currency, now: now, ende: Preisstand.tag(top) ?? now,
                            letzterTag: Preisstand.wort(top, now: now), breite: Screen.width, hoehe: hoch,
                            ungeprueft: Pruefstand.stoerung(top) != nil, trifft: PriceRules.status(top) == .reached,
-                           boden: Preisboden(ziel: top.zielText), bodenHoch: $bodenHoch)
+                           zielText: top.zielText, bodenHoch: $bodenHoch)
             } else if hoch > 0 {
                 Stufenbild(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width, hoehe: hoch,
                            letzterTag: Preisstand.wort(top, now: now), istHeute: Preisstand.istHeute(top, now: now),
                            ungeprueft: Pruefstand.stoerung(top) != nil, nurTag: PriceRules.status(top) == .reached)
             }
-            // Unter der Linie gehören das Band und die beiden Tage zum Bild.
+            // Unter der Linie gehört das Band mit dem letzten Tag zum Bild.
             if top.current == nil || hoch == 0 || Preisbild.hier == .balken {
                 Preisboden(ziel: top.current == nil && ziel == nil ? T("empty.yours") : top.zielText,
                            preis: zeigtPreis && !gleich ? letzter.money(top.currency) : nil,
@@ -441,7 +441,7 @@ struct WatchListView: View {
         let gezeigt: Int = wahl.stufen.count
         let netz: String? = Pruefstand.stoerung(top) == nil ? StatusText.note(top) : nil
         return VStack(alignment: .leading, spacing: 0) {
-            if trifft, !knopfOben { zumShop(top).padding(.bottom, 10) }
+            if trifft, !knopfOben { zumShop(top).padding(.top, 6).padding(.bottom, eng ? 8 : 12) }
             neuerAusweg(top)
             BodenZeile(watch: top, plus: core.purchases.hasAccess, erster: istErster, trifft: trifft) { Task { await pruefeAlle() } }
             if let netz { nebensatz(netz) }
@@ -449,8 +449,10 @@ struct WatchListView: View {
             if Preisbild.hier == .balken, gezeigt < wahl.gesamt, let erster = wahl.stufen.first {
                 nebensatz(T("stair.some", gezeigt, wahl.gesamt, Preisstand.beschriftung(erster.date, now: now)))
             }
+            // Bis hier gehört alles zur ersten Wache, darunter stehen die anderen.
+            if watches.count > 1 { GaugeRule().padding(.top, eng ? 8 : 12) }
         }
-        .padding(.top, eng ? 5 : 8).padding(.bottom, watches.count > 1 ? (eng ? 0 : 4) : 8)
+        .padding(.top, eng ? 6 : 10).padding(.bottom, watches.count > 1 ? (eng ? 0 : 4) : 8)
     }
 
     private func nebensatz(_ text: String) -> some View {
@@ -495,7 +497,7 @@ struct WatchListView: View {
             VStack(alignment: .leading, spacing: 0) {
                 GaugeRule()
                 FlexRow {
-                    Text(Self.bewacht(watches)).schrift(.klein).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                    Text(Self.bewacht(watches)).schrift(.neben).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     if let alle {
                         FlexGap()
                         Handlung(title: T("list.all"), action: alle).fixedSize().accessibilityIdentifier("allPrices")
