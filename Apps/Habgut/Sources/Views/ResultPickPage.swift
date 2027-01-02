@@ -297,21 +297,30 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     onePhoto(0, proxy.size)
                 }
             }
-            .overlay(alignment: .topTrailing) { if isDemo, !big { demoTag(proxy.size.height) } }
         }
     }
 
-    /// Immer oben rechts: Unten stehen bei mehreren Fotos die Seitenpunkte.
-    /// Auf einem flachen Foto (iPhone SE) verdeckte der ganze Satz die Sachen: Dort steht nur „Beispiel“.
-    private func demoTag(_ height: CGFloat) -> some View {
-        Text(ResultFold.isShortTag(height) ? T("result.demo.short") : T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 2)
+    /// Das Schild steht in der ersten Ecke ohne Nummer. Auf einem flachen Foto (iPhone SE), und wenn der ganze Satz nirgends frei steht,
+    /// heißt es nur „Beispiel“.
+    private func demoTag(_ number: Int, drawn: CGRect, area: CGSize) -> some View {
+        let size: CGFloat = markSize(area.width)
+        let points: [CGPoint] = marked.compactMap { place($0, photo: number, drawn: drawn, area: area) }
+        let marks: [CGRect] = points.map { CGRect(x: $0.x - size / 2, y: $0.y - size / 2, width: size, height: size) }
+        let texts: [String] = ResultFold.isShortTag(area.height) ? [T("result.demo.short")] : [T("result.demo"), T("result.demo.short")]
+        let found = ResultFold.tag(texts.map(Self.tagSize), marks: marks, dots: images.count > 1, in: area)
+        return Text(texts[found.text]).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink)
+            .lineLimit(1)
+            .frame(width: found.frame.width, height: found.frame.height)
             .background(Tone.page, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 4)
+            .position(x: found.frame.midX, y: found.frame.midY)
             .allowsHitTesting(false)
             .accessibilityLabel(T("result.demo"))
+    }
+
+    private static func tagSize(_ text: String) -> CGSize {
+        let font = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .semibold)
+        let raw: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
+        return CGSize(width: (raw * 1.04).rounded(.up) + 16, height: font.lineHeight.rounded(.up) + 4)
     }
 
     @ViewBuilder private func onePhoto(_ number: Int, _ area: CGSize) -> some View {
@@ -323,6 +332,8 @@ struct ResultPickPage<RoomMenu: View, Question: View>: View {
                     .position(x: drawn.midX, y: drawn.midY)
                     .allowsHitTesting(false)
                     .accessibilityLabel(T("result.photo.a11y"))
+                // Unter den Nummern: Auch ohne freie Ecke verdeckt das Schild keine.
+                if isDemo, !big { demoTag(number, drawn: drawn, area: area) }
                 ForEach(marked, id: \.self) { index in
                     if let point = place(index, photo: number, drawn: drawn, area: area) {
                         Button { toggle(index) } label: {
@@ -921,6 +932,31 @@ enum ResultFold {
 
     /// So flach ist das Foto, dass auf dem Schild darin nur „Beispiel“ steht.
     static func isShortTag(_ height: CGFloat) -> Bool { height < 150 }
+
+    /// Lage des Schilds „Beispiel“: der erste Text, der in einer Ecke keine Nummer und keine Seitenpunkte berührt; Ecken in der Reihenfolge
+    /// oben rechts, unten rechts, unten links, oben links. Ist keine frei, der kürzeste Text dort, wo er am wenigsten berührt.
+    static func tag(_ sizes: [CGSize], marks: [CGRect], dots: Bool, in area: CGSize) -> (text: Int, frame: CGRect) {
+        var blocked: [CGRect] = marks.map { $0.insetBy(dx: -2, dy: -2) }
+        // Die Seitenpunkte mehrerer Fotos stehen unten in der Mitte.
+        if dots { blocked.append(CGRect(x: area.width / 2 - 40, y: area.height - 36, width: 80, height: 36)) }
+        var best: (text: Int, frame: CGRect) = (0, .zero)
+        for (index, size) in sizes.enumerated() {
+            let left: CGFloat = 12, right: CGFloat = area.width - 12 - size.width
+            let top: CGFloat = 4, bottom: CGFloat = area.height - 4 - size.height
+            let corners: [CGPoint] = [CGPoint(x: right, y: top), CGPoint(x: right, y: bottom), CGPoint(x: left, y: bottom), CGPoint(x: left, y: top)]
+            var fewest: Int = Int.max
+            for corner in corners {
+                let frame = CGRect(origin: corner, size: size)
+                let hits: Int = blocked.filter { $0.intersects(frame) }.count
+                if hits == 0 { return (index, frame) }
+                if hits < fewest {
+                    fewest = hits
+                    best = (index, frame)
+                }
+            }
+        }
+        return best
+    }
 
     /// Zwischen den zwei Bildern; genauso weit stehen die Antworten darunter auseinander.
     static let twinGap: CGFloat = 10

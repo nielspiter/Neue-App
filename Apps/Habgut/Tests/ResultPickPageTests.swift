@@ -223,4 +223,27 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertFalse(PhotoFiling.isAlone(photos[0], in: photos, photos: 2))
         XCTAssertEqual(ScreenshotSupport.varied(found, as: "sonst"), found)
     }
+
+    /// Das Schild „Beispiel“ nimmt die erste Ecke ohne Nummer: oben rechts, unten rechts, unten links, oben links.
+    func testExampleTagNeverCoversANumber() {
+        let area = CGSize(width: 393, height: 178), long = CGSize(width: 205, height: 20), short = CGSize(width: 70, height: 20)
+        func mark(_ x: CGFloat, _ y: CGFloat) -> CGRect { CGRect(x: x - 14, y: y - 14, width: 28, height: 28) }
+        let topRight = mark(312, 20), bottomRight = mark(300, 158), bottomLeft = mark(90, 158)
+        func corner(_ marks: [CGRect], dots: Bool = false) -> (text: Int, right: Bool, top: Bool) {
+            let found = ResultFold.tag([long, short], marks: marks, dots: dots, in: area)
+            XCTAssertFalse(marks.contains { $0.intersects(found.frame) })
+            XCTAssertTrue(CGRect(origin: .zero, size: area).contains(found.frame))
+            return (found.text, found.frame.maxX > area.width - 13, found.frame.minY < 5)
+        }
+        XCTAssertTrue(corner([]) == (0, true, true))
+        XCTAssertTrue(corner([topRight]) == (0, true, false), "der Fernseher bleibt frei")
+        XCTAssertTrue(corner([topRight, bottomRight]) == (0, false, false))
+        XCTAssertTrue(corner([topRight, bottomRight, bottomLeft]) == (0, false, true))
+        XCTAssertEqual(corner([topRight, mark(250, 158), bottomLeft, mark(30, 20)]).text, 1, "dann der kurze Text")
+        XCTAssertTrue(corner([topRight], dots: true) == (0, false, true), "nicht auf den Seitenpunkten")
+        // Nirgends frei: Das Schild fehlt trotzdem nicht; es liegt unter den Nummern.
+        let full = ResultFold.tag([long, short], marks: [mark(340, 20), mark(340, 158), mark(40, 158), mark(40, 20)], dots: false, in: area)
+        XCTAssertEqual(full.text, 1)
+        XCTAssertFalse(full.frame.isEmpty)
+    }
 }
