@@ -143,7 +143,7 @@ final class LookVariantTests: XCTestCase {
         let labels = try XCTUnwrap(PlateLabels.plan(bare, radius: 150, half: 181, measure: rough))
         XCTAssertTrue(labels.values.allSatisfy { $0.note == nil && !$0.hasWord })
         var long = try usual("de")
-        long[3].word = "schon ein ganz kleines bisschen davon"
+        long[3].word = "schon ein ganz kleines bisschen davon, aber noch lange nicht genug für die ganze Woche mit allen Tagen"
         XCTAssertNil(PlateLabels.plan(long, radius: 175, half: 190, measure: rough))
     }
 
