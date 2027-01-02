@@ -493,21 +493,16 @@ final class MontageTests: XCTestCase {
         }
     }
 
-    /// Der Hinweis zur Praxis steht offen da, der Anfang im Kleingedruckten; zusammen ist es der ganze kurze Hinweis. Der volle Wortlaut steht hinter „Mehr“.
+    /// Die Einordnung steht fett vorn, der Hinweis zur Praxis offen darunter, dann der Pflichthinweis; nichts davon fehlt. Der volle Wortlaut steht hinter „Mehr“.
     func testTheCalmAdviceLosesNothing() {
-        XCTAssertEqual(Montage.slowStart() + " " + HairWords.split(T("slow.once.short")).rest, T("slow.once.short"))
+        let words = Montage.calmWords()
+        XCTAssertFalse(words.lead.isEmpty)
+        XCTAssertEqual(words.lead + " " + words.rest, T("slow.once.short") + " " + T("disclaimer.once"))
+        XCTAssertTrue(words.rest.hasPrefix(HairWords.split(T("slow.once.short")).rest), "Die Praxis steht direkt darunter")
         XCTAssertEqual(Montage.moreLines([], unsure: nil, isSlow: true), [T("slow.once")])
         let unsure = UnsureWords(tip: "a", protection: ["b"], more: ["c", "d"])
         XCTAssertEqual(Montage.moreLines(["x"], unsure: unsure, isSlow: false), ["x", "c", "d"])
         XCTAssertEqual(Montage.moreLines([], unsure: nil, isSlow: false), [])
-    }
-
-    /// Die Fotos stehen schon da: Der Knopf sagt, was dazukommt.
-    func testTheButtonNamesWhatItAdds() {
-        for key in ["today.history", "today.history.short", "today.big"] {
-            XCTAssertNotEqual(T(key), key)
-            XCTAssertNotEqual(T(key), T("today.compare"))
-        }
     }
 
     func testNoWordStandsAloneInTheLastLine() {

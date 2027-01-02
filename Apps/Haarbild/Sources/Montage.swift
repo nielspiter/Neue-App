@@ -219,8 +219,12 @@ enum Montage {
         return PhotoCrop(x: 0.5, y: 0.57, span: .width(1))
     }
 
-    /// Kleingedrucktes am Ende: was die App nicht ist. Beim ruhigen Hinweis beginnt es damit, wie spät ein langsamer Rückgang zu sehen ist.
-    @MainActor static func slowStart() -> String { HairWords.split(T("slow.once.short")).lead }
+    /// Der ruhige Hinweis: vorn, wie spät ein langsamer Rückgang zu sehen ist, dahinter, wann in eine Hautarztpraxis, und der Pflichthinweis.
+    @MainActor static func calmWords() -> (lead: String, rest: String) {
+        let parts = HairWords.split(T("slow.once.short"))
+        let note: String = StoryNotes.disclaimer(once: true)
+        return (lead: parts.lead, rest: parts.rest.isEmpty ? note : parts.rest + " " + note)
+    }
 
     /// Der Platz für den nächsten Check unter dem einzigen Foto.
     static let slot: CGFloat = 76
@@ -299,10 +303,11 @@ enum Montage {
         }
     }
 
-    /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung.
+    /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung, zum langsamen Rückgang.
     enum Sign: String, CaseIterable {
         case practice = "stethoscope"
         case treatment = "pills"
+        case slow = "hourglass"
     }
 
     /// Das kurze Ergebnis eines Bereichs, jeder für sich bewertet. Die Dichte-Stufe steht in der Einzelansicht.

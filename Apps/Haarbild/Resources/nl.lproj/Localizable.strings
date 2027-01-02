@@ -155,9 +155,6 @@
 "today.new" = "Nieuwe check over %d dagen";
 "today.new.one" = "Nieuwe check over %d dag";
 "today.compare.short" = "Vergelijken";
-"today.history" = "Hele verloop bekijken";
-"today.history.short" = "Verloop";
-"today.big" = "Groot vergelijken";
 "today.all" = "Alle %d";
 "today.less" = "Minder";
 "welcome.title" = "Zie wat er echt verandert";

@@ -128,7 +128,7 @@ private struct SignedAdvice<Content: View>: View {
 }
 
 /// Alles, was auf die Praxis oder die Behandlung verweist, in einem Block auf einem grauen, randbreiten Streifen: oben groß,
-/// was zuerst zu tun ist, darunter das Übrige als ein ruhiger Satz. Immer ganz zu lesen.
+/// was zuerst zu tun ist, darunter nach einer feinen Linie das Übrige, kleiner und auch mit fettem Anfang. Immer ganz zu lesen.
 struct AdviceBlock: View {
     let points: [AdvicePoint]
     /// Größe des ersten Rats.
@@ -140,12 +140,11 @@ struct AdviceBlock: View {
     var body: some View {
         if let first = points.first {
             SignedAdvice(sign: first.sign, font: lead) {
-                VStack(alignment: .leading, spacing: isSmall ? 8 : 10) {
+                VStack(alignment: .leading, spacing: isSmall ? 6 : 8) {
                     words(first, title: lead, detail: isSmall ? .callout : .body)
                     ForEach(Array(points.dropFirst())) { point in
-                        Text(whole(point.sentence)).font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Hairline()
+                        words(point, title: .subheadline, detail: .subheadline)
                     }
                 }
             }
@@ -153,7 +152,7 @@ struct AdviceBlock: View {
             .multilineTextAlignment(.leading)
             .dynamicTypeSize(...Montage.adviceLimit)
             .padding(.horizontal, Ink.margin)
-            .padding(.vertical, isSmall ? 10 : 14)
+            .padding(.vertical, isSmall ? 8 : 10)
             .background(Ink.soft)
         }
     }
@@ -213,23 +212,27 @@ struct NextCheckLine: View {
     }
 }
 
-/// Die eine Aussage, wenn nichts Dringendes ansteht: wann in eine Hautarztpraxis, mit Zeichen davor und immer ganz zu lesen.
-/// Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`); dass ein langsamer Rückgang erst spät zu sehen
-/// ist, steht an seinem Anfang.
-struct PracticeRow: View {
+/// Wenn nichts Dringendes ansteht: fett, wie spät ein langsamer Rückgang zu sehen ist, direkt darunter, wann in eine Hautarztpraxis, und der
+/// Pflichthinweis, beides in einer Schrift. Immer ganz zu lesen, ohne Pfeil; den langen Wortlaut zeigt „Mehr“ weiter unten.
+struct CalmAdvice: View {
     /// Kleines iPhone: etwas kleiner, wie bei `AdviceBlock`.
     var isSmall = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let font: Font = isSmall ? .callout : .body
-        SignedAdvice(sign: .practice, font: font) {
-            Text(HairWords.split(T("slow.once.short")).rest)
-                .font(font.weight(.semibold))
-                .foregroundStyle(Ink.text)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+        let words: (lead: String, rest: String) = Montage.calmWords()
+        SignedAdvice(sign: .slow, font: font) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(words.lead).font(font.weight(.semibold))
+                Text(words.rest).font(typeSize.isAccessibilitySize ? .body : .subheadline)
+            }
+            .foregroundStyle(Ink.text)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .dynamicTypeSize(...Montage.adviceLimit)
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier("today.slow")
     }
 }
