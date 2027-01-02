@@ -1,30 +1,16 @@
 [
  {
-  "app": "Rotstift",
-  "zweig": "claude/pruef2-rotstift",
+  "app": "Leichtraum",
+  "zweig": "claude/pruef2-leichtraum",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,12n-heute-unsicher-neu,10n-heute-leer-neu,23n-heute-dunkel-neu,pl-02n-heute-neu"
+  "namen": "22-heute-voll-neu,22-heute-voll-neu-dunkel,22-heute-voll-neu-klein,22-heute-letzte-neu,22-heute-leer-neu,22-heute-alles-erledigt-neu"
  },
  {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
+  "app": "Laechelcheck",
+  "zweig": "claude/pruef2-laechelcheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-garage-neu,02en-garage-mehrere-neu,02cn-garage-stopp-neu,02dn-garage-ohne-fund-neu,d2n-garage-neu-dunkel,pl2n-garage-neu-polnisch"
- },
- {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "71-ergebnis-geschaetzt-neu,102-ergebnis-schonzeit-neu,72-ergebnis-untermassig-neu,106-ergebnis-art-unsicher-neu,77-ergebnis-geschaetzt-dunkel-neu,111-ergebnis-pl-neu"
- },
- {
-  "app": "Lichtung",
-  "zweig": "claude/pruef2-lichtung",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-start-neu,02n-start-neu-dunkel,02n-start-neu-polnisch"
+  "namen": "02n-heute-neu,02n-heute-neu-nicht-dran,02n-heute-neu-nach-foto,02n-heute-neu-licht-taeuscht,08n-heute-dunkel-neu,11n-erster-tag-neu,19n-pl-heute-neu"
  }
 ]
