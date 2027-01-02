@@ -1,37 +1,9 @@
 [
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-pl,08n-heute-dunkel-neu-nach-foto,02n-heute-neu"
- },
- {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-ein-preis,03-wache-neu-dunkel,03-wache-neu-groesste-schrift,04-wache-treffer-neu,04-wache-treffer-neu-pl"
- },
- {
   "app": "Menuewahl",
   "zweig": "claude/pruef2-menuewahl",
-  "fotos": true,
+  "fotos": false,
   "tests": "ja",
   "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ein-gericht-neu,k2-am-tisch-klein-neu,k2-am-tisch-klein-neu-pl,08-am-tisch-neu-dunkel,07-am-tisch-neu-groesste-schrift"
- },
- {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,02n-heute-neu-pl-deutlich-lichter,02n-heute-neu-ein-check"
- },
- {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04n-ergebnis-neu,04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-lieber-nicht-pl,04n-ergebnis-neu-passt-dunkel"
  }
 ]
