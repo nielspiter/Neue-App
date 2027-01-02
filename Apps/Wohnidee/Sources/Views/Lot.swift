@@ -226,6 +226,11 @@ struct GeldAngabe: Equatable {
     var value: String
     var note = ""
 
+    /// Wofür der Betrag steht, in einer Schrift und Farbe: „Nach allen Schritten“, darunter „übrig von 800 € Budget“.
+    var words: String { [label, note].filter { !$0.isEmpty }.joined(separator: "\n") }
+    /// Dasselbe in einer Zeile: „Dieser Schritt, geschätzt“.
+    var line: String { [label, note].filter { !$0.isEmpty }.joined(separator: ", ") }
+
     /// Was der gewählte Schritt kostet oder gekostet hat.
     init(step change: InteriorProposal.Change) {
         label = T("start.cost")
@@ -276,16 +281,18 @@ struct GeldKasten: View {
             VStack(alignment: .leading, spacing: 0) {
                 if step != nil || rest != nil {
                     ViewThatFits(in: .horizontal) {
-                        beside
+                        beside(Grundriss.note)
+                        // Lange Sprachen auf schmalen iPhones: lieber etwas kleiner als untereinander, das Foto behält so seine Höhe.
+                        beside(Grundriss.small)
                         VStack(alignment: .leading, spacing: 10) {
-                            if let step { column(step, isOneLine: false) }
-                            if let rest { column(rest, isOneLine: false) }
+                            if let step { column(step, Grundriss.note, isOneLine: false) }
+                            if let rest { column(rest, Grundriss.note, isOneLine: false) }
                         }
                     }
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 9)
+                    .padding(.vertical, rest == nil ? 9 : 7)
                 }
                 if let over {
                     if step != nil { line.frame(height: 1).padding(.horizontal, 14) }
@@ -298,22 +305,21 @@ struct GeldKasten: View {
 
     private var line: some View { Rectangle().fill(Grundriss.later).accessibilityHidden(true) }
 
-    private var beside: some View {
+    private func beside(_ font: Font) -> some View {
         HStack(alignment: .top, spacing: 16) {
             if let step {
-                if rest == nil { row(step) } else { column(step, isOneLine: true).frame(maxWidth: .infinity, alignment: .leading) }
+                if rest == nil { row(step) } else { column(step, font, isOneLine: true).frame(maxWidth: .infinity, alignment: .leading) }
             }
             if step != nil, rest != nil { line.frame(width: 1) }
-            if let rest { column(rest, isOneLine: true) }
+            if let rest { column(rest, font, isOneLine: true) }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Steht der Schritt allein (über dem Budget), genügt eine Zeile: Der Platz gehört dem Hinweis darunter.
     private func row(_ item: GeldAngabe) -> some View {
-        let words: String = [item.label, item.note].filter { !$0.isEmpty }.joined(separator: ", ")
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(words).font(Grundriss.note).foregroundStyle(Grundriss.mute).lineLimit(1).fixedSize()
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(item.line).font(Grundriss.note).foregroundStyle(Grundriss.ink).lineLimit(1).fixedSize()
             Spacer(minLength: 0)
             Text(item.value).font(Grundriss.strong).foregroundStyle(Grundriss.ink).lineLimit(1).fixedSize()
         }
@@ -321,13 +327,15 @@ struct GeldKasten: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func column(_ item: GeldAngabe, isOneLine: Bool) -> some View {
+    /// Zwei Ebenen: kräftig der Betrag, darunter wofür er steht.
+    private func column(_ item: GeldAngabe, _ font: Font, isOneLine: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(item.label).font(Grundriss.small).foregroundStyle(Grundriss.mute)
-            Text(item.value).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
-            if !item.note.isEmpty { Text(item.note).font(Grundriss.small).foregroundStyle(Grundriss.mute) }
+            Text(item.value).font(Grundriss.strong)
+            Text(item.words).font(font)
         }
-        .lineLimit(isOneLine ? 1 : nil)
+        .foregroundStyle(Grundriss.ink)
+        .multilineTextAlignment(.leading)
+        .lineLimit(isOneLine ? 2 : nil)
         .fixedSize(horizontal: isOneLine, vertical: true)
         .accessibilityElement(children: .combine)
     }
@@ -616,12 +624,13 @@ struct UeberBudget: View {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Grundriss.warn).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(line).font(Grundriss.strong).foregroundStyle(Grundriss.warn)
-                    Text(T("start.over.fix")).font(Grundriss.body).foregroundStyle(Grundriss.ink)
+                    // Blau wie der Hauptknopf: Hier geht es weiter.
+                    Text(T("start.over.fix")).font(Grundriss.strong).foregroundStyle(Grundriss.action)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").foregroundStyle(Grundriss.ink).accessibilityHidden(true)
+                Image(systemName: "chevron.right").foregroundStyle(Grundriss.action).accessibilityHidden(true)
             }
             .font(.system(size: 16, weight: .semibold))
             .padding(.horizontal, 14)

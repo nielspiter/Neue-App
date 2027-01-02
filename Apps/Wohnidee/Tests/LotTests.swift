@@ -157,6 +157,8 @@ final class LotTests: XCTestCase {
         XCTAssertEqual(rest.value, T("money.atLeast", 100.euro))
         XCTAssertEqual(rest.note, T("start.left.note", 800.euro))
         XCTAssertNil(GeldAngabe.overLine(normal))
+        XCTAssertEqual(rest.words, T("start.left") + "\n" + T("start.left.note", 800.euro), "beides steht da, in einer Schrift")
+        XCTAssertEqual(open.line, T("start.cost") + ", " + T("start.cost.estimated"))
 
         let over = BudgetStand(changes: list, done: [0, 1], budget: 400)
         XCTAssertNil(GeldAngabe(rest: over), "steht im Hinweis")
@@ -167,6 +169,7 @@ final class LotTests: XCTestCase {
         let exact = try XCTUnwrap(GeldAngabe(rest: BudgetStand(changes: list, done: [0, 1], budget: 700)))
         XCTAssertEqual(exact.label, T("step.paid"))
         XCTAssertEqual(exact.value, 160.euro)
+        XCTAssertFalse(GeldAngabe(step: list[0]).words.hasSuffix("\n"))
         let free = try XCTUnwrap(GeldAngabe(rest: BudgetStand(changes: list, done: [0, 1], budget: 0)))
         XCTAssertEqual(free.label, T("start.planned"))
         XCTAssertEqual(free.note, T("money.paid.sum", 160.euro))

@@ -34,6 +34,8 @@ enum Grundriss {
     static let disabled = dynamic(light: 0xE6E8EC, dark: 0x2A2C33)
     /// Hinweis auf ein Problem (über dem Budget, Möbel überschneiden sich).
     static let warn = dynamic(light: 0xB42318, dark: 0xFF9A8F)
+    /// Worte, die man antippen kann, auf Hintergrund und Kästen (mindestens 4,5:1).
+    static let action = dynamic(light: 0x2B3BE8, dark: 0xA3ADFF)
     /// Schalter und Regler: im Dunkeln grau, damit der weiße Griff sichtbar bleibt.
     static let control = dynamic(light: inkHex, dark: 0x6B7280)
     /// Gewählte Hälfte des Umschalters.
