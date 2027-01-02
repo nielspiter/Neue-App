@@ -1,58 +1,16 @@
 [
  {
-  "app": "Fundwert",
-  "zweig": "claude/pruef2-fundwert",
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
   "fotos": true,
   "tests": "ja",
-  "namen": "70-ergebnis-neu,77-ergebnis-neu-gross,78-ergebnis-neu-klaeren,79-ergebnis-neu-dunkel"
+  "namen": "privat-w01n-start-neu,privat-w01n-start-polnisch-neu,privat-w02n-teil-groesse-fehlt-neu"
  },
  {
-  "app": "Paketlotse",
-  "zweig": "claude/pruef2-paketlotse",
+  "app": "Lichtung",
+  "zweig": "claude/pruef2-lichtung",
   "fotos": true,
   "tests": "ja",
-  "namen": "170n-start-stapel-normal,172n-start-stapel-abholung,175n-start-stapel-drei-heute,173n-start-stapel-zwei-tage"
- },
- {
-  "app": "Monatsrest",
-  "zweig": "claude/pruef2-monatsrest",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04n-monat-mitte-neu,05n-monat-anfang-neu,10n-monat-so-gerechnet-neu,62n-polnisch-monat-neu,01n-dunkel-monat-neu"
- },
- {
-  "app": "Gruenteller",
-  "zweig": "claude/pruef2-gruenteller",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-woche-neu,20n-woche-leer-neu,25n-woche-vier-frei-neu,111n-woche-pl-neu,08n-woche-dunkel-neu"
- },
- {
-  "app": "Ketoblick",
-  "zweig": "claude/pruef2-ketoblick",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-heute-neu,04n-passt-neu,05n-verlauf-neu"
- },
- {
-  "app": "Stilfaden",
-  "zweig": "claude/pruef2-stilfaden",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "80n-heute,80n-heute-getragen,80n-heute-drei"
- },
- {
-  "app": "Wohnidee",
-  "zweig": "claude/pruef2-wohnidee",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-start-neu,48n-start-voll-neu,48n-start-ueber-budget-neu,23n-fr-start-neu"
- },
- {
-  "app": "Leichtraum",
-  "zweig": "claude/pruef2-leichtraum",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "22-heute-letzte-neu,22-heute-voll-neu,22-heute-voll-neu-dunkel,22-heute-letzte-neu-pl"
+  "namen": "02n-start-neu,02n-start-neu-dunkel,02n-start-neu-polnisch"
  }
 ]
