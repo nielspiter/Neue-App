@@ -131,6 +131,19 @@ final class WeekStageTests: XCTestCase {
         XCTAssertEqual(nav.weekPath, [.plan(id)])
     }
 
+    /// Kleines iPhone: Die Überschrift hält Abstand zur Uhr, und das Ortsbild wird dadurch nicht kleiner (darunter sind es 9 Punkt weniger).
+    func testTheClearanceDoesNotShrinkThePicture() {
+        let extra: CGFloat = PlaceStage.clearance(roomy: false) - PlaceStage.clearance(roomy: true)
+        XCTAssertGreaterThanOrEqual(extra, 8)
+        for motif in PlaceMotif.allCases {
+            let before = PlaceStage.height(motif, width: 375, viewport: 618, head: 115, below: 250)
+            let after = PlaceStage.height(motif, width: 375, viewport: 618, head: 115 + extra, below: 241)
+            let old = PlaceStage.placed(motif, in: CGSize(width: 375, height: before), head: 115)
+            let new = PlaceStage.placed(motif, in: CGSize(width: 375, height: after), head: 115 + extra)
+            XCTAssertGreaterThanOrEqual(new.width, old.width - 0.01, "\(motif)")
+        }
+    }
+
     /// Auf jedem iPhone: Das Bild lässt links, rechts und unten keine Lücke, beide Kreise stehen ganz im Bild, unter der Überschrift und
     /// ohne sich zu berühren.
     func testBothSeatsFitInEveryPicture() {

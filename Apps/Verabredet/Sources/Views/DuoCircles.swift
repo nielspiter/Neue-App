@@ -96,6 +96,8 @@ struct SeatCircle: View {
     var wordy = true
     /// Der Kreis steht frei, nichts verdeckt ihn: Das Wort sitzt genau in der Mitte.
     var alone = false
+    /// Neue Gestaltung: Am eigenen Foto steht klein „Sie“, sonst liest man dort eine dritte Person.
+    var isTagged = false
 
     /// So hoch ist der Platz gefüllt, wenn angefragt ist: gut zu sehen, und das „Sie“ steht frei darüber.
     static let appliedFill: CGFloat = 0.35
@@ -161,6 +163,7 @@ struct SeatCircle: View {
         case .me:
             if let photo = dating?.myPhoto.flatMap(PhotoStore.load) {
                 Image(uiImage: photo).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
+                    .overlay(alignment: .bottom) { if isTagged { tag.offset(y: 7) } }
             } else if wordy {
                 word(T("circle.you"), 0.2, Palette.onAccent)
             } else {
@@ -169,6 +172,14 @@ struct SeatCircle: View {
         case .nobody:
             EmptyView()
         }
+    }
+
+    /// Namensschild auf der Unterkante des eigenen Fotos.
+    private var tag: some View {
+        Text(T("circle.you")).font(Typo.inter(13, .semibold)).foregroundStyle(Palette.ink)
+            .lineLimit(1).fixedSize()
+            .padding(.horizontal, 9).padding(.vertical, 2)
+            .background(Palette.paper, in: Capsule())
     }
 
     private func word(_ text: String, _ share: CGFloat, _ color: Color = Palette.accent) -> some View {
@@ -188,6 +199,8 @@ struct DuoCircles: View {
     var size: CGFloat = 96
     /// Wird vorgelesen, wenn der Stand nicht daneben als Text steht.
     var spoken = true
+    /// Das eigene Foto trägt „Sie“ (`SeatCircle.isTagged`).
+    var isTagged = false
 
     static func overlap(_ state: PlanState) -> CGFloat { state == .agreed ? 0.20 : 0.14 }
 
@@ -197,7 +210,7 @@ struct DuoCircles: View {
     var body: some View {
         HStack(spacing: -size * Self.overlap(state)) {
             ringed { front }.zIndex(1)
-            if state.hasSeat { ringed { SeatCircle(seat: right, state: state, size: size) } }
+            if state.hasSeat { ringed { SeatCircle(seat: right, state: state, size: size, isTagged: isTagged) } }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: state)
         .accessibilityElement(children: .ignore)
@@ -225,7 +238,7 @@ struct DuoCircles: View {
     private var front: some View {
         switch left {
         case .person(let person): Portrait(person: person, size: size)
-        case .me: SeatCircle(seat: .me, state: .agreed, size: size)
+        case .me: SeatCircle(seat: .me, state: .agreed, size: size, isTagged: isTagged)
         case .nobody: SeatCircle(seat: .nobody, state: .free, size: size)
         }
     }

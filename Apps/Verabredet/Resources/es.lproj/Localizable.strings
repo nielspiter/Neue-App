@@ -544,6 +544,9 @@
 "week.more.today.few" = "%1$d planes más hoy";
 "week.more.today.one" = "%1$d plan más hoy";
 "week.more.today.other" = "%1$d planes más hoy";
+"week.day.free.few" = "%d libres";
+"week.day.free.one" = "%d libre";
+"week.day.free.other" = "%d libres";
 "week.all.hint" = "Abre todos los planes de la semana";
 "welcome.foot" = "Versión previa: todas las personas y planes son ejemplos.";
 "welcome.kicker" = "PlanDuo, citas que empiezan con un plan";

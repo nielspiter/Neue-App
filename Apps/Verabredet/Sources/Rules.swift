@@ -410,6 +410,36 @@ enum DayStrip {
 
     /// Je Plan ein Kreis im Stand des Plans, bis zu drei. Ab dem vierten stehen zwei da und „+n“ für den Rest.
     static func shown(_ count: Int) -> (circles: Int, more: Int) { count <= 3 ? (max(0, count), 0) : (2, count - 2) }
+
+    /// Neue Gestaltung: was an einem Tag unter dem Datum steht.
+    struct Tally: Equatable {
+        /// Pläne anderer mit freiem Platz: „2 frei“.
+        var free = 0
+        /// Je Stand ein Zeichen, dasselbe wie in der Zeile des Plans darunter.
+        var marks: [PlanMark] = []
+    }
+
+    static func tally(_ plans: [(state: PlanState, mine: Bool)]) -> Tally {
+        let free: Int = plans.filter { !$0.mine && $0.state == .free }.count
+        let found: [PlanMark] = plans.compactMap { PlanMark.of($0.state, mine: $0.mine) }
+        return Tally(free: free, marks: PlanMark.allCases.filter { found.contains($0) })
+    }
+}
+
+/// Neue Gestaltung: Zeichen für einen Plan, der mich schon betrifft. Es steht in der Tagesleiste und mit Worten in der Zeile des Plans.
+enum PlanMark: CaseIterable {
+    /// Zugesagt: voller Punkt.
+    case agreed
+    /// Angefragt: Ring.
+    case applied
+    /// Mein eigener Plan ohne Zusage: kleine Person.
+    case mine
+
+    static func of(_ state: PlanState, mine: Bool) -> PlanMark? {
+        if state == .agreed { return .agreed }
+        if mine { return .mine }
+        return state == .applied ? .applied : nil
+    }
 }
 
 /// Einstieg vor den Fragen: eine Seite mit Name und Sinn der App. Einmal, danach nur nach „Begrüßung neu starten“ oder „Alle Daten löschen“.

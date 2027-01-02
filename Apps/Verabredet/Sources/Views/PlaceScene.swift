@@ -107,7 +107,7 @@ struct StagePicture: View {
             }
             ringed(seats.circle) { front(seats.circle) }.position(seats.left)
             if state.hasSeat {
-                ringed(seats.circle) { SeatCircle(seat: right, state: state, size: seats.circle, alone: true) }.position(seats.right)
+                ringed(seats.circle) { SeatCircle(seat: right, state: state, size: seats.circle, alone: true, isTagged: true) }.position(seats.right)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -132,7 +132,7 @@ struct StagePicture: View {
     private func front(_ circle: CGFloat) -> some View {
         switch left {
         case .person(let person): Portrait(person: person, size: circle)
-        case .me: SeatCircle(seat: .me, state: .agreed, size: circle, alone: true)
+        case .me: SeatCircle(seat: .me, state: .agreed, size: circle, alone: true, isTagged: true)
         case .nobody: SeatCircle(seat: .nobody, state: .free, size: circle, alone: true)
         }
     }
@@ -333,6 +333,81 @@ extension DuoRow {
     init(plan: DatePlan, front: Seat, second: RowSecond, when: String, status: String? = nil, line: String, answer: String? = nil) {
         self.init(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), front: front, second: second, when: when, status: status,
                   title: PlanText.title(plan.what), line: line, answer: answer)
+    }
+}
+
+/// Zeichen eines Plans, der mich betrifft (`PlanMark`): voller Punkt, Ring oder kleine Person.
+struct MarkSign: View {
+    let mark: PlanMark
+
+    var body: some View {
+        Group {
+            switch mark {
+            case .agreed: Circle().fill(Palette.accent).frame(width: 8, height: 8)
+            case .applied: Circle().strokeBorder(Palette.accent, lineWidth: 1.8).frame(width: 9, height: 9)
+            case .mine: Image(systemName: "person.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.accent)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Zeile eines Plans in der neuen Gestaltung: Ort, Zeit, Titel, mit wem. Nur die Zeit ist grau. Das Gesicht steht allein, ob noch frei ist,
+/// zeigt kein halber Kreis, sondern das Wort mit seinem Zeichen. Der Satz der Person steht auf der Seite des Plans.
+struct PlanLine: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let plan: DatePlan
+    /// Wer dabei ist oder mitkommen möchte, höchstens zwei.
+    let faces: [Person]
+    let when: String
+    let line: String
+    let mark: PlanMark?
+    let status: String?
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        layout {
+            if big { people(80) } else { picture }
+            VStack(alignment: .leading, spacing: 1) {
+                Txt(when, .note, Palette.sub, inset: big ? 40 : 168)
+                Txt(PlanText.title(plan.what), .body, weight: .semibold, inset: big ? 40 : 168)
+                HStack(alignment: .center, spacing: 8) {
+                    if !big { people(28) }
+                    if !line.isEmpty { Txt(line, .note, inset: big ? 40 : 204) }
+                }
+                .padding(.top, 5)
+                if let status { standing(status).padding(.top, 4) }
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, big ? 16 : 10)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var picture: some View {
+        PlaceScene(motif: .of(plan.what), light: .of(plan.start, calendar: plan.calendar), crop: .small, full: mark == .agreed)
+            .frame(width: 112, height: 72)
+            .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func people(_ size: CGFloat) -> some View {
+        if !faces.isEmpty {
+            HStack(spacing: 4) {
+                ForEach(faces) { Portrait(person: $0, size: size) }
+            }
+        }
+    }
+
+    private func standing(_ status: String) -> some View {
+        HStack(alignment: .center, spacing: 6) {
+            if let mark { MarkSign(mark: mark) }
+            Txt(status, .note, Palette.accent, weight: .semibold, inset: big ? 60 : 186)
+        }
     }
 }
 

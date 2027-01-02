@@ -232,6 +232,9 @@ enum PlaceStage {
     static let smallestCircle: CGFloat = 64
     /// Luft zwischen Überschrift und Bild.
     static let gap: CGFloat = 10
+    /// Abstand der Überschrift und des runden Knopfs zur Uhrzeile. Auf kleinen iPhones endet der sichere Bereich direkt an der Uhr,
+    /// dort braucht es mehr. Den Platz geben die Abstände unter dem Bild, das Bild bleibt gleich groß.
+    static func clearance(roomy: Bool) -> CGFloat { roomy ? 4 : 12 }
     /// Anteil des Rahmens, der unter den Dingen bleibt.
     private static let foot: CGFloat = 0.04
 

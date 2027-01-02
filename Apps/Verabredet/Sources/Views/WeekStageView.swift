@@ -125,7 +125,7 @@ struct WeekStageView: View {
                 // Für VoiceOver führt der Knopf darunter zum Plan.
                 .onTapGesture { if let lead = page.lead { open(lead) } }
             header(page, roomy: roomy)
-                .padding(.top, inset + 4)
+                .padding(.top, inset + PlaceStage.clearance(roomy: roomy))
                 .weekHeight { head = $0 }
         }
     }
@@ -202,13 +202,13 @@ struct WeekStageView: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                .padding(.top, roomy ? 22 : 14)
-                action(lead, height: roomy ? 54 : 50).padding(.top, roomy ? 22 : 14)
+                .padding(.top, roomy ? 22 : 12)
+                action(lead, height: roomy ? 54 : 50).padding(.top, roomy ? 22 : 10)
             }
             remainder(page, height: roomy ? 64 : 56).padding(.top, roomy ? 10 : 4)
         }
         .padding(.horizontal, Palette.margin)
-        .padding(.bottom, roomy ? 14 : 8)
+        .padding(.bottom, roomy ? 14 : 5)
     }
 
     /// Sehr große Schrift: Plan und Knopf zuerst, dann die Kreise und die Einzelheiten.
@@ -219,7 +219,8 @@ struct WeekStageView: View {
                 let seats = dating.seats(for: lead)
                 Txt(PlanText.title(lead.what), .plan).padding(.top, 20)
                 action(lead, height: 54).padding(.top, 14)
-                DuoCircles(left: seats.left, right: seats.right, state: dating.state(of: lead, now: now), size: 96).padding(.top, 22)
+                DuoCircles(left: seats.left, right: seats.right, state: dating.state(of: lead, now: now), size: 96, isTagged: true)
+                    .padding(.top, 22)
                     .padding(.leading, 4)
                 details(lead, role: .body)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -367,13 +368,13 @@ struct WeekListView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Txt(T("week.title", city.name), .title).accessibilityAddTraits(.isHeader).padding(.top, 8)
                     if !plans.isEmpty { WeekSampleNote(color: Palette.sub).padding(.top, 2) }
-                    DayBar(plans: plans, own: own) { id in
+                    DayBar(plans: plans, own: own, counts: true) { id in
                         withAnimation { proxy.scrollTo(id, anchor: .top) }
                     }
                     .padding(.bottom, 8)
                     ForEach(all) { plan in
                         Group {
-                            if dating.isMine(plan) { OwnRow(plan: plan) } else { PlanRow(plan: plan) }
+                            if dating.isMine(plan) { OwnRow(plan: plan, calm: true) } else { PlanRow(plan: plan, calm: true) }
                         }
                         .id(plan.id)
                     }

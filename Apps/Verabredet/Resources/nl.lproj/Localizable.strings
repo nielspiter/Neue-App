@@ -544,6 +544,9 @@
 "week.more.today.few" = "Nog %1$d plannen vandaag";
 "week.more.today.one" = "Nog %1$d plan vandaag";
 "week.more.today.other" = "Nog %1$d plannen vandaag";
+"week.day.free.few" = "%d vrij";
+"week.day.free.one" = "%d vrij";
+"week.day.free.other" = "%d vrij";
 "week.all.hint" = "Opent alle plannen van de week";
 "welcome.foot" = "Preview: alle personen en plannen zijn voorbeelden.";
 "welcome.kicker" = "PlanDuo, daten begint hier met een plan";

@@ -544,6 +544,9 @@
 "week.more.today.few" = "Encore %1$d projets aujourd’hui";
 "week.more.today.one" = "Encore %1$d projet aujourd’hui";
 "week.more.today.other" = "Encore %1$d projets aujourd’hui";
+"week.day.free.few" = "%d libres";
+"week.day.free.one" = "%d libre";
+"week.day.free.other" = "%d libres";
 "week.all.hint" = "Ouvre tous les projets de la semaine";
 "welcome.foot" = "Aperçu : toutes les personnes et tous les projets sont des exemples.";
 "welcome.kicker" = "PlanDuo, les rencontres qui commencent par un projet";

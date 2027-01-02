@@ -197,6 +197,8 @@ struct DayBar: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let plans: [DatePlan]
     let own: [DatePlan]
+    /// Neue Gestaltung: „2 frei“ und ein Punkt für die Zusage statt Kreisen und Gesichtern.
+    var counts = false
     let onDay: (UUID) -> Void
 
     private var all: [DatePlan] { (plans + own).sorted { $0.start < $1.start } }
@@ -252,7 +254,9 @@ struct DayBar: View {
                 Txt(day.at(calendar).weekdayShort, .foot, today ? Palette.ink : Palette.sub)
                 Txt(day.at(calendar).dayPlain, .day, isPast(day) ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
                     .padding(.bottom, 5)
-                if !all.isEmpty { marks(here).frame(height: 18) }
+                if !all.isEmpty {
+                    if counts { tally(here).frame(height: 18) } else { marks(here).frame(height: 18) }
+                }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.vertical, 7)
@@ -306,6 +310,29 @@ struct DayBar: View {
         }
     }
 
+    private func tallied(_ here: [DatePlan]) -> DayStrip.Tally {
+        DayStrip.tally(here.map { (state: dating.state(of: $0, now: nav.now), mine: dating.isMine($0)) })
+    }
+
+    /// „2 frei“, davor der Punkt für eine Zusage. Passt das Wort nicht daneben, steht nur die Zahl da.
+    @ViewBuilder
+    private func tally(_ here: [DatePlan]) -> some View {
+        let day = tallied(here)
+        ViewThatFits(in: .horizontal) {
+            tallyLine(day, text: P("week.day.free", day.free))
+            tallyLine(day, text: String(day.free))
+        }
+    }
+
+    private func tallyLine(_ day: DayStrip.Tally, text: String) -> some View {
+        HStack(spacing: 3) {
+            ForEach(day.marks, id: \.self) { MarkSign(mark: $0) }
+            if day.free > 0 {
+                Text(verbatim: text).font(Typo.inter(12, .semibold)).foregroundStyle(Palette.accent).fixedSize()
+            }
+        }
+    }
+
     /// Mit wem ein Plan zugesagt ist.
     private func companion(_ plan: DatePlan) -> Person? {
         guard dating.state(of: plan, now: nav.now) == .agreed else { return nil }
@@ -327,7 +354,12 @@ struct DayBar: View {
     private func spoken(_ day: Date, _ here: [DatePlan]) -> String {
         guard !here.isEmpty else { return day.at(calendar).longDay }
         let mine = here.contains { dating.isMine($0) } ? ", " + T("mine.yours") : ""
-        return day.at(calendar).longDay + ", " + P("plans.count", here.count) + mine
+        let plain = day.at(calendar).longDay + ", " + P("plans.count", here.count)
+        guard counts else { return plain + mine }
+        let day = tallied(here)
+        let free = day.free > 0 ? ", " + P("week.day.free", day.free) : ""
+        let agreed = day.marks.contains(.agreed) ? ", " + T(PlanState.agreed.a11yKey) : ""
+        return plain + free + agreed + mine
     }
 }
 
@@ -454,18 +486,30 @@ struct PlanRow: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     let plan: DatePlan
+    /// Neue Gestaltung: weniger Ebenen, siehe `PlanLine`.
+    var calm = false
 
     var body: some View {
         let state = dating.state(of: plan, now: nav.now)
         let owner = dating.person(plan.ownerID)
         Button { nav.open(planID: plan.id) } label: {
-            DuoRow(plan: plan, front: owner.map(Seat.person) ?? .nobody, second: .seat(state),
-                   when: PlanText.when(plan, now: nav.now) + " · " + plan.district,
-                   status: state == .free ? nil : T(state.a11yKey), line: owner.map { T("week.with", $0.nameAge) } ?? plan.district,
-                   answer: owner.flatMap { ProfilePrompt(sentences: $0.sentences) }.map { T("quote", $0.answer) })
+            if calm {
+                PlanLine(plan: plan, faces: owner.map { [$0] } ?? [], when: PlanText.when(plan, now: nav.now) + " · " + plan.district,
+                         line: owner.map { T("week.with", $0.nameAge) } ?? "", mark: PlanMark.of(state, mine: false),
+                         status: state == .free ? nil : T(state.a11yKey))
+            } else {
+                classic(state, owner: owner)
+            }
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("plan.open.hint"))
+    }
+
+    private func classic(_ state: PlanState, owner: Person?) -> some View {
+        DuoRow(plan: plan, front: owner.map(Seat.person) ?? .nobody, second: .seat(state),
+               when: PlanText.when(plan, now: nav.now) + " · " + plan.district,
+               status: state == .free ? nil : T(state.a11yKey), line: owner.map { T("week.with", $0.nameAge) } ?? plan.district,
+               answer: owner.flatMap { ProfilePrompt(sentences: $0.sentences) }.map { T("quote", $0.answer) })
     }
 }
 
@@ -475,6 +519,8 @@ struct OwnRow: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     let plan: DatePlan
+    /// Neue Gestaltung: weniger Ebenen, siehe `PlanLine`.
+    var calm = false
 
     var body: some View {
         let waiting = dating.waitingApplicants(for: plan.id)
@@ -482,9 +528,16 @@ struct OwnRow: View {
         Button {
             if partner != nil { nav.showMeeting(of: plan, in: dating) } else { nav.tab = .mine }
         } label: {
-            DuoRow(plan: plan, front: (partner ?? waiting.first).map(Seat.person) ?? .nobody, second: second(waiting, agreed: partner != nil),
-                   when: PlanText.when(plan, now: nav.now), status: T("mine.yours"),
-                   line: partner.map { T("week.with", $0.nameAge) } ?? Joining.line(waiting))
+            if calm {
+                PlanLine(plan: plan, faces: partner.map { [$0] } ?? Array(waiting.prefix(2)), when: PlanText.when(plan, now: nav.now),
+                         line: partner.map { T("week.with", $0.nameAge) } ?? Joining.line(waiting),
+                         mark: partner == nil ? .mine : .agreed,
+                         status: partner == nil ? T("mine.yours") : T("mine.yours") + ", " + T(PlanState.agreed.a11yKey))
+            } else {
+                DuoRow(plan: plan, front: (partner ?? waiting.first).map(Seat.person) ?? .nobody, second: second(waiting, agreed: partner != nil),
+                       when: PlanText.when(plan, now: nav.now), status: T("mine.yours"),
+                       line: partner.map { T("week.with", $0.nameAge) } ?? Joining.line(waiting))
+            }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("ownPlanRow")

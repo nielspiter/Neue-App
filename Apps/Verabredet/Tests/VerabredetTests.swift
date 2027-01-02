@@ -202,6 +202,18 @@ final class DayStripTests: XCTestCase {
         XCTAssertEqual(DayStrip.shown(4).more, 2)
         XCTAssertEqual(DayStrip.shown(-1).circles, 0)
     }
+
+    /// Neue Gestaltung: „2 frei“ zählt nur freie Pläne anderer. Zusage, Anfrage und eigener Plan haben je ein Zeichen, Vergebenes keins.
+    func testTheTallyCountsFreePlansAndMarksMine() {
+        let saturday = DayStrip.tally([(state: .agreed, mine: false), (state: .free, mine: false), (state: .free, mine: false)])
+        XCTAssertEqual(saturday, DayStrip.Tally(free: 2, marks: [.agreed]))
+        let sunday = DayStrip.tally([(state: .free, mine: true), (state: .applied, mine: false)])
+        XCTAssertEqual(sunday, DayStrip.Tally(free: 0, marks: [.applied, .mine]))
+        XCTAssertEqual(DayStrip.tally([(state: .closed, mine: false), (state: .withdrawn, mine: false)]), DayStrip.Tally())
+        XCTAssertEqual(PlanMark.of(.agreed, mine: true), .agreed)
+        XCTAssertEqual(PlanMark.of(.applied, mine: true), .mine)
+        XCTAssertNil(PlanMark.of(.free, mine: false))
+    }
 }
 
 /// Einstieg: eine eigene Seite vor den Fragen, genau einmal.

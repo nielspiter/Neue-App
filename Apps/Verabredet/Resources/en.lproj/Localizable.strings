@@ -544,6 +544,9 @@
 "week.more.today.few" = "%1$d more plans today";
 "week.more.today.one" = "%1$d more plan today";
 "week.more.today.other" = "%1$d more plans today";
+"week.day.free.few" = "%d free";
+"week.day.free.one" = "%d free";
+"week.day.free.other" = "%d free";
 "week.all.hint" = "Opens all plans of the week";
 "welcome.foot" = "Preview: all people and plans are samples.";
 "welcome.kicker" = "PlanDuo, dating that starts with a plan";
