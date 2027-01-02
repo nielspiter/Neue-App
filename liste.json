@@ -1,37 +1,30 @@
 [
  {
-  "app": "Vorfahrt",
-  "zweig": "claude/pruef2-vorfahrt",
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
   "fotos": true,
   "tests": "ja",
-  "namen": "22-falsch-gewaehlt,04-rueckmeldung,05-schildfrage,24-schild-falsch,25-kreuzung-falsch,26-alles-richtig,falsch-dunkel,pl-falsch"
+  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,96-mahlzeiten-neu-leer,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"
  },
  {
-  "app": "Rotstift",
-  "zweig": "claude/pruef2-rotstift",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,10n-heute-leer-neu,12n-heute-unsicher-neu,23n-heute-dunkel-neu,pl-12n-heute-unsicher-neu,07n-heute-groesste-schrift-neu"
+  "namen": "05-verlauf-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-30-tage-neu,05-verlauf-wenig-neu,05-verlauf-dunkel-neu,05-verlauf-polnisch-neu"
  },
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu-nach-foto,02n-heute-neu,02n-heute-neu-licht-taeuscht,02n-heute-neu-ohne-blatt,08n-heute-dunkel-neu-licht-taeuscht,19n-pl-heute-neu-licht-taeuscht"
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-gestiegen,04-wache-treffer-neu,03-wache-neu-dunkel,03-wache-neu-pl"
  },
  {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-neu,02-heute-neu-fertig,02-heute-neu-viele,02-heute-neu-dunkel,02-heute-neu-pl,02-heute-neu-nichts"
- },
- {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,l-fr-1-am-tisch-neu-fr,k2-am-tisch-klein-neu-pl,07-am-tisch-neu-groesste-schrift"
+  "namen": "02n-start-neu,02n-neu-schmaler,02n-neu-schmaler-dunkel,02n-start-neu-pl"
  }
 ]
