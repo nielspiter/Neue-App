@@ -1,58 +1,58 @@
 [
  {
-  "app": "Briefklar",
-  "zweig": "claude/pruef2-briefklar",
+  "app": "Restlos",
+  "zweig": "claude/pruef2-restlos",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-start-spaeter-neu,08n-start-neu-dunkel,29n-sicher-vorbei-start-neu,15n-start-neu-pl,15n-sicher-vorbei-start-neu-pl,15n-start-neu-us"
+  "namen": "3n-start-neu,3n-start-neu-abgelaufen,3n-start-neu-alles-haelt,3n-start-neu-voll,klein-3n-start-neu-abgelaufen,8n-start-neu-dunkel,3n-start-neu-abgelaufen-pl"
  },
  {
-  "app": "Hausakte",
-  "zweig": "claude/pruef2-hausakte",
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
   "fotos": true,
   "tests": "ja",
-  "namen": "66-neu-akte,67-neu-akte-abgelaufen,71-neu-pl-akte-abgelaufen,68-neu-akte-mehrere-abgelaufen"
+  "namen": "n-rasen,n-gift-rasen,n-k-gift-rasen,n-pl-rasen,n-d-gift-rasen"
  },
  {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
   "fotos": true,
   "tests": "ja",
-  "namen": "71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu,102-ergebnis-schonzeit-neu,106-ergebnis-art-unsicher-neu,111-ergebnis-pl-neu,112-klein-pl-ergebnis-neu"
+  "namen": "07-wert-neu,07-wert-neu-pl,07-wert-neu-gefallen,07-wert-neu-dunkel"
  },
  {
-  "app": "Notenpult",
-  "zweig": "claude/pruef2-notenpult",
+  "app": "Spurenfrei",
+  "zweig": "claude/pruef2-spurenfrei",
   "fotos": true,
   "tests": "ja",
-  "namen": "n01-pult-neu,n04-pult-neu-blatt-unsicher,n18-pult-neu-sechs,n24-pult-neu-neun,n07-pult-neu-polnisch"
+  "namen": "3n-ergebnis-neu,3n-ergebnis-neu-kein-treffer,3n-ergebnis-neu-moeglich,9n-pl-kein-treffer-neu,8n-dunkel-kein-treffer-neu"
  },
  {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,02c2n-stopp-was-tun-neu,02c3n-garage-stopp-angefangen-neu,pl2cn-garage-stopp-neu-polnisch"
+  "namen": "01n-start-neu-ergebnis,02n-befund-neu-ergebnis,18n-start-neu-pl-ergebnis,36h-befund-neu-dunkel-ergebnis"
  },
  {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,08n-start-neu-dunkel,02n-start-neu-pl,02n-neu-schmaler,klein-04n-start-neu,klein-21n-start-neu-pl,02n-neu-unsicher"
+  "namen": "n7-neu-ergebnis,ne-neu-ergebnis-geraten,n2-neu-gefahr,nn-neu-ergebnis-geraten-pl,nj-neu-ergebnis-pflanze"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-vorsicht-neu-dunkel,04n-vorsicht-neu-pl,04n-kein-klares-zeichen-neu-pl"
+  "namen": "v1-unsicher-neu,v1-unsicher-dunkel-neu,v1-unsicher-pl-neu,v3-giftig-neu"
  },
  {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,96-mahlzeiten-neu-leer,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"
+  "namen": "02n-pruefen-neu,02n-pruefen-neu-eins,02n-pruefen-neu-gleich,02n-pruefen-neu-sonder,p2n-pruefen-neu-polnisch-sonder,08n-pruefen-neu-dunkel"
  }
 ]
