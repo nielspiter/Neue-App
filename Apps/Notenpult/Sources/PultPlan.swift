@@ -4,40 +4,25 @@ import Foundation
 // Neue Gestaltung des Pults (`LookVariant.bold`): wie breit und hoch die Säulen sind und wo Zahl, Note und Striche liegen. Ohne
 // Ansicht, damit es prüfbar ist.
 
-/// Bis sieben Säulen teilen sich die Breite, alle ganz zu sehen. Mehr rollen seitlich: Die nächste läuft rechts sichtbar aus, so
-/// sieht man, dass es weitergeht.
+/// Bis fünf Säulen teilen sich die Breite, mit lesbaren Namen. Mehr rollen seitlich: Zu sehen sind immer vier ganze, keine angeschnitten;
+/// dass es weitergeht, sagt der Pfeil im Rand (`PultPages`).
 struct PultColumns: Equatable {
-    static let fixed = 7
-    /// Rollen sie, sind so viele ganz zu sehen und ein schmales Stück der nächsten, noch ohne ihre Zahl.
+    static let fixed = 5
+    /// Rollen sie, sind so viele zu sehen.
     static let whole = 4
-    static let cut: CGFloat = 0.35
-    static let edge: CGFloat = 28
 
     let width: CGFloat
     let scrolls: Bool
 
-    /// Viele Säulen stehen dichter; auch sieben bleiben auf dem schmalsten iPhone 44 Punkt breit und damit gut zu treffen.
-    static func gap(_ count: Int, wanted: CGFloat) -> CGFloat {
-        switch count {
-        case 5: return min(wanted, 8)
-        case 6: return min(wanted, 6)
-        case 7: return min(wanted, 3)
-        default: return wanted
-        }
-    }
+    /// Fünf Säulen stehen etwas dichter.
+    static func gap(_ count: Int, wanted: CGFloat) -> CGFloat { count == fixed ? min(wanted, 8) : wanted }
 
-    /// `screen`: Breite des Bildschirms. Rollen die Säulen, reichen sie rechts bis an seinen Rand.
+    /// `screen`: Breite des Bildschirms.
     init(count: Int, screen: CGFloat, margin: CGFloat, gap: CGFloat) {
         scrolls = count > Self.fixed
         let shown = CGFloat(scrolls ? Self.whole : max(1, count))
-        if scrolls {
-            let room: CGFloat = screen - margin - shown * gap
-            // Auf breiten iPhones höchstens so viel von der nächsten Säule, wie der weiche Rand verdeckt.
-            width = max(1, room / (shown + Self.cut), (room - Self.edge) / shown)
-        } else {
-            let room: CGFloat = screen - 2 * margin - (shown - 1) * gap
-            width = max(1, room / shown)
-        }
+        let room: CGFloat = screen - 2 * margin - (shown - 1) * gap
+        width = max(1, room / shown)
     }
 
     /// Größe der Tempozahlen, für alle gleich: so groß wie gewünscht, in schmalen Säulen so klein, dass die breiteste ganz hineinpasst.
@@ -45,6 +30,20 @@ struct PultColumns: Equatable {
         let widest: CGFloat = bpms.map { TextFit.width("\($0)", wanted, weight: .regular) }.max() ?? 0
         let usable: CGFloat = width - 4
         return widest > usable ? (wanted * usable / widest).rounded(.down) : wanted
+    }
+}
+
+/// Welche Säulen zu sehen sind, wenn sie rollen. `start`: die erste sichtbare.
+enum PultPages {
+    static func last(_ count: Int) -> Int { max(0, count - PultColumns.whole) }
+    static func after(_ start: Int, count: Int) -> Int { max(0, count - start - PultColumns.whole) }
+    static func next(_ start: Int, count: Int) -> Int { min(last(count), start + PultColumns.whole) }
+    static func previous(_ start: Int) -> Int { max(0, start - PultColumns.whole) }
+
+    /// Bleibt stehen, wenn die gewählte schon zu sehen ist, sonst steht eine davor noch mit im Bild.
+    static func start(showing index: Int, from start: Int, count: Int) -> Int {
+        if index >= start, index < start + PultColumns.whole { return min(start, last(count)) }
+        return min(last(count), max(0, index - 1))
     }
 }
 
@@ -195,7 +194,7 @@ enum TempoGap {
         return state.status == .clean ? T("pult.short.clean") : T("pult.short.goal")
     }
 
-    /// Eine Säule für VoiceOver: „Läufe · Takte 9–16, 76 Schläge pro Minute. Noch 44 Schläge bis zum Zieltempo 120.“
+    /// Eine Säule für VoiceOver: „Läufe · Takte 9–16, 76 Schläge pro Minute. Noch 44 Schläge pro Minute bis zum Zieltempo 120.“
     static func spoken(_ section: PieceSection, target: Int) -> String {
         var parts: [String] = [section.title]
         switch section.state.status {

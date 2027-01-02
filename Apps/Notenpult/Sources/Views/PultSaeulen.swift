@@ -46,8 +46,8 @@ private struct ColumnLabel: View {
     }
 }
 
-/// Reihe aus gleich breiten Feldern. Mehr als sieben rollen seitlich bis an den Rand des Bildschirms und laufen dort weich aus; das
-/// gewählte ist immer zu sehen.
+/// Reihe aus gleich breiten Feldern. Mehr als fünf rollen seitlich, immer um ganze Felder; im Rand daneben stehen dann ein Pfeil und wie
+/// viele noch kommen. Das gewählte ist immer zu sehen.
 private struct ColumnRow<Cell: View>: View {
     let sections: [PieceSection]
     let columns: PultColumns
@@ -55,29 +55,61 @@ private struct ColumnRow<Cell: View>: View {
     var selected: UUID?
     @ViewBuilder let cell: (Int, PieceSection) -> Cell
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Das erste ganz sichtbare Feld.
+    @State private var first: UUID?
+
+    private var start: Int { sections.firstIndex { $0.id == first } ?? 0 }
 
     var body: some View {
         if columns.scrolls {
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    row.padding(.trailing, Stil.margin)
-                }
-                .mask(alignment: .trailing) {
-                    HStack(spacing: 0) {
-                        Rectangle()
-                        LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: Stil.margin)
-                    }
-                }
-                .onAppear {
-                    if let selected { proxy.scrollTo(selected, anchor: .center) }
-                }
-                .onChange(of: selected) { _, id in
-                    guard let id else { return }
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { proxy.scrollTo(id, anchor: .center) }
-                }
+            ScrollView(.horizontal, showsIndicators: false) {
+                row.scrollTargetLayout()
             }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $first, anchor: .leading)
+            .overlay(alignment: .leading) { arrow(before: true) }
+            .overlay(alignment: .trailing) { arrow(before: false) }
+            .onAppear { show(selected, animated: false) }
+            .onChange(of: selected) { _, id in show(id, animated: true) }
         } else {
             row
+        }
+    }
+
+    private func show(_ id: UUID?, animated: Bool) {
+        guard let index = sections.firstIndex(where: { $0.id == id }) else { return }
+        move(to: PultPages.start(showing: index, from: start, count: sections.count), animated: animated)
+    }
+
+    private func move(to index: Int, animated: Bool) {
+        guard sections.indices.contains(index) else { return }
+        withAnimation(reduceMotion || !animated ? nil : .easeInOut(duration: 0.3)) { first = sections[index].id }
+    }
+
+    /// Im Seitenrand, dort verdeckt er keine Säule: „+5“ und ein Pfeil. Ein Tipp zeigt die nächsten.
+    @ViewBuilder
+    private func arrow(before: Bool) -> some View {
+        let count: Int = before ? start : PultPages.after(start, count: sections.count)
+        if count > 0 {
+            Button {
+                move(to: before ? PultPages.previous(start) : PultPages.next(start, count: sections.count), animated: true)
+            } label: {
+                VStack(spacing: 2) {
+                    Text(verbatim: "+\(count)")
+                        .font(.custom(NotenpultStyle.face(.medium), fixedSize: 13))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Image(systemName: before ? "chevron.left" : "chevron.right").font(.system(size: 15, weight: .semibold))
+                }
+                .foregroundStyle(Stil.accent)
+                .frame(width: Stil.margin - 2)
+                .frame(width: 44, height: 96, alignment: before ? .leading : .trailing)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .offset(x: before ? -Stil.margin : Stil.margin)
+            .accessibilityLabel(T("pult.more", count))
+            .accessibilityIdentifier(before ? "columns-before" : "columns-after")
         }
     }
 
@@ -103,7 +135,7 @@ struct PultSaeulen: View {
         let count: Int = piece.sections.count
         let gap: CGFloat = PultColumns.gap(count, wanted: 10)
         let columns = PultColumns(count: count, screen: width, margin: Stil.margin, gap: gap)
-        let names = ColumnNames(piece.sections, width: columns.width + min(4, gap - 2))
+        let names = ColumnNames(piece.sections, width: columns.width)
         let figure: CGFloat = PultColumns.figure(piece.sections.map(\.state.currentBpm), width: columns.width, wanted: Stil.isSmall ? 34 : 38)
         VStack(alignment: .leading, spacing: 0) {
             ViewThatFits(in: .horizontal) {
@@ -126,8 +158,6 @@ struct PultSaeulen: View {
                 }
                 .frame(minHeight: (Stil.isSmall ? 180 : 230) + names.height, maxHeight: .infinity)
             }
-            // Rollt es seitlich, reicht alles bis an den Rand.
-            .padding(.trailing, columns.scrolls ? -Stil.margin : 0)
         }
     }
 
@@ -172,14 +202,16 @@ private struct PultSaeule: View {
         let isFigureInside = plan.figureY >= plan.top
         // An der Ziellinie schließt die Säule gerade ab.
         let round: CGFloat = plan.top < 1 ? 0 : 8
-        // Auf Blau und auf dem Dunkel des fertigen Abschnitts steht die Zahl hell.
-        let onFill: Color = isSelected ? Stil.onAccent : isClean ? Stil.paper : Stil.ink
-        let fill: Color = isSelected ? Stil.accentFill : isClean ? Stil.ink : Stil.columnFill
+        // Nur auf Blau steht die Zahl hell. Fertig ist ruhig und hell, am stärksten ist, was dran ist.
+        let onFill: Color = isSelected ? Stil.onAccent : Stil.ink
+        let fill: Color = isSelected ? Stil.accentFill : isClean ? Stil.columnDone : Stil.columnFill
         let figureColor: Color = isFigureInside ? onFill : Stil.ink
         ZStack(alignment: .topLeading) {
             Rectangle().fill(Stil.column).frame(width: size.width, height: size.height)
             UnevenRoundedRectangle(topLeadingRadius: round, topTrailingRadius: round, style: .continuous)
                 .fill(fill)
+                // Die blasse Fläche des fertigen Abschnitts braucht eine Kante, auch wenn das Ziel danach höher gestellt wurde.
+                .overlay(alignment: .top) { if isClean, !isSelected { Rectangle().fill(Stil.ink).frame(height: 2).padding(.horizontal, round) } }
                 .frame(width: size.width, height: size.height - plan.top)
                 .offset(y: plan.top)
             if let note = plan.note {
@@ -187,7 +219,7 @@ private struct PultSaeule: View {
                     .offset(x: note.minX, y: note.minY)
             }
             Text(verbatim: "\(state.currentBpm)")
-                .font(.custom(NotenpultStyle.face(isSelected || isClean ? .regular : .light), fixedSize: figure))
+                .font(.custom(NotenpultStyle.face(isSelected ? .regular : .light), fixedSize: figure))
                 .foregroundStyle(figureColor)
                 .lineLimit(1)
                 .fixedSize()
@@ -225,8 +257,8 @@ struct PultFertig: View {
         let names = ColumnNames(piece.sections, width: columns.width - 4)
         let note: CGFloat = isSmall ? 52 : 72
         let noteWidth: CGFloat = note * 20 / 42
-        // Die Note steht über der Mitte des letzten Abschnitts.
-        let inset: CGFloat = columns.scrolls ? Stil.margin : (columns.width - noteWidth) / 2
+        // Die Note steht über der Mitte des letzten sichtbaren Abschnitts.
+        let inset: CGFloat = (columns.width - noteWidth) / 2
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom, spacing: 8) {
                 Text(Self.text(piece)).stil(.subheadline, .medium).multilineTextAlignment(.leading).padding(.bottom, 6)
@@ -235,7 +267,7 @@ struct PultFertig: View {
                 // Einen Punkt tiefer: Der Kopf berührt die Fläche.
                 NoteHead(height: note, color: Stil.accentFill).offset(y: 1)
             }
-            .padding(.trailing, columns.scrolls || piece.sections.count > 2 ? inset : 40)
+            .padding(.trailing, piece.sections.count > 2 ? inset : 40)
             VStack(alignment: .leading, spacing: 0) {
                 VStack(spacing: 0) {
                     Text(verbatim: "\(Self.bpm(piece))")
@@ -256,7 +288,6 @@ struct PultFertig: View {
                     cell(index, section, names)
                 }
             }
-            .padding(.trailing, columns.scrolls ? -Stil.margin : 0)
         }
     }
 
@@ -316,7 +347,7 @@ struct PultBalken: View {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Stil.column)
-                    Capsule().fill(on ? Stil.accentFill : isClean ? Stil.ink : Stil.columnFill).frame(width: geo.size.width * share)
+                    Capsule().fill(on ? Stil.accentFill : isClean ? Stil.columnDone : Stil.columnFill).frame(width: geo.size.width * share)
                 }
             }
             .frame(height: 12)

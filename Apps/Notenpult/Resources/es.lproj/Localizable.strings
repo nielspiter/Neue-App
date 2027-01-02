@@ -405,6 +405,7 @@
 "pult.gap.goal" = "Ahora una vez limpio a %d.";
 "pult.short" = "Faltan %d ppm para la meta";
 "pult.short.one" = "Falta 1 ppm para la meta";
+"pult.more" = "Más secciones: %d";
 "pult.short.goal" = "Ahora una vez limpio";
 "pult.short.clean" = "Limpio al tempo meta";
 "pult.clean.short" = "%1$d de %2$d limpias";

@@ -21,29 +21,60 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Säulen
 
-    func testSevenColumnsFitAndMoreRunOutAtTheEdge() {
+    /// Nie ist eine Säule angeschnitten: bis fünf alle, darüber immer vier ganze.
+    func testOnlyWholeColumnsAreShown() {
         for screen in [CGFloat(375), 393, 420, 440] {
             let wanted: CGFloat = screen > 375 ? 38 : 34
-            for count in 1...7 {
+            for count in 1...12 {
                 let gap = PultColumns.gap(count, wanted: 10)
                 let columns = PultColumns(count: count, screen: screen, margin: 24, gap: gap)
-                XCTAssertFalse(columns.scrolls)
-                XCTAssertEqual(columns.width * CGFloat(count) + gap * CGFloat(count - 1), screen - 48, accuracy: 0.01, "keine angeschnitten")
-                XCTAssertGreaterThanOrEqual(columns.width, 44, "gut zu treffen")
+                XCTAssertEqual(columns.scrolls, count > 5)
+                let shown: Int = columns.scrolls ? PultColumns.whole : count
+                XCTAssertEqual(columns.width * CGFloat(shown) + gap * CGFloat(shown - 1), screen - 48, accuracy: 0.01, "keine angeschnitten")
+                XCTAssertGreaterThanOrEqual(columns.width, 58, "gut zu treffen, Namen lesbar")
                 let figure = PultColumns.figure([60, 96, 240], width: columns.width, wanted: wanted)
                 XCTAssertLessThanOrEqual(TextFit.width("240", figure, weight: .regular), columns.width, "dreistelliges Tempo passt")
-                XCTAssertGreaterThanOrEqual(figure, 18, "noch gut zu lesen")
-                if count <= 4 { XCTAssertEqual(figure, wanted) }
+                XCTAssertGreaterThanOrEqual(figure, 24, "gut zu lesen")
+                if count != 5 { XCTAssertEqual(figure, wanted) }
             }
-            let many = PultColumns(count: 8, screen: screen, margin: 24, gap: 10)
-            XCTAssertTrue(many.scrolls)
-            let seen: CGFloat = screen - 24 - 4 * (many.width + 10)
-            XCTAssertLessThanOrEqual(seen / many.width, 0.36)
-            XCTAssertGreaterThanOrEqual(seen, 20, "die fünfte ist sichtbar angeschnitten")
-            XCTAssertLessThanOrEqual(seen, 28.01, "und läuft im weichen Rand aus")
-            XCTAssertGreaterThanOrEqual(many.width, 44)
-            XCTAssertGreaterThanOrEqual(many.width, TextFit.width("240", wanted, weight: .regular), "dreistelliges Tempo passt")
         }
+    }
+
+    /// Der Pfeil nennt, wie viele noch kommen, und führt bis zur letzten; die gewählte Säule ist immer zu sehen.
+    func testArrowsReachEveryColumn() {
+        XCTAssertEqual(PultPages.after(0, count: 9), 5)
+        XCTAssertEqual(PultPages.after(0, count: 6), 2)
+        for count in 6...12 {
+            var start = 0
+            var seen: Set<Int> = Set(0..<PultColumns.whole)
+            for _ in 0..<count where PultPages.after(start, count: count) > 0 {
+                start = PultPages.next(start, count: count)
+                seen.formUnion(start..<(start + PultColumns.whole))
+            }
+            XCTAssertEqual(seen, Set(0..<count))
+            XCTAssertEqual(PultPages.after(start, count: count), 0)
+            for _ in 0..<count { start = PultPages.previous(start) }
+            XCTAssertEqual(start, 0)
+            for index in 0..<count {
+                for from in 0...PultPages.last(count) {
+                    let shown: Int = PultPages.start(showing: index, from: from, count: count)
+                    XCTAssertTrue((shown..<(shown + PultColumns.whole)).contains(index), "\(index) von \(count)")
+                    XCTAssertLessThanOrEqual(shown + PultColumns.whole, count)
+                }
+            }
+        }
+    }
+
+    /// Sechs Abschnitte: Unter jeder Säule steht ihr Name ganz, auch auf dem SE.
+    func testNamesStayReadableWithSixSections() {
+        UserDefaults.standard.set("de", forKey: AppSprache.key)
+        var piece = DemoContent.etude(now: Date(), practiced: true)
+        DemoContent.change(&piece, "six")
+        let columns = PultColumns(count: 6, screen: 375, margin: 24, gap: PultColumns.gap(6, wanted: 10))
+        let names = ColumnNames(piece.sections, width: columns.width)
+        XCTAssertGreaterThanOrEqual(names.size, 12)
+        XCTAssertEqual(names.entries[2].name, piece.sections[2].label)
+        for entry in names.entries { XCTAssertLessThanOrEqual(TextFit.width(entry.name, names.size), columns.width, entry.name) }
     }
 
     func testColumnIsAsHighAsItsTempo() {
@@ -122,14 +153,14 @@ final class LookVariantTests: XCTestCase {
     func testGapIsCountedFromRealNumbers() {
         UserDefaults.standard.set("de", forKey: AppSprache.key)
         func text(_ bpm: Int, _ status: SectionStatus = .shaky) -> String { TempoGap.text(SectionState(status: status, currentBpm: bpm), target: 120) }
-        XCTAssertEqual(text(76), "Noch 44 Schläge bis zum Zieltempo 120.")
-        XCTAssertEqual(text(119), "Noch 1 Schlag bis zum Zieltempo 120.")
+        XCTAssertEqual(text(76), "Noch 44 Schläge pro Minute bis zum Zieltempo 120.")
+        XCTAssertEqual(text(119), "Noch 1 Schlag pro Minute bis zum Zieltempo 120.")
         XCTAssertEqual(text(120), "Jetzt einmal sauber im Zieltempo 120.")
         XCTAssertEqual(text(120, .clean), "Sauber im Zieltempo 120")
-        XCTAssertEqual(text(108, .clean), "Noch 12 Schläge bis zum Zieltempo 120.", "Ziel danach höher gestellt")
+        XCTAssertEqual(text(108, .clean), "Noch 12 Schläge pro Minute bis zum Zieltempo 120.", "Ziel danach höher gestellt")
         let piece = DemoContent.etude(now: Date(), practiced: true)
         let spoken = piece.sections.map { TempoGap.spoken($0, target: piece.targetBpm).replacingOccurrences(of: "\u{00A0}", with: " ") }
-        XCTAssertEqual(spoken[1], "Läufe · Takte 9–16, 76 Schläge pro Minute. Noch 44 Schläge bis zum Zieltempo 120.")
+        XCTAssertEqual(spoken[1], "Läufe · Takte 9–16, 76 Schläge pro Minute. Noch 44 Schläge pro Minute bis zum Zieltempo 120.")
         XCTAssertTrue(spoken[3].contains("offen"))
     }
 
@@ -144,8 +175,8 @@ final class LookVariantTests: XCTestCase {
             }
         }
         UserDefaults.standard.set("de", forKey: AppSprache.key)
-        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 76), target: 120), "Noch 44 Schläge bis zum Ziel")
-        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 119), target: 120), "Noch 1 Schlag bis zum Ziel")
+        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 76), target: 120), "Es fehlen 44 Schläge pro Minute")
+        XCTAssertEqual(TempoGap.headline(SectionState(status: .shaky, currentBpm: 119), target: 120), "Es fehlt 1 Schlag pro Minute")
     }
 
     func testReachedOnlyIfEverySectionIsThere() {
@@ -157,7 +188,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(PultFertig.bpm(piece), 120)
         piece.setTarget(132)
         XCTAssertEqual(PultFertig.bpm(piece), 120)
-        XCTAssertEqual(PultFertig.text(piece), "Noch 12 Schläge bis zum Zieltempo 132.")
+        XCTAssertEqual(PultFertig.text(piece), "Noch 12 Schläge pro Minute bis zum Zieltempo 132.")
     }
 
     func testNamesUnderTheColumnsNeverBreakAWord() {

@@ -405,6 +405,7 @@
 "pult.gap.goal" = "Nu één keer zuiver op %d.";
 "pult.short" = "Nog %d bpm tot het doel";
 "pult.short.one" = "Nog 1 bpm tot het doel";
+"pult.more" = "Meer delen: %d";
 "pult.short.goal" = "Nu één keer zuiver";
 "pult.short.clean" = "Zuiver op doeltempo";
 "pult.clean.short" = "%1$d van %2$d zuiver";

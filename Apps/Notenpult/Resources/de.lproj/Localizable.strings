@@ -400,11 +400,12 @@
 "look.bold" = "Neu";
 "pult.empty.plan" = "NotaVolta schlägt Abschnitte und ein Starttempo vor.";
 "pult.empty.tempo" = "Sauber gespielt? Dann steigt das Tempo eine Stufe.";
-"pult.gap" = "Noch %1$d Schläge bis zum Zieltempo %2$d.";
-"pult.gap.one" = "Noch 1 Schlag bis zum Zieltempo %d.";
+"pult.gap" = "Noch %1$d Schläge pro Minute bis zum Zieltempo %2$d.";
+"pult.gap.one" = "Noch 1 Schlag pro Minute bis zum Zieltempo %d.";
 "pult.gap.goal" = "Jetzt einmal sauber im Zieltempo %d.";
-"pult.short" = "Noch %d Schläge bis zum Ziel";
-"pult.short.one" = "Noch 1 Schlag bis zum Ziel";
+"pult.short" = "Es fehlen %d Schläge pro Minute";
+"pult.short.one" = "Es fehlt 1 Schlag pro Minute";
+"pult.more" = "Weitere Abschnitte: %d";
 "pult.short.goal" = "Jetzt einmal sauber";
 "pult.short.clean" = "Sauber im Zieltempo";
 "pult.clean.short" = "%1$d von %2$d sauber";
