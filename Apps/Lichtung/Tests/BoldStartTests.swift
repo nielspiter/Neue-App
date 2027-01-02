@@ -64,10 +64,12 @@ final class BoldStartTests: XCTestCase {
     }
 
     private func distance(_ a: UIColor, _ b: UIColor) -> Double {
-        var p: [CGFloat] = [0, 0, 0], q: [CGFloat] = [0, 0, 0]
-        a.getRed(&p[0], green: &p[1], blue: &p[2], alpha: nil)
-        b.getRed(&q[0], green: &q[1], blue: &q[2], alpha: nil)
-        let squares: [Double] = zip(p, q).map { Double(($0 - $1) * ($0 - $1)) }
+        func parts(_ color: UIColor) -> [CGFloat] {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+            color.getRed(&red, green: &green, blue: &blue, alpha: nil)
+            return [red, green, blue]
+        }
+        let squares: [Double] = zip(parts(a), parts(b)).map { Double(($0 - $1) * ($0 - $1)) }
         return squares.reduce(0, +).squareRoot()
     }
 
