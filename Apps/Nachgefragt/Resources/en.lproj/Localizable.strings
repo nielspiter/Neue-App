@@ -191,6 +191,7 @@
 "note.mayErr.short" = "Written by an AI. It may be wrong.";
 "note.message.all" = "Show whole message";
 "note.message.less" = "Shorten message";
+"note.message.read" = "read all";
 "note.more" = "Read more";
 "note.more.hide" = "Show less";
 "note.photo.one" = "1 photo";

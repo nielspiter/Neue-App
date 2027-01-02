@@ -199,8 +199,8 @@ struct AlarmRow: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.leading, isSingleLine ? 16 : 18)
             .padding(.trailing, isSingleLine ? 14 : 16)
-            .padding(.vertical, isSlim ? 5 : 10)
-            .frame(minHeight: isSingleLine ? 50 : isSlim ? 56 : 64)
+            .padding(.vertical, isSingleLine ? 2 : isSlim ? 5 : 10)
+            .frame(minHeight: isSingleLine ? 46 : isSlim ? 56 : 64)
             .background(Look.alarmFill, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .contentShape(Rectangle())
         }

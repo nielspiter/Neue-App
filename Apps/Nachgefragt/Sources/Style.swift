@@ -86,6 +86,8 @@ enum Look {
     static var quietButton: Font { .system(.callout, design: .default, weight: .semibold) }
     /// Kurzer Verweis im Text (21).
     static var linkFont: Font { .system(.subheadline, design: .default, weight: .semibold) }
+    /// Leise Zeile unter den Knöpfen: „In Not? 112 anrufen“ in der neuen Gestaltung (19).
+    static var quietLink: Font { .system(.footnote, design: .default, weight: .medium) }
     static var capsLabel: Font { .system(.subheadline, design: .default, weight: .semibold) }
     /// Kopfknöpfe „Profil“ und „Zurück“ (19).
     static var pill: Font { .system(.footnote, design: .default, weight: .semibold) }

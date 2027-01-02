@@ -434,10 +434,8 @@ struct NoteScreen: View {
             let plan = resultPlan(zettel, viewport: pageHeight - resultFit.fade)
             VStack(spacing: 0) {
                 WholeBlocks(viewport: pageHeight - resultFit.fade) {
-                    boldAnswer(zettel, plan: plan, viewport: pageHeight - resultFit.fade)
+                    boldAnswer(zettel, plan: plan, viewport: pageHeight - resultFit.fade, onMore: onMore)
                     moreLink(onMore).frame(maxWidth: .infinity, alignment: .leading)
-                    // Auf hohen Bildschirmen steht der Hinweis fest unten.
-                    if resultFit == .low { shortWarning(zettel.note).frame(maxWidth: .infinity, alignment: .leading) }
                 }
                 .frame(minHeight: pageHeight, alignment: .top)
                 VStack(alignment: .leading, spacing: Look.gap) {
@@ -473,7 +471,8 @@ struct NoteScreen: View {
     private func isLongTitle(_ verdict: ScamVerdict) -> Bool { ScamWords.title(verdict).count > 14 }
 
     private func verdictPoints(_ verdict: ScamVerdict) -> CGFloat {
-        if isLongTitle(verdict) { return longVerdictSize }
+        // Auf niedrigen Bildschirmen 34 statt 38 pt: Der Platz gehört dem KI-Hinweis, der dort fest unten steht.
+        if isLongTitle(verdict) { return resultFit == .low && !isLarge ? longVerdictSize * 34 / 38 : longVerdictSize }
         return resultFit == .low && !isLarge ? verdictSize * 52 / 62 : verdictSize
     }
 
@@ -490,7 +489,7 @@ struct NoteScreen: View {
         )
     }
 
-    private func boldAnswer(_ zettel: Zettel, plan: ResultPlan, viewport: CGFloat) -> some View {
+    private func boldAnswer(_ zettel: Zettel, plan: ResultPlan, viewport: CGFloat, onMore: @escaping () -> Void) -> some View {
         let fit = resultFit
         let width: CGFloat = screenWidth - 2 * Look.gutter
         return VStack(alignment: .leading, spacing: fit.gap) {
@@ -499,7 +498,8 @@ struct NoteScreen: View {
             if plan == .line {
                 MessageLine(
                     caption: ScamWords.caption(zettel.note.verdict, source: zettel.source), message: boldText(zettel),
-                    lines: ResultPlan.messageLines(resultContent(zettel), width: width, viewport: viewport, fit: fit, typeSize: typeSize), width: width
+                    lines: ResultPlan.messageLines(resultContent(zettel), width: width, viewport: viewport, fit: fit, typeSize: typeSize), width: width,
+                    onAll: onMore
                 )
             } else if !plan.cardIsBelow {
                 boldMessage(zettel, reason: plan == .messageAndReason ? firstReason(zettel) : nil)
@@ -583,7 +583,7 @@ struct NoteScreen: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Fest unten: der Anruf, „Schon geklickt oder bezahlt?“ und „In Not? 112 anrufen“, immer ganz zu lesen.
+    /// Fest unten: der Anruf und „Schon geklickt oder bezahlt?“ als Knöpfe, darunter leise „In Not? 112 anrufen“ und der KI-Hinweis. Alles ganz zu lesen.
     @ViewBuilder
     private func boldFoot(_ zettel: Zettel) -> some View {
         if isLarge {
@@ -598,14 +598,15 @@ struct NoteScreen: View {
         } else {
             let isLowFit = resultFit == .low
             VStack(alignment: .leading, spacing: 0) {
-                askSomeone(zettel, minHeight: resultFit.callHeight).padding(.bottom, isLowFit ? 6 : 8)
+                askSomeone(zettel, minHeight: resultFit.callHeight).padding(.bottom, isLowFit ? 5 : 8)
                 AlarmRow(isSlim: true, radius: 28, isSingleLine: isLowFit) { openAftermath() }
-                    .padding(.bottom, 6)
-                if zettel.showsNeedLine {
-                    Rectangle().fill(Look.rule).frame(height: Look.hairline).accessibilityHidden(true)
-                    EmergencyLink(minHeight: isLowFit ? 46 : 50, isRow: true)
-                }
-                if !isLowFit { shortWarning(zettel.note) }
+                    .padding(.bottom, isLowFit ? 0 : 4)
+                if zettel.showsNeedLine { EmergencyLink(minHeight: isLowFit ? 44 : 48, isRow: true) }
+                shortWarning(zettel.note)
+                    .lineLimit(isLowFit ? 1 : nil)
+                    .minimumScaleFactor(isLowFit ? 0.8 : 1)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
             }
             .padding(.horizontal, Look.gutter)
             .padding(.vertical, isLowFit ? 2 : 4)

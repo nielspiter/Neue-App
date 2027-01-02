@@ -592,7 +592,7 @@ enum ResultFit {
     var cardPadding: CGFloat { self == .roomy ? 11 : 9 }
     var stepGap: CGFloat { self == .low ? 5 : 7 }
     /// Höhe des festen Anruf-Knopfs.
-    var callHeight: CGFloat { self == .low ? 56 : Look.mainButtonHeight }
+    var callHeight: CGFloat { self == .low ? 52 : Look.mainButtonHeight }
     /// Weicher Auslauf über der festen Zeile; auf niedrigen Bildschirmen zählt jeder Punkt.
     var fade: CGFloat { self == .low ? 0 : 8 }
     /// So viele Zeilen hat eine Nachricht, die ganz auf der Karte steht.
@@ -622,8 +622,6 @@ enum ResultPlan: Equatable {
 
     /// Zeile „Mehr dazu lesen“ samt Abstand und etwas Luft für Rundungen.
     private static let moreRow: CGFloat = 54
-    /// Hinweis zur KI, der auf niedrigen Bildschirmen auf der Seite steht.
-    private static let warningRow: CGFloat = 30
 
     /// Höhe von Urteil und Regeln samt Abständen, ohne Nachricht und ohne „Mehr dazu lesen“.
     nonisolated private static func answerHeight(_ content: Content, width: CGFloat, fit: ResultFit, typeSize: DynamicTypeSize) -> CGFloat {
@@ -642,7 +640,7 @@ enum ResultPlan: Equatable {
         }
         let inner: CGFloat = width - 2 * CheckedMessage.sidePadding
         let answer: CGFloat = answerHeight(content, width: width, fit: fit, typeSize: typeSize)
-        let base: CGFloat = answer + moreRow + (fit == .low ? warningRow : 0)
+        let base: CGFloat = answer + moreRow
 
         let card: CGFloat = {
             let wording = CheckedMessage.wording(content.message, width: inner, maxLines: fit.maxLines, typeSize: typeSize)
@@ -655,7 +653,7 @@ enum ResultPlan: Equatable {
             let extra: CGFloat = CheckedMessage.reasonGap + tall(CheckedMessage.signSpace + reason, .subheadline, inner)
             if base + card + extra <= viewport { return .messageAndReason }
         }
-        // „Mehr dazu lesen“ und der KI-Hinweis dürfen für die Nachricht unter den ersten Bildschirm rutschen, kein Schritt.
+        // „Mehr dazu lesen“ darf für die Nachricht unter den ersten Bildschirm rutschen, kein Schritt.
         if answer + card <= viewport { return .message }
         return messageLines(content, width: width, viewport: viewport, fit: fit, typeSize: typeSize) > 0 ? .line : .rules
     }
@@ -710,31 +708,82 @@ enum TextFit {
 }
 
 /// Die geprüfte Nachricht ohne Karte, wo die Karte keinen Platz hat: so viele Zeilen, wie neben die Schritte passen. Wörter bleiben ganz.
+/// Passt sie nicht ganz, endet sie an einer Satz- oder Wortgrenze, und „ganz lesen“ führt zur ganzen Nachricht.
 struct MessageLine: View {
     let caption: String
     let message: String
     let lines: Int
     let width: CGFloat
+    let onAll: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var shown: String {
+    var body: some View {
         let quoted: String = "„" + message.split(whereSeparator: \.isWhitespace).joined(separator: " ") + "“"
-        let broken: String = TextFit.wholeWords(quoted, style: .subheadline, weight: .regular, width: width, typeSize: typeSize)
-        let rows: [String] = broken.components(separatedBy: "\n")
-        // Passt nicht alles, kürzt iOS die letzte Zeile selbst; sie muss dafür am Stück stehen.
-        guard rows.count > lines, lines > 0 else { return broken }
-        return (rows.prefix(lines - 1) + [rows.dropFirst(lines - 1).joined(separator: " ")]).joined(separator: "\n")
+        let link: String = T("note.message.read").replacingOccurrences(of: " ", with: "\u{00A0}")
+        let cut = MessageCut.of(quoted, lines: max(lines, 1), link: link, style: .subheadline, width: width, typeSize: typeSize)
+        if cut.isCut {
+            Button(action: onAll) {
+                label(Text(verbatim: cut.text + cut.joint) + Text(verbatim: link).fontWeight(.semibold).underline().foregroundStyle(Look.ink))
+                    // Eine Zeile ist niedriger als ein Finger: Die Tippfläche reicht etwas darüber hinaus.
+                    .contentShape(Rectangle().inset(by: -9))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(caption). \(message)")
+            .accessibilityHint(T("note.message.all"))
+        } else {
+            label(Text(verbatim: cut.text)).accessibilityLabel("\(caption). \(message)")
+        }
     }
 
-    var body: some View {
-        Text(verbatim: shown)
+    private func label(_ text: Text) -> some View {
+        text
             .font(.system(.subheadline))
             .foregroundStyle(Look.mute)
             .lineLimit(max(lines, 1))
-            .truncationMode(.tail)
+            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel("\(caption). \(message)")
+    }
+}
+
+/// Eine Nachricht auf höchstens so viele Zeilen gekürzt, nie mitten im Wort: lieber am Satzende, sonst nach einem Wort.
+struct MessageCut: Equatable {
+    /// Mit festen Umbrüchen zwischen den Wörtern; gekürzt endet sie auf „ …“.
+    let text: String
+    let isCut: Bool
+    /// Zwischen Text und Verweis: ein Leerzeichen oder der Umbruch davor.
+    var joint = " "
+
+    /// - Parameter link: steht hinter der Kürzung in der letzten Zeile (ohne gewöhnliches Leerzeichen); leer, wenn der Verweis woanders steht.
+    nonisolated static func of(_ text: String, lines: Int, link: String, style: UIFont.TextStyle, width: CGFloat, typeSize: DynamicTypeSize) -> MessageCut {
+        // Gekürzt wird halbfett gerechnet, damit auch der Verweis sicher passt.
+        func broken(_ text: String, _ weight: UIFont.Weight) -> String {
+            TextFit.wholeWords(text, style: style, weight: weight, width: width, typeSize: typeSize)
+        }
+        func rows(_ text: String) -> Int { text.components(separatedBy: "\n").count }
+        let whole: String = broken(text, .regular)
+        if rows(whole) <= lines { return MessageCut(text: whole, isCut: false) }
+
+        let words: [String] = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        let end: String = link.isEmpty ? "\u{00A0}…" : "\u{00A0}… " + link
+        func candidate(_ count: Int) -> String {
+            var start: String = words.prefix(count).joined(separator: " ")
+            while let last = start.last, ",;:–-".contains(last) || last.isWhitespace { start.removeLast() }
+            return broken(start + end, .semibold)
+        }
+        var count: Int = 1
+        while count + 1 < words.count, rows(candidate(count + 1)) <= lines { count += 1 }
+        // Endet kurz davor ein Satz, hört die Kürzung dort auf.
+        let least: Int = max(2, count * 2 / 3)
+        if let stop = stride(from: count, through: least, by: -1).first(where: { (n: Int) -> Bool in
+            guard let last = words[n - 1].last else { return false }
+            return ".!?".contains(last)
+        }) { count = stop }
+
+        let full: String = candidate(count)
+        guard !link.isEmpty, full.hasSuffix(link) else { return MessageCut(text: full, isCut: true) }
+        let before = String(full.dropLast(link.count))
+        return MessageCut(text: String(before.dropLast()), isCut: true, joint: before.hasSuffix("\n") ? "\n" : " ")
     }
 }
 
@@ -862,9 +911,13 @@ struct CheckedMessage: View {
 
     private func quote(_ wording: Wording, inner: CGFloat) -> some View {
         // Vor „1 Foto“ steht noch ein Bildzeichen; der Satz ist kurz und bleibt, wie er ist.
-        let shown: String = isPhoto ? message : TextFit.wholeWords(
+        let whole: String = isPhoto ? message : TextFit.wholeWords(
             message, style: wording.uiStyle, weight: wording.isCut ? .regular : .semibold, width: inner, typeSize: typeSize
         )
+        let isShort: Bool = wording.isCut && !showsAll && !isPhoto
+        // Gekürzt endet sie nach einem Wort; der Knopf darunter zeigt den Rest.
+        let shown: String = isShort
+            ? MessageCut.of(message, lines: fit.cutLines, link: "", style: wording.uiStyle, width: inner, typeSize: typeSize).text : whole
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 if isPhoto { Image(systemName: "photo").foregroundStyle(Look.mute).accessibilityHidden(true) }

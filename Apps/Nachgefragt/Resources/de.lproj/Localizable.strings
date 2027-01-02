@@ -191,6 +191,7 @@
 "note.mayErr.short" = "Antwort einer KI. Sie kann sich irren.";
 "note.message.all" = "Ganze Nachricht zeigen";
 "note.message.less" = "Nachricht kürzen";
+"note.message.read" = "ganz lesen";
 "note.more" = "Mehr dazu lesen";
 "note.more.hide" = "Weniger anzeigen";
 "note.photo.one" = "1 Foto";

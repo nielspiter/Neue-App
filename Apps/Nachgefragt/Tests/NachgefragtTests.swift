@@ -975,6 +975,34 @@ final class NachgefragtTests: XCTestCase {
         XCTAssertEqual(last, 3)
     }
 
+    /// Eine gekürzte Nachricht endet nie mitten im Wort, passt samt „ganz lesen“ in ihre Zeilen und hört lieber am Satzende auf.
+    @MainActor
+    func testCutMessageEndsBetweenWords() {
+        let message = "„Die Arztpraxis hat angerufen und meinen Termin auf Donnerstag verschoben, bitte kurz bestätigen.“"
+        let words: [String] = message.components(separatedBy: " ")
+        func cut(_ text: String, _ lines: Int, _ link: String) -> MessageCut {
+            MessageCut.of(text, lines: lines, link: link, style: .subheadline, width: 335, typeSize: .xxxLarge)
+        }
+        for link in ["ganz\u{00A0}lesen", "czytaj\u{00A0}całość", ""] {
+            for lines in 1...3 {
+                let short = cut(message, lines, link)
+                XCTAssertTrue(short.isCut)
+                XCTAssertTrue(short.text.hasSuffix("\u{00A0}…"), short.text)
+                let whole: String = short.text + (link.isEmpty ? "" : short.joint + link)
+                XCTAssertLessThanOrEqual(whole.components(separatedBy: "\n").count, lines, whole)
+                let kept: [String] = short.text.dropLast(2).split(whereSeparator: \.isWhitespace).map(String.init)
+                XCTAssertGreaterThanOrEqual(kept.count, lines, short.text)
+                for (word, original) in zip(kept, words) {
+                    let comma = CharacterSet(charactersIn: ",")
+                    XCTAssertEqual(word.trimmingCharacters(in: comma), original.trimmingCharacters(in: comma), "ganze Wörter")
+                }
+            }
+        }
+        XCTAssertFalse(cut("„Kurz.“", 1, "ganz\u{00A0}lesen").isCut)
+        let sentence = cut("Ihr Paket wartet hier. Bitte zahlen Sie sofort die fällige Gebühr über diesen Link.", 1, "")
+        XCTAssertEqual(sentence.text, "Ihr Paket wartet hier.\u{00A0}…", "am Satzende")
+    }
+
     /// Kurze Nachrichten stehen ganz da, lange gekürzt mit Knopf, lange Wörter brechen nie mitten im Wort.
     @MainActor
     func testCheckedMessageFitsOrIsCut() {

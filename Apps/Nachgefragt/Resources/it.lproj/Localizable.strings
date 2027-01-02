@@ -191,6 +191,7 @@
 "note.mayErr.short" = "Risposta di un’IA. Può sbagliare.";
 "note.message.all" = "Mostra tutto il messaggio";
 "note.message.less" = "Riduci il messaggio";
+"note.message.read" = "leggi tutto";
 "note.more" = "Leggere di più";
 "note.more.hide" = "Mostrare meno";
 "note.photo.one" = "1 foto";

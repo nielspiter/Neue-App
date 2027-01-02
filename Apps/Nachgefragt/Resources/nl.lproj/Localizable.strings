@@ -191,6 +191,7 @@
 "note.mayErr.short" = "Antwoord van een AI. Het kan fout zijn.";
 "note.message.all" = "Hele bericht tonen";
 "note.message.less" = "Bericht inkorten";
+"note.message.read" = "alles lezen";
 "note.more" = "Meer lezen";
 "note.more.hide" = "Minder tonen";
 "note.photo.one" = "1 foto";
