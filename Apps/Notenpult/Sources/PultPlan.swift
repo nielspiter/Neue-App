@@ -11,6 +11,7 @@ struct PultColumns: Equatable {
     /// Rollen sie, sind so viele ganz zu sehen und ein schmales Stück der nächsten, noch ohne ihre Zahl.
     static let whole = 4
     static let cut: CGFloat = 0.35
+    static let edge: CGFloat = 28
 
     let width: CGFloat
     let scrolls: Bool
@@ -31,7 +32,8 @@ struct PultColumns: Equatable {
         let shown = CGFloat(scrolls ? Self.whole : max(1, count))
         if scrolls {
             let room: CGFloat = screen - margin - shown * gap
-            width = max(1, room / (shown + Self.cut))
+            // Auf breiten iPhones höchstens so viel von der nächsten Säule, wie der weiche Rand verdeckt.
+            width = max(1, room / (shown + Self.cut), (room - Self.edge) / shown)
         } else {
             let room: CGFloat = screen - 2 * margin - (shown - 1) * gap
             width = max(1, room / shown)
