@@ -210,7 +210,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "start.priced", "change.priced", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total", "binder.extra", "value.old", "value.doubt"] {
+            for key in ["start.free", "start.priced", "change.priced", "change.these", "start.unpriced", "start.more", "paywall.trialDays", "count.cards", "count.coins", "count.pieces", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total", "binder.extra", "value.old", "value.doubt"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }

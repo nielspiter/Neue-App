@@ -712,10 +712,11 @@
 "change.priced.one" = "%1$d van %2$d stuk met prijs";
 "change.priced.few" = "%1$d van %2$d stuks met prijs";
 "change.priced.other" = "%1$d van %2$d stuks met prijs";
-"change.scope" = "%1$@ van %2$@ met verloop (%3$d van %4$d stuks)";
-"change.scope.pieces" = "Verloop voor %1$d van %2$d stuks";
+"change.scope" = "voor %1$d van %2$d stuks";
+"change.these.one" = "voor %d stuk";
+"change.these.few" = "voor deze %d stuks";
+"change.these.other" = "voor deze %d stuks";
 "change.together" = "%@, samen";
-"change.more" = "Verder: %@";
 "change.paid.title" = "Aankoopprijs invullen";
 "change.paid.body" = "%@: dan zie je het verschil met nu";
 "change.rest.one" = "en nog %d";

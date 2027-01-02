@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 import SwiftData
 import PhotoCore
 @testable import Kartenwert
@@ -109,25 +110,41 @@ final class ValueChangeTests: XCTestCase {
         XCTAssertEqual(text.filter { $0 == "€" }.count, 1, text)
     }
 
-    /// Endet die Linie unter der Summe, nennt der Satz beide Beträge und beide Stückzahlen; sonst steht nichts da.
+    /// Gilt der Verlauf nicht für alle, stehen bei der Veränderung beide Stückzahlen und bei der Linie, dass sie nur diese Stücke zeigt.
     func testScopeExplainsWhyTheLineEndsLower() {
         let steady = [card("A", from: 86, to: 96), card("B", from: 19, to: 21, count: 2)]
         let own = card("C", from: 20, to: 30)
         own.setOwnPrice(64)
         let summary = Valuation.summary(of: Valuation.pieces(steady + [own], []))
-        let now = ValueChange.plan(steady).now
-        let text = ValueChange.scope(now: now, included: 3, summary: summary)
-        for part in [ValueChange.amount(138), ValueChange.amount(shownAmount(summary.value)), "3", "4"] { XCTAssertTrue(text.contains(part), "\(part): \(text)") }
-        XCTAssertEqual(ValueChange.scope(now: now, included: summary.pieceCount, summary: summary), "")
+        XCTAssertLessThan(ValueChange.plan(steady).now, shownAmount(summary.value))
+        let text = ValueChange.scope(included: 3, summary: summary)
+        XCTAssertTrue(text.contains("3") && text.contains("4"), text)
+        let line = ValueChange.lineScope(included: 3, summary: summary, hasTitle: true)
+        XCTAssertEqual(line, TN("change.these", 3))
+        XCTAssertTrue(line.contains("3"), line)
+        XCTAssertEqual(ValueChange.lineScope(included: 3, summary: summary, hasTitle: false), text, "ohne Veränderung darüber stehen hier beide Zahlen")
+        XCTAssertEqual(ValueChange.scope(included: summary.pieceCount, summary: summary), "")
+        for hasTitle in [true, false] { XCTAssertEqual(ValueChange.lineScope(included: summary.pieceCount, summary: summary, hasTitle: hasTitle), "") }
     }
 
-    /// Ein Betrag für mehrere Stücke sagt „zusammen“, ein einzelnes Stück nicht.
+    /// Der Name nennt die Anzahl kurz; vorgelesen sagt ein Betrag für mehrere Stücke „zusammen“, ein einzelnes Stück nicht.
     func testSeveralPiecesSayTogether() {
         let plan = ValueChange.plan([card("A", from: 86, to: 96), card("B", from: 19, to: 21, count: 2)])
         let single = ChangeTile(move: plan.shown[0]), several = ChangeTile(move: plan.shown[1])
         XCTAssertEqual(single.name, "A")
-        XCTAssertEqual(several.name, T("change.together", ValueWall.title(several.piece)))
-        XCTAssertNotEqual(several.name, ValueWall.title(several.piece))
-        XCTAssertTrue(several.spoken.contains(several.name))
+        XCTAssertEqual(several.name, ValueWall.title(several.piece))
+        XCTAssertTrue(several.name.contains("2"), several.name)
+        XCTAssertTrue(several.spoken.contains(T("change.together", several.name)), several.spoken)
+        XCTAssertFalse(single.spoken.contains(T("change.together", single.name)), single.spoken)
+    }
+
+    /// Ein Name, der fast passt, wird etwas kleiner statt umzubrechen; ein langer bleibt lesbar und bricht um.
+    func testNamesStayOnOneLineWhenTheyAlmostFit() {
+        let names = ["2 × Lepus Magus"]
+        let needed: CGFloat = (names[0] as NSString).size(withAttributes: [.font: UIFont.monospacedDigitSystemFont(ofSize: 13, weight: .regular)]).width * 1.06
+        XCTAssertEqual(ChangeTiles.nameSize(names, size: 13, width: needed + 1), 13)
+        let almost: CGFloat = ChangeTiles.nameSize(names, size: 13, width: needed * 0.95)
+        XCTAssertEqual(almost, 13 * 0.95, accuracy: 0.01)
+        XCTAssertEqual(ChangeTiles.nameSize(names, size: 13, width: needed * 0.7), 13, "zwei Zeilen in voller Größe")
     }
 }

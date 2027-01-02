@@ -712,10 +712,11 @@
 "change.priced.one" = "%1$d z %2$d sztuki ma cenę";
 "change.priced.few" = "%1$d z %2$d sztuk ma cenę";
 "change.priced.other" = "%1$d z %2$d sztuk ma cenę";
-"change.scope" = "%1$@ z %2$@ ma historię cen (%3$d z %4$d sztuk)";
-"change.scope.pieces" = "%1$d z %2$d sztuk ma historię cen";
+"change.scope" = "dla %1$d z %2$d sztuk";
+"change.these.one" = "dla %d sztuki";
+"change.these.few" = "dla tych %d sztuk";
+"change.these.other" = "dla tych %d sztuk";
 "change.together" = "%@, razem";
-"change.more" = "Dalej: %@";
 "change.paid.title" = "Wpisz cenę zakupu";
 "change.paid.body" = "%@: zobaczysz różnicę względem dziś";
 "change.rest.one" = "i jeszcze %d";

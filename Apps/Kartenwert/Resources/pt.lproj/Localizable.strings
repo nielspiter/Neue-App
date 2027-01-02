@@ -712,10 +712,11 @@
 "change.priced.one" = "%1$d de %2$d peça com preço";
 "change.priced.few" = "%1$d de %2$d peças com preço";
 "change.priced.other" = "%1$d de %2$d peças com preço";
-"change.scope" = "%1$@ de %2$@ com histórico (%3$d de %4$d peças)";
-"change.scope.pieces" = "Histórico de %1$d de %2$d peças";
+"change.scope" = "para %1$d de %2$d peças";
+"change.these.one" = "para %d peça";
+"change.these.few" = "para estas %d peças";
+"change.these.other" = "para estas %d peças";
 "change.together" = "%@, no total";
-"change.more" = "A seguir: %@";
 "change.paid.title" = "Anotar o preço pago";
 "change.paid.body" = "%@: assim vês a diferença para hoje";
 "change.rest.one" = "e mais %d";

@@ -84,15 +84,18 @@ enum ValueChange {
         return String(text.drop { !$0.isLetter })
     }
 
-    /// „165 € von 229 € mit Verlauf (6 von 8 Stück)“: warum die Linie nicht bei der Summe endet. Leer, wenn alle Stücke einen Verlauf haben.
-    static func scope(now: Double, included: Int, summary: Valuation.Summary) -> String {
-        guard included < summary.pieceCount else { return "" }
-        let whole = shownAmount(summary.value)
-        guard summary.currency == "EUR", now < whole else { return T("change.scope.pieces", included, summary.pieceCount) }
-        return T("change.scope", amount(now), valueText(whole).replacingOccurrences(of: " ", with: "\u{00A0}"), included, summary.pieceCount)
+    /// „für 6 von 8 Stück“: für wie viele Stücke die Veränderung gilt. Leer, wenn alle einen Verlauf haben.
+    static func scope(included: Int, summary: Valuation.Summary) -> String {
+        included < summary.pieceCount ? T("change.scope", included, summary.pieceCount) : ""
     }
 
-    /// „2 × Lepus Magus, zusammen“: Der Betrag darüber gilt für alle Stücke, nicht für eines.
+    /// „für diese 6 Stück“ beim Preisverlauf: Die Linie endet darum unter der Summe. Steht darüber keine Veränderung, nennt es beide Zahlen.
+    static func lineScope(included: Int, summary: Valuation.Summary, hasTitle: Bool) -> String {
+        guard hasTitle, included < summary.pieceCount else { return scope(included: included, summary: summary) }
+        return TN("change.these", included)
+    }
+
+    /// „2 × Lepus Magus, zusammen“, nur zum Vorlesen: Der Betrag gilt für alle Stücke, nicht für eines.
     static func name(_ title: String, count: Int) -> String { count > 1 ? T("change.together", title) : title }
 
     static func spoken(_ move: Valuation.Move) -> String {
@@ -131,17 +134,44 @@ struct ChangeHeadline: View {
     }
 }
 
-/// „+17 € seit August 2026“: die Überschrift der Karten, die das ausmachen. Für wie viele Stücke das gilt, steht einmal, beim Preisverlauf.
+/// „+17 € seit August 2026 für 6 von 8 Stück“: die Überschrift der Karten, die das ausmachen.
 struct ChangeTitle: View {
     let total: Double
     let since: String
+    /// Leer, wenn alle Stücke einen Verlauf haben.
+    let scope: String
 
     var body: some View {
         let text = T("change.since", ValueChange.signed(total), since)
-        Text(text).font(KWStyle.body(20, weight: .semibold, relativeTo: .title3, fitting: text))
-            .fixedSize(horizontal: false, vertical: true)
+        WithScope(title: Text(text).font(KWStyle.body(20, weight: .semibold, relativeTo: .title3, fitting: text)), scope: scope)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Eine Überschrift und leise dahinter, wofür sie gilt; passt beides nicht in eine Zeile, steht es darunter.
+struct WithScope: View {
+    let title: Text
+    let scope: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                title.fixedSize()
+                if !scope.isEmpty { quiet.fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                title
+                if !scope.isEmpty { quiet }
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var quiet: some View {
+        Text(scope).font(KWStyle.body(15, relativeTo: .subheadline, fitting: scope)).foregroundStyle(KWStyle.mute)
     }
 }
 
@@ -157,8 +187,8 @@ struct ChangeTile: Identifiable {
     let spoken: String
     let step: CardStep
     var id: UUID { piece.id }
-    /// „2 × Lepus Magus, zusammen“, solange hier ein Betrag steht.
-    var name: String { ValueChange.name(ValueWall.title(piece), count: main.isEmpty ? 1 : piece.count) }
+    /// „2 × Lepus Magus“.
+    var name: String { ValueWall.title(piece) }
 
     init(piece: ValuePiece, main: String, detail: String, spoken: String, step: CardStep) {
         self.piece = piece
@@ -207,6 +237,12 @@ struct ChangeTiles: View {
         return needed > width && needed > 0 ? max(size * width / needed, 10) : size
     }
 
+    /// Namen stehen in einer Zeile, wenn sie dafür höchstens ein wenig kleiner werden; sonst brechen sie zwischen den Wörtern um.
+    static func nameSize(_ names: [String], size: CGFloat, width: CGFloat) -> CGFloat {
+        let oneLine: CGFloat = fitted(names, size: size, weight: .regular, width: width)
+        return oneLine >= size * 0.9 ? oneLine : fitted(names, size: size, weight: .regular, width: width, byWord: true)
+    }
+
     private func overhang(_ tile: ChangeTile) -> CGFloat {
         CGFloat(ValueSize.behind(tile.piece.count, isCoin: tile.piece.isCoin, width: width, least: 0)) * ValueSize.step
     }
@@ -221,7 +257,7 @@ struct ChangeTiles: View {
         let top: CGFloat = tiles.map(overhang).max() ?? 0
         let big = Self.fitted(tiles.map(\.main), size: KWStyle.scaled(28, .title2), weight: .semibold, width: column)
         let small = Self.fitted(tiles.map(\.detail), size: KWStyle.scaled(15, .subheadline), weight: .regular, width: column)
-        let name = Self.fitted(tiles.map(\.name), size: KWStyle.scaled(13, .footnote), weight: .regular, width: column, byWord: true)
+        let name = Self.nameSize(tiles.map(\.name), size: KWStyle.scaled(13, .footnote), width: column)
         return HStack(alignment: .top, spacing: Self.gap) {
             ForEach(tiles) { tile in
                 link(tile) {
@@ -231,7 +267,7 @@ struct ChangeTiles: View {
                             .padding(.bottom, 10)
                         if !tile.main.isEmpty { mainText(tile, size: big) }
                         if !tile.detail.isEmpty { Text(tile.detail).font(.system(size: small)).monospacedDigit().lineLimit(1) }
-                        Text(tile.name).font(.system(size: name)).foregroundStyle(KWStyle.mute).lineLimit(3).padding(.top, 2)
+                        Text(tile.name).font(.system(size: name)).foregroundStyle(KWStyle.mute).lineLimit(2).padding(.top, 2)
                     }
                     .frame(width: column, alignment: .leading)
                 }
@@ -377,7 +413,7 @@ struct ChangeRow: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         let picture: CGFloat = isLarge ? 96 : self.picture
-        let name = ValueChange.name(ValueHistoryChart.names([move.card]), count: move.card.pieces)
+        let name = ValueHistoryChart.names([move.card])
         let room = KWStyle.narrowest - picture - 18
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
         return HStack(spacing: isLarge ? 18 : 14) {

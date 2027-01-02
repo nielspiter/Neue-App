@@ -104,17 +104,16 @@ struct ValueView: View {
         let points = ValueChange.points(steady), plan = ValueChange.plan(steady)
         let width = max(page.width - 2 * KWStyle.side, 200)
         let isTall = page.height > 640
-        let scope = ValueChange.scope(now: plan.now, included: steady.reduce(0) { $0 + $1.pieces }, summary: summary)
+        let included: Int = steady.reduce(0) { $0 + $1.pieces }
+        let hasTitle: Bool = points.count >= 2 && !plan.shown.isEmpty
+        let scope: String = ValueChange.lineScope(included: included, summary: summary, hasTitle: hasTitle)
         // Weitere Karten gehen vor; die übrigen Zeilen folgen dann beim Rollen.
         let hasRest = !plan.rest.isEmpty
         let hasHistory = points.count >= 2
         let historyFirst = isTall || !hasRest, othersFirst = isTall && !hasRest
         // Die Linie braucht mehr Höhe als die Textzeile. Wo es eng wird, folgt das Verkaufen beim Rollen, statt dass die Karten schrumpfen.
-        let saleFirst = othersFirst && (points.count < ChangeLine.least || page.height > 790)
-        // Der Weg nach unten nennt, was dort als Erstes kommt.
-        let following: String? = hasHistory && !historyFirst ? T("change.history")
-            : (othersFirst ? nil : paidTitle(summary)) ?? (saleFirst || !cards.contains(where: \.forTrade) ? nil : T("value.trade.title"))
-        ValueFirstScreen(sizes: Self.fits(rest: plan.rest.count), more: T("change.more", following ?? T("value.badges"))) { fit in
+        let saleFirst = othersFirst && (points.count < ChangeLine.least || page.height > 730)
+        ValueFirstScreen(sizes: Self.fits(rest: plan.rest.count)) { fit in
             VStack(alignment: .leading, spacing: 0) {
                 changePicture(summary, plan, points, steady, width: width, fit: fit, isTall: isTall)
                 if hasHistory && historyFirst { historyRow(points, scope: scope, isTall: isTall) }
@@ -134,14 +133,6 @@ struct ValueView: View {
         ValueSources(summary: summary).padding(.top, 20)
     }
 
-    /// Titel von `paidRow`; `nil`, wenn sie nichts zeigt.
-    private func paidTitle(_ summary: Valuation.Summary) -> String? {
-        if summary.invested > 0 {
-            return summary.hasGain ? T(summary.shownGain > 0 ? "value.paid.more" : "value.paid.less") : nil
-        }
-        return Valuation.topCards(cards, limit: 1).isEmpty ? nil : T("change.paid.title")
-    }
-
     @ViewBuilder
     private func changePicture(_ summary: Valuation.Summary, _ plan: ValueChange.Plan, _ points: [Valuation.MonthValue],
                                _ steady: [CollectedCard], width: CGFloat, fit: ChangeFit, isTall: Bool) -> some View {
@@ -150,7 +141,8 @@ struct ValueView: View {
         let size: CGFloat = isTall ? 84 : (plan.rest.isEmpty ? 68 : 56)
         ChangeHeadline(summary: summary, isShort: hasMoved, size: size).padding(.bottom, 14)
         if hasMoved {
-            ChangeTitle(total: plan.total, since: since).padding(.bottom, 12)
+            let scope: String = ValueChange.scope(included: steady.reduce(0) { $0 + $1.pieces }, summary: summary)
+            ChangeTitle(total: plan.total, since: since, scope: scope).padding(.bottom, 12)
             ChangeView(plan: plan, width: width, scale: fit.scale, rows: fit.rows, rowPicture: isTall ? 41 : 32)
         } else {
             let tiles = quietTiles(summary)
@@ -322,8 +314,6 @@ private struct ValueFirstScreen<Size: Hashable, Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Bildgrößen zum Probieren, die größte zuerst.
     let sizes: [Size]
-    /// Beschriftung des Wegs zum Rest der Seite.
-    var more = T("detail.more")
     /// Bekommt die Bildgröße.
     @ViewBuilder let content: (Size) -> Content
 
@@ -335,7 +325,7 @@ private struct ValueFirstScreen<Size: Hashable, Content: View>: View {
                 ViewThatFits(in: .vertical) {
                     ForEach(sizes, id: \.self) { content($0) }
                 }
-                KWJump(title: more, target: "more", isCentered: true)
+                KWJump(title: T("detail.more"), target: "more", isCentered: true)
             }
         }
     }
@@ -378,7 +368,7 @@ private struct ValueRow: View {
     }
 }
 
-/// „Preisverlauf“ mit Pfeil, darunter, welcher Teil der Summe einen Verlauf hat, und über die volle Breite die kleine Linie.
+/// „Preisverlauf“ mit Pfeil, dahinter leise, für welche Stücke sie gilt, und darunter über die volle Breite die kleine Linie.
 private struct HistoryRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let points: [Valuation.MonthValue]
@@ -392,18 +382,13 @@ private struct HistoryRow: View {
         let title = T("change.history")
         VStack(alignment: .leading, spacing: isLarge ? 12 : 0) {
             HStack(spacing: 10) {
-                Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: KWStyle.narrowest - 24))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                WithScope(title: Text(title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: title, width: KWStyle.narrowest - 24)),
+                          scope: scope)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(KWStyle.mute)
             }
-            if !scope.isEmpty {
-                Text(scope).font(KWStyle.body(15, relativeTo: .subheadline, fitting: scope)).foregroundStyle(KWStyle.mute)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, isLarge ? 0 : 6)
-            }
+            // Der Endwert klebt nicht an der Überschrift.
+            .padding(.bottom, isLarge ? 0 : 8)
             ChangeLine(points: points, height: isLarge ? 84 : (isTall ? 84 : 64), isLarge: isLarge)
         }
         .foregroundStyle(KWStyle.fg)
