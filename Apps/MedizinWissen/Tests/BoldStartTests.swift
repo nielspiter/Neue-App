@@ -36,7 +36,13 @@ final class BoldStartTests: XCTestCase {
     private func check(_ place: Place, rows: PageRows, view: CGSize, cover: CGFloat, note: String) {
         let crop: StageCrop = StageFit.crop(place, rows: rows, page: size, view: view, cover: cover)
         let asked: CGRect = crop.box(place.line)
-        XCTAssertEqual(asked.midY, view.height / 2, accuracy: 30, note)
+        // In der Mitte, außer die Seite beginnt oder endet dort: Dann steht ihre erste oder letzte Zeile nah an der Kante statt leeren Papiers.
+        let first: CGFloat = rows.boxes.map { crop.box($0).minY }.min() ?? 0
+        let last: CGFloat = rows.boxes.map { crop.box($0).maxY }.max() ?? 0
+        XCTAssertGreaterThanOrEqual(asked.minY, cover + 9, note)
+        XCTAssertLessThanOrEqual(asked.maxY, view.height, note)
+        XCTAssertLessThan(first - cover, StageFit.air + 32, "Oben bleibt kein leeres Papier. " + note)
+        if first < cover, last > view.height { XCTAssertEqual(asked.midY, view.height / 2, accuracy: 32, note) }
         XCTAssertLessThanOrEqual(crop.topSolid, asked.minY + 1, note)
         XCTAssertGreaterThanOrEqual(crop.bottomClear, asked.maxY, note)
         XCTAssertLessThan(crop.topSolid, crop.topClear, note)
@@ -220,11 +226,49 @@ final class BoldStartTests: XCTestCase {
         let open = card("offen", y: 0.4, due: past)
         let known = card("gewusst", y: 0.6, due: .distantFuture)
         for card in [asked, open, known] { deck.add(card) }
+        known.lastSeen = .now
         let marks = deck.asking(asked, look: .covered(lifted: true), coming: [asked, open])
         XCTAssertEqual(marks.map(\.look), [.known, .blank, .covered(lifted: true)])
         XCTAssertEqual(marks.last?.id, asked.id.uuidString)
         asked.place = nil
         XCTAssertTrue(deck.asking(asked, look: .covered(lifted: true), coming: []).isEmpty)
+    }
+
+    /// Aufdecken zeigt nur die gefragte Antwort: Was an einem früheren Tag saß und heute nicht gefragt ist, bleibt eine Lücke.
+    func testRevealOpensOnlyTheAskedGap() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let deck = Deck(title: "Skript", subject: "other")
+        context.insert(deck)
+        let asked = card("Insulin", y: 0.2, due: Date.now.addingTimeInterval(-86_400))
+        let earlier = card("Glukagon", y: 0.3, due: .distantFuture)
+        earlier.lastSeen = Date.now.addingTimeInterval(-9 * 86_400)
+        for card in [asked, earlier] { deck.add(card) }
+        func look(_ answered: Set<UUID> = []) -> PageMark.Look? {
+            deck.asking(asked, look: .peeled(1), coming: [], answered: answered).first { $0.id == earlier.id.uuidString }?.look
+        }
+        XCTAssertEqual(look(), .blank)
+        XCTAssertEqual(deck.unasked(around: asked.place, of: asked, coming: []).map(\.id), [earlier.id.uuidString])
+        XCTAssertEqual(look([earlier.id]), .known, "In dieser Runde beantwortet.")
+        earlier.lastSeen = .now
+        XCTAssertEqual(look(), .known, "Heute beantwortet.")
+        XCTAssertTrue(deck.unasked(around: asked.place, of: asked, coming: []).isEmpty)
+    }
+
+    /// Dieselbe Prüfung am Beispielskript: Nach „Insulin“ bleibt „(A-Zellen)“ verdeckt.
+    func testSampleKeepsGlucagonHidden() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let deck = try XCTUnwrap(SampleDeck.makeDeck())
+        context.insert(deck)
+        let plain = deck.cards.filter { !$0.isQuestion && $0.place != nil }.sorted { ($0.place?.line.minY ?? 1) < ($1.place?.line.minY ?? 1) }
+        XCTAssertGreaterThan(plain.count, 2)
+        let insulin = plain[0]
+        let glucagon = plain[1]
+        glucagon.due = Date.now.addingTimeInterval(9 * 86_400)
+        let hidden = try XCTUnwrap(glucagon.place?.answer.first)
+        let marks = deck.asking(insulin, look: .peeled(1), coming: [])
+        let over = marks.filter { mark in mark.rects.contains { $0.intersects(hidden) && abs($0.midY - hidden.midY) < 0.005 } }
+        XCTAssertFalse(over.isEmpty)
+        XCTAssertTrue(over.allSatisfy { $0.look == .blank })
     }
 
     /// Kein Wort bricht im Wort, und eine längere Antwort macht die Karte höher.

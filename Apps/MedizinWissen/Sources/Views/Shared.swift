@@ -5,12 +5,16 @@ import PhotoCore
 /// Woher die Antwort stammt, ruhig unter dem Text; antippen zeigt die ganze Seite.
 struct SourceNote: View {
     let card: StudyCard
+    /// Neue Gestaltung: eine umrandete Zeile mit Zeichen und Pfeil statt eines unterstrichenen grauen Satzes.
+    var isClear = false
     let onOpen: () -> Void
 
     private var hasPhoto: Bool { card.page != nil }
 
     /// Aus einem PDF steht die Seitennummer des PDFs da, sonst die Nummer des Fotos.
-    private var title: String {
+    private var title: String { Self.title(card) }
+
+    private static func title(_ card: StudyCard) -> String {
         if card.pdfPage > 0 {
             return card.place == nil ? T("learn.source.pdf.photo", card.pdfPage) : T("learn.source.pdf", card.pdfPage, card.sourceHint)
         }
@@ -29,13 +33,7 @@ struct SourceNote: View {
                 }
                 if hasPhoto {
                     Button(action: onOpen) {
-                        Text(title)
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.muted)
-                            .underline()
-                            .multilineTextAlignment(.leading)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
+                        if isClear { clearLabel } else { quietLabel }
                     }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("learn.source.hint"))
@@ -45,6 +43,42 @@ struct SourceNote: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private var quietLabel: some View {
+        Text(title)
+            .font(.subheadline)
+            .foregroundStyle(Palette.muted)
+            .underline()
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+    }
+
+    private var clearLabel: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return HStack(spacing: 10) {
+            Image(systemName: "doc.text").font(.system(size: 17, weight: .medium)).frame(width: 20).accessibilityHidden(true)
+            Text(title).font(.callout.weight(.medium)).multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).frame(width: 10).accessibilityHidden(true)
+        }
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(Palette.paper, in: shape)
+        .overlay(shape.stroke(Palette.line, lineWidth: 1))
+        .contentShape(shape)
+    }
+
+    /// Höhe der umrandeten Zeile, für die Platzrechnung des großen Fotos.
+    @MainActor
+    static func height(_ card: StudyCard, width: CGFloat) -> CGFloat {
+        // Ränder 28, Zeichen und Pfeil 30, Abstände 20; die etwas breitere Schrift braucht 4 % mehr.
+        let room: CGFloat = max(1, (width - 78) / 1.04)
+        let text: CGFloat = QuestionFit.height(title(card), font: .preferredFont(forTextStyle: .callout), width: room)
+        return max(48, text + 20)
     }
 }
 

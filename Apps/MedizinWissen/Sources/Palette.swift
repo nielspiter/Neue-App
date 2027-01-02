@@ -25,6 +25,8 @@ enum Palette {
     static let ink = dynamic(0x14161B, 0xF3F4F8)
     static let onInk = dynamic(0xFFFFFF, 0x14161B)
     static let muted = dynamic(0x5C616C, 0xA0A5B1)
+    /// Nebenzeilen der neuen Gestaltung: ruhiger als Tinte, aber auch klein gut zu lesen (Kontrast ≥ 8:1).
+    static let soft = dynamic(0x3F444E, 0xCDD1DA)
     static let line = dynamic(0xE3E6EB, 0x262932)
     /// Textmarker unter aufgelösten Antworten.
     static let marker = dynamic(0xBDEACF, 0x1C4A30)

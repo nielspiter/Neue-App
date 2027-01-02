@@ -49,13 +49,18 @@ struct LearnView: View {
     @State private var showsCase = false
     /// Neue Gestaltung: Farbe des Papiers hinter der Kopfzeile.
     @State private var shade: PaperShade?
+    /// Neue Gestaltung: Höhe der Kopfzeile über dem Foto. Vom Start her gleitet sie auf, damit die Seite nicht springt.
+    @State private var cover: CGFloat = StageFit.header
 
     init(session: LearnSession, onClose: @escaping () -> Void) {
         self.session = session
         self.onClose = onClose
         _run = State(initialValue: LearnRound(session.cards))
         // Auf der Startseite schon ein Stück abgezogen: hier von dort weiter.
-        if case .uncover(let share) = session.entry { _peeled = State(initialValue: share) }
+        if case .uncover(let share) = session.entry {
+            _peeled = State(initialValue: share)
+            if session.target != nil { _cover = State(initialValue: 0) }
+        }
     }
 
     init(cards: [StudyCard], onClose: @escaping () -> Void) {
@@ -184,7 +189,7 @@ struct LearnView: View {
     private func share(_ card: StudyCard) -> CGFloat { card.front.count + card.back.count > 190 ? 0.46 : 0.6 }
 
     private func askedAgain(_ card: StudyCard) -> some View {
-        Text(card.front.glued).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        Text(card.front.glued).font(.subheadline).foregroundStyle(isBold ? Palette.soft : Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Der erste Satz steht groß, der Rest darunter in Lesegröße.
@@ -208,8 +213,8 @@ struct LearnView: View {
 
     /// Andere Stellen dieser Seite, die heute oder in dieser Runde noch drankommen.
     private func resting(_ card: StudyCard, _ place: Place?) -> [PageMark] {
-        let marks = card.deck?.resting(around: place, of: card, coming: run.coming) ?? []
-        return isBold ? marks.map(\.quiet) : marks
+        if isBold { return card.deck?.unasked(around: place, of: card, coming: run.coming, answered: run.seen) ?? [] }
+        return card.deck?.resting(around: place, of: card, coming: run.coming) ?? []
     }
 
     private func reveal() {
@@ -232,6 +237,9 @@ struct LearnView: View {
     private func enter() {
         guard !hasEntered, let card else { return }
         hasEntered = true
+        if cover < StageFit.header {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { cover = StageFit.header }
+        }
         switch session.entry {
         case .plain: break
         case .uncover:
@@ -282,7 +290,9 @@ struct LearnView: View {
             .overlay(alignment: .top) {
                 VStack(spacing: 0) {
                     header(tone)
+                        .opacity(Double(cover / StageFit.header))
                     LinearGradient(colors: [tone, tone.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 12).allowsHitTesting(false)
+                        .opacity(Double(cover / StageFit.header))
                 }
             }
         }
@@ -325,8 +335,8 @@ struct LearnView: View {
 
     private func boldPhoto(_ card: StudyCard, page: PageRef, place: Place, height: CGFloat) -> some View {
         let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
-        let marks: [PageMark] = card.deck?.asking(card, look: look, coming: run.coming) ?? []
-        return StagePhoto(page: page, marks: marks, place: place, askedID: card.id.uuidString, question: revealed ? nil : card.front, cover: StageFit.header,
+        let marks: [PageMark] = card.deck?.asking(card, look: look, coming: run.coming, answered: run.seen) ?? []
+        return StagePhoto(page: page, marks: marks, place: place, askedID: card.id.uuidString, question: revealed ? nil : card.front, cover: cover,
                           pullID: revealed ? nil : card.id.uuidString,
                           onShade: { shade = $0 },
                           onPull: { peeled = $0 },
@@ -362,7 +372,7 @@ struct LearnView: View {
                 Text(rest.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
-            SourceNote(card: card) { showSource = true }
+            SourceNote(card: card, isClear: true) { showSource = true }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
@@ -484,7 +494,7 @@ struct LearnView: View {
                     if !card.back.isEmpty {
                         Text(card.back.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     }
-                    SourceNote(card: card) { showSource = true }
+                    SourceNote(card: card, isClear: isBold) { showSource = true }
                 }
             }
             .padding(.horizontal, Palette.margin)
@@ -712,7 +722,7 @@ struct LearnView: View {
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 // Größte Schrift: Die Knöpfe bleiben nebeneinander, sonst verdecken sie die Antwort.
-                if !isLarge { Text(T("learn.howwell")).font(.subheadline).foregroundStyle(Palette.muted) }
+                if !isLarge { Text(T("learn.howwell")).font(.subheadline).foregroundStyle(isBold ? Palette.soft : Palette.muted) }
                 HStack(spacing: 8) { answerButtons(card) }
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -732,10 +742,11 @@ struct LearnView: View {
         Button { answer(value, card) } label: {
             VStack(spacing: 1) {
                 Text(title).lineLimit(1).minimumScaleFactor(0.7)
-                Text(nextText(value, card)).font(.footnote).fontWeight(.regular).foregroundStyle(Palette.muted)
-                    .lineLimit(isLarge ? 2 : 1).minimumScaleFactor(0.85)
+                Text(nextText(value, card)).font(isBold ? .subheadline : .footnote).fontWeight(.regular)
+                    .foregroundStyle(isBold ? Palette.soft : Palette.muted)
+                    .lineLimit(isLarge || isBold ? 2 : 1).minimumScaleFactor(0.85)
             }
-            .frame(minHeight: 46, maxHeight: isLarge ? .infinity : nil)
+            .frame(minHeight: 46, maxHeight: isLarge || isBold ? .infinity : nil)
         }
         .buttonStyle(.pill)
     }

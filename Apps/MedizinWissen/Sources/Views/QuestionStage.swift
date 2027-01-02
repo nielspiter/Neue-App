@@ -39,9 +39,14 @@ enum StageFit {
     }
 
     private static let side: CGFloat = 16
+    /// Luft über der ersten und unter der letzten Zeile der Seite.
+    static let air: CGFloat = 24
+    /// Näher rückt die erste Zeile nicht an die Uhr oder die Kopfzeile.
+    private static let leastAir: CGFloat = 14
 
     /// Die Seite so groß wie möglich, ohne dass rechts oder links eine Zeile angeschnitten wird, die gefragte Stelle in der Mitte des Fotos.
-    /// `view` ist der sichtbare Teil bis zur Karte, `cover` verdeckt die Kopfzeile. Liegt die Stelle nah am Rand der Seite, läuft das Papier dort aus.
+    /// `view` ist der sichtbare Teil bis zur Karte, `cover` verdeckt die Kopfzeile. Steht die Stelle oben auf der Seite, beginnt das Foto gleich
+    /// mit deren erster Zeile statt mit leerem Papier; ganz unten endet es mit der letzten.
     static func crop(_ place: Place, rows: PageRows?, page: CGSize, view: CGSize, cover: CGFloat = 0) -> StageCrop {
         let size = CGSize(width: max(view.width, 1), height: max(view.height, 1))
         let ratio: CGFloat = page.height / max(page.width, 1)
@@ -49,44 +54,69 @@ enum StageFit {
         let answer: CGRect = place.answer.dropFirst().reduce(first) { $0.union($1) }
         let asked: CGRect = place.line.union(answer)
         let boxes: [CGRect] = rows?.boxes ?? []
-        var sheet: CGRect = fitted(asked: asked, answer: answer, boxes: boxes, rows: rows, ratio: ratio, view: size)
-        sheet.origin.y += nudge(boxes, sheet: sheet, edge: size.height, asked: asked)
-        return edges(sheet, boxes: boxes.isEmpty ? [asked] : boxes, view: size, cover: cover)
+        let text: ClosedRange<CGFloat> = written(boxes, asked: asked)
+        let sight = Sight(view: size, cover: min(cover, size.height / 2), text: text, middle: answer.midY)
+        var sheet: CGRect = fitted(asked: asked, boxes: boxes, rows: rows, ratio: ratio, sight: sight)
+        sheet.origin.y += nudge(boxes, sheet: sheet, edge: size.height, asked: asked, first: text.lowerBound, least: cover + leastAir)
+        return edges(sheet, boxes: boxes.isEmpty ? [asked] : boxes, firstLine: text.lowerBound, view: size, cover: cover)
     }
 
-    private static func fitted(asked: CGRect, answer: CGRect, boxes: [CGRect], rows: PageRows?, ratio: CGFloat, view: CGSize) -> CGRect {
+    /// Was beim Ausrichten fest steht: das sichtbare Foto, die Kopfzeile darauf, der beschriebene Teil der Seite und die Mitte der Antwort.
+    private struct Sight {
+        let view: CGSize
+        let cover: CGFloat
+        let text: ClosedRange<CGFloat>
+        let middle: CGFloat
+    }
+
+    /// Von der ersten bis zur letzten Zeile der Seite. Ohne erkannte Zeilen die übliche Fläche zwischen den Rändern.
+    private static func written(_ boxes: [CGRect], asked: CGRect) -> ClosedRange<CGFloat> {
+        let first: CGFloat = boxes.map(\.minY).min() ?? 0.09
+        let last: CGFloat = boxes.map(\.maxY).max() ?? 0.93
+        let upper: CGFloat = min(first, asked.minY)
+        return upper...max(upper, last, asked.maxY)
+    }
+
+    private static func fitted(asked: CGRect, boxes: [CGRect], rows: PageRows?, ratio: CGFloat, sight: Sight) -> CGRect {
+        let view: CGSize = sight.view
         // Ohne erkannte Zeilen ist nicht bekannt, was daneben abgeschnitten würde.
         guard let rows, !boxes.isEmpty else {
-            return sheet(1.18, lines: [asked], answer: answer, ratio: ratio, view: view).frame
+            return sheet(1.18, lines: [asked], ratio: ratio, sight: sight).frame
         }
         for scale in stride(from: CGFloat(1.6), through: 1.12, by: -0.04) {
             let height: CGFloat = view.width * scale * ratio
-            let y: CGFloat = top(answer, height: height, view: view.height)
+            let y: CGFloat = top(sight, height: height)
             let seen: [CGRect] = boxes.filter { box in
                 let middle: CGFloat = y + box.midY * height
                 return middle > -20 && middle < view.height + 20
             }
-            let found = sheet(scale, lines: seen + [asked], answer: answer, ratio: ratio, view: view)
+            let found = sheet(scale, lines: seen + [asked], ratio: ratio, sight: sight)
             if found.fits { return found.frame }
         }
         // Sehr breite Seite: Wenigstens der Abschnitt der Frage steht ganz da.
         let block: [CGRect] = Array(boxes[rows.block(around: asked)]) + [asked]
         for scale in stride(from: CGFloat(1.27), through: 1.06, by: -0.03) {
-            let found = sheet(scale, lines: block, answer: answer, ratio: ratio, view: view)
+            let found = sheet(scale, lines: block, ratio: ratio, sight: sight)
             if found.fits { return found.frame }
         }
-        return sheet(1, lines: block, answer: answer, ratio: ratio, view: view).frame
+        return sheet(1, lines: block, ratio: ratio, sight: sight).frame
     }
 
-    /// Oberkante der Seite: die Antwort in der Mitte. Über und unter der Seite bleibt höchstens knapp ein Drittel leeres Papier.
-    private static func top(_ answer: CGRect, height: CGFloat, view: CGFloat) -> CGFloat {
-        let blank: CGFloat = view * 0.3
-        let lowest: CGFloat = view - height - blank
-        guard lowest < blank else { return (view - height) / 2 }
-        return min(blank, max(lowest, view / 2 - answer.midY * height))
+    /// Oberkante der Seite: die Antwort in der Mitte, aber über der ersten und unter der letzten Zeile bleibt höchstens `air` leer.
+    /// Passt der ganze Text ins Bild, steht er in der Mitte, aber nie weit unter der Uhr.
+    private static func top(_ sight: Sight, height: CGFloat) -> CGFloat {
+        let view: CGFloat = sight.view.height
+        let highest: CGFloat = sight.cover + air - sight.text.lowerBound * height
+        let lowest: CGFloat = view - air - sight.text.upperBound * height
+        guard lowest < highest else {
+            let middle: CGFloat = (sight.text.lowerBound + sight.text.upperBound) / 2
+            return min((view + sight.cover) / 2 - middle * height, highest + 16)
+        }
+        return min(highest, max(lowest, view / 2 - sight.middle * height))
     }
 
-    private static func sheet(_ scale: CGFloat, lines: [CGRect], answer: CGRect, ratio: CGFloat, view: CGSize) -> (frame: CGRect, fits: Bool) {
+    private static func sheet(_ scale: CGFloat, lines: [CGRect], ratio: CGFloat, sight: Sight) -> (frame: CGRect, fits: Bool) {
+        let view: CGSize = sight.view
         let width: CGFloat = view.width * scale
         let height: CGFloat = width * ratio
         let left: CGFloat = lines.map(\.minX).min() ?? 0
@@ -94,25 +124,28 @@ enum StageFit {
         let span: CGFloat = (right - left) * width
         let inset: CGFloat = min(Palette.margin, (view.width - span) / 2)
         let x: CGFloat = min(0, max(view.width - width, inset - left * width))
-        let frame = CGRect(x: x, y: top(answer, height: height, view: view.height), width: width, height: height)
+        let frame = CGRect(x: x, y: top(sight, height: height), width: width, height: height)
         return (frame, span <= view.width - 2 * side)
     }
 
     /// Kleine Verschiebung, damit die Kante der Karte zwischen zwei Zeilen liegt und keine anschneidet.
-    private static func nudge(_ boxes: [CGRect], sheet: CGRect, edge: CGFloat, asked: CGRect) -> CGFloat {
+    /// Nach oben nur, wenn die erste Zeile der Seite dabei nicht unter Uhr oder Kopfzeile rutscht (`least`).
+    private static func nudge(_ boxes: [CGRect], sheet: CGRect, edge: CGFloat, asked: CGRect, first: CGFloat, least: CGFloat) -> CGFloat {
         let air: CGFloat = 4
+        let start: CGFloat = sheet.minY + first * sheet.height
         for box in boxes where box.midY > asked.maxY {
             let upper: CGFloat = sheet.minY + box.minY * sheet.height - air
             let lower: CGFloat = sheet.minY + box.maxY * sheet.height + air
             guard upper < edge, lower > edge else { continue }
             let up: CGFloat = edge - lower
             let down: CGFloat = edge - upper
-            return -up < down ? up : down
+            let hidesFirst: Bool = start >= least && start + up < least
+            return -up < down && !hidesFirst ? up : down
         }
         return 0
     }
 
-    private static func edges(_ sheet: CGRect, boxes: [CGRect], view: CGSize, cover: CGFloat) -> StageCrop {
+    private static func edges(_ sheet: CGRect, boxes: [CGRect], firstLine: CGFloat, view: CGSize, cover: CGFloat) -> StageCrop {
         var topSolid: CGFloat = cover
         var topClear: CGFloat = cover + 14
         // Eine Zeile, die oben nur halb zu sehen wäre, verschwindet ganz.
@@ -126,13 +159,13 @@ enum StageFit {
             let start: CGFloat = next.map { sheet.minY + $0 * sheet.height - 1 } ?? topSolid + 14
             topClear = min(topSolid + 14, max(topSolid + 1, start))
         }
-        // Rand des Blatts: Der Tisch ringsum gehört nicht ins Bild.
-        let firstLine: CGFloat = boxes.map(\.minY).min() ?? 1
+        // Rand des Blatts: Der Tisch ringsum gehört nicht ins Bild, und über der ersten Zeile steht nichts Angeschnittenes.
         let lastLine: CGFloat = boxes.map(\.maxY).max() ?? 0
-        let paperTop: CGFloat = sheet.minY + max(0, min(0.055, firstLine - 0.03)) * sheet.height
+        let firstEdge: CGFloat = sheet.minY + firstLine * sheet.height
+        let paperTop: CGFloat = firstEdge - 12
         if paperTop > topSolid {
             topSolid = paperTop
-            topClear = max(topClear, paperTop + 1, sheet.minY + max(0, min(0.072, firstLine - 0.008)) * sheet.height)
+            topClear = max(paperTop + 1, firstEdge - 3)
         }
         let bottomClear: CGFloat = sheet.minY + min(1, max(0.925, lastLine + 0.008)) * sheet.height
         let bottomSolid: CGFloat = sheet.minY + min(1, max(0.945, lastLine + 0.03)) * sheet.height
@@ -285,11 +318,14 @@ struct StagePhoto: View {
             .overlay { fade(crop, height: size.height).allowsHitTesting(false) }
     }
 
+    /// So schwach, dass auch der übrige Text der Seite gut zu lesen ist; die gefragte Zeile zeigt der grüne Streifen.
+    static let calm: Double = 0.12
+
     private var focus: ScriptPage.Focus? {
         guard let askedID else { return nil }
         // Bis feststeht, ob die Antwort noch einmal dasteht, ist der übrige Text nicht zu sehen.
         return ScriptPage.Focus(id: askedID, line: place.answer.reduce(place.line) { $0.union($1) }, veil: tone,
-                                strength: hidden == nil ? 1 : 0.42)
+                                strength: hidden == nil ? 1 : Self.calm)
     }
 
     private func fade(_ crop: StageCrop, height: CGFloat) -> some View {

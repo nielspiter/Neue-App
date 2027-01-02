@@ -36,11 +36,13 @@ enum TodayQueue {
 
     /// Heute schon beantwortet und für heute erledigt: So geht eine halb fertige Runde mit „Frage 3 von 5“ weiter.
     static func answered(_ cards: [StudyCard], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Int {
+        cards.filter { isAnswered($0, now: now, calendar: calendar) }.count
+    }
+
+    static func isAnswered(_ card: StudyCard, now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> Bool {
         let start = Repetition.opens(Repetition.studyDay(now, calendar: calendar), calendar: calendar)
-        return cards.filter { card in
-            guard let seen = card.lastSeen, seen >= start else { return false }
-            return !card.isDue(now, calendar: calendar)
-        }.count
+        guard let seen = card.lastSeen, seen >= start else { return false }
+        return !card.isDue(now, calendar: calendar)
     }
 
     /// Alles fertig: die Stelle, die dann gezeigt wird. Am liebsten die zuletzt geübte von heute, sonst die, die als Nächstes wiederkommt.
@@ -71,21 +73,42 @@ extension PageMark {
 }
 
 extension Deck {
-    /// Streifen um die gefragte Stelle: sie selbst grün, was noch drankommt als stille Lücke, Gewusstes mit hellem Marker.
-    func asking(_ card: StudyCard, look: PageMark.Look, coming: [StudyCard], now: Date = .now) -> [PageMark] {
+    /// Streifen um die gefragte Stelle: sie selbst grün, heute Beantwortetes mit hellem Marker, alles andere eine stille Lücke.
+    /// `answered`: in dieser Runde schon beantwortet (beim freien Üben merkt sich die Karte den Tag nicht).
+    func asking(_ card: StudyCard, look: PageMark.Look, coming: [StudyCard], answered: Set<UUID> = [], now: Date = .now) -> [PageMark] {
         guard let place = card.place else { return [] }
-        let grey = resting(around: place, of: card, coming: coming, now: now).map(\.quiet)
-        let covered: [CGRect] = place.answer + grey.flatMap(\.rects)
-        let ids = Set(coming.map(\.id))
-        let open = cards.filter { other in
+        let parts = others(around: place, of: card, coming: coming, answered: answered, now: now)
+        return parts.open + parts.hidden + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
+    }
+
+    /// Neue Gestaltung: Aufdecken zeigt nur die gefragte Antwort. Was heute noch nicht gefragt und beantwortet wurde, bleibt verdeckt,
+    /// auch wenn es an einem früheren Tag schon saß.
+    func unasked(around place: Place?, of card: StudyCard, coming: [StudyCard], answered: Set<UUID> = [], now: Date = .now) -> [PageMark] {
+        others(around: place, of: card, coming: coming, answered: answered, now: now).hidden
+    }
+
+    private func others(around place: Place?, of card: StudyCard, coming: [StudyCard], answered: Set<UUID>,
+                        now: Date) -> (open: [PageMark], hidden: [PageMark]) {
+        let grey: [PageMark] = resting(around: place, of: card, coming: coming, now: now).map(\.quiet)
+        let ids: Set<UUID> = Set(coming.map(\.id))
+        let rest: [StudyCard] = cards.filter { other in
             let isHere = other.sourcePhoto == card.sourcePhoto && other.fromMaterial && !other.isOwn
             return isHere && other.id != card.id && !other.isDue(now) && !ids.contains(other.id)
         }
-        let known = Spot.group(open).compactMap { spot -> PageMark? in
-            let rects = spot.place.answer.flatMap { Place.outside($0, of: covered) }
-            return rects.isEmpty ? nil : PageMark(id: spot.id, rects: rects, look: .known)
+        let done: [StudyCard] = rest.filter { answered.contains($0.id) || TodayQueue.isAnswered($0, now: now) }
+        let doneIDs: Set<UUID> = Set(done.map(\.id))
+        var covered: [CGRect] = (place?.answer ?? []) + grey.flatMap(\.rects)
+        let open: [PageMark] = Self.marks(done, look: .known, besides: covered)
+        covered += open.flatMap(\.rects)
+        let blank: [PageMark] = Self.marks(rest.filter { !doneIDs.contains($0.id) }, look: .blank, besides: covered)
+        return (open, grey + blank)
+    }
+
+    private static func marks(_ cards: [StudyCard], look: PageMark.Look, besides covered: [CGRect]) -> [PageMark] {
+        Spot.group(cards).compactMap { spot -> PageMark? in
+            let rects: [CGRect] = spot.place.answer.flatMap { Place.outside($0, of: covered) }
+            return rects.isEmpty ? nil : PageMark(id: spot.id, rects: rects, look: look)
         }
-        return known + grey + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
     }
 }
 
@@ -101,7 +124,7 @@ enum QuestionFit {
     static let rowHeight: CGFloat = 44
     /// Abstand von der Zeile mit dem Skript zum Text darunter, und zwischen Nebenzeile und Hinweis.
     static let textGap: CGFloat = 12
-    static let noteGap: CGFloat = 3
+    static let noteGap: CGFloat = 4
     /// Titel, wenn nichts mehr offen ist oder noch kein Skript da ist.
     static let plainTitle: CGFloat = 31
 
@@ -153,7 +176,7 @@ enum QuestionFit {
     /// Höhe der Karte ohne eigenes Skript, mit zwei Knöpfen.
     static func emptyHeight(screen: CGFloat, scale: CGFloat) -> CGFloat {
         let width: CGFloat = screen - 2 * Palette.margin
-        let label: CGFloat = height(T("sample.label"), font: .preferredFont(forTextStyle: .footnote), width: width) + 4
+        let label: CGFloat = height(T("sample.label"), font: .preferredFont(forTextStyle: .subheadline), width: width) + 4
         let title: CGFloat = height(T("start.empty.title"), font: titleFont(plainTitle, scale), width: width)
         let text: CGFloat = 8 + height(T("start.empty.body"), font: .preferredFont(forTextStyle: .body), width: width)
         // Zweiter Knopf „Beispiel“ samt Abstand: 48.
@@ -171,23 +194,29 @@ enum QuestionFit {
     static func openHeight(_ card: StudyCard, screen: CGFloat, scale: CGFloat) -> CGFloat {
         let width: CGFloat = screen - 2 * Palette.margin
         let question: CGFloat = height(card.front, font: .preferredFont(forTextStyle: .subheadline), width: width)
-        var sum: CGFloat = cardTop + question + 10 + cardBottom + ratingHeight
+        var sum: CGFloat = cardTop + question + 10 + cardBottom + ratingHeight(screen: screen)
         sum += height(LearnView.headline(card.back), font: titleFont(LearnView.answerSize(card.back), scale), width: width)
         if let rest = LearnView.remainder(card.back) { sum += 12 + height(rest, font: .preferredFont(forTextStyle: .body), width: width) }
         // Zeile „Aus deinem Foto“, und „bitte prüfen“ darüber.
-        sum += 12 + 44
+        sum += 12 + SourceNote.height(card, width: width)
         if card.needsCheck { sum += 60 }
         return sum
     }
 
     /// „Wie gut wusstest du es?“ und die drei Knöpfe.
-    private static let ratingHeight: CGFloat = 126
+    static func ratingHeight(screen: CGFloat) -> CGFloat {
+        // Innen bleibt je Knopf die Breite ohne Rand; ein längeres „in dieser Runde“ braucht dort zwei Zeilen.
+        let slot: CGFloat = max(1, (screen - 2 * Palette.margin - 16) / 3 - 24)
+        let texts: [String] = [T("learn.next.soon"), T("learn.next.tomorrow"), T("learn.next.days", 30)]
+        let note: CGFloat = texts.map { height($0, font: .preferredFont(forTextStyle: .subheadline), width: slot) }.max() ?? 0
+        return 110 + min(note, 2 * lineHeight(.subheadline))
+    }
 
     /// Unter der Zeile mit dem Skript, samt Abständen: die Nebenzeile (falls es eine gibt) und der Hinweis „keine Diagnose“.
     static func textsHeight(_ line: String?, width: CGFloat) -> CGFloat {
-        let note: CGFloat = textGap + height(T("disclaimer.short"), font: .preferredFont(forTextStyle: .footnote), width: width)
+        let note: CGFloat = textGap + height(T("disclaimer.short"), font: .preferredFont(forTextStyle: .subheadline), width: width)
         guard let line, !line.isEmpty else { return note }
-        return note + noteGap + height(line, font: .preferredFont(forTextStyle: .subheadline), width: width)
+        return note + noteGap + height(line, font: .preferredFont(forTextStyle: .callout), width: width)
     }
 
     private static func lineHeight(_ style: UIFont.TextStyle) -> CGFloat { UIFont.preferredFont(forTextStyle: style).lineHeight.rounded(.up) }

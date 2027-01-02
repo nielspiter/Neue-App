@@ -283,8 +283,8 @@ struct StartView: View {
 
     private var notice: some View {
         Text(T("disclaimer.short"))
-            .font(.footnote)
-            .foregroundStyle(Palette.muted)
+            .font(.subheadline)
+            .foregroundStyle(Palette.soft)
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
@@ -362,7 +362,7 @@ struct StartView: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("start.question", answered + 1, answered + queue.count))
                 .font(.subheadline)
-                .foregroundStyle(Palette.muted)
+                .foregroundStyle(Palette.soft)
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             PageTitle(card.front, size: QuestionFit.size(card.front, screen: screen, scale: titleScale, isCase: card.isQuestion))
@@ -394,7 +394,7 @@ struct StartView: View {
             Button(action: onDecks) { deckLine(name) }
                 .buttonStyle(.plain)
             if let line, !line.isEmpty {
-                Text(line).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                Text(line).font(.callout).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                     .padding(.top, QuestionFit.textGap)
             }
             if showsNotice { notice.padding(.top, line == nil ? QuestionFit.textGap : QuestionFit.noteGap) }
@@ -413,7 +413,7 @@ struct StartView: View {
                 Text(TN("start.decks.count", decks.count)).font(.callout)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).accessibilityHidden(true)
             }
-            .foregroundStyle(Palette.muted)
+            .foregroundStyle(Palette.soft)
             .fixedSize()
         }
         .padding(.vertical, isLarge ? 10 : 0)
@@ -554,14 +554,14 @@ struct StartView: View {
     private func doneCard(_ focus: DoneFocus?, isPinned: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let caption = focus?.caption {
-                Text(caption.glued).font(.subheadline).foregroundStyle(Palette.muted)
+                Text(caption.glued).font(.subheadline).foregroundStyle(Palette.soft)
                     .lineLimit(isLarge ? nil : 2)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .padding(.bottom, 4)
             }
             PageTitle(T("today.done"), size: QuestionFit.plainTitle)
-            Text(doneLine).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            Text(doneLine).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.top, 6)
             if !isPinned {
@@ -621,10 +621,10 @@ struct StartView: View {
 
     private func emptyCard(isPinned: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("sample.label")).font(.footnote).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            Text(T("sample.label")).font(.subheadline).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 4)
             PageTitle(T("start.empty.title"), size: QuestionFit.plainTitle)
-            Text(T("start.empty.body")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+            Text(T("start.empty.body")).foregroundStyle(Palette.soft).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
             if !isPinned {
                 StageButton(title: T("start.empty.button"), action: onScan).padding(.top, QuestionFit.gap)
