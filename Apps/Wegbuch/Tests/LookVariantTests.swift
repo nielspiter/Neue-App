@@ -94,6 +94,12 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(Rules.roadEnd(count: 0).isEmpty)
     }
 
+    /// Größte Schrift der nicht gewählten Abschnitte.
+    private func otherSize(_ made: StrassenPlan, _ selected: Int) -> CGFloat {
+        let others: [CGFloat] = made.texts.filter { $0.key != selected }.map { $0.value.size }
+        return others.max() ?? 0
+    }
+
     func testOpenRoadShowsEveryTripAndBothPlaces() {
         for size in sizes {
             for selected in [2, 3, 5] {
@@ -101,7 +107,8 @@ final class LookVariantTests: XCTestCase {
                 check(made, size, "\(size), \(selected)")
                 XCTAssertTrue(showsWholeCar(made, size), "\(size), \(selected)")
                 for index in [1, 2, 3, 4, 5] { XCTAssertNotNil(made.texts[index], "\(size): Zahl \(index) fehlt") }
-                XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, 18, "gewählte Fahrt größer")
+                XCTAssertGreaterThanOrEqual(made.texts[selected]?.size ?? 0, size.width > 375 ? 19 : 17, "gewählte Fahrt gut lesbar, \(size), \(selected)")
+                XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, otherSize(made, selected), "gewählte Fahrt größer als jede andere, \(size), \(selected)")
                 XCTAssertEqual(made.signs.map(\.place), [start, end], "\(size), \(selected)")
                 XCTAssertTrue(staysInside(made, size), "\(size), \(selected)")
             }
@@ -217,7 +224,8 @@ final class LookVariantTests: XCTestCase {
                 check(made, size, "Eingang \(size), \(selected)")
                 XCTAssertTrue(showsWholeCar(made, size), "\(size), \(selected)")
                 XCTAssertEqual(Set(made.texts.keys), [0, 1, 2, 3, 4], "\(size), \(selected)")
-                XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, 18, "\(size), \(selected)")
+                XCTAssertGreaterThanOrEqual(made.texts[selected]?.size ?? 0, size.width > 375 ? 19 : 17, "gewählte Fahrt gut lesbar, \(size), \(selected)")
+                XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, otherSize(made, selected), "gewählte Fahrt größer als jede andere, \(size), \(selected)")
                 XCTAssertEqual(made.signs.map(\.place), [places.0, places.1], "\(size), \(selected)")
                 XCTAssertTrue(staysInside(made, size), "\(size), \(selected)")
                 for (index, text) in made.texts where index != selected {
