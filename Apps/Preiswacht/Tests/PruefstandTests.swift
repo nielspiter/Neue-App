@@ -570,6 +570,36 @@ final class PruefstandTests: XCTestCase {
         }
     }
 
+    /// Steigt der Preis gleich nach dem Anfang, steht der erste in der Fläche am Anfang der Linie, der höchste rechts an seiner Spitze.
+    func testStartPriceStandsInsideWhenThePeakFollows() throws {
+        let schild = CGSize(width: 62, height: 40), text = CGSize(width: 58, height: 20)
+        let reihen: [([Double], [Double])] = [
+            ([93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 76.9], [36, 34, 31, 28, 24, 21, 2]), ([76, 120, 90], [36, 35, 1]),
+        ]
+        let ende = Date()
+        for (preise, tage) in reihen {
+            let steps: [StairGeometry.Step] = zip(tage, preise).map { .init(date: ende.addingTimeInterval(-$0 * 86_400), price: $1) }
+            for hoehe in [CGFloat(200), 300] {
+                let bild = CGSize(width: 240, height: hoehe)
+                XCTAssertTrue(linie(preise, tage: tage, hoehe: hoehe, schild: schild).verdeckt)
+                let lage = Linienlage(steps, ziel: 75, ende: ende, breite: bild.width, hoehe: hoehe, schild: .zero, spitze: text.height)
+                let anfang = CGRect(origin: try XCTUnwrap(lage.anfangOrt(schild, hoehe: hoehe), "\(preise) \(hoehe)"), size: schild)
+                XCTAssertLessThan(anfang.minX, 30, "am Anfang der Linie")
+                XCTAssertLessThanOrEqual(anfang.maxY, hoehe)
+                for (platz, hoch) in zip(lage.stufen, lage.hoehen) where platz.x < anfang.maxX && platz.x + platz.breite > anfang.minX {
+                    XCTAssertLessThan(hoehe - hoch, anfang.minY, "ganz unter der Linie")
+                }
+                let ort = try XCTUnwrap(lage.spitzeOrt(preise, bild: bild, text: text, belegt: nil, rechts: true), "\(preise) \(hoehe)")
+                let spitze = CGRect(origin: ort, size: text)
+                XCTAssertTrue(CGRect(origin: .zero, size: bild).contains(spitze))
+                XCTAssertFalse(spitze.intersects(anfang))
+            }
+        }
+        // Zu flach für beides: Dann bleibt der Platz über der Linie.
+        let flach = linie([93.9, 96.9, 91.4, 76.9], tage: [36, 34, 31, 2], hoehe: 50)
+        XCTAssertNil(flach.anfangOrt(schild, hoehe: 50))
+    }
+
     /// Ein einziger Preis ist eine ruhige Gerade in voller Breite, mit und ohne Wunschpreis.
     func testSinglePriceIsAFlatLine() {
         for ziel in [Double?.some(75), nil] {

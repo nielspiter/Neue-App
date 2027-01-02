@@ -5,7 +5,7 @@ Nachkauf-Wache: nach dem Kauf weiter beobachten, Geld zurück bei Preissenkung i
 Leitbild: idealo (Preiswecker), Keepa (Preisverlauf). Zweig: claude/preisalarme-leitbild. Konto 2.
 Daten: Liste lokal (SwiftData); Foto zur Auswertung über Proxy (Rezept proxy/src/recipes/preiswacht.ts); Preisabruf direkt vom iPhone beim Shop.
 Neue Fassung (Test), oberste Wache: der Verlauf als Treppenlinie (`Preislinie`) mit echter Zeitachse und zarter Fläche bis auf das gelbe Band. Unten ist der
-Wunschpreis, 1 € überall gleich hoch; alle Preise sind zu sehen. Beschriftet sind der erste Preis am Anfang der Linie,
-der höchste an seiner Spitze (nur wenn er weder der erste noch der letzte ist) und der letzte mit „noch 1,90 €“. Im gelben Band steht „Ihr Preis 75 €“, es ist nur so
-hoch wie diese Zeile; darunter stehen nur die beiden Tage. Beginnt gleich neben der ersten Stufe eine höhere, steht der erste Betrag links vor der Linie. Die Linie endet an dem Tag, bis zu dem der Preis bestätigt ist. Beim Treffer liegt der Endpunkt mit hellem Rand auf dem Band, der Preis steht im Titel, der Knopf zum Shop kommt vor dem Bild.
+Wunschpreis, 1 € überall gleich hoch; alle Preise sind zu sehen. Beschriftet sind der erste Preis mit Tag, der höchste an seiner Spitze (nur wenn
+er weder der erste noch der letzte ist) und der letzte mit „noch 1,90 €“, unter dem Band nur der letzte Tag. Kommt gleich nach dem Anfang eine höhere Stufe, steht der erste Preis
+in der Fläche am Anfang der Linie statt darüber; die Linie bleibt immer voll breit. Die Linie endet an dem Tag, bis zu dem der Preis bestätigt ist. Beim Treffer steht der Preis im Titel, der Knopf zum Shop kommt vor dem Bild.
 Zurück zu den Balken: `Preisbild.hier`, für Fotos `-shotPreisbild balken`.
