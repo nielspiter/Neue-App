@@ -133,7 +133,7 @@ final class SampleTests: XCTestCase {
     func testPlaceNamesAllLinesOfThePassage() throws {
         try german {
             let lines = try source("wilhelm").page.reading.lines
-            XCTAssertEqual(HomeView.place(of: Passage(text: "", line: lines[9], window: Array(lines[8...10])), in: lines), "Zeile 9 bis 11 von 14")
+            XCTAssertEqual(HomeView.place(of: Passage(text: "", line: lines[9], window: Array(lines[8...10])), in: lines), "Original: Zeile 9–11 von 14")
             XCTAssertEqual(HomeView.place(of: Passage(text: "", line: lines[0], window: [lines[0]]), in: lines), "Zeile 1 von 14")
         }
     }
