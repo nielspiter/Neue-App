@@ -354,9 +354,10 @@
 "duel.rings.run" = "Verde: melhor tempo. %@: a sua última corrida.";
 "duel.rings" = "Verde: melhor tempo. %@: o último treino.";
 "duel.left" = "Quando o melhor tempo chegou ao fim, faltavam cerca de %@.";
-"duel.best.run" = "Verde: o seu melhor tempo, a sua última corrida.";
-"duel.best" = "Verde: o seu melhor tempo, no último treino.";
-"duel.gain" = "%@ mais rápido do que antes.";
+"duel.best.run" = "A sua última corrida é o seu melhor tempo.";
+"duel.best" = "O último treino é o seu melhor tempo.";
+"duel.best.run.gain" = "Novo melhor tempo: a sua última corrida foi %@ mais rápida do que o anterior.";
+"duel.best.gain" = "Novo melhor tempo: o último treino foi %@ mais rápido do que o anterior.";
 "duel.green" = "Verde: o seu melhor tempo.";
 "duel.next" = "Depois do próximo treino, a diferença aparece aqui.";
 "duel.none" = "%@, sem comparação.";

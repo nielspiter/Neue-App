@@ -145,7 +145,7 @@ struct TodayView: View {
     @ViewBuilder
     private func duelMain(_ sport: Sport, _ route: HomeRoute, runs: [Activity], best: Activity?) -> some View {
         let whole = RouteDuel.of(route, runs: runs, best: best)
-        // Über einer offenen Frage ist für die Zielgerade kein Platz.
+        // Über einer offenen Frage ist für die Balken kein Platz.
         let duel = asks ? whole.withoutMeters : whole
         // Auf dem kleinen iPhone beginnt die Seite gleich unter der Uhrzeit: Dort braucht der Name mehr Luft.
         duelHead(sport, route, count: runs.count).padding(.top, isLow ? 10 : 4)

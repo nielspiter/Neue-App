@@ -354,9 +354,10 @@
 "duel.rings.run" = "Groen: beste tijd. %@: je laatste run.";
 "duel.rings" = "Groen: beste tijd. %@: de laatste keer.";
 "duel.left" = "Toen de beste tijd bij de finish was, was het nog ongeveer %@.";
-"duel.best.run" = "Groen: je beste tijd, je laatste run.";
-"duel.best" = "Groen: je beste tijd, van de laatste keer.";
-"duel.gain" = "%@ sneller dan daarvoor.";
+"duel.best.run" = "Je laatste run is je beste tijd.";
+"duel.best" = "Je laatste keer is je beste tijd.";
+"duel.best.run.gain" = "Nieuwe beste tijd: je laatste run was %@ sneller dan de oude.";
+"duel.best.gain" = "Nieuwe beste tijd: je laatste keer was %@ sneller dan de oude.";
 "duel.green" = "Groen: je beste tijd.";
 "duel.next" = "Na de volgende keer zie je hier het verschil.";
 "duel.none" = "%@, geen vergelijking.";

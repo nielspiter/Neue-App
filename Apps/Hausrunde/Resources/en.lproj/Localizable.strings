@@ -354,9 +354,10 @@
 "duel.rings.run" = "Green: best time. %@: your last run.";
 "duel.rings" = "Green: best time. %@: your last time.";
 "duel.left" = "When the best time finished, about %@ were left.";
-"duel.best.run" = "Green: your best time, your last run.";
-"duel.best" = "Green: your best time, set last time.";
-"duel.gain" = "%@ faster than before.";
+"duel.best.run" = "Your last run is your best time.";
+"duel.best" = "Your last time out is your best time.";
+"duel.best.run.gain" = "New best time: your last run was %@ faster than the old one.";
+"duel.best.gain" = "New best time: your last time out was %@ faster than the old one.";
 "duel.green" = "Green: your best time.";
 "duel.next" = "After the next one you’ll see the gap here.";
 "duel.none" = "%@, no comparison.";

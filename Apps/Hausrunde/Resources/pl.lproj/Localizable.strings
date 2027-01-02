@@ -354,9 +354,10 @@
 "duel.rings.run" = "Zielony: rekord. %@: ostatni bieg.";
 "duel.rings" = "Zielony: rekord. %@: ostatni trening.";
 "duel.left" = "Gdy rekord był na mecie, brakowało jeszcze około %@.";
-"duel.best.run" = "Zielony: Twój rekord, ostatni bieg.";
-"duel.best" = "Zielony: Twój rekord z ostatniego treningu.";
-"duel.gain" = "Szybciej niż wcześniej o %@.";
+"duel.best.run" = "Ostatni bieg to Twój rekord.";
+"duel.best" = "Ostatni trening to Twój rekord.";
+"duel.best.run.gain" = "Nowy rekord: ostatni bieg był szybszy od poprzedniego o %@.";
+"duel.best.gain" = "Nowy rekord: ostatni trening był szybszy od poprzedniego o %@.";
 "duel.green" = "Zielony: Twój rekord.";
 "duel.next" = "Po następnym treningu zobaczysz tu różnicę.";
 "duel.none" = "%@, bez porównania.";

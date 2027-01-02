@@ -7,7 +7,7 @@ import PhotoCore
 /// Neue Gestaltung (`LookVariant.bold`): der Schalter, der letzte Lauf gegen die Bestzeit und das Bild zur Frage nach der neuen Runde.
 @MainActor
 final class LookVariantTests: XCTestCase {
-    /// Platz auf dem iPhone und dem iPhone SE, über der Zielgeraden.
+    /// Platz auf dem iPhone und dem iPhone SE, über den Balken.
     private let places: [CGSize] = [CGSize(width: 361, height: 230), CGSize(width: 343, height: 192)]
     private let words = DuelPicture.Words(big: 142, small: 131)
 
@@ -75,7 +75,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(left, 135)
         XCTAssertFalse(one.reversed)
         XCTAssertNil(one.withoutMeters.left)
-        XCTAssertTrue(one.spoken(.run, isDark: false).contains(RouteDuel.metersText(left)), "VoiceOver nennt die Meter der Zielgeraden")
+        XCTAssertTrue(one.spoken(.run, isDark: false).contains(RouteDuel.metersText(left)), "VoiceOver nennt die Meter der Balken")
         XCTAssertTrue(one.caption(.run, isDark: true).contains(T("duel.white")), "im Dunkeln ist der Ring weiß")
         XCTAssertFalse(one.caption(.run, isDark: true).contains(T("duel.black")))
     }
@@ -86,6 +86,10 @@ final class LookVariantTests: XCTestCase {
         XCTAssertGreaterThan(best.gain ?? 0, 10)
         XCTAssertTrue(best.lastTime.isEmpty, "sie ist die Bestzeit und steht schon groß da")
         XCTAssertNil(best.left)
+        // Ein Satz sagt alles: neue Bestzeit, durch den letzten Lauf, um so viel. Farben erklärt er nicht, es gibt nur eine Linie.
+        let gain: String = Units.gapPlain(best.gain ?? 0)
+        XCTAssertEqual(best.caption(.run, isDark: false), T("duel.best.run.gain", gain))
+        XCTAssertEqual(best.caption(.ride, isDark: false), T("duel.best.gain", gain))
         let only = duel(lake([310]))
         XCTAssertEqual(only.state, .only)
         XCTAssertNil(only.gain)
@@ -98,6 +102,25 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(none.big.isEmpty)
         XCTAssertTrue(none.spoken(.run, isDark: false).hasPrefix(T("duel.open")))
         XCTAssertEqual(RouteDuel.upperFirst("zuletzt kürzer"), "Zuletzt kürzer")
+    }
+
+    /// Die Balken sind im Maßstab der Runde: 1,7 km fehlen sichtbar mehr als 100 m, und ein kleiner Rückstand verschwindet nicht.
+    func testBarsAreTrueToTheLap() throws {
+        for width in [335.0, 353, 400] as [CGFloat] {
+            let near: CGFloat = width - LapScale.here(width, share: 100 / 7400), far: CGFloat = width - LapScale.here(width, share: 1700 / 7400)
+            XCTAssertEqual(near, LapScale.least, accuracy: 0.01)
+            XCTAssertEqual(far, width * 1700 / 7400, accuracy: 0.01)
+            XCTAssertEqual(width - LapScale.here(width, share: 3400 / 7400), 2 * far, accuracy: 0.01, "doppelt so weit ist doppelt so lang")
+            XCTAssertEqual(LapScale.here(width, share: 1), 0, accuracy: 0.01)
+        }
+        // Wo der Name in den Balken soll, hat er dort auch Platz.
+        for share in [0.01, 0.23, 0.6] {
+            let width: CGFloat = LapScale.width(for: 180, share: share)
+            XCTAssertGreaterThanOrEqual(LapScale.here(width, share: share), 179.9)
+        }
+        let little = duel(lake([315, 310, 320])), much = duel(lake([400, 310, 320]))
+        XCTAssertEqual(little.share, try XCTUnwrap(little.left) / 7400, accuracy: 0.002)
+        XCTAssertGreaterThan(much.share, 5 * little.share)
     }
 
     /// Die Meter stehen nur da, wenn die Spur sie sicher hergibt.

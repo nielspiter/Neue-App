@@ -354,9 +354,10 @@
 "duel.rings.run" = "Verde: record. %@: la tua ultima corsa.";
 "duel.rings" = "Verde: record. %@: la tua ultima uscita.";
 "duel.left" = "Quando il record era all’arrivo, mancavano circa %@.";
-"duel.best.run" = "Verde: il tuo record, la tua ultima corsa.";
-"duel.best" = "Verde: il tuo record, all’ultima uscita.";
-"duel.gain" = "%@ più veloce di prima.";
+"duel.best.run" = "La tua ultima corsa è il tuo record.";
+"duel.best" = "La tua ultima uscita è il tuo record.";
+"duel.best.run.gain" = "Nuovo record: la tua ultima corsa è stata %@ più veloce del precedente.";
+"duel.best.gain" = "Nuovo record: la tua ultima uscita è stata %@ più veloce del precedente.";
 "duel.green" = "Verde: il tuo record.";
 "duel.next" = "Dopo la prossima uscita qui vedrai il distacco.";
 "duel.none" = "%@, nessun confronto.";

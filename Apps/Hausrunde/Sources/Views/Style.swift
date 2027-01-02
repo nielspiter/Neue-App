@@ -24,6 +24,8 @@ enum S {
     static let onAc = dyn(0xFFFFFF, 0x0B0B0F)
     /// Reflexgrün: nur Bestzeit (Fläche und Linie, nie Schrift).
     static let flag = dyn(0xB8E600, 0xC8F031)
+    /// Schrift auf Reflexgrün, hell und dunkel dieselbe.
+    static let onFlag = dyn(0x111318, 0x111318)
     static let warn = dyn(0xC9372F, 0xFF6B70)
     static let ok = dyn(0x0F7F63, 0x3DD9A6)
     /// Hinter bzw. vor der eigenen Bestzeit (als Schrift mindestens 4,5:1, auch auf der leisen Fläche).

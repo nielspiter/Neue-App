@@ -29,6 +29,8 @@ struct RouteDuel: Equatable {
     var lastTime = ""
     /// So viele Meter fehlten dem letzten Lauf, als die Bestzeit im Ziel war; nil, wenn seine Spur das nicht hergibt.
     var left: Double?
+    /// Dasselbe als Anteil der Runde, 0…1.
+    var share: Double = 0
     /// Der letzte Lauf ging der Referenz entgegen.
     var reversed = false
     /// „zuletzt kürzer“ (nur `apart` und `open`).
@@ -58,6 +60,7 @@ struct RouteDuel: Equatable {
         var out = RouteDuel(state: .behind, big: Units.gap(gap), small: T("duel.to", time), isSlower: gap > 0, lastTime: RouteMath.durationText(last.moving))
         if gap > 0, let rest = Library.rest(of: last, against: best, on: route) {
             out.left = rest.meters
+            out.share = min(1, rest.meters / max(RouteMath.length(route.shape), 1))
             out.reversed = rest.reversed
         }
         return out
@@ -84,7 +87,7 @@ struct RouteDuel: Equatable {
     }
 
     /// Was die Farben heißen. Im Dunkeln ist der Ring des letzten Laufs weiß.
-    /// Mit `left` entfällt der Satz auf der Seite: Dann sind die Linien selbst beschriftet (`FinishStretch`).
+    /// Mit `left` entfällt der Satz auf der Seite: Dann sind die Linien selbst beschriftet (`LapBars`).
     func caption(_ sport: Sport, isDark: Bool) -> String {
         let isRun = sport == .run
         switch state {
@@ -92,10 +95,9 @@ struct RouteDuel: Equatable {
             let ink = T(isDark ? "duel.white" : "duel.black")
             return T(isRun ? "duel.rings.run" : "duel.rings", ink)
         case .best:
-            let text = T(isRun ? "duel.best.run" : "duel.best")
-            guard let gain else { return text }
+            guard let gain else { return T(isRun ? "duel.best.run" : "duel.best") }
             let wide = abs(gain) >= 60 ? Units.gapPlain(gain) + " min" : Units.gapPlain(gain)
-            return text + " " + T("duel.gain", wide)
+            return T(isRun ? "duel.best.run.gain" : "duel.best.gain", wide)
         case .only:
             return T("duel.green") + " " + T("duel.next")
         case .apart:
@@ -133,6 +135,26 @@ struct RouteDuel: Equatable {
         guard points[after - 1].distance(to: points[after]) <= 50 else { return nil }
         let left = RouteMath.length(points) - RouteBook.distance(at: time, in: points)
         return left >= 5 ? left : nil
+    }
+}
+
+/// Maßstab der Balken unter der Runde: Die ganze Breite ist die ganze Runde.
+enum LapScale {
+    /// Ein sehr kleiner Rückstand bleibt wenigstens so breit zu sehen; jeder größere hat seine wahre Länge.
+    static let least: CGFloat = 12
+    /// Luft links und rechts der Schrift im Balken.
+    static let pad: CGFloat = 8
+
+    /// Wo der letzte Lauf war, als die Bestzeit im Ziel war.
+    static func here(_ width: CGFloat, share: Double) -> CGFloat {
+        let missing: CGFloat = width * CGFloat(min(max(share, 0), 1))
+        return max(0, width - max(least, missing))
+    }
+
+    /// So breit muss die Runde sein, damit `text` in den Balken des letzten Laufs passt.
+    static func width(for text: CGFloat, share: Double) -> CGFloat {
+        let done: CGFloat = 1 - CGFloat(min(max(share, 0), 1))
+        return max(text + least, text / max(done, 0.001))
     }
 }
 
@@ -215,7 +237,7 @@ struct DuelPicture: Equatable, Sendable {
         let outer = grid.ring(radius: 9.5, round: level)
         out.last = RingPicture.started(outer.count > 2 ? outer : line, on: line, reversed: false)
         guard let left, isRing else { return out }
-        // Nur ein Stück, das auf der Runde gut zu sehen ist, fehlt auch im Ring. Ein kurzes zeigt allein die Zielgerade darunter.
+        // Nur ein Stück, das auf der Runde gut zu sehen ist, fehlt auch im Ring. Ein kurzes zeigen allein die Balken darunter.
         let share: Double = left / max(RouteMath.length(shape), 1)
         if CGFloat(share) * length(line) >= 40 { out.cut(line: line, share: share) }
         return out

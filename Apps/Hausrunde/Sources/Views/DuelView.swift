@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der letzte Lauf gegen die Bestzeit, groß in der eigenen Runde, darunter die Zielgerade.
+// Neue Gestaltung von „Heute“ (`LookVariant.bold`): der letzte Lauf gegen die Bestzeit, groß in der eigenen Runde, darunter beide als Balken.
 
-/// Das Bild und darunter die beschriftete Zielgerade, ohne Meter ein Satz zu den Farben. Kommt ein Lauf dazu, läuft sein Ring einmal um die Runde.
+/// Das Bild und darunter die zwei beschrifteten Balken, ohne Meter ein Satz zu den Farben. Kommt ein Lauf dazu, läuft sein Ring einmal um die Runde.
 struct RouteDuelView: View {
     let route: HomeRoute
     let runs: [Activity]
@@ -26,7 +26,7 @@ struct RouteDuelView: View {
             if large { wordsBelow.padding(.top, 14) }
             Group {
                 if let left = duel.left {
-                    FinishStretch(meters: RouteDuel.metersText(left), name: duel.withoutTime.ownLine(sport), nameAndTime: duel.ownLine(sport)).opacity(grow)
+                    LapBars(meters: RouteDuel.metersText(left), share: duel.share, name: duel.withoutTime.ownLine(sport), nameAndTime: duel.ownLine(sport)).opacity(grow)
                 } else {
                     Text(duel.caption(sport, isDark: scheme == .dark)).font(S.text(isLow ? 15 : 16)).foregroundStyle(S.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -48,7 +48,7 @@ struct RouteDuelView: View {
         }
     }
 
-    /// Die Zielgerade ist höher als der Satz, an dessen Stelle sie steht: So viel gibt das Bild ab, damit darunter nichts rückt.
+    /// Die Balken sind höher als der Satz, an dessen Stelle sie stehen: So viel gibt das Bild ab, damit darunter nichts rückt.
     private var pictureHeight: CGFloat { large || duel.left == nil ? height : max(160, height - 60) }
 
     /// Sehr große Schrift: Zahl und Zeile stehen unter dem Bild und wachsen mit.
@@ -90,69 +90,93 @@ struct RouteDuelView: View {
     }
 }
 
-/// Die Zielgerade im Augenblick, als die Bestzeit im Ziel war: oben die Bestzeit an der Ziellinie, darunter der letzte Lauf und was ihm noch fehlte.
-/// Jede Linie trägt ihren Namen, darum braucht es keinen Satz zu den Farben. Das fehlende Stück ist immer gleich lang gezeichnet, die Zahl steht darunter.
-private struct FinishStretch: View {
+/// Die ganze Runde als zwei Balken, im Augenblick, als die Bestzeit im Ziel war: grün die Bestzeit, darunter in der Farbe seines Rings der letzte Lauf
+/// und rot gepunktet, was ihm noch fehlte. Beide Balken sind im Maßstab der Runde; ihr Name steht in ihnen, darum braucht es keinen Satz zu den Farben.
+private struct LapBars: View {
     let meters: String
+    /// So viel der Runde fehlte noch, 0…1.
+    let share: Double
     /// „Dein letzter Lauf“ und dasselbe mit seiner Zeit. Die Bestzeit steht schon groß im Bild, darum hier nur ihr Name.
     let name: String
     let nameAndTime: String
+    @ScaledMetric(relativeTo: .subheadline) private var label: CGFloat = 16
+
+    private static let face = "Jost-Medium"
+    private var high: CGFloat { (label * 1.5).rounded() }
 
     var body: some View {
+        // Passt der Name samt Zeit nicht in den schwarzen Balken, steht er ohne sie darin, sonst darunter.
+        ViewThatFits(in: .horizontal) {
+            bars(inside: nameAndTime).frame(minWidth: needed(nameAndTime), idealWidth: needed(nameAndTime), maxWidth: .infinity)
+            bars(inside: name).frame(minWidth: needed(name), idealWidth: needed(name), maxWidth: .infinity)
+            bars(inside: nil)
+        }
+    }
+
+    private func needed(_ text: String) -> CGFloat {
+        LapScale.width(for: TextWidth.of(text, Self.face, label) + 2 * LapScale.pad, share: share)
+    }
+
+    private func bars(inside own: String?) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T("routes.best"))
-                Spacer(minLength: 0)
-                Text(T("duel.goal"))
-            }
-            lanes.frame(height: 32)
-            ViewThatFits(in: .horizontal) {
-                row(nameAndTime)
-                // Lange Sprache und über eine Stunde: lieber ohne die Zeit als eine Zeile mehr.
-                row(name)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: nameAndTime)
-                    behind
+            GeometryReader { geo in lanes(geo.size.width, own) }
+                .frame(height: 2 * high + 4)
+            if own == nil {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(verbatim: nameAndTime).foregroundStyle(S.ink).fixedSize()
+                        Spacer(minLength: 0)
+                        behind.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: nameAndTime).foregroundStyle(S.ink)
+                        behind
+                    }
                 }
+            } else {
+                behind.frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
-        .font(S.text(16)).foregroundStyle(S.ink)
+        .font(.custom(Self.face, fixedSize: label))
     }
 
-    private func row(_ own: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(verbatim: own)
-            Spacer(minLength: 0)
-            behind
-        }
-    }
+    private var behind: some View { Text(T("duel.behind", meters)).font(.custom("Jost-SemiBold", fixedSize: label)).foregroundStyle(S.behind) }
 
-    private var behind: some View { Text(T("duel.behind", meters)).font(S.text(16, weight: .bold)).foregroundStyle(S.behind) }
-
-    private var lanes: some View {
-        Canvas { ctx, size in
-            let goal: CGFloat = size.width - 2, top: CGFloat = 8, low: CGFloat = 24
-            let here: CGFloat = goal - 0.34 * size.width
-            func lane(_ from: CGFloat, _ to: CGFloat, _ y: CGFloat) -> Path {
-                Path { path in
-                    path.move(to: CGPoint(x: from, y: y))
-                    path.addLine(to: CGPoint(x: to, y: y))
+    private func lanes(_ width: CGFloat, _ own: String?) -> some View {
+        let here: CGFloat = LapScale.here(width, share: share)
+        return ZStack(alignment: .topLeading) {
+            Rectangle().fill(S.flag)
+                .overlay { Rectangle().strokeBorder(S.flagEdge, lineWidth: 0.5) }
+                .overlay {
+                    HStack(spacing: 8) {
+                        Text(T("routes.best"))
+                        Spacer(minLength: 0)
+                        Text(T("duel.goal"))
+                    }
+                    .foregroundStyle(S.onFlag).lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, LapScale.pad)
                 }
+                .frame(width: width, height: high)
+            Rectangle().fill(S.ink)
+                .overlay(alignment: .leading) {
+                    if let own { Text(verbatim: own).foregroundStyle(S.onAc).lineLimit(1).minimumScaleFactor(0.9).padding(.horizontal, LapScale.pad) }
+                }
+                .frame(width: here, height: high)
+                .offset(y: high + 4)
+            Canvas { ctx, size in
+                let y: CGFloat = high * 1.5 + 4
+                let missing = Path { path in
+                    path.move(to: CGPoint(x: here + 5, y: y))
+                    path.addLine(to: CGPoint(x: max(here + 5.5, size.width - 6), y: y))
+                }
+                ctx.stroke(missing, with: .color(S.behind), style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.5, 8]))
+                let finish = Path { path in
+                    path.move(to: CGPoint(x: size.width - 1.5, y: 0))
+                    path.addLine(to: CGPoint(x: size.width - 1.5, y: size.height))
+                }
+                ctx.stroke(finish, with: .color(S.ink), style: StrokeStyle(lineWidth: 3))
             }
-            ctx.stroke(lane(0, goal, top), with: .color(S.flagEdge), style: StrokeStyle(lineWidth: 10))
-            ctx.stroke(lane(0, goal, top), with: .color(S.flag), style: StrokeStyle(lineWidth: 9))
-            ctx.stroke(lane(0, here, low), with: .color(S.ink), style: StrokeStyle(lineWidth: 7))
-            ctx.stroke(lane(here + 16, goal - 6, low), with: .color(S.behind), style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [0.5, 8]))
-            ctx.dot(CGPoint(x: here, y: low), radius: 8, color: S.ink)
-            let finish = Path { path in
-                path.move(to: CGPoint(x: goal, y: 1.5))
-                path.addLine(to: CGPoint(x: goal, y: size.height - 1))
-            }
-            ctx.stroke(finish, with: .color(S.ink), style: RingDrawing.round(3.5))
         }
-        // Links laufen die Linien aus: Davor liegt der Rest der Runde.
-        .mask(LinearGradient(stops: [Gradient.Stop(color: .clear, location: 0), Gradient.Stop(color: .black, location: 0.12)],
-                             startPoint: .leading, endPoint: .trailing))
         .accessibilityHidden(true)
     }
 }

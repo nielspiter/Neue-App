@@ -354,9 +354,10 @@
 "duel.rings.run" = "Grün: Bestzeit. %@: dein letzter Lauf.";
 "duel.rings" = "Grün: Bestzeit. %@: das letzte Mal.";
 "duel.left" = "Als die Bestzeit im Ziel war, fehlten noch rund %@.";
-"duel.best.run" = "Grün: deine Bestzeit, dein letzter Lauf.";
-"duel.best" = "Grün: deine Bestzeit vom letzten Mal.";
-"duel.gain" = "%@ schneller als zuvor.";
+"duel.best.run" = "Dein letzter Lauf ist deine Bestzeit.";
+"duel.best" = "Dein letztes Mal ist deine Bestzeit.";
+"duel.best.run.gain" = "Neue Bestzeit: Dein letzter Lauf war %@ schneller als die alte.";
+"duel.best.gain" = "Neue Bestzeit: Dein letztes Mal war %@ schneller als die alte.";
 "duel.green" = "Grün: deine Bestzeit.";
 "duel.next" = "Nach dem nächsten Mal steht hier der Abstand.";
 "duel.none" = "%@, kein Vergleich.";
