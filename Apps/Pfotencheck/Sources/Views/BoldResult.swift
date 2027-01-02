@@ -196,6 +196,7 @@ struct PhotoCloseButton: View {
 struct AlarmPiece<Content: View>: View {
     let isFirst: Bool
     let isLast: Bool
+    var isCalm = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -206,7 +207,7 @@ struct AlarmPiece<Content: View>: View {
             .padding(.bottom, isLast ? 12 : 2)
             .background {
                 // 1 Punkt nach oben, damit zwischen zwei Stücken keine Haarlinie bleibt.
-                shape.fill(Palette.dynamic(0xFDEBE9, 0x3B1B1D)).padding(.top, isFirst ? 0 : -1)
+                shape.fill(isCalm ? Palette.field : Palette.dynamic(0xFDEBE9, 0x3B1B1D)).padding(.top, isFirst ? 0 : -1)
             }
     }
 

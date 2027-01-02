@@ -649,6 +649,9 @@
 "food.call.who" = "Votre animal : %@";
 "food.call.edit" = "Modifier";
 "result.until" = "En attendant le rendez-vous";
+"result.until.link" = "Conseils avant le rendez-vous";
+"result.call.title" = "Appelez tout de suite si un signe est présent";
+"result.call.signs" = "Respiration difficile, faiblesse soudaine|Gencives pâles ou bleutées|Haut-le-cœur ou efforts sans résultat|Ventre gonflé, pas d’urine";
 "result.warning.any" = "Vétérinaire immédiatement si vous voyez un de ces signes";
 "result.warning.go" = "Partez tout de suite si vous voyez un de ces signes";
 "result.photoOnly" = "Estimation d’après une photo, pas un diagnostic.";

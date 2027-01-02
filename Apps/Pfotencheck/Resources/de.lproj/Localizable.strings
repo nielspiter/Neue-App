@@ -649,6 +649,9 @@
 "food.call.who" = "Dein Tier: %@";
 "food.call.edit" = "Angaben ändern";
 "result.until" = "Bis zum Termin";
+"result.until.link" = "Tipps bis zum Termin";
+"result.call.title" = "Sofort anrufen, wenn eins zutrifft";
+"result.call.signs" = "Schweres Atmen, plötzliche Schwäche|Blasses oder bläuliches Zahnfleisch|Vergebliches Würgen oder Pressen|Dicker Bauch, kein Urin";
 "result.warning.any" = "Sofort zum Tierarzt, wenn eins zutrifft";
 "result.warning.go" = "Sofort hin, wenn eins zutrifft";
 "result.photoOnly" = "Einschätzung nach Foto, keine Diagnose.";

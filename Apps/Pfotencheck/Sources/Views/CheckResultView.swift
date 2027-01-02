@@ -228,8 +228,11 @@ struct CheckResultView: View {
     private var alarms: [String] {
         guard level != .emergency else { return [] }
         let signs: [String] = analysis.warningSigns.map(\.sentence)
-        return level <= .noted ? signs + [T("result.callIf")] : signs
+        return level <= .noted ? signs + Self.callSigns : signs
     }
+
+    /// Dieselben Zeichen wie in „result.callIf“, eines je Zeile statt in einem langen Satz.
+    static var callSigns: [String] { T("result.call.signs").components(separatedBy: "|") }
 
     /// `page`: sichtbare Fläche vom oberen Bildschirmrand bis zum Fuß.
     private func boldFirstPage(page: CGSize, clock: CGFloat) -> some View {
@@ -301,7 +304,8 @@ struct CheckResultView: View {
 
     /// Ein Satz im hellroten Kasten, jeder in eigener Zeile; die Überschrift steht nie ohne den ersten.
     private func boldAlarm(_ text: String, index: Int, count: Int) -> some View {
-        AlarmPiece(isFirst: index == 0, isLast: index == count - 1) {
+        // Bei „Weiter beobachten“ ohne jedes Zeichen sähe Hellrot aus, als wäre doch etwas gefunden.
+        AlarmPiece(isFirst: index == 0, isLast: index == count - 1, isCalm: level <= .noted && analysis.warningSigns.isEmpty) {
             VStack(alignment: .leading, spacing: 3) {
                 if index == 0, let title = alarmTitle {
                     Text(title).font(AppFont.strong).foregroundStyle(Palette.ink)
@@ -317,7 +321,7 @@ struct CheckResultView: View {
     /// „Sofort hin“ nur, wenn der Tierarzt schon in der großen Aussage steht.
     private var alarmTitle: String? {
         let count: Int = analysis.warningSigns.count
-        if count == 0 { return nil }
+        if count == 0 { return level <= .noted ? T("result.call.title") : nil }
         if count == 1 { return T("result.warning") }
         return T(level >= .soon ? "result.warning.go" : "result.warning.any")
     }
@@ -364,7 +368,7 @@ struct CheckResultView: View {
     }
 
     private func links(_ record: String) -> some View {
-        let until: ResultLinks.Item? = hasUntilRow && !isLarge ? ResultLinks.Item(title: T("result.until")) { jump = "until" } : nil
+        let until: ResultLinks.Item? = hasUntilRow && !isLarge ? ResultLinks.Item(title: T("result.until.link")) { jump = "until" } : nil
         return ResultLinks(first: ResultLinks.Item(title: record) { keepAndLeave() }, second: until)
     }
 

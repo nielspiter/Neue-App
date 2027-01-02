@@ -649,6 +649,9 @@
 "food.call.who" = "Twoje zwierzę: %@";
 "food.call.edit" = "Zmień dane";
 "result.until" = "Do czasu wizyty";
+"result.until.link" = "Porady do czasu wizyty";
+"result.call.title" = "Zadzwoń od razu, jeśli coś pasuje";
+"result.call.signs" = "Ciężki oddech, nagła słabość|Blade lub sine dziąsła|Odruch wymiotny lub parcie bez skutku|Duży brzuch, brak moczu";
 "result.warning.any" = "Natychmiast do weterynarza, jeśli pasuje choć jedno";
 "result.warning.go" = "Jedź od razu, jeśli pasuje choć jedno";
 "result.photoOnly" = "Ocena na podstawie zdjęcia, nie diagnoza.";

@@ -649,6 +649,9 @@
 "food.call.who" = "O seu animal: %@";
 "food.call.edit" = "Alterar dados";
 "result.until" = "Até à consulta";
+"result.until.link" = "Conselhos até à consulta";
+"result.call.title" = "Ligue logo se notar algum destes sinais";
+"result.call.signs" = "Respiração difícil, fraqueza súbita|Gengivas pálidas ou azuladas|Vómito ou esforço sem resultado|Barriga inchada, não urina";
 "result.warning.any" = "Ao veterinário imediatamente se notar um destes sinais";
 "result.warning.go" = "Vá de imediato se notar um destes sinais";
 "result.photoOnly" = "Estimativa a partir de uma fotografia, não um diagnóstico.";

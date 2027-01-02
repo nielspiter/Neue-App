@@ -649,6 +649,9 @@
 "food.call.who" = "Il tuo animale: %@";
 "food.call.edit" = "Modifica dati";
 "result.until" = "Fino alla visita";
+"result.until.link" = "Consigli fino alla visita";
+"result.call.title" = "Chiama subito se noti uno di questi segni";
+"result.call.signs" = "Respiro difficile, debolezza improvvisa|Gengive pallide o bluastre|Conati o sforzi a vuoto|Pancia gonfia, niente pipì";
 "result.warning.any" = "Subito dal veterinario se noti uno di questi segni";
 "result.warning.go" = "Vai subito se noti uno di questi segni";
 "result.photoOnly" = "Stima da una foto, non una diagnosi.";

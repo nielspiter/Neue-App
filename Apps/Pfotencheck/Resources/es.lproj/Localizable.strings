@@ -649,6 +649,9 @@
 "food.call.who" = "Tu mascota: %@";
 "food.call.edit" = "Cambiar datos";
 "result.until" = "Hasta la cita";
+"result.until.link" = "Consejos hasta la cita";
+"result.call.title" = "Llama enseguida si notas algo de esto";
+"result.call.signs" = "Respira con dificultad, debilidad repentina|Encías pálidas o azuladas|Arcadas o esfuerzo sin resultado|Barriga hinchada, no orina";
 "result.warning.any" = "Al veterinario de inmediato si se cumple algo de esto";
 "result.warning.go" = "Ve de inmediato si se cumple algo de esto";
 "result.photoOnly" = "Estimación con una foto, no un diagnóstico.";

@@ -113,4 +113,12 @@ final class BoldResultTests: XCTestCase {
         XCTAssertTrue(CheckResultView.hasUntilRow(.today, warnings: 1))
         XCTAssertFalse(CheckResultView.hasUntilRow(.soon, warnings: 0))
     }
+
+    /// Die Zeichen zum sofortigen Anrufen stehen ohne Befund einzeln da, keines geht verloren.
+    @MainActor
+    func testCallSignsStandOnePerLine() {
+        XCTAssertEqual(CheckResultView.callSigns.count, 4)
+        for sign in CheckResultView.callSigns { XCTAssertFalse(sign.isEmpty || sign.contains("|")) }
+        XCTAssertNotEqual(T("result.call.title"), "result.call.title")
+    }
 }

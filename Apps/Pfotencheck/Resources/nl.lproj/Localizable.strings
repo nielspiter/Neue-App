@@ -649,6 +649,9 @@
 "food.call.who" = "Je dier: %@";
 "food.call.edit" = "Gegevens wijzigen";
 "result.until" = "Tot de afspraak";
+"result.until.link" = "Tips tot de afspraak";
+"result.call.title" = "Bel meteen als een hiervan klopt";
+"result.call.signs" = "Zwaar ademen, plotselinge zwakte|Bleek of blauwachtig tandvlees|Vergeefs kokhalzen of persen|Dikke buik, geen plas";
 "result.warning.any" = "Direct naar de dierenarts als een hiervan klopt";
 "result.warning.go" = "Ga direct als een hiervan klopt";
 "result.photoOnly" = "Inschatting op basis van een foto, geen diagnose.";

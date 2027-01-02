@@ -649,6 +649,9 @@
 "food.call.who" = "Your pet: %@";
 "food.call.edit" = "Edit details";
 "result.until" = "Until the appointment";
+"result.until.link" = "Tips until the visit";
+"result.call.title" = "Call right away if any applies";
+"result.call.signs" = "Hard breathing, sudden weakness|Pale or bluish gums|Retching or straining in vain|Swollen belly, no urine";
 "result.warning.any" = "See a vet immediately if any of these apply";
 "result.warning.go" = "Go right away if any of these apply";
 "result.photoOnly" = "An estimate from a photo, not a diagnosis.";
