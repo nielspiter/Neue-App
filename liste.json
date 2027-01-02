@@ -1,51 +1,58 @@
 [
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
+  "app": "Briefklar",
+  "zweig": "claude/pruef2-briefklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ohne-bild-neu,08-am-tisch-neu-dunkel,k2-am-tisch-klein-neu,k2-am-tisch-klein-neu-pl,07-am-tisch-neu-groesste-schrift"
+  "namen": "02n-start-neu,02n-start-spaeter-neu,08n-start-neu-dunkel,29n-sicher-vorbei-start-neu,15n-start-neu-pl,15n-sicher-vorbei-start-neu-pl,15n-start-neu-us"
  },
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "Hausakte",
+  "zweig": "claude/pruef2-hausakte",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-passt-dunkel,04n-ergebnis-neu-passt-pl,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-viele-zutaten,04n-ergebnis-neu"
+  "namen": "66-neu-akte,67-neu-akte-abgelaufen,71-neu-pl-akte-abgelaufen,68-neu-akte-mehrere-abgelaufen"
  },
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis,02n-heute-neu-ein-check,02n-heute-neu-immer-unsicher,02n-heute-neu-fr-deutlich-lichter"
+  "namen": "71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu,102-ergebnis-schonzeit-neu,106-ergebnis-art-unsicher-neu,111-ergebnis-pl-neu,112-klein-pl-ergebnis-neu"
  },
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
   "fotos": true,
   "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-schon-da-dunkel,klein-19-foto-neu-fotos,klein-19-foto-neu-schon-da,19-foto-neu-pl"
+  "namen": "n01-pult-neu,n04-pult-neu-blatt-unsicher,n18-pult-neu-sechs,n24-pult-neu-neun,n07-pult-neu-polnisch"
  },
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-pl,02n-heute-neu-nicht-dran,08n-heute-dunkel-neu-nach-foto"
+  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,02c2n-stopp-was-tun-neu,02c3n-garage-stopp-angefangen-neu,pl2cn-garage-stopp-neu-polnisch"
  },
  {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": true,
   "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-ein-preis,03-wache-neu-dunkel,04-wache-treffer-neu,04-wache-treffer-neu-pl,03-wache-neu-viele-preise-klein"
+  "namen": "02n-start-neu,08n-start-neu-dunkel,02n-start-neu-pl,02n-neu-schmaler,klein-04n-start-neu,klein-21n-start-neu-pl,02n-neu-unsicher"
  },
  {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-karte-viele-sitze-neu,02-karte-dunkel-neu,02v-karte-vergleich,02-karte-pl-neu,02-karte-nacht-dunkel-neu"
+  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-vorsicht-neu-dunkel,04n-vorsicht-neu-pl,04n-kein-klares-zeichen-neu-pl"
+ },
+ {
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,96-mahlzeiten-neu-leer,98-mahlzeiten-neu-pl,100-mahlzeiten-neu-dunkel"
  }
 ]
