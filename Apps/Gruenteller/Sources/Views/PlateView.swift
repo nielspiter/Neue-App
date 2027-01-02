@@ -80,12 +80,14 @@ struct PlateView: View {
     var outlined: Set<Nutrient> = []
     /// Etwas hellerer Teller mit dem Wort „Beispiel“ für leere Seiten.
     var isExample = false
+    /// Leere Felder mit gestricheltem Umriss (neue Woche vor der ersten Mahlzeit).
+    var isSketched = false
     /// 0 = ganzes Foto, 1 = in Felder geteilt (nur Ergebnis).
     var cut: CGFloat = 1
     /// Worte je Feld für VoiceOver, z. B. „noch Platz“.
     var words: [Nutrient: String] = [:]
     var onTap: ((Nutrient) -> Void)?
-    /// Essfläche als Anteil des Radius. Die neue Gestaltung (`SetPlate`) braucht einen breiteren Rand für die Namen.
+    /// Essfläche als Anteil des Radius. Die neue Gestaltung (`SetPlate`) hat einen schmaleren Rand.
     var wellShare: CGFloat = 0.84
 
     private var well: CGFloat { radius * wellShare }
@@ -184,7 +186,12 @@ struct PlateView: View {
         let isOwn = state.level > 0 && state.source == .own
         let shownGap = whole == nil ? gap : gap * cut
         if state.level < 2 {
-            PlateWedge(index: index, gap: shownGap).fill(Gruen.hole)
+            PlateWedge(index: index, gap: shownGap).fill(isSketched ? Gruen.soft : Gruen.hole)
+        }
+        if isSketched, state.level == 0 {
+            PlateWedge(index: index, gap: shownGap + 4)
+                .stroke(Gruen.quiet, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round, dash: [5, 5]))
+                .padding(2)
         }
         if let whole {
             // Vor dem Teilen liegt das ganze Foto auf dem Teller; danach schrumpfen die schwachen Felder.

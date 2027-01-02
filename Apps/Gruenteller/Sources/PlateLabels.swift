@@ -2,30 +2,20 @@ import CoreGraphics
 import Foundation
 
 // Beschriftung am Teller der neuen Gestaltung (`LookVariant.bold`): reine Geometrie, in den Tests geprüft.
-// Die Namen laufen gebogen auf dem Tellerrand, das Wort zur Menge steht daneben. Winkel 0 zeigt nach oben, dann im Uhrzeigersinn.
-// Alle Lagen in Punkten von der Tellermitte aus, y nach unten.
+// Die Namen stehen waagerecht neben dem Teller, jeder an seinem Feld: vier in den Ecken, die der runde Teller frei lässt, Protein darüber,
+// Calcium darunter. Zum Namen gehört der Stand mit Zeichen und Wort. Alle Lagen in Punkten von der Tellermitte aus, y nach unten.
 
 /// Was an einem Feld stehen soll.
 struct PlateLabelNeed: Equatable, Sendable {
     var nutrient: Nutrient
     var level: Int
     var name: String
-    /// „gut“, „etwas“, „noch Platz“; leer am Beispielteller.
+    /// „gut“, „etwas“, „noch Platz“; leer am Teller vor der ersten Mahlzeit.
     var word: String
     var hasPlus = false
 }
 
-/// Ein Zeichen auf dem Rand.
-struct RimGlyph: Equatable, Sendable {
-    var text: String
-    var isName: Bool
-    /// Wo es auf dem Rand steht.
-    var angle: CGFloat
-    /// Wie weit es gedreht ist: unten herum gelesen, damit dort nichts auf dem Kopf steht.
-    var turn: CGFloat
-}
-
-/// Schrift im leeren Feld: das Wort in ein bis drei Zeilen, dazu das Pluszeichen.
+/// Im leeren Feld: das Pluszeichen, dazu das Wort in ein bis drei Zeilen, wenn es neben dem Teller keinen Platz hat.
 struct FieldNote: Equatable, Sendable {
     var lines: [String]
     /// Umriss jeder Zeile, von oben.
@@ -36,44 +26,43 @@ struct FieldNote: Equatable, Sendable {
 
 /// Fertige Beschriftung eines Felds.
 struct PlateLabel: Equatable, Sendable {
-    var glyphs: [RimGlyph]
+    var name: CGRect
     var nameSize: CGFloat
+    /// Der Stand, in ein oder zwei Zeilen; das Zeichen steht vor der ersten. Leer: Das Wort steht im Feld.
+    var lines: [String] = []
+    var rows: [CGRect] = []
     var wordSize: CGFloat
-    /// Steht die Menge auf dem Rand? Sonst steht sie im Feld.
-    var hasWordOnRim: Bool
+    /// -1 linksbündig, 0 mittig, 1 rechtsbündig.
+    var side: Int
     var note: FieldNote?
+
+    var hasWord: Bool { !lines.isEmpty }
+    var box: CGRect { rows.reduce(name) { $0.union($1) } }
 }
 
 enum PlateLabels {
-    /// Schriftgrößen auf dem Rand und die halbe Länge, die ein Name samt Wort neben der Senkrechten höchstens hat (in Grad).
-    /// Zuerst kleinere Schrift, dann erst mehr Drehung. Die erste Stufe, in der alles passt, gilt für alle sechs Namen.
+    /// Schriftgrößen von groß nach klein. Die erste Stufe, in der alles passt, gilt für alle sechs Namen.
     private struct Step {
         var name: CGFloat
         var word: CGFloat
-        var reach: CGFloat
     }
 
-    private static let steps: [Step] = [
-        Step(name: 16, word: 15, reach: 20),
-        Step(name: 15, word: 14, reach: 20),
-        Step(name: 14, word: 13, reach: 20),
-        Step(name: 15, word: 14, reach: 23),
-        Step(name: 14, word: 13, reach: 23),
-        Step(name: 13, word: 12, reach: 23),
-        Step(name: 13, word: 12, reach: 26.6)
-    ]
+    private static let steps: [Step] = [Step(name: 17, word: 15), Step(name: 16, word: 15), Step(name: 15, word: 14), Step(name: 14, word: 13)]
 
-    /// Essfläche: lässt einen Rand, der die Namen trägt.
-    static let wellShare: CGFloat = 0.8
-    /// Mitte der Schrift auf dem Rand.
-    static let rimShare: CGFloat = 0.91
+    /// Essfläche als Anteil des Tellers.
+    static let wellShare: CGFloat = 0.88
     static let gap: CGFloat = 5
-    /// Luft zwischen Name und Wort.
-    static let space: CGFloat = 5
-    /// Füllhöhe von „etwas“, wie in `PlateView`.
-    static let partReach: CGFloat = 0.64
+    /// Streifen über und unter dem Teller für Protein und Calcium.
+    static let band: CGFloat = 24
+    /// Luft zwischen Schrift und Teller.
+    static let air: CGFloat = 4
+    /// Zwischen Name und Stand, wenn beide in einer Zeile stehen.
+    static let space: CGFloat = 7
     /// Unter diesem Halbmesser passt die Schrift nicht mehr in jeder Sprache.
-    static let smallest: CGFloat = 130
+    static let smallest: CGFloat = 108
+
+    /// Platz für das Zeichen vor dem Wort samt Abstand.
+    static func signRoom(_ size: CGFloat) -> CGFloat { (size * 1.15).rounded(.up) + 4 }
 
     // MARK: Größe
 
@@ -87,8 +76,9 @@ enum PlateLabels {
         return min(byWidth, byHeight).rounded(.down)
     }
 
-    /// Alles zwischen den gemessenen Teilen: Luft oben 4, über dem Teller, um den Satz, über den Zeilen und 10 über dem Knopf.
-    static func fixed(isLow: Bool) -> CGFloat { isLow ? 46 : 56 }
+    /// Alles zwischen den gemessenen Teilen: Luft oben 4, über dem Teller, um den Satz, über den Zeilen und 10 über dem Knopf,
+    /// dazu die zwei Streifen für Protein und Calcium.
+    static func fixed(isLow: Bool) -> CGFloat { (isLow ? 46 : 56) + band * 2 }
 
     /// Was nach dem Teller übrig bleibt, rückt die Zeilen nach unten zum Knopf.
     static func slack(page: CGSize, head: CGFloat, rows: CGFloat, radius: CGFloat, isLow: Bool) -> CGFloat {
@@ -100,87 +90,134 @@ enum PlateLabels {
     // MARK: Anordnung
 
     /// Alle Beschriftungen oder `nil`, wenn eine nicht passt: Dann steht die Liste unter dem Teller.
-    /// `measure` = Breite eines Texts in dieser Größe, `true` für halbfett.
-    static func plan(_ needs: [PlateLabelNeed], radius: CGFloat,
+    /// `half` = halbe Breite, die neben der Tellermitte frei ist. `measure` = Breite eines Texts in dieser Größe, `true` für halbfett.
+    static func plan(_ needs: [PlateLabelNeed], radius: CGFloat, half: CGFloat,
                      measure: (String, CGFloat, Bool) -> CGFloat) -> [Nutrient: PlateLabel]? {
-        for step in steps {
-            if let found = plan(needs, step: step, radius: radius, measure: measure) { return found }
+        // Leere Felder sehen gleich aus: Hat „noch Platz“ bei einem daneben keinen Platz, steht es bei allen im Feld.
+        for isOutside in [true, false] {
+            for step in steps {
+                for isWrapped in [false, true] {
+                    if let found = plan(needs, step: step, isOutside: isOutside, isWrapped: isWrapped, radius: radius, half: half, measure: measure) {
+                        return found
+                    }
+                }
+            }
         }
         return nil
     }
 
-    private static func plan(_ needs: [PlateLabelNeed], step: Step, radius: CGFloat,
+    private static func plan(_ needs: [PlateLabelNeed], step: Step, isOutside: Bool, isWrapped: Bool, radius: CGFloat, half: CGFloat,
                              measure: (String, CGFloat, Bool) -> CGFloat) -> [Nutrient: PlateLabel]? {
-        // Leere Felder sehen gleich aus: Steht „noch Platz“ bei einem im Feld, dann bei allen, und nie zweimal am selben Feld.
-        let open: [PlateLabelNeed] = needs.filter { $0.level == 0 }
-        let hasPlus: Bool = open.contains { $0.hasPlus }
-        let fitsOpen: Bool = !hasPlus && open.allSatisfy { rim($0, hasWord: true, step: step, radius: radius, measure: measure) != nil }
         var out: [Nutrient: PlateLabel] = [:]
         for need in needs {
-            let hasWord: Bool = !need.word.isEmpty && (need.level > 0 || fitsOpen)
-            guard let glyphs = rim(need, hasWord: hasWord, step: step, radius: radius, measure: measure) else { return nil }
-            var label = PlateLabel(glyphs: glyphs, nameSize: step.name, wordSize: step.word, hasWordOnRim: hasWord, note: nil)
-            // Unter dem Pluszeichen steht „noch Platz“ immer.
-            if need.level == 0, !need.word.isEmpty, need.hasPlus || !hasWord {
-                guard let found = fieldNote(need, radius: radius, measure: measure) else { return nil }
-                label.note = found
+            let hasWord: Bool = !need.word.isEmpty && (need.level > 0 || isOutside)
+            var label: PlateLabel = draft(need, hasWord: hasWord, isWrapped: isWrapped, step: step, measure: measure)
+            if need.level == 0, !need.word.isEmpty {
+                if hasWord {
+                    if need.hasPlus { label.note = plusOnly(need, radius: radius) }
+                } else {
+                    guard let found = fieldNote(need, radius: radius, measure: measure) else { return nil }
+                    label.note = found
+                }
             }
             out[need.nutrient] = label
         }
+        guard settle(&out, radius: radius, half: half) else { return nil }
         return out
     }
 
-    // MARK: Auf dem Rand
+    // MARK: Neben dem Teller
 
-    private static func rim(_ need: PlateLabelNeed, hasWord: Bool, step: Step, radius: CGFloat,
-                            measure: (String, CGFloat, Bool) -> CGFloat) -> [RimGlyph]? {
-        let index: Int = Nutrient.plateOrder.firstIndex(of: need.nutrient) ?? 0
-        let isSide: Bool = index % 3 != 0
-        let isUpper: Bool = index == 0 || index == 1 || index == 5
-        // Etwas innerhalb der Schriftmitte gemessen: So stoßen die Füße oben nicht zusammen.
-        let along: CGFloat = radius * rimShare - step.name * 0.3
-        let nameWidth: CGFloat = measure(need.name, step.name, true)
-        let wordStart: CGFloat = nameWidth + space
-        let width: CGFloat = hasWord && !need.word.isEmpty ? wordStart + measure(need.word, step.word, false) : nameWidth
-        let half: CGFloat = width / along / 2
-        let most: CGFloat = (isSide ? step.reach : 27) * .pi / 180
-        guard half <= most else { return nil }
+    private static func order(_ nutrient: Nutrient) -> Int { Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0 }
 
-        // Seitliche Namen rücken in ihrem Feld zur Senkrechten hin: So stehen sie weniger schräg.
-        let lean: CGFloat = isSide ? max(44 * .pi / 180, 32 * .pi / 180 + half) : 0
-        let middle: CGFloat
-        switch index {
-        case 0: middle = 0
-        case 1: middle = lean
-        case 2: middle = .pi - lean
-        case 3: middle = .pi
-        case 4: middle = .pi + lean
-        default: middle = -lean
+    /// Maße einer Beschriftung, linke obere Ecke bei 0. An den Seiten steht der Stand unter dem Namen, oben und unten daneben.
+    private static func draft(_ need: PlateLabelNeed, hasWord: Bool, isWrapped: Bool, step: Step,
+                              measure: (String, CGFloat, Bool) -> CGFloat) -> PlateLabel {
+        let index: Int = order(need.nutrient)
+        let side: Int = index % 3 == 0 ? 0 : index < 3 ? 1 : -1
+        let nameHeight: CGFloat = (step.name * 1.22).rounded(.up)
+        let wordHeight: CGFloat = (step.word * 1.22).rounded(.up)
+        var label = PlateLabel(name: CGRect(x: 0, y: 0, width: measure(need.name, step.name, true).rounded(.up), height: nameHeight),
+                               nameSize: step.name, wordSize: step.word, side: side)
+        guard hasWord else { return label }
+        let choices: [[String]] = splits(need.word)
+        label.lines = side != 0 && isWrapped && choices.count > 1 ? choices[1] : [need.word]
+        for (place, line) in label.lines.enumerated() {
+            let width: CGFloat = measure(line, step.word, false).rounded(.up) + (place == 0 ? signRoom(step.word) : 0)
+            let y: CGFloat = side == 0 ? (nameHeight - wordHeight) / 2 : nameHeight + CGFloat(place) * wordHeight
+            label.rows.append(CGRect(x: side == 0 ? label.name.maxX + space : 0, y: y, width: width, height: wordHeight))
         }
+        return label
+    }
 
-        var glyphs: [RimGlyph] = []
-        func add(_ text: String, from start: CGFloat, size: CGFloat, isName: Bool) {
-            var head = ""
-            var left: CGFloat = 0
-            for character in text {
-                head.append(character)
-                let right: CGFloat = measure(head, size, isName)
-                let shift: CGFloat = (start + (left + right) / 2 - width / 2) / along
-                left = right
-                if character == " " { continue }
-                let angle: CGFloat = isUpper ? middle + shift : middle - shift
-                glyphs.append(RimGlyph(text: String(character), isName: isName, angle: angle, turn: isUpper ? angle : angle - .pi))
+    /// Setzt alle sechs an ihren Platz. Die Ecken rücken so nah an ihr Feld, wie es der Teller zulässt, links und rechts auf gleicher Höhe.
+    private static func settle(_ labels: inout [Nutrient: PlateLabel], radius: CGFloat, half: CGFloat) -> Bool {
+        for isUpper in [true, false] {
+            let pair: [Nutrient] = labels.keys.filter { (order($0) == 1 || order($0) == 5) == isUpper && order($0) % 3 != 0 }
+            var top: CGFloat = isUpper ? -radius * 0.5 : radius * 0.5
+            for nutrient in pair {
+                guard let label = labels[nutrient],
+                      let found = corner(label.box.size, isUpper: isUpper, radius: radius, half: half) else { return false }
+                top = isUpper ? min(top, found) : max(top, found)
+            }
+            for nutrient in pair {
+                guard let label = labels[nutrient] else { continue }
+                let moved: PlateLabel = place(label, top: top, half: half)
+                if !isUpper, moved.box.maxY > radius + band { return false }
+                labels[nutrient] = moved
             }
         }
-        add(need.name, from: 0, size: step.name, isName: true)
-        if hasWord { add(need.word, from: wordStart, size: step.word, isName: false) }
-        return glyphs
+        for nutrient in labels.keys where order(nutrient) % 3 == 0 {
+            guard let label = labels[nutrient] else { continue }
+            let top: CGFloat = order(nutrient) == 0 ? -radius - label.box.height - 2 : radius + 2
+            labels[nutrient] = place(label, top: top, half: half)
+        }
+        let boxes: [CGRect] = labels.values.map(\.box)
+        for (index, box) in boxes.enumerated() {
+            guard box.minX >= -half, box.maxX <= half else { return false }
+            if boxes[(index + 1)...].contains(where: { $0.insetBy(dx: -8, dy: 0).intersects(box) }) { return false }
+        }
+        return true
+    }
+
+    /// Oberkante einer Beschriftung am Seitenrand, die den Teller gerade nicht berührt; `nil`, wenn sie dafür zu breit ist.
+    private static func corner(_ size: CGSize, isUpper: Bool, radius: CGFloat, half: CGFloat) -> CGFloat? {
+        let inner: CGFloat = half - size.width
+        guard inner > 0 else { return nil }
+        let far: CGFloat = radius + air
+        let away: CGFloat = inner >= far ? 0 : (far * far - inner * inner).squareRoot()
+        let top: CGFloat = isUpper ? -max(away, radius * 0.5) - size.height : max(away, radius * 0.5)
+        let isInside: Bool = isUpper ? top >= -radius - band : top + size.height <= radius + band
+        return isInside ? top : nil
+    }
+
+    private static func place(_ label: PlateLabel, top: CGFloat, half: CGFloat) -> PlateLabel {
+        var out: PlateLabel = label
+        let width: CGFloat = label.box.width
+        func move(_ box: CGRect) -> CGRect {
+            switch label.side {
+            case -1: return box.offsetBy(dx: -half, dy: top)
+            case 1: return box.offsetBy(dx: half - box.width, dy: top)
+            default: return box.offsetBy(dx: -width / 2, dy: top)
+            }
+        }
+        out.name = move(label.name)
+        out.rows = label.rows.map(move)
+        return out
     }
 
     // MARK: Im leeren Feld
 
+    /// Nur das Pluszeichen: Das Wort steht schon neben dem Teller.
+    private static func plusOnly(_ need: PlateLabelNeed, radius: CGFloat) -> FieldNote {
+        let angle: CGFloat = CGFloat(order(need.nutrient)) * .pi / 3
+        let far: CGFloat = radius * wellShare * 0.6
+        let side: CGFloat = (radius * 0.27).rounded()
+        return FieldNote(lines: [], rows: [], size: 0, plus: CGRect(x: sin(angle) * far - side / 2, y: -cos(angle) * far - side / 2, width: side, height: side))
+    }
+
     private static func fieldNote(_ need: PlateLabelNeed, radius: CGFloat, measure: (String, CGFloat, Bool) -> CGFloat) -> FieldNote? {
-        let index: Int = Nutrient.plateOrder.firstIndex(of: need.nutrient) ?? 0
+        let index: Int = order(need.nutrient)
         let well: CGFloat = radius * wellShare
         let choices: [[String]] = splits(need.word)
         for option in options(hasPlus: need.hasPlus) {
