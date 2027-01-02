@@ -85,25 +85,20 @@ enum BoldWording {
         return T("mark.pair", ResultWording.names(hints), T("mark.disputed") + ", " + T("brief.hint"))
     }
 
-    /// Die gesetzte Zeile: die Zutat, dahinter die nächste, wenn sie kurz und unauffällig ist, wie auf der Packung. Das graue Feld
-    /// entfällt, denn der Grund steht direkt darunter.
-    static func words(_ item: IngredientResult, in results: [IngredientResult], isLarge: Bool = false) -> [MarkedWord] {
-        var line: [IngredientResult] = [item]
-        if !isLarge, let place = results.firstIndex(where: { $0.index == item.index }), place + 1 < results.count {
-            let next = results[place + 1]
-            let length: Int = item.ingredient.printed.count + next.ingredient.printed.count
-            if next.worst == .fits, next.field == nil, length <= 22 { line.append(next) }
-        }
-        let isLast: Bool = line.last?.index == results.last?.index
-        return MarkedWord.split(line, closing: isLast ? "." : ",").map { word in
+    /// Die Zutat im Strich, ohne Komma oder Punkt dahinter. Das graue Feld entfällt, denn der Grund steht direkt darunter.
+    static func words(_ item: IngredientResult) -> [MarkedWord] {
+        MarkedWord.split([item], closing: "").map { word in
             var word = word
-            if word.field != nil {
-                word.tail += word.after
-                word.after = ""
-                word.field = nil
-            }
+            word.tail += word.after
+            word.after = ""
+            word.field = nil
             return word
         }
+    }
+
+    /// Was jetzt zu tun ist: bei einer einzelnen fraglichen Zutat ein Satz zum Hauptknopf. Schon gefragt oder nichts zu fragen: keiner.
+    static func advice(status: CheckStatus, causes: Int, canAsk: Bool, isWaiting: Bool) -> String? {
+        status == .unclear && causes == 1 && canAsk && !isWaiting ? T("bold.advice") : nil
     }
 }
 
@@ -159,7 +154,7 @@ struct ProductLine: View {
     }
 }
 
-/// Eine auffällige Zutat: ihre Zeile von der Packung, darunter Grund und Pfeil. Die Erklärung klappt als eigener Block darunter auf.
+/// Eine auffällige Zutat: ihre Zeile von der Packung oder ihr Name im Strich, darunter Grund und Pfeil. Die Erklärung klappt als eigener Block darunter auf.
 struct CauseStrip: View {
     let image: UIImage?
     /// `nil` = die Stelle im Foto ist nicht sicher: gesetzter Text.
@@ -170,6 +165,8 @@ struct CauseStrip: View {
     let why: String
     let isOpen: Bool
     var isTight = false
+    /// Der einzige Fund: größer gesetzt.
+    var isLead = false
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -181,7 +178,7 @@ struct CauseStrip: View {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(ZKStyle.text(isTight ? 18 : 19, weight: .semibold))
-                        if !why.isEmpty { Text(why).font(ZKStyle.sideText(15)).foregroundStyle(ZKStyle.mute) }
+                        if !why.isEmpty { Text(why).font(ZKStyle.sideText(isLead ? 17 : 15)) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -202,6 +199,11 @@ struct CauseStrip: View {
         .accessibilityAction { action() }
     }
 
+    private var setSize: CGFloat {
+        if typeSize.isAccessibilitySize { return 20 }
+        return isLead ? 28 : 24
+    }
+
     private var spoken: String {
         let parts: [String] = [item.displayName, item.worst.word, title, why]
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
@@ -215,11 +217,10 @@ struct CauseStrip: View {
                 .background(ZKStyle.soft)
                 .clipShape(shape)
         } else {
-            MarkedText(words: words, size: typeSize.isAccessibilitySize ? 20 : 24, line: typeSize.isAccessibilitySize ? 32 : 36)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+            // Ohne Foto kein Feld dahinter: Ein leerer grauer Kasten sähe aus wie ein Eingabefeld.
+            MarkedText(words: words, size: setSize, line: setSize * 1.5)
+                .padding(.horizontal, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(ZKStyle.soft, in: shape)
         }
     }
 }
@@ -373,11 +374,13 @@ struct KindMenuRow: View {
 /// Schutzhinweis mit Warnzeichen, ohne Feld: Die grauen Felder gehören den Zeilen von der Packung, der Befund führt.
 struct NoticeBox<Content: View>: View {
     var isTight = false
+    /// `false`: gehört zum Hinweis direkt darüber, der das Zeichen schon trägt.
+    var showsSymbol = true
     @ViewBuilder let content: Content
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 9) {
-            Image(systemName: "exclamationmark.triangle").font(ZKStyle.text(15)).accessibilityHidden(true)
+            Image(systemName: "exclamationmark.triangle").font(ZKStyle.text(15)).opacity(showsSymbol ? 1 : 0).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) { content }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -389,18 +392,27 @@ struct NoticeBox<Content: View>: View {
     }
 }
 
-/// „Nicht für Allergien“, immer ganz und in voller Tinte, aber kleiner als der Befund; die Spuren ruhig darunter.
+/// Der eine Schutzhinweis, immer ganz und in voller Tinte, aber kleiner als der Befund: „Nicht für Allergien“, die Spuren und
+/// „kein religiöses Urteil“.
 struct AllergyBox: View {
     let reading: LabelReading
     var isTight = false
     /// Unter dem Foto: nur die Spuren selbst; der Satz dazu steht weiter unten.
     var isShort = false
+    /// Mit „kein religiöses Urteil“ in demselben Hinweis.
+    var hasVerdictNote = false
 
     var body: some View {
+        let size: CGFloat = hasVerdictNote && !isTight ? 16 : 15
         NoticeBox(isTight: isTight) {
-            Text(T("result.allergy")).font(ZKStyle.text(15, weight: .medium))
-            if let traces = isShort ? TraceLine.short(reading).map({ $0 + "." }) : TraceLine.full(reading) { Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
+            Text(T("result.allergy")).font(ZKStyle.text(size, weight: .medium))
+            if let traces { Text(traces).font(ZKStyle.text(size)) }
+            if hasVerdictNote { Text(T("bold.noverdict")).font(ZKStyle.text(size)) }
         }
+    }
+
+    private var traces: String? {
+        isShort ? TraceLine.short(reading).map { $0 + "." } : TraceLine.full(reading)
     }
 }
 

@@ -444,3 +444,7 @@
 "result.fulltext.many" = "Hele tekst (%d ingrediënten)";
 "photo.marked" = "Foto van je verpakking. Gemarkeerd: %@";
 "result.more" = "Meer acties";
+"result.details" = "Details";
+"bold.answer" = "Antwoord van de fabrikant invoeren";
+"bold.advice" = "Vraag het de fabrikant. Het bericht staat al klaar.";
+"bold.noverdict" = "Listinta geeft geen religieus oordeel. Bij twijfel tellen het keurmerk, de fabrikant of je religieuze instantie.";

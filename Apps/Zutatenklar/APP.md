@@ -69,8 +69,10 @@ Hersteller, wenn die Herkunft unklar ist.
   die größte Schrift an, gibt es kein großes Foto (unmarkiert sähe sonst wie unbedenklich aus), sondern je Zutat einen Ausschnitt oder ihre Zeile als Text auf derselben
   Karte. Das Foto wird niedriger, bis alles Nötige im ersten Bild steht (`PhotoRoom`, `PhotoCardLayout`), und ändert seine Höhe beim Öffnen nicht.
   Teilen, Merken und nächstes Foto stehen im Menü „…“. Vor dem Einreichen `LookVariant.inThisBuild` auf `false` stellen.
-- Rangordnung bei `bold`: Befund führt, Begründungen grau, „Nicht für Allergien“ vollständig und immer sichtbar. „Kein religiöses Urteil“ steht bei wenigen Zutaten im ersten
-  Bild, sonst darunter (`PhotoRoom.showsNoteFirst`). Die Art ist eine Zeile mit Zweck und Menü (`KindMenuRow`); keine Zeile steht halb über den Knöpfen (`ResultStack`).
+- Rangordnung bei `bold`: Befund mit Grund führt (ein einzelner Fund größer und mit Rat), darunter EIN Hinweis: „Nicht für Allergien“, Spuren und „kein religiöses Urteil“ (gekürzt, `bold.noverdict`),
+  immer sichtbar. Mit Foto steht der zweite Satz bei wenigen Zutaten im ersten Bild, sonst darunter (`PhotoRoom.showsNoteFirst`); bei größter Schrift steht er weiter unten.
+  Art, Text berichtigen, ganzer Text, Fehler melden und Tabellenstand liegen in der Zeile „Details“, nie ein Schutzhinweis. Bei „passt nicht“ bleibt die Art offen, weil sie Ersatz sucht.
+  Der Produktname über der Liste liegt im Foto unter den runden Knöpfen (`LabelScene.title`). Schon gefragt: Hauptknopf „Antwort des Herstellers eintragen“. Die Art ist eine Zeile mit Zweck und Menü (`KindMenuRow`); keine Zeile steht halb über den Knöpfen (`ResultStack`).
 - Ebenso neu bei `bold` (`Sources/Views/BoldMisses.swift`): „Keine Zutatenliste erkannt“ mit eigenem Foto und Beispielliste, und „nicht im Lexikon“ mit dem Wort im gelben Strich und dem Weg zum Foto.
 - Lexikon-Suche ohne Treffer (`LexiconLookup`, beide Gestaltungen): sagt, wenn es unter „Alle“ Treffer gibt, findet längere Bezeichnungen wie die Prüfung und nennt schlichte Lebensmittel (Mehl, Salz) nie fraglich.
 

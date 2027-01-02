@@ -444,3 +444,7 @@
 "result.fulltext.many" = "Texto completo (%d ingredientes)";
 "photo.marked" = "Foto da tua embalagem. Marcado: %@";
 "result.more" = "Mais ações";
+"result.details" = "Detalhes";
+"bold.answer" = "Registar a resposta do fabricante";
+"bold.advice" = "Pergunta ao fabricante. A mensagem já está escrita.";
+"bold.noverdict" = "O Listinta não faz nenhum juízo religioso. Em caso de dúvida, contam o selo, o fabricante ou a tua autoridade religiosa.";

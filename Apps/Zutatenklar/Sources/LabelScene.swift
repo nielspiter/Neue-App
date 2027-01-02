@@ -35,6 +35,8 @@ struct LabelScene: Equatable {
     let list: CGRect
     /// Übliche Höhe eines Wortes im Foto.
     let word: CGFloat
+    /// Der Produktname dicht über der Liste. Er soll nicht hinter den runden Knöpfen liegen.
+    var title: CGRect?
 
     /// Höchste Wortgröße in Ruhe und beim Hervorheben einer Zutat.
     static let restWord: CGFloat = 24
@@ -54,7 +56,7 @@ struct LabelScene: Equatable {
     }
 
     /// `nil`, wenn auch nur eine auffällige Zutat nicht sicher gefunden ist.
-    static func make(_ results: [IngredientResult], words: [LabelWord], image: CGSize) -> LabelScene? {
+    static func make(_ results: [IngredientResult], words: [LabelWord], image: CGSize, name: String = "") -> LabelScene? {
         let flagged: [IngredientResult] = results.filter { $0.worst != .fits }
         guard !flagged.isEmpty, !words.isEmpty, image.width > 0, image.height > 0 else { return nil }
         let found = LabelFinder.find(LabelStrip.items(results), in: words)
@@ -71,7 +73,28 @@ struct LabelScene: Equatable {
             if let place = Self.mark(0, from: words[row.lowerBound], to: words[row.upperBound], image: image) { list = list.union(place.box) }
         }
         let heights: [CGFloat] = marks.map(\.size.height).sorted()
-        return LabelScene(image: image, marks: marks, list: list, word: heights[heights.count / 2])
+        let word: CGFloat = heights[heights.count / 2]
+        return LabelScene(image: image, marks: marks, list: list, word: word,
+                          title: Self.title(name, words: words, list: list, word: word, image: image))
+    }
+
+    /// Zeilen mit dem Produktnamen, höchstens fünf Wortzeilen über der Liste. Steht er woanders (Vorderseite), zählt er nicht.
+    private static func title(_ name: String, words: [LabelWord], list: CGRect, word: CGFloat, image: CGSize) -> CGRect? {
+        let wanted: String = letters(name)
+        guard wanted.count >= 3 else { return nil }
+        var box = CGRect.null
+        for line in Dictionary(grouping: words, by: \.line).values {
+            let text: String = letters(line.map(\.text).joined())
+            guard text.count >= 3, text.contains(wanted) || wanted.contains(text), let first = line.first, let last = line.last,
+                  let place = mark(0, from: first, to: last, image: image)?.box else { continue }
+            guard place.midY < list.minY, list.minY - place.minY <= word * 5 else { continue }
+            box = box.union(place)
+        }
+        return box.isNull ? nil : box
+    }
+
+    private static func letters(_ text: String) -> String {
+        String(Lexicon.fold(text).filter { $0.isLetter || $0.isNumber })
     }
 
     private static func mark(_ index: Int, from first: LabelWord, to last: LabelWord, image: CGSize) -> Mark? {
@@ -115,9 +138,12 @@ struct LabelScene: Equatable {
 
     private var flagged: CGRect { marks.reduce(CGRect.null) { $0.union($1.box) } }
 
-    /// Die ganze Liste; wird die Schrift dafür zu klein, nur der Teil mit allen Strichen.
+    /// Die ganze Liste, wenn möglich mit dem Produktnamen darüber; wird die Schrift dafür zu klein, nur der Teil mit allen Strichen.
     private func restRegion(_ size: CGSize) -> CGRect {
-        fit(list, size, word: Self.restWord) * word >= Self.leastWord + 2 ? list : flagged
+        guard fit(list, size, word: Self.restWord) * word >= Self.leastWord + 2 else { return flagged }
+        guard let title else { return list }
+        let whole: CGRect = list.union(title)
+        return fit(whole, size, word: Self.restWord) * word >= Self.leastWord ? whole : list
     }
 
     private func restScale(_ size: CGSize) -> CGFloat { fit(restRegion(size), size, word: Self.restWord) }

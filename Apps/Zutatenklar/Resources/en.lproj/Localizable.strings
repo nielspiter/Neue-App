@@ -444,3 +444,7 @@
 "result.fulltext.many" = "Full text (%d ingredients)";
 "photo.marked" = "Photo of your package. Marked: %@";
 "result.more" = "More actions";
+"result.details" = "Details";
+"bold.answer" = "Enter the manufacturer’s reply";
+"bold.advice" = "Ask the manufacturer. The message is already written for you.";
+"bold.noverdict" = "Listinta does not give religious rulings. If in doubt, rely on the seal, the manufacturer or your religious authority.";

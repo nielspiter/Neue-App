@@ -235,17 +235,36 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(title.lowercased().contains(Verdict.unclear.word))
     }
 
-    /// Gesetzte Zeile ohne Foto: die Zutat im Strich, dahinter nur Unauffälliges, kein graues Feld.
+    /// Ohne Foto steht nur die Zutat im Strich da: kein Nachbar, kein Komma, kein graues Feld.
     func testSetLineMarksOnlyItsIngredient() {
         let results = Rules.results(for: reading(["Gelatine", "Salz", "Käse", "Gelatine"]), overrides: [:], profile: halal)
-        let line = BoldWording.words(results[0], in: results)
-        XCTAssertEqual(line.map(\.text), ["Gelatine", "Salz"])
-        XCTAssertEqual(line.map(\.marked), [true, false])
-        XCTAssertEqual(line.map(\.tail), [",", ","])
-        XCTAssertTrue(line.allSatisfy { $0.field == nil })
-        XCTAssertEqual(BoldWording.words(results[0], in: results, isLarge: true).map(\.text), ["Gelatine"])
-        XCTAssertEqual(BoldWording.words(results[2], in: results).map(\.text), ["Käse"], "die nächste ist selbst auffällig")
-        XCTAssertEqual(BoldWording.words(results[3], in: results).last?.tail, ".")
+        for (number, name) in ["Gelatine", "Käse", "Gelatine"].enumerated() {
+            let line = BoldWording.words(results[[0, 2, 3][number]])
+            XCTAssertEqual(line.map(\.text), [name])
+            XCTAssertTrue(line.allSatisfy { $0.marked && $0.field == nil && $0.tail.isEmpty && $0.after.isEmpty })
+        }
+    }
+
+    /// Der Rat steht nur bei einer einzelnen fraglichen Zutat, solange noch niemand gefragt wurde.
+    func testAdviceOnlyBeforeAsking() {
+        XCTAssertEqual(BoldWording.advice(status: .unclear, causes: 1, canAsk: true, isWaiting: false), T("bold.advice"))
+        XCTAssertNil(BoldWording.advice(status: .unclear, causes: 1, canAsk: true, isWaiting: true))
+        XCTAssertNil(BoldWording.advice(status: .unclear, causes: 1, canAsk: false, isWaiting: false))
+        XCTAssertNil(BoldWording.advice(status: .unclear, causes: 3, canAsk: true, isWaiting: false))
+        XCTAssertNil(BoldWording.advice(status: .fits, causes: 0, canAsk: false, isWaiting: false))
+    }
+
+    /// Der Hinweis der neuen Seite kürzt nur: Es sind Sätze des vollen Hinweises. Dass „Nichts Fragliches“ kein Siegel ersetzt, steht dort
+    /// gleich unter dem Urteil.
+    func testShortNoticeKeepsTheProtection() {
+        for lang in AppLanguageChoice.supported {
+            let bundle = AppLanguageChoice.bundle(for: lang)
+            let full: String = bundle.localizedString(forKey: "result.disclaimer", value: nil, table: nil)
+            let short: String = bundle.localizedString(forKey: "bold.noverdict", value: nil, table: nil)
+            let sentences: [String] = short.components(separatedBy: ". ")
+            XCTAssertEqual(sentences.count, 2, lang)
+            for sentence in sentences { XCTAssertTrue(full.contains(sentence), "\(lang): \(sentence)") }
+        }
     }
 
     /// Strittiges ohne Folge bleibt genannt, bei der Liste und nicht unter den Gründen.
@@ -328,6 +347,30 @@ final class LookVariantTests: XCTestCase {
         }
         XCTAssertFalse(scene.isReadable(in: .zero))
         XCTAssertGreaterThanOrEqual(scene.spot(selected: nil, view: .zero, area: .zero).scale, 0)
+    }
+
+    /// Der Produktname über der Liste liegt unter den runden Knöpfen, nicht dahinter. Steht er weit weg, zählt er nicht.
+    func testProductNameStaysBelowTheButtons() throws {
+        let names = ["Zucker", "Gelatine", "Aroma", "Salz", "Echtes Karmin"]
+        let results = Rules.results(for: reading(names), overrides: [:], profile: halal)
+        let label = words(["Beeren-Gummi", "Zucker, Gelatine,", "Aroma, Salz, Echtes", "Karmin"])
+        let scene = try XCTUnwrap(LabelScene.make(results, words: label, image: size, name: "Beeren Gummi"))
+        let title = try XCTUnwrap(scene.title)
+        XCTAssertLessThan(title.midY, scene.list.minY)
+        for phone in phones {
+            for height in [CGFloat(210), 290, 415] {
+                let view = CGSize(width: phone.width, height: height)
+                let spot = scene.spot(selected: nil, view: view, area: LabelHero.area(view, bar: 64))
+                XCTAssertGreaterThanOrEqual(title.minY * spot.scale + spot.origin.y, 64, "\(phone) \(height)")
+                for mark in scene.marks {
+                    XCTAssertLessThanOrEqual(mark.box.maxY * spot.scale + spot.origin.y, height - CardTopShape.corner)
+                }
+            }
+        }
+        XCTAssertNil(try XCTUnwrap(LabelScene.make(results, words: label, image: size)).title, "ohne Namen")
+        let blank = [String](repeating: "xx", count: 8)
+        let far = words(["Beeren-Gummi"] + blank + ["Zucker, Gelatine,", "Aroma, Salz, Echtes", "Karmin"])
+        XCTAssertNil(try XCTUnwrap(LabelScene.make(results, words: far, image: size, name: "Beeren-Gummi")).title, "weit weg")
     }
 
     /// Das Foto gibt nach, bis die Karte ganz ins erste Bild passt, verschwindet aber nie.

@@ -444,3 +444,7 @@
 "result.fulltext.many" = "Ganzer Text (%d Zutaten)";
 "photo.marked" = "Foto deiner Packung. Markiert: %@";
 "result.more" = "Weitere Aktionen";
+"result.details" = "Details";
+"bold.answer" = "Antwort des Herstellers eintragen";
+"bold.advice" = "Frag den Hersteller. Den Text dafür findest du fertig geschrieben.";
+"bold.noverdict" = "Listinta fällt kein religiöses Urteil. Im Zweifel zählen das Siegel, der Hersteller oder deine religiöse Stelle.";

@@ -191,6 +191,8 @@ struct CheckResultContent: View {
     @State private var asking = false
     @State private var reporting = false
     @State private var showRaw = false
+    /// Neue Gestaltung: Art, Text berichtigen, ganzer Text, Fehler melden und Stand der Tabelle sind aufgeklappt.
+    @State private var showsDetails = false
     @State private var lexiconEntry: LexiconEntry?
     @State private var showProfile = false
     @State private var saveFailed = false
@@ -312,7 +314,8 @@ struct CheckResultContent: View {
         let isCameraOnTop: Bool = isBold && status == .unclear && canAsk && onNext != nil
         let bar = ResultBar(status: status, canAsk: canAsk,
                             onAsk: { asking = true }, onNext: isCameraOnTop ? nil : onNext, onRest: reading.readable == .full ? nil : onRest,
-                            onSeal: sealAction(reading), onAnswer: onAnswer)
+                            onSeal: sealAction(reading), onAnswer: onAnswer,
+                            answerTitle: isBold ? T("bold.answer") : T("shelf.waiting.enter"))
         return Group {
             if isBold, let scene, let labelImage {
                 photoPage(reading: reading, profile: profile, results: results, products: products, status: status, scene: scene, image: labelImage)
@@ -417,22 +420,29 @@ struct CheckResultContent: View {
             let isTight: Bool = geo.size.height < Self.tightViewport
             let inset: CGFloat = isTight ? 10 : 20
             let viewport: CGFloat = big ? .infinity : max(geo.size.height - inset - Self.foldGap, 0)
-            ScrollView {
-                ResultStack(viewport: viewport, isBoxFirst: big) {
-                    boldHead(reading: reading, profile: profile, results: results, status: status, isTight: isTight)
-                    if big {
-                        boldSubhead(reading: reading, profile: profile, status: status, isTight: isTight)
-                        bar.padding(.top, 16)
+            ScrollViewReader { scroller in
+                ScrollView {
+                    ResultStack(viewport: viewport, isBoxFirst: big) {
+                        boldHead(reading: reading, profile: profile, results: results, status: status, isTight: isTight)
+                        if big {
+                            boldSubhead(reading: reading, profile: profile, status: status, isTight: isTight)
+                            bar.padding(.top, 16)
+                        }
+                        boldCauses(reading: reading, profile: profile, results: results, products: products, status: status, strips: strips,
+                                   isTight: isTight)
+                        // Größte Schrift: Oben steht nur „Nicht für Allergien“, sonst rückten die Zutaten zu weit weg.
+                        AllergyBox(reading: reading, isTight: isTight, isShort: !big, hasVerdictNote: !big)
+                            .padding(.top, isTight ? 12 : 20).resultRole(.box)
+                        boldRest(reading: reading, profile: profile, results: results, products: products, status: status)
                     }
-                    boldCauses(reading: reading, profile: profile, results: results, products: products, status: status, strips: strips,
-                               isTight: isTight)
-                    AllergyBox(reading: reading, isTight: isTight).padding(.top, isTight ? 12 : 20).resultRole(.box)
-                    boldRest(reading: reading, profile: profile, results: results, products: products, status: status)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, ZKStyle.margin)
+                    .padding(.top, inset)
+                    .padding(.bottom, 28)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, ZKStyle.margin)
-                .padding(.top, inset)
-                .padding(.bottom, 28)
+                .onChange(of: showsDetails) { _, isOpen in
+                    if isOpen { roll(scroller, to: Self.detailsID) }
+                }
             }
         }
         .resultCard()
@@ -458,7 +468,7 @@ struct CheckResultContent: View {
                     .resultCard()
                 photoCopy(reading: reading, profile: profile, results: results, products: products, status: status, causes: causes)
                 if isNoteFirst {
-                    disclaimerNote.padding(.top, 8).padding(.horizontal, ZKStyle.margin).hidden().accessibilityHidden(true)
+                    verdictNote(isContinued: true).padding(.horizontal, ZKStyle.margin).hidden().accessibilityHidden(true)
                 }
             }
             .ignoresSafeArea(.container, edges: .top)
@@ -516,11 +526,15 @@ struct CheckResultContent: View {
                     if let index { roll(scroller, to: Self.rowID(index)) }
                 }
                 .onChange(of: listJumps) { _, _ in roll(scroller, to: Self.listID) }
+                .onChange(of: showsDetails) { _, isOpen in
+                    if isOpen { roll(scroller, to: Self.detailsID) }
+                }
             }
         }
     }
 
     private static let listID = "full-list"
+    private static let detailsID = "details"
     private static func rowID(_ index: Int) -> String { "cause-\(index)" }
 
     /// Erst im nächsten Durchgang: Dann steht das Aufgeklappte schon da.
@@ -571,8 +585,9 @@ struct CheckResultContent: View {
         }
     }
 
-    private var disclaimerNote: some View {
-        NoticeBox { Text(T("result.disclaimer")).font(ZKStyle.text(15)) }
+    /// - Parameter isContinued: schließt ohne zweites Warnzeichen an „Nicht für Allergien“ an.
+    private func verdictNote(isContinued: Bool) -> some View {
+        NoticeBox(isTight: isContinued, showsSymbol: !isContinued) { Text(T("bold.noverdict")).font(ZKStyle.text(15)) }
     }
 
     /// Öffnet die ganze Liste in der Karte und rollt dorthin.
@@ -632,19 +647,24 @@ struct CheckResultContent: View {
         let causes = ResultWording.causeItems(results, namesDiets: profile.diets.count > 1)
         let namesVerdict: Bool = BoldWording.namesVerdict(results, status: status)
         let isMixOnly: Bool = status == .conflicts && !results.contains { $0.worst == .conflicts }
+        let canAsk: Bool = !isDemo && !MakerQuestion.uniqueQuestions(results).isEmpty
         if status != .incomplete, causes.isEmpty || isMixOnly {
             boldSentence(ResultWording.reason(results: results, products: products, status: status), results: results, status: status)
         }
         ForEach(causes) { entry in
-            CauseStrip(image: labelImage, strip: strips[entry.id], words: BoldWording.words(entry.item, in: results, isLarge: big),
+            CauseStrip(image: labelImage, strip: strips[entry.id], words: BoldWording.words(entry.item),
                        item: entry.item,
                        title: BoldWording.title(entry.item, namesVerdict: namesVerdict, namesDiets: profile.diets.count > 1),
                        why: BoldWording.why(entry.item, diets: profile.diets), isOpen: selected == entry.id, isTight: isTight,
-                       action: { toggle(entry.id) })
+                       isLead: causes.count == 1, action: { toggle(entry.id) })
                 .padding(.top, isTight ? 14 : 24)
             if selected == entry.id {
                 explanation(entry.item, profile: profile).padding(.top, 8).resultRole(.detail)
             }
+        }
+        if let advice = BoldWording.advice(status: status, causes: causes.count, canAsk: canAsk, isWaiting: check.waitsForAnswer) {
+            Text(advice).font(ZKStyle.text(17)).foregroundStyle(ZKStyle.ink).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 2).padding(.top, 8)
         }
         VerdictExtras(reading: reading, products: products, status: status, onAdd: { change(reading.adding($0)) },
                       onIgnore: { change(reading.ignoring($0)) }, onRestore: { change(reading.restoring($0)) })
@@ -672,7 +692,7 @@ struct CheckResultContent: View {
         let isListOpen: Bool = showsList ?? (status == .fits || status == .incomplete)
         let hint: String? = status == .fits ? nil : BoldWording.hint(results)
         Group {
-            if isNoteFirst { disclaimerNote.padding(.top, 8) }
+            if isNoteFirst { verdictNote(isContinued: true) }
             // Mit Foto stehen sie schon beim Urteil.
             if !isPhoto, !notes.isEmpty { ExtraNotes(notes: notes) }
             if check.waitsForAnswer { askedNote(results, status: status, isCompact: true).padding(.top, 8) }
@@ -701,14 +721,32 @@ struct CheckResultContent: View {
                 .padding(.top, 4)
                 .resultRole(.free)
             }
-            if !isNoteFirst { disclaimerNote.padding(.top, 14) }
-            if isPhoto, let traces = TraceLine.full(reading) {
+            // Sonst steht der Satz schon im Hinweis oben.
+            if (isPhoto && !isNoteFirst) || (!isPhoto && big) { verdictNote(isContinued: false).padding(.top, 14) }
+            if isPhoto || !big, let traces = TraceLine.full(reading) {
                 Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
             }
         }
         remarks(reading: reading, products: products).padding(.top, 14)
-        if status != .conflicts, !isDemo { KindMenuRow(check: check, findsSwap: false, onChange: persist).padding(.top, 4) }
-        boldFooter(reading: reading)
+        boldDetails(reading: reading, hasKind: status != .conflicts && !isDemo)
+    }
+
+    /// Eine ruhige Zeile für alles, was man selten braucht. Kein Schutzhinweis steht hier drin.
+    @ViewBuilder
+    private func boldDetails(reading: LabelReading, hasKind: Bool) -> some View {
+        VStack(spacing: 0) {
+            ZKRule()
+            ZKArrowRow(title: T("result.details"), symbol: showsDetails ? "chevron.up" : "chevron.down") { showsDetails.toggle() }
+                .accessibilityHint([T("result.edit"), T("result.raw"), T("report.button")].joined(separator: ", "))
+                .accessibilityIdentifier("result.details")
+            if !showsDetails { ZKRule() }
+        }
+        .padding(.top, 8)
+        .id(Self.detailsID)
+        if showsDetails {
+            if hasKind { KindMenuRow(check: check, findsSwap: false, onChange: persist) }
+            boldFooter(reading: reading)
+        }
     }
 
     /// Jede Zeile ist ein eigener Block: Passt sie nicht mehr ganz über die Knöpfe, beginnt sie erst darunter.
@@ -719,7 +757,6 @@ struct CheckResultContent: View {
             ZKArrowRow(title: T("result.edit")) { editText = true }
             ZKRule()
         }
-        .padding(.top, 8)
         if !reading.rawText.isEmpty {
             VStack(spacing: 0) {
                 ZKArrowRow(title: showRaw ? T("result.raw.hide") : T("result.raw"), symbol: showRaw ? "chevron.up" : "chevron.down") {
@@ -769,7 +806,7 @@ struct CheckResultContent: View {
     /// Das große Foto nur bei einem fertigen Urteil, und nur, wenn jede auffällige Zutat darauf gefunden ist und lesbar bleibt.
     private func labelScene(_ results: [IngredientResult], status: CheckStatus) -> LabelScene? {
         guard isBold, !big, !isDemo, let labelImage, LabelScene.isAllowed(results, reading: reading, status: status) else { return nil }
-        guard let scene = LabelScene.make(results, words: labelWords, image: labelImage.size) else { return nil }
+        guard let scene = LabelScene.make(results, words: labelWords, image: labelImage.size, name: check.productName) else { return nil }
         return scene.isReadable(in: LabelHero.leastArea(width: UIScreen.main.bounds.width)) ? scene : nil
     }
 
@@ -1015,6 +1052,7 @@ struct ResultBar: View {
     var onSeal: (() -> Void)? = nil
     /// Der Hersteller ist schon gefragt: „Antwort eintragen“ statt „Hersteller fragen“.
     var onAnswer: (() -> Void)? = nil
+    var answerTitle: String = T("shelf.waiting.enter")
 
     var body: some View {
         if status == .incomplete, let onRest {
@@ -1077,7 +1115,7 @@ struct ResultBar: View {
     }
 
     private var ask: some View {
-        let title: String = onAnswer == nil ? T("ask.button") : T("shelf.waiting.enter")
+        let title: String = onAnswer == nil ? T("ask.button") : answerTitle
         return Button(action: onAnswer ?? onAsk) { Text(title).lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8) }
             .buttonStyle(ZKBlockButtonStyle())
     }
@@ -1491,7 +1529,7 @@ struct AskedNote: View {
             if let onAsk {
                 askButton(onAsk)
             } else if let item = HomeSpot.bigItem(results, only: .unclear) {
-                Button(T("shelf.waiting.enter")) { onAnswer(item) }
+                Button(isCompact ? T("bold.answer") : T("shelf.waiting.enter")) { onAnswer(item) }
                     .buttonStyle(ZKBlockButtonStyle(kind: .soft, wide: false, height: 44))
             }
         }

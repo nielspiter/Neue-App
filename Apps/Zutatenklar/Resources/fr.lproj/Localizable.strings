@@ -444,3 +444,7 @@
 "result.fulltext.many" = "Texte complet (%d ingrédients)";
 "photo.marked" = "Photo de ton emballage. Surligné : %@";
 "result.more" = "Plus d’actions";
+"result.details" = "Détails";
+"bold.answer" = "Saisir la réponse du fabricant";
+"bold.advice" = "Demande au fabricant. Le message est déjà rédigé.";
+"bold.noverdict" = "Listinta ne rend aucun avis religieux. En cas de doute, ce sont le label, le fabricant ou ton autorité religieuse qui comptent.";

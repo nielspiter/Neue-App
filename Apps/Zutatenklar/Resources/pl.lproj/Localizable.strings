@@ -444,3 +444,7 @@
 "result.fulltext.many" = "Cały tekst (%d składników)";
 "photo.marked" = "Zdjęcie twojego opakowania. Zaznaczone: %@";
 "result.more" = "Więcej działań";
+"result.details" = "Szczegóły";
+"bold.answer" = "Wpisz odpowiedź producenta";
+"bold.advice" = "Zapytaj producenta. Wiadomość jest już gotowa.";
+"bold.noverdict" = "Listinta nie wydaje orzeczeń religijnych. W razie wątpliwości liczy się certyfikat, producent lub twój autorytet religijny.";
