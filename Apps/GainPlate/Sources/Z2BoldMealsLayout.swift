@@ -11,7 +11,11 @@ enum Z2BoldMealsLayout {
     static let barOverlap: CGFloat = 2
     /// Zugeklappte Zeile und Kopf der offenen Gruppe: Name und Stand untereinander. Auf einem kurzen Bildschirm niedriger, damit
     /// alle Tageszeiten darauf passen.
-    static func foldedHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 50 : 56 }
+    static func foldedHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 50 : 60 }
+    /// Fotos einer zugeklappten Zeile. Darüber und darunter bleiben mindestens 7 Punkt: Sie berühren die Trennlinie nie.
+    static func miniSide(_ screen: CGSize) -> CGFloat { isShort(screen) ? 36 : 42 }
+    /// Die Fotos liegen nebeneinander, nie übereinander.
+    static let miniGap: CGFloat = 4
     static func headerHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 46 : 50 }
 
     /// Anteil des Fotos am Teller; ringsum bleibt das Porzellan.

@@ -6132,7 +6132,6 @@
 /* Neue Gestaltung zum Testen: Mahlzeiten */
 "z2b.meals.hint" = "Vos repas enregistrés restent ici.";
 "z2b.meals.eaten" = "%@ consommées";
-"z2b.meals.suggestions" = "Suggestions : %d";
 "z2b.meals.none" = "Rien d’enregistré";
 "z2b.meals.dishes" = "Choisir un plat dans la liste";
 "z2b.meals.plan" = "Semaine et courses";

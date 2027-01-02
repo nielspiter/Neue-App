@@ -713,8 +713,8 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben.
   Auf jedem iPhone steht ein Gericht in einer Zeile: Foto links (64 pt, auf dem SE 48), Name mit höchstens zwei Zeilen und kcal, Plus rechts.
   Jede Tageszeit ist gleich gebaut, zu- wie aufgeklappt, leer wie gefüllt (E14): Name mit Pfeil, darunter der Stand („350 kcal gegessen“,
-  „Vorschläge: 3“, „Noch nichts eingetragen“), rechts immer „Eintragen“. „Planen“ ebenso, ohne „Eintragen“. Fotos stehen nur in der offenen
-  Gruppe. Im Blatt hinter „Eintragen“ führt „Gericht aus der Liste wählen“ zu den eingebauten Gerichten, für dieselbe Mahlzeit. „ca.“ steht nur an Schätzungen. Bei wenigen Gerichten und in jeder leeren offenen Gruppe
+  „Noch nichts eingetragen“), rechts immer „Eintragen“. „Planen“ ebenso, ohne „Eintragen“. Zugeklappt stehen vor „Eintragen“ bis zu drei kleine
+  Fotos der Gerichte, so viele wie neben den Namen passen, mit mindestens 7 pt Abstand zur Trennlinie (`Z2BoldMealsLayout.miniSide`). Im Blatt hinter „Eintragen“ führt „Gericht aus der Liste wählen“ zu den eingebauten Gerichten, für dieselbe Mahlzeit. „ca.“ steht nur an Schätzungen. Bei wenigen Gerichten und in jeder leeren offenen Gruppe
   folgt ein kurzer Satz (`Z2BoldMealsLayout.showsHint`). Fotozeilen 92 bis 100.
   Oben rechts steht „Heute gegessen“ mit der Tageszahl (wie auf „Heute“, nie im Schutzfall oder zahlenarm). Eine zugeklappte Zeile steht ganz über der Menüleiste
   oder gar nicht da (`Z2BoldMealsLayout.rowOpacity`).

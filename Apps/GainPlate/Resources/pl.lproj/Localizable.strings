@@ -6132,7 +6132,6 @@
 /* Neue Gestaltung zum Testen: Mahlzeiten */
 "z2b.meals.hint" = "Zapisane posiłki czekają tutaj.";
 "z2b.meals.eaten" = "Zjedzone: %@";
-"z2b.meals.suggestions" = "Propozycje: %d";
 "z2b.meals.none" = "Jeszcze nic nie zapisano";
 "z2b.meals.dishes" = "Wybierz danie z listy";
 "z2b.meals.plan" = "Tydzień i zakupy";

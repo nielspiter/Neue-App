@@ -89,6 +89,17 @@ final class Z2BoldMealsTests: XCTestCase {
         }
     }
 
+    /// Zugeklappte Tageszeiten zeigen ihre Gerichte als kleine Fotos, mit Luft bis zur Trennlinie und nie übereinander.
+    func testFoldedPhotosKeepClearOfTheLine() throws {
+        typealias Layout = Z2BoldMealsLayout
+        XCTAssertGreaterThan(Layout.miniGap, 0)
+        for screen in [CGSize(width: 420, height: 760), CGSize(width: 375, height: 647)] {
+            XCTAssertGreaterThanOrEqual((Layout.foldedHeight(screen) - Layout.miniSide(screen)) / 2, 7)
+            XCTAssertLessThan(Layout.miniSide(screen), Layout.dishPlate(screen))
+        }
+        XCTAssertTrue(try source("Sources/Views/Z2BoldMeals.swift").contains("photos: isOpen || isLarge ? [] : group.dishes)"))
+    }
+
     /// E14 (Vorgabe des Inhabers): immer alle vier Tageszeiten, jede mit „Eintragen“, zu- wie aufgeklappt, leer wie gefüllt.
     func testEveryTimeOfDayHasItsAddButton() throws {
         XCTAssertEqual(Z2MealGroups.rows(of: []).map(\.kind), TodayTimeGroups.Kind.allCases)
@@ -153,7 +164,7 @@ final class Z2BoldMealsTests: XCTestCase {
     func testTextsExistInEveryLanguage() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let words: [String: String] = try source("Resources/\(language).lproj/Localizable.strings").propertyListFromStringsFileFormat()
-            for key in ["hint", "eaten", "suggestions", "none", "dishes", "plan", "today"] {
+            for key in ["hint", "eaten", "none", "dishes", "plan", "today"] {
                 let text: String = try XCTUnwrap(words["z2b.meals." + key], "\(language) \(key)")
                 XCTAssertFalse(text.isEmpty)
                 XCTAssertFalse(text.contains("–") || text.contains("—"))

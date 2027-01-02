@@ -6132,7 +6132,6 @@
 /* Neue Gestaltung zum Testen: Mahlzeiten */
 "z2b.meals.hint" = "Lo que registras queda aquí a mano.";
 "z2b.meals.eaten" = "%@ consumidas";
-"z2b.meals.suggestions" = "Sugerencias: %d";
 "z2b.meals.none" = "Nada registrado aún";
 "z2b.meals.dishes" = "Elegir un plato de la lista";
 "z2b.meals.plan" = "Semana y compra";

@@ -505,27 +505,27 @@ struct Z2MealsTabView: View {
 
     private func boldDish(_ meal: Meal) -> Z2BoldDish {
         Z2BoldDish(id: Z2MealsTab.key(meal.name), name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                   picture: { boldPicture(meal.name, own: meal) },
+                   picture: { isMini in boldPicture(meal.name, own: meal, isMini: isMini) },
                    log: { again(meal.repeated()) })
     }
 
     private func boldDish(_ favorite: FavoriteMeal) -> Z2BoldDish {
         Z2BoldDish(id: Z2MealsTab.key(favorite.name), name: favorite.name,
                    detail: showsNumbers ? favorite.kcalText : nil,
-                   picture: { boldPicture(favorite.name, own: nil) },
+                   picture: { isMini in boldPicture(favorite.name, own: nil, isMini: isMini) },
                    log: { again(favorite.booking()) })
     }
 
     /// Dieselbe Wahl wie `photo(of:)`, aber verkleinert und zwischengespeichert. Das eigene Foto zuerst: So wird meistens
     /// kein anderer Eintrag gelesen.
-    private func boldPicture(_ name: String, own: Meal?) -> UIImage? {
-        if let own, let image = Z2PlateImages.dish(own.id.uuidString, isMini: false, load: { own.photo }) { return image }
+    private func boldPicture(_ name: String, own: Meal?, isMini: Bool) -> UIImage? {
+        if let own, let image = Z2PlateImages.dish(own.id.uuidString, isMini: isMini, load: { own.photo }) { return image }
         let key: String = Z2MealsTab.key(name)
         if let other = meals.first(where: { Z2MealsTab.key($0.name) == key && $0.photo != nil }) {
-            return Z2PlateImages.dish(other.id.uuidString, isMini: false, load: { other.photo })
+            return Z2PlateImages.dish(other.id.uuidString, isMini: isMini, load: { other.photo })
         }
         guard let saved = favorites.first(where: { Z2MealsTab.key($0.name) == key && $0.photo != nil }) else { return nil }
-        return Z2PlateImages.dish("saved-\(key)-\(saved.created.timeIntervalSince1970)", isMini: false, load: { saved.photo })
+        return Z2PlateImages.dish("saved-\(key)-\(saved.created.timeIntervalSince1970)", isMini: isMini, load: { saved.photo })
     }
 
     private var listEntries: [Z2MealsTab.Entry] {
