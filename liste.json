@@ -7,52 +7,66 @@
   "namen": "02-fristen,02b-fristen-frueh,02d-fristen-eben-gesendet,04-ergebnis,12-akte"
  },
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Wohnidee",
+  "zweig": "claude/pruef2-wohnidee",
   "fotos": true,
   "tests": "ja",
-  "namen": "start-frage-neu,start-halb-neu,start-nichts-faellig-neu,start-frage-neu-groesste-schrift"
+  "namen": "02n-start-neu,48n-start-ueber-budget-neu"
  },
  {
-  "app": "Hausrunde",
-  "zweig": "claude/pruef2-hausrunde",
+  "app": "Entdeckerfuchs",
+  "zweig": "claude/pruef2-entdeckerfuchs",
   "fotos": true,
   "tests": "ja",
-  "namen": "40n-heute-neu,40n-heute-neu-weit-zurueck,40n-heute-neu-bestzeit,40n-heute-neu-nicht-vergleichbar"
+  "namen": "n2-neu-gefahr,n9-neu-pl-gefahr"
  },
  {
-  "app": "Handfest",
-  "zweig": "claude/pruef2-handfest",
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
   "fotos": true,
   "tests": "ja",
-  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-wenig-neu,35-angebote-dunkel-neu"
+  "namen": "02-karte-viele-sitze-neu,02-karte-dunkel-neu,02-karte-pl-neu"
  },
  {
-  "app": "SchlafTagebuch",
-  "zweig": "claude/pruef2-schlaftagebuch",
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "10-tagebuch-neu,10-tagebuch-neu-wenig,10-tagebuch-neu-dunkel,07-verlauf-unten-neu"
+  "namen": "71-ergebnis-geschaetzt-neu,72-ergebnis-untermassig-neu,102-ergebnis-schonzeit-neu,112-klein-pl-ergebnis-neu"
  },
  {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
+  "app": "Haltungscheck",
+  "zweig": "claude/pruef2-haltungscheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-neu,02-heute-neu-viele,02-heute-neu-nichts"
+  "namen": "06-uebung-neu,06-uebung-geraet-neu,06-uebung-leichter-neu,06-uebung-wenig-neu"
  },
  {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
+  "app": "BibelGlaube",
+  "zweig": "claude/pruef2-bibelglaube",
   "fotos": true,
   "tests": "ja",
-  "namen": "05-verlauf-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-wenig-neu,05-verlauf-polnisch-neu"
+  "namen": "36-plaene-neu,36-plaene-wenig-neu,36-plaene-fertig-neu,36-plaene-pl-neu"
  },
  {
-  "app": "Verabredet",
-  "zweig": "claude/pruef2-verabredet",
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
-  "namen": "w1-woche-neu,w3-woche-zugesagt-neu,w6-woche-eigener-plan-neu,w9-woche-liste-neu"
+  "namen": "19-foto-neu,19-foto-neu-fotos,19-foto-neu-schon-da,klein-19-foto-neu-schon-da-pl"
+ },
+ {
+  "app": "Rotstift",
+  "zweig": "claude/pruef2-rotstift",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-heute-neu,12n-heute-unsicher-neu,02n-heute-ende-neu,pl-12n-heute-unsicher-neu"
+ },
+ {
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,pl2cn-garage-stopp-neu-polnisch"
  }
 ]
