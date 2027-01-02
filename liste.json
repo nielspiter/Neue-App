@@ -1,16 +1,16 @@
 [
  {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
+  "app": "Autolupe",
+  "zweig": "claude/pruef2-autolupe",
   "fotos": true,
   "tests": "ja",
-  "namen": "102-ergebnis-schonzeit-neu,72-ergebnis-untermassig-neu,71-ergebnis-geschaetzt-neu,106-ergebnis-art-unsicher-neu"
+  "namen": "02n-garage-neu,02dn-garage-ohne-fund-neu,02en-garage-mehrere-neu,d2n-garage-neu-dunkel"
  },
  {
-  "app": "Wegbuch",
-  "zweig": "claude/pruef2-wegbuch",
+  "app": "Menuewahl",
+  "zweig": "claude/pruef2-menuewahl",
   "fotos": true,
   "tests": "ja",
-  "namen": "16n-erste-fahrt-neu,03n-eingang-neu"
+  "namen": "02-am-tisch-neu,08-am-tisch-neu-dunkel,l-pl-1-am-tisch-neu-pl"
  }
 ]
