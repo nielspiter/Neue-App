@@ -1,16 +1,37 @@
 [
  {
-  "app": "Haltungscheck",
-  "zweig": "claude/pruef2-haltungscheck",
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
   "fotos": true,
   "tests": "ja",
-  "namen": "06-uebung-neu,06-uebung-leichter-neu,06-uebung-wenig-neu"
+  "namen": "19-foto-neu,19-foto-neu-schon-da,19-foto-neu-fotos"
  },
  {
-  "app": "Formwerk",
-  "zweig": "claude/pruef2-formwerk",
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-neu-schmaler,08n-start-neu-dunkel"
+  "namen": "01n-start-neu-ergebnis,02n-befund-neu-ergebnis"
+ },
+ {
+  "app": "Zeilenweise",
+  "zweig": "claude/pruef2-zeilenweise",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung,04-seite-neu-rueckfall-zeilen"
+ },
+ {
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02-heute-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu"
+ },
+ {
+  "app": "BibelGlaube",
+  "zweig": "claude/pruef2-bibelglaube",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "36-plaene-fertig-neu"
  }
 ]
