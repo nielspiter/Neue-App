@@ -153,6 +153,8 @@ struct AdvicePoint: Equatable, Identifiable {
     var sign: Montage.Sign = .practice
 
     var id: String { title }
+    /// Beides als gewöhnlicher Text, wenn schon ein anderer Rat den Block anführt.
+    var sentence: String { title + ". " + detail }
 }
 
 /// Teilt die Sätze einer Seite auf: was auf Praxis und Behandlung verweist, in einen Block, der Rest darunter. Kein Satz geht verloren.
@@ -168,6 +170,8 @@ struct MontageAdvice: Equatable {
         if let doctor { result.points.append(doctor) }
         let practice: [String] = lines.filter { StoryNotes.isPracticeRow($0, story) }
         if !practice.isEmpty { result.points.append(AdvicePoint(title: T("advice.practice"), detail: T("advice.practice.d"))) }
+        // Ohne Hinweis auf die Praxis bleibt der Satz zur Behandlung im Wortlaut bei den übrigen Sätzen.
+        guard !result.points.isEmpty else { return MontageAdvice(lines: lines) }
         let keep: String = T("treat.keep")
         if lines.contains(keep) { result.points.append(AdvicePoint(title: T("advice.treat"), detail: T("advice.treat.d"), sign: .treatment)) }
         result.lines = lines.filter { $0 != keep && !practice.contains($0) }
@@ -177,7 +181,7 @@ struct MontageAdvice: Equatable {
 
 /// Maße und Worte der Montage.
 enum Montage {
-    /// Hellblaue Linie zwischen zwei Fotos, die sich vergleichen lassen.
+    /// Schmale Fuge in Seitenfarbe zwischen zwei Fotos, die sich vergleichen lassen.
     static let line: CGFloat = 4
     /// Lücke zwischen zwei Fotos, die sich nicht vergleichen lassen.
     static let gap: CGFloat = 16

@@ -59,30 +59,33 @@ struct NextPhotoPlace: View {
     }
 }
 
-/// Ein Bereich in der Reihe unter den Fotos: Name und kurzes Ergebnis. Der gezeigte hat oben einen kräftigen Strich und einen fetten Namen.
+/// Ein Bereich in der Reihe unter den Fotos, als Feld zum Antippen: Name und kurzes Ergebnis. Der gezeigte ist gefüllt.
 struct ZoneStatus: View {
     let zone: HairZone
     let word: String
-    /// Hat sich hier etwas verändert, steht das Ergebnis fett da.
-    let isMove: Bool
     /// Dieser Bereich liegt gerade in den großen Fotos.
     let isShown: Bool
     let onShow: () -> Void
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         Button(action: onShow) {
-            VStack(alignment: .leading, spacing: 1) {
-                Rectangle().fill(isShown ? Ink.text : Ink.line).frame(height: isShown ? 3 : 1)
-                    .frame(height: 3, alignment: .top)
-                    .padding(.bottom, 5)
-                Text(zone.title).font(.subheadline.weight(isShown ? .semibold : .regular)).foregroundStyle(Ink.text)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Text(word).font(.footnote.weight(isMove ? .semibold : .regular)).foregroundStyle(isMove ? Ink.text : Ink.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 1) {
+                Text(zone.title).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                // Erst etwas kleiner in einer Zeile, sonst in zweien, nie abgeschnitten.
+                ViewThatFits(in: .horizontal) {
+                    Text(word).font(.footnote).lineLimit(1)
+                    Text(word).font(.caption).lineLimit(1)
+                    Text(word).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .topLeading)
-            .contentShape(Rectangle())
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isShown ? Ink.onButton : Ink.text)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 7)
+            .frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity)
+            .background(isShown ? Ink.button : Ink.soft, in: shape)
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(zone.title): \(word)")
@@ -112,8 +115,8 @@ private struct SignedAdvice<Content: View>: View {
     }
 }
 
-/// Alles, was auf die Praxis oder die Behandlung verweist, in einem Block auf einem grauen, randbreiten Streifen: oben groß, was zuerst zu tun
-/// ist, darunter kleiner und mit Linie abgesetzt das Übrige. Immer ganz zu lesen.
+/// Alles, was auf die Praxis oder die Behandlung verweist, in einem Block auf einem grauen, randbreiten Streifen: oben groß und als
+/// Einziges fett, was zuerst zu tun ist, darunter das Übrige als gewöhnlicher Text. Immer ganz zu lesen.
 struct AdviceBlock: View {
     let points: [AdvicePoint]
     /// Größe des ersten Rats.
@@ -125,13 +128,17 @@ struct AdviceBlock: View {
     var body: some View {
         if let first = points.first {
             SignedAdvice(sign: first.sign, font: lead) {
-                VStack(alignment: .leading, spacing: isSmall ? 8 : 10) {
-                    words(first, title: lead, detail: isSmall ? .callout : .body)
+                VStack(alignment: .leading, spacing: isSmall ? 6 : 8) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(whole(first.title)).font(lead.weight(.semibold))
+                        Text(whole(first.detail)).font(text)
+                    }
+                    .accessibilityElement(children: .combine)
                     ForEach(Array(points.dropFirst())) { point in
-                        Hairline()
-                        words(point, title: .subheadline, detail: .subheadline)
+                        Text(whole(point.sentence)).font(text)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(Ink.text)
             .multilineTextAlignment(.leading)
@@ -142,14 +149,7 @@ struct AdviceBlock: View {
         }
     }
 
-    private func words(_ point: AdvicePoint, title titleFont: Font, detail detailFont: Font) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(whole(point.title)).font(titleFont.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-            Text(whole(point.detail)).font(detailFont).fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
+    private var text: Font { isSmall ? .callout : .body }
 
     private func whole(_ text: String) -> String { typeSize.isAccessibilitySize ? text : Montage.keepingLastWords(text) }
 }
@@ -174,17 +174,6 @@ struct NextCheckRow: View {
             .frame(minHeight: 51)
             .contentShape(Rectangle())
         }
-    }
-}
-
-/// Wann in eine Hautarztpraxis, als Hauptsatz. Dass es keine ärztliche Beratung ist, steht leise darunter.
-struct PracticeNote: View {
-    let text: String
-
-    var body: some View {
-        Text(text).font(.body.weight(.semibold)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .dynamicTypeSize(...Montage.adviceLimit)
     }
 }
 

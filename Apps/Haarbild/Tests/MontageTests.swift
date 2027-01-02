@@ -317,15 +317,21 @@ final class MontageTests: XCTestCase {
         XCTAssertEqual(both.points.count, 3)
     }
 
-    /// Ohne Befund bleibt der Rat zur Behandlung ein eigener, ruhigerer Block nach den Sätzen.
-    func testTreatmentAloneIsNotUrgent() throws {
+    /// Ohne Befund gibt es keinen Block: Jeder Satz bleibt im Wortlaut stehen, auch der zur Behandlung.
+    func testWithoutAFindingEverySentenceStays() throws {
         let pending = try story([check(-58), check(-30), check(-2, 4)])
-        let care: String = T("thinner.care")
-        let advice = MontageAdvice.make(doctor: nil, lines: [care, T("treat.keep")], story: pending)
+        let lines: [String] = [T("thinner.care"), T("treat.keep")]
+        let advice = MontageAdvice.make(doctor: nil, lines: lines, story: pending)
         XCTAssertFalse(advice.isUrgent)
-        XCTAssertEqual(advice.points.map(\.sign), [.treatment])
-        XCTAssertEqual(advice.lines, [care], "ohne „lichter“ in der Überschrift bleibt der ganze Absatz")
+        XCTAssertTrue(advice.points.isEmpty)
+        XCTAssertEqual(advice.lines, lines)
         XCTAssertEqual(MontageAdvice.make(doctor: nil, lines: [], story: nil), MontageAdvice())
+    }
+
+    /// Als gewöhnlicher Text im Block fehlt dem Rat zur Behandlung kein Wort.
+    func testTheTreatmentSentenceKeepsEveryWord() {
+        let point = AdvicePoint(title: T("advice.treat"), detail: T("advice.treat.d"), sign: .treatment)
+        XCTAssertEqual(point.sentence, T("advice.treat") + ". " + T("advice.treat.d"))
     }
 
     func testEveryAdviceHasASign() {
