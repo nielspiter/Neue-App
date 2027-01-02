@@ -1,37 +1,37 @@
 [
  {
-  "app": "Hausakte",
-  "zweig": "claude/pruef2-hausakte",
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
   "fotos": true,
   "tests": "ja",
-  "namen": "66-neu-akte,67-neu-akte-abgelaufen,68-neu-akte-mehrere-abgelaufen,71-neu-pl-akte-abgelaufen,72-neu-akte-dunkel,73-neu-akte-abgelaufen-dunkel"
+  "namen": "02n-start-fehlt-neu,02n-start-neu,dunkel-start-fehlt-neu,fr-start-fehlt-neu,pl-start-fehlt-neu,gross-start-fehlt-neu"
  },
  {
-  "app": "JagdKarte",
-  "zweig": "claude/pruef2-jagdkarte",
+  "app": "Zutatenklar",
+  "zweig": "claude/pruef2-zutatenklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-karte-viele-sitze-neu,02-karte-pl-neu,02-karte-16-uhr-neu,02-karte-dunkel-neu,55-karte-kein-sitz-passt-vorhersage-neu"
+  "namen": "n-04-ein-treffer,n-04-nichts-fragliches,n-04-ergebnis-foto,n-04-ohne-foto,n-04-geklaert,n-d-ergebnis-foto,n-04-ergebnis-pl"
  },
  {
-  "app": "Blattkunde",
-  "zweig": "claude/pruef2-blattkunde",
+  "app": "Wortfang",
+  "zweig": "claude/pruef2-wortfang",
   "fotos": true,
   "tests": "ja",
-  "namen": "v1-unsicher-neu,v3-giftig-neu,v1-unsicher-ohne-tiere-neu,v1-unsicher-dunkel-neu,v1-unsicher-pl-neu,v1-unsicher-gross-neu"
+  "namen": "02-heute-neu,02-heute-neu-ort,02-heute-neu-ort-geschafft,02-heute-neu-fertig,02-heute-neu-ort-dunkel,02-heute-neu-ort-pl,02-heute-neu-pl"
  },
  {
-  "app": "Fundwert",
-  "zweig": "claude/pruef2-fundwert",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "70-ergebnis-neu,78-ergebnis-neu-klaeren,92-ergebnis-neu-wert-unklar,79-ergebnis-neu-dunkel,76-ergebnis-neu-pl,77-ergebnis-neu-gross"
+  "namen": "05-verlauf-30-tage-neu,05-verlauf-30-tage-sehr-hoher-wert-neu,05-verlauf-30-tage-abends-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-30-tage-dunkel-neu,05-verlauf-30-tage-polnisch-neu,05-verlauf-neu"
  },
  {
-  "app": "Zeilenweise",
-  "zweig": "claude/pruef2-zeilenweise",
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
   "fotos": true,
   "tests": "ja",
-  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung"
+  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl"
  }
 ]
