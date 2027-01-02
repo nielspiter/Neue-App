@@ -19,6 +19,8 @@ enum BoldLook {
     static let chosen = Color(uiColor: PaletteValues.dynamic(0x14191D, 0xEEF2F4))
     static let onChosen = Color(uiColor: PaletteValues.dynamic(0xFFFFFF, 0x14191D))
     static let foodBack = Color(uiColor: PaletteValues.dynamic(0xE4EAED, 0x3B464D))
+    /// iPhone SE: Jede Zeile zählt, damit Warnung und Treffer ohne Rollen zu sehen sind.
+    @MainActor static var isSmallPhone: Bool { UIScreen.main.bounds.height < 700 }
 }
 
 /// Bild eines Lebensmittels, sonst eine neutrale Scheibe. Rein schmückend: Der Name steht immer daneben.

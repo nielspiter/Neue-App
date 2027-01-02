@@ -347,8 +347,6 @@ struct VerdictHeader: View {
     /// Lauf 12 (L2): Der Bericht setzt den Vermerk selbst unter den Querverweis (der rote Treffer einer anderen
     /// Person steht direkt unter der Überschrift). false = kein Vermerk hier.
     var includesReadNote = true
-    /// Neue Gestaltung: „Kein Treffer“ ohne Zeichen, das Feld darunter trägt die Aussage.
-    var showsSymbol = true
 
     var body: some View {
         let tone = VerdictTone.of(verdict)
@@ -360,7 +358,7 @@ struct VerdictHeader: View {
                     .foregroundStyle(Palette.blueGrey)
             }
             HStack(alignment: .center, spacing: noHit ? 10 : 12) {
-                if showsSymbol, let symbol = VerdictHeader.symbol(for: verdict) {
+                if let symbol = VerdictHeader.symbol(for: verdict) {
                     Image(systemName: symbol)
                         .font(.system(size: noHit ? noHitSymbolSize : symbolSize, weight: .bold))
                         .foregroundStyle(tone.symbolColor)

@@ -35,6 +35,9 @@ struct CheckReport: View {
     /// bisherigen Gestaltung zeigt immer alles.
     enum Part { case answer, details }
     var part: Part = .answer
+    /// Neue Gestaltung: Produktname unter dem Urteil, mit dem Vermerk „Beispiel“.
+    var showsProduct = false
+    var isDemo = false
     @ScaledMetric(relativeTo: .footnote) private var footSize: CGFloat = ReceiptFont.footSize
 
     @State private var showTranslations = true
@@ -1374,7 +1377,9 @@ private extension CheckReport {
     var boldAnswer: some View {
         let flagged: [CrossCheck] = CrossCheck.flagged(others, below: verdict.level)
         let plate: ResultPlate = ResultPlate.of(verdict)
-        return VStack(alignment: .leading, spacing: 12) {
+        // Ein einzelner Treffer oder keiner: Die Teile stehen luftiger, statt alles oben und unten ein Loch.
+        let isLight: Bool = verdict.hits.count < 2 && !BoldLook.isSmallPhone
+        return VStack(alignment: .leading, spacing: isLight ? 20 : 12) {
             boldHead
             // Mit Treffern geben die Felder die Antwort. Ohne Treffer kommen Warnungen zuerst und das Bild danach: Auf dem
             // kleinen iPhone lag „Für dich: nicht geeignet“ sonst unter der Leiste, und das Bild wirkte wie eine Entwarnung.
@@ -1396,7 +1401,8 @@ private extension CheckReport {
         let words: BoldWords = CheckReport.boldWords(verdict, profile: profile, personName: personName, theme: theme)
         return VStack(alignment: .leading, spacing: 4) {
             VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
-                          includesReadNote: false, showsSymbol: verdict.level != .nothingFound)
+                          includesReadNote: false)
+            if showsProduct { ProductLine(name: productName, isDemo: isDemo) }
             if CheckReport.showsReadNote(verdict, readFor: readFor) {
                 ReadNote(personName: personName, date: date ?? Date(), readFor: readFor,
                          showsTime: CheckReport.readNoteShowsTime)
@@ -1540,7 +1546,10 @@ extension CheckReport {
         guard verdict.level == .unclear else { return BoldWords(main: reason, reason: nil, quiet: guarantee) }
         let step: String = AllergenCheck.nextStep(verdict, personName: personName)
         if verdict.hits.isEmpty { return BoldWords(main: step, reason: reason, quiet: guarantee) }
-        return BoldWords(main: step, reason: nil, quiet: [reason].compactMap { $0 } + guarantee)
+        // „Packung genau lesen: Soja ist möglich.“ steht schon groß da, derselbe Rat folgt in der Leiste nicht noch einmal.
+        let isSaid: Bool = verdict.kind == .label && verdict.readable == .full
+        let quiet: String? = isSaid ? reason.map { BoldWords.split($0).lead } : reason
+        return BoldWords(main: step, reason: nil, quiet: [quiet].compactMap { $0 } + guarantee)
     }
 
     /// Treffer, aber die Liste ist nicht ganz geprüft: Es kann mehr drin sein. Die Lücke im Text steht erst in der zweiten Ebene,

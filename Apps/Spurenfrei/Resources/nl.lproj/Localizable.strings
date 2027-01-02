@@ -406,6 +406,8 @@
 "shelf.search.clear" = "Zoekopdracht wissen";
 "verdict.none.plain" = "Niets gevonden.";
 "verdict.none.short.for" = "Geen treffer voor %@";
+"verdict.none.looked" = "Gezocht";
+"verdict.none.item" = "niet gevonden";
 "verdict.none.searched" = "Gezocht en niet gevonden: %@";
 "bon.searched" = "Zoekwoorden: %@";
 "shelf.row.contains" = "bevat: %@";

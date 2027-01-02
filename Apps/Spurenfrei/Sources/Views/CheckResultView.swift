@@ -169,7 +169,9 @@ struct CheckResultView: View {
             printSlot: true,
             others: people.filter { $0.id != person.id }.map { CrossCheck.make(person: $0, analysis: current, theme: theme) },
             onSwitchPerson: { id in activeID = id },
-            part: part
+            part: part,
+            showsProduct: ProductLine.isInHead,
+            isDemo: isDemo
         )
     }
 
@@ -197,7 +199,7 @@ struct CheckResultView: View {
                 // Lauf 7 (D45): Der Beleg kommt frisch aus dem Drucker; statt des schwarzen, zu breiten Schlitzes
                 // ein Innenschatten oben im Papier (`PrintSlotShade`, genau papierbreit).
                 report(.answer)
-                // Neue Gestaltung: Das Beispiel ist in der Produktzeile gekennzeichnet, dort wird es nie angeschnitten.
+                // Neue Gestaltung: Das Beispiel ist neben dem Produktnamen gekennzeichnet.
                 if isDemo && !isBold { DemoPill() }
             }
             // Lauf 28 (AK3/AK4): Unterkante des Inhalts für „Weiterer Inhalt ↓“ in der Leiste.
@@ -249,7 +251,8 @@ struct CheckResultView: View {
         let words: BoldWords = CheckReport.boldWords(verdict, profile: profile, personName: person.isMe ? nil : person.name, theme: theme)
         return VStack(alignment: .leading, spacing: CheckResultView.barSpacing) {
             SafetyFoot(lines: words.quiet)
-            ReportRow(analysis: current, verdict: verdict, productName: current.product.name, isDemo: isDemo) { showsDetails = true }
+            ReportRow(analysis: current, verdict: verdict, productName: current.product.name, isDemo: isDemo,
+                      showsName: !ProductLine.isInHead) { showsDetails = true }
         }
         .reportsTop($barTop)
     }
