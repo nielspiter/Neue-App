@@ -970,7 +970,7 @@
 "demo.s.tofu" = "Poêlée de tofu";
 "demo.s.tofu.r" = "On dirait du tofu poêlé aux légumes. Bien cuit, il convient probablement.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Conviennent seulement s’ils sont bien cuits à cœur.";
+"demo.s.falafel.r" = "À manger seulement bien cuits à cœur.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "On dirait des pois chiches cuits dans une sauce chaude. Si c’est le cas, cela convient probablement.";
 "demo.s.oats" = "Porridge";
@@ -1064,3 +1064,6 @@
 "verdict.ok.cooked" = "Convient si c’est bien cuit à cœur";
 "verdict.ok.if" = "Convient si c’est bien le cas";
 "result.note.short" = "Estimation d’après la photo, elle peut se tromper. Pas un avis médical. En cas de doute, demande à ta sage-femme ou à ton médecin.";
+"result.source" = "Source : %@";
+"source.review" = ", à vérifier d'ici";
+"source.review.alt" = ", à revoir d'ici";

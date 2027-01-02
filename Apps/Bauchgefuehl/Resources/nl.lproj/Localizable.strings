@@ -970,7 +970,7 @@
 "demo.s.tofu" = "Roergebakken tofu";
 "demo.s.tofu.r" = "Lijkt op gebakken tofu met groente. Helemaal gaar is dat waarschijnlijk prima.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Alleen prima als ze helemaal doorgebakken zijn.";
+"demo.s.falafel.r" = "Alleen eten als ze helemaal doorgebakken zijn.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Lijkt op gekookte kikkererwten in hete saus. Als dat klopt, is het waarschijnlijk prima.";
 "demo.s.oats" = "Havermout";
@@ -1064,3 +1064,6 @@
 "verdict.ok.cooked" = "Past, als het helemaal gaar is";
 "verdict.ok.if" = "Past, als dit klopt";
 "result.note.short" = "Schatting op basis van de foto, kan fout zijn. Geen medisch advies. Vraag bij twijfel je verloskundige of arts.";
+"result.source" = "Bron: %@";
+"source.review" = ", te herzien vóór";
+"source.review.alt" = ", te controleren vóór";

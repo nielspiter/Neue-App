@@ -134,6 +134,38 @@ final class PlateHeaderTests: XCTestCase {
         XCTAssertEqual(ShareSummary.text(avoid, verdict: .avoid, namesCondition: true), ShareSummary.text(avoid, verdict: .avoid))
     }
 
+    /// Der Prüfvermerk steht nicht bei der Zutat, geht aber nicht verloren.
+    func testSourcesKeepTheReviewNoteBehindMore() throws {
+        for entry in Lexicon.entries {
+            XCTAssertFalse(entry.sourceShort.isEmpty, entry.id)
+            XCTAssertFalse(entry.sourceShort.contains("2027"), entry.id)
+            XCTAssertTrue(entry.sourceText.hasPrefix(entry.sourceShort), entry.id)
+        }
+        for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
+            let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
+            let notes: [String] = ["source.review", "source.review.alt"].compactMap { texts[$0] }
+            for source in LexiconEntry.Source.allCases {
+                let text: String = try XCTUnwrap(texts["source.\(source.rawValue)"], code)
+                XCTAssertTrue(notes.contains { text.contains($0) }, "\(code): \(source.rawValue)")
+            }
+        }
+        let falafel = try XCTUnwrap(DemoCheck.result("ok"))
+        let full: String = EstimateNotice.full(falafel, verdict: .ok)
+        XCTAssertFalse(FittingCondition.sources(falafel).isEmpty)
+        for source in FittingCondition.sources(falafel) { XCTAssertTrue(full.contains(source)) }
+    }
+
+    /// Nur der wörtlich gleiche Satz entfällt bei der Zutat; jede andere Einschränkung bleibt stehen.
+    func testOnlyTheSameConditionIsLeftOut() {
+        XCTAssertTrue(FittingCondition.repeatsTitle(T("demo.s.falafel.r")))
+        XCTAssertFalse(FittingCondition.repeatsTitle("Nur durchgebraten und ohne Rohmilch-Dip."))
+        for text in ["Passt nur ohne Rinde.", "Fine if pasteurised.", "Alleen gaar.", "W porządku, jeśli ugotowane."] {
+            XCTAssertTrue(FittingCondition.isNamed(in: text), text)
+        }
+        XCTAssertFalse(FittingCondition.isNamed(in: "Gebacken, passt."))
+    }
+
     /// „Lieber nicht“: Grund, Risiko und besserer Weg je einmal; im Zweifel bleibt die Zeile mit dem Risiko stehen.
     func testAvoidSaysEverythingOnce() {
         let split = AvoidWords.make(reason: "Salmonellen sind möglich. Eier durchbraten.", safer: "Eier durchbraten.", risk: "Risiko: Salmonellen")

@@ -5,13 +5,15 @@ import PhotoCore
 struct VerdictDot: View {
     let verdict: Verdict
     var size: CGFloat = 24
+    /// Neue Gestaltung: „Passt“ nur, wenn noch etwas selbst geprüft wird.
+    var needsCheck = false
 
     var body: some View {
-        Image(systemName: verdict.symbol)
+        Image(systemName: needsCheck ? Pass.checkSymbol : verdict.symbol)
             .font(.system(size: size, weight: .semibold))
-            .foregroundStyle(verdict.color)
+            .foregroundStyle(needsCheck ? Pass.check : verdict.color)
             .frame(width: size + 4)
-            .accessibilityLabel(verdict.title)
+            .accessibilityLabel(needsCheck ? T("result.check.title") : verdict.title)
     }
 }
 

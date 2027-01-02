@@ -970,7 +970,7 @@
 "demo.s.tofu" = "Tofu stir-fry";
 "demo.s.tofu.r" = "Looks like fried tofu with vegetables. If it’s cooked through, it’s probably fine.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Fine only if fried right through.";
+"demo.s.falafel.r" = "Eat only if fried right through.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Looks like cooked chickpeas in hot sauce. If so, it’s probably fine.";
 "demo.s.oats" = "Porridge";
@@ -1064,3 +1064,6 @@
 "verdict.ok.cooked" = "Fine if cooked all the way through";
 "verdict.ok.if" = "Fine if this is true";
 "result.note.short" = "Estimate from the photo, it can be wrong. Not medical advice. If in doubt, ask your midwife or doctor.";
+"result.source" = "Source: %@";
+"source.review" = ", to be reviewed by";
+"source.review.alt" = ", to be reviewed by";

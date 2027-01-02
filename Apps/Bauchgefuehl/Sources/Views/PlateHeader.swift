@@ -184,11 +184,12 @@ struct EstimateNotice: View {
     let verdict: Verdict
     @State private var showsAll = false
 
-    /// Der volle Wortlaut mit allen Grenzen und der Erkennung.
+    /// Der volle Wortlaut mit allen Grenzen, der Erkennung und den ganzen Quellen.
     static func full(_ analysis: FoodCheckAnalysis, verdict: Verdict) -> String {
         let limit: String = verdict == .ok ? T("result.note.limit") + " " : ""
         let confidence: String = T("confidence.\(analysis.shownConfidence)")
-        return "\(limit)\(T("result.note.all")) \(confidence)."
+        let sources: [String] = FittingCondition.sources(analysis).map { T("result.from.table", $0) + "." }
+        return (["\(limit)\(T("result.note.all")) \(confidence)."] + sources).joined(separator: "\n\n")
     }
 
     var body: some View {

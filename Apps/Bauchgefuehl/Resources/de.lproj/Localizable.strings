@@ -970,7 +970,7 @@
 "demo.s.tofu" = "Tofu-Pfanne";
 "demo.s.tofu.r" = "Sieht nach gebratenem Tofu mit Gemüse aus. Ganz durchgegart passt das wahrscheinlich.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Passen nur, wenn sie durchgebraten sind.";
+"demo.s.falafel.r" = "Nur ganz durchgebraten essen.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Sieht nach gekochten Kichererbsen in heißer Soße aus. Dann passt das wahrscheinlich.";
 "demo.s.oats" = "Haferbrei";
@@ -1064,3 +1064,6 @@
 "verdict.ok.cooked" = "Passt, wenn ganz durchgegart";
 "verdict.ok.if" = "Passt, wenn das stimmt";
 "result.note.short" = "Schätzung aus dem Foto, kann sich irren. Keine medizinische Beratung. Im Zweifel Hebamme oder Praxis fragen.";
+"result.source" = "Quelle: %@";
+"source.review" = ", zu prüfen bis";
+"source.review.alt" = ", zu prüfen bis";

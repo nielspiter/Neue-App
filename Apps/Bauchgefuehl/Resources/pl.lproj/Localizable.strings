@@ -970,7 +970,7 @@
 "demo.s.tofu" = "Smażone tofu";
 "demo.s.tofu.r" = "Wygląda na smażone tofu z warzywami. Jeśli jest dobrze usmażone, prawdopodobnie jest w porządku.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "W porządku tylko wtedy, gdy są dobrze usmażone w środku.";
+"demo.s.falafel.r" = "Jedz tylko wtedy, gdy są dobrze usmażone w środku.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Wygląda na gotowaną ciecierzycę w gorącym sosie. Jeśli tak, prawdopodobnie jest w porządku.";
 "demo.s.oats" = "Owsianka";
@@ -1064,3 +1064,6 @@
 "verdict.ok.cooked" = "W porządku, jeśli w środku nie jest surowe";
 "verdict.ok.if" = "W porządku, jeśli to się zgadza";
 "result.note.short" = "Szacunek na podstawie zdjęcia, może być błędny. To nie porada medyczna. W razie wątpliwości zapytaj położną lub lekarza.";
+"result.source" = "Źródło: %@";
+"source.review" = ", do sprawdzenia do";
+"source.review.alt" = ", do sprawdzenia do";

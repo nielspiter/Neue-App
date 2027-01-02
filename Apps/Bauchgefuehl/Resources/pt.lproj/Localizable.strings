@@ -970,7 +970,7 @@
 "demo.s.tofu" = "Tofu salteado";
 "demo.s.tofu.r" = "Parece tofu salteado com legumes. Se estiver bem cozinhado, provavelmente está bem.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Estão bem só se estiverem bem fritos por dentro.";
+"demo.s.falafel.r" = "Come só se estiverem bem fritos por dentro.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Parece grão-de-bico cozido em molho quente. Se for, provavelmente está bem.";
 "demo.s.oats" = "Papas de aveia";
@@ -1064,3 +1064,6 @@
 "verdict.ok.cooked" = "Está bem se estiver bem passado por dentro";
 "verdict.ok.if" = "Está bem se isto se confirmar";
 "result.note.short" = "Estimativa a partir da foto, pode estar errada. Não é aconselhamento médico. Em caso de dúvida, pergunta à parteira ou ao médico.";
+"result.source" = "Fonte: %@";
+"source.review" = ", a rever até";
+"source.review.alt" = ", a rever até";

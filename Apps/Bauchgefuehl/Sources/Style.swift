@@ -21,6 +21,9 @@ enum Pass {
     static let toggle = Color.dynamic(light: 0x111827, dark: 0x8A909C)
     /// Ruhige Fläche für Suchfeld und runde Tasten.
     static let field = Color.dynamic(light: 0xF6F8FB, dark: 0x1C1D23)
+    /// Neue Gestaltung: „Passt, wenn …“. Etwas ist noch selbst zu prüfen, also weder Grün noch eine Warnfarbe.
+    static let check = Color.dynamic(light: 0x1F5FA8, dark: 0x8DBDF5)
+    static let checkSymbol = "eye.circle.fill"
     static let background = Color.dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
 
     /// Rand links und rechts.

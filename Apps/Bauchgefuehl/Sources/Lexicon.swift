@@ -21,7 +21,7 @@ struct LexiconEntry: Identifiable, Hashable {
     }
 
     /// Quelle mit Stand. Texte unter `source.<rawValue>`.
-    enum Source: String {
+    enum Source: String, CaseIterable {
         /// Netzwerk Gesund ins Leben (BZfE): Handlungsempfehlungen Ernährung in der Schwangerschaft, Stand 2018.
         case gil
         /// EFSA: Gutachten zur Sicherheit von Koffein, 2015 (höchstens 200 mg am Tag in der Schwangerschaft).
@@ -53,6 +53,16 @@ struct LexiconEntry: Identifiable, Hashable {
     var detail: String { T("lex.\(id).d") }
     var question: String? { ifYes == nil ? nil : T("lexq.\(id)") }
     var sourceText: String { T("source.\(source.rawValue)") }
+    /// Ohne den Vermerk, bis wann die Tabelle neu geprüft wird; der steht bei den ganzen Quellen.
+    var sourceShort: String { Self.short(sourceText) }
+
+    static func short(_ text: String) -> String {
+        for note in [T("source.review"), T("source.review.alt")] {
+            guard let range = text.range(of: note, options: .backwards) else { continue }
+            return String(text[..<range.lowerBound])
+        }
+        return text
+    }
 }
 
 enum Lexicon {

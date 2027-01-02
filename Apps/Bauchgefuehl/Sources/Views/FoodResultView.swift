@@ -193,7 +193,7 @@ struct FoodResultView: View {
         if hidesBar, canSave {
             blocks.append(AnyView(Button(T("result.save.open"), action: save).buttonStyle(PassOutlineStyle()).padding(.top, 20)))
         }
-        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle()).padding(.top, 16)))
+        blocks.append(AnyView(Button(T("result.correct"), action: correct).buttonStyle(PassLinkStyle()).padding(.top, 4)))
         blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(PassLinkStyle())))
         if verdict >= .avoid, let support = core.config.legal.support {
             blocks.append(AnyView(Link(T("result.report"), destination: support).buttonStyle(PassLinkStyle())))
@@ -205,7 +205,7 @@ struct FoodResultView: View {
     @ViewBuilder
     private var sources: some View {
         if showsSources {
-            Text(T("disclaimer.sources")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+            Text(([T("disclaimer.sources")] + FittingCondition.sources(analysis)).joined(separator: "\n")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         } else {
@@ -543,11 +543,16 @@ struct CheckDetailContent: View {
     /// Neue Gestaltung: kurze Liste, jeder Schritt mit eigenem Zeichen.
     private var boldChecks: some View {
         VStack(alignment: .leading, spacing: isSmall ? 4 : 8) {
-            if !checkLines.isEmpty {
+            if checksFirst {
+                // Direkt unter „Passt, wenn …“ braucht die Anweisung keine eigene Überschrift.
+                ForEach(Array(checkLines.enumerated()), id: \.offset) { _, line in
+                    checkRow(line, symbol: Pass.checkSymbol, color: Pass.check)
+                }
+            } else if !checkLines.isEmpty {
                 Text(T("result.check.title")).font(isWide ? plain(bold: true) : Pass.body(16, bold: true)).foregroundStyle(Pass.ink)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(Array(checkLines.enumerated()), id: \.offset) { _, line in
-                    checkRow(line, symbol: asksDone ? "flame" : "eye")
+                    checkRow(line, symbol: "eye")
                 }
             }
             if raisesWash { checkRow(T("result.wash"), symbol: "drop") }
@@ -555,8 +560,8 @@ struct CheckDetailContent: View {
     }
 
     @ViewBuilder
-    private func checkRow(_ text: String, symbol: String) -> some View {
-        let sign = Image(systemName: symbol).foregroundStyle(Pass.ink).accessibilityHidden(true)
+    private func checkRow(_ text: String, symbol: String, color: Color = Pass.ink) -> some View {
+        let sign = Image(systemName: symbol).foregroundStyle(color).accessibilityHidden(true)
         let words = Text(text).font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
         if isWide {
             HStack(alignment: .firstTextBaseline, spacing: 9) {
@@ -617,8 +622,8 @@ struct CheckDetailContent: View {
 
     /// „Passt, wenn …“ ist länger und steht ruhiger da als die Warnungen.
     private var verdictSizes: [CGFloat] { verdict == .ok ? [isSmall ? 28 : 32] : [isSmall ? 38 : 44, 36] }
-    /// Ein „Passt“ mit Bedingung steht in Tinte; grün ist nur sein Zeichen.
-    private var headlineColor: Color { verdict == .ok ? Pass.ink : verdict.color }
+    /// Ein „Passt“ mit Bedingung ist nicht grün, sondern hat die Farbe für „selbst prüfen“.
+    private var headlineColor: Color { verdict == .ok ? Pass.check : verdict.color }
     private var headlineText: String {
         let key: String = isBold ? ResultHeadline.titleKey(analysis, verdict: verdict, answers: answers)
             : ResultHeadline.key(analysis, verdict: verdict, answers: answers)
@@ -712,10 +717,11 @@ struct CheckDetailContent: View {
                 Text(T(leadTodo)).font(lead).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
             HStack(alignment: .firstTextBaseline, spacing: 9) {
-                if verdict == .ok {
+                if verdict == .ok, !isBold {
                     Image(systemName: verdict.symbol).font(Pass.body(20)).foregroundStyle(verdict.color).accessibilityHidden(true)
                 }
-                Text(reason).font(isWide ? plain() : Pass.body(verdict == .ok && !isBold ? 15 : 16)).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+                // Der Befund steht ohne Haken und leiser unter der Anweisung, an der das Urteil hängt.
+                Text(reason).font(isWide ? plain() : Pass.body(verdict == .ok && !isBold ? 15 : 16)).foregroundStyle(checksFirst ? Pass.mute : Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -922,7 +928,7 @@ struct CheckDetailContent: View {
             showsFitting.toggle()
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                VerdictDot(verdict: .ok, size: 18).accessibilityHidden(true)
+                VerdictDot(verdict: .ok, size: 18, needsCheck: settled.contains { needsCheck($0) }).accessibilityHidden(true)
                 Text(title).font(Pass.body(17, bold: true)).foregroundStyle(Pass.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
@@ -944,11 +950,40 @@ struct CheckDetailContent: View {
     /// Der Hinweis zum Waschen bleibt immer sichtbar, auch wenn die Zutaten eingeklappt sind.
     @ViewBuilder
     private var washHint: some View {
-        if needsWash {
+        if needsWash, isWide {
+            // Eine eigene Zeile wie die Zutaten, mit Zeichen: gilt für alles Rohe auf dem Teller.
+            VStack(alignment: .leading, spacing: 0) {
+                PassRule()
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Image(systemName: "drop").font(.system(size: 18, weight: .semibold)).foregroundStyle(Pass.ink)
+                        .frame(width: 22).accessibilityHidden(true)
+                    Text(T("result.wash")).font(rowFont()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 14)
+            }
+        } else if needsWash {
             Text(T("result.wash")).font(rowFont()).foregroundStyle(Pass.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 34).padding(.bottom, 12)
         }
+    }
+
+    /// Neue Gestaltung: Hängt das „Passt“ einer Zutat an etwas, das noch zu prüfen ist, hat sie dasselbe Zeichen wie der Titel, keinen grünen Haken.
+    private func needsCheck(_ item: FoodItem) -> Bool {
+        guard isBold, SafetyRules.itemVerdict(item, answers: answers) == .ok else { return false }
+        return verdict == .ok || FittingCondition.isNamed(in: SafetyRules.reason(item, level: .ok, answers: answers))
+    }
+
+    /// Steht die Bedingung schon im Titel, kommt derselbe Satz bei der Zutat nicht noch einmal.
+    private func isSaidInTitle(_ why: String) -> Bool {
+        guard isBold, verdict == .ok, FittingCondition.repeatsTitle(why) else { return false }
+        return ResultHeadline.titleKey(analysis, verdict: verdict, answers: answers) == "verdict.ok.cooked"
+    }
+
+    /// Quelle einer Zutat. Der Vermerk zur nächsten Prüfung der Tabelle steht in der neuen Gestaltung nur bei den ganzen Quellen und hinter „Mehr“.
+    private func sourceLine(_ entry: LexiconEntry?, isUnlisted: Bool) -> String {
+        guard let entry else { return T(isUnlisted ? "ask.risk" : "result.from.ai") }
+        return isBold ? T("result.source", entry.sourceShort) : T("result.from.table", entry.sourceText)
     }
 
     private func itemRow(_ item: FoodItem) -> some View {
@@ -959,7 +994,7 @@ struct CheckDetailContent: View {
         let why = SafetyRules.reason(item, level: level, answers: answers)
         let isUnlisted = level == .caution && SafetyRules.isOnlyUnlisted(item, answers: answers)
         return HStack(alignment: .top, spacing: 12) {
-            VerdictDot(verdict: level, size: 18)
+            VerdictDot(verdict: level, size: 18, needsCheck: needsCheck(item))
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.name).font(isWide ? plain(bold: true) : Pass.body(17, bold: true)).foregroundStyle(Pass.ink)
                 if isUnlisted {
@@ -967,14 +1002,14 @@ struct CheckDetailContent: View {
                 } else if level != .ok, !(tellsAvoid && isToldAbove(item)), let risk = RiskName.text(item.risk) {
                     Text(risk).font(rowFont()).foregroundStyle(level.color)
                 }
-                if !why.isEmpty, !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }
+                if !why.isEmpty, !isSaidInTitle(why), !(isToldAbove(item) && open == nil && reason.contains(why)) { Text(why).font(rowFont()).foregroundStyle(Pass.ink) }
                 if isUnlisted, item.name == selfCheckName { selfCheck }
                 if !item.saferOption.isEmpty, !isToldAbove(item) {
                     Text(isMenu ? T("result.menu.ask", item.saferOption) : item.saferOption)
                         .font(rowFont()).foregroundStyle(Pass.mute)
                 }
                 ForEach(questions, id: \.key) { question in questionRow(question) }
-                Text(table.map { T("result.from.table", $0.sourceText) } ?? T(isUnlisted ? "ask.risk" : "result.from.ai")).font(isWide ? rowFont() : Pass.caption).foregroundStyle(Pass.mute)
+                Text(sourceLine(table, isUnlisted: isUnlisted)).font(isWide ? rowFont() : Pass.caption).foregroundStyle(Pass.mute)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -970,7 +970,7 @@
 "demo.s.tofu" = "Tofu saltato";
 "demo.s.tofu.r" = "Sembra tofu saltato con verdure. Se è ben cotto, probabilmente va bene.";
 "demo.s.falafel" = "Falafel";
-"demo.s.falafel.r" = "Vanno bene solo se sono ben cotti all’interno.";
+"demo.s.falafel.r" = "Mangiali solo se sono ben cotti all’interno.";
 "demo.s.curry" = "Curry";
 "demo.s.curry.r" = "Sembrano ceci cotti in salsa calda. Se è così, probabilmente vanno bene.";
 "demo.s.oats" = "Porridge";
@@ -1064,3 +1064,6 @@
 "verdict.ok.cooked" = "Va bene se è ben cotto all’interno";
 "verdict.ok.if" = "Va bene se è davvero così";
 "result.note.short" = "Stima dalla foto, può sbagliare. Nessuna consulenza medica. Nel dubbio chiedi all’ostetrica o al medico.";
+"result.source" = "Fonte: %@";
+"source.review" = ", da verificare entro";
+"source.review.alt" = ", da rivedere entro";
