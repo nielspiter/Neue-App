@@ -113,7 +113,7 @@ struct UnsureWords: Equatable {
     let tip: String
     /// Steht immer offen da: wann in eine Hautarztpraxis und, wenn es zutreffen kann, dass keine Behandlung wegen der Fotos endet.
     let protection: [String]
-    /// Steht hinter dem Pfeil am Rat, jeder Satz im vollen Wortlaut.
+    /// Steht hinter „Mehr“, jeder Satz im vollen Wortlaut.
     let more: [String]
 
     /// „Noch nicht sicher“, und schon mehrmals lag es an der Aufnahme: Dann hilft nur ein neues Foto.
@@ -212,6 +212,16 @@ enum Montage {
     /// Lücke zwischen zwei Fotos, die sich nicht vergleichen lassen.
     static let gap: CGFloat = 16
 
+    /// Ausschnitt beider Fotos. Hat sich der Ansatz verändert, liegt er etwas höher: Lichter wird zuerst das Haar über der Kante und an den
+    /// Ecken, nicht die Stirn. Wo genau im Foto etwas anders ist, weiß die App nicht (nur den Bereich), deshalb gibt es keine Markierung.
+    static func crop(_ zone: HairZone, story: HairMath.Story?) -> PhotoCrop {
+        guard zone == .hairline, let trend = story?.change.trends[zone], trend == .down || trend == .up else { return zone.pair }
+        return PhotoCrop(x: 0.5, y: 0.57, span: .width(1))
+    }
+
+    /// Kleingedrucktes am Ende: was die App nicht ist. Beim ruhigen Hinweis beginnt es damit, wie spät ein langsamer Rückgang zu sehen ist.
+    @MainActor static func slowStart() -> String { HairWords.split(T("slow.once.short")).lead }
+
     /// Der Platz für den nächsten Check unter dem einzigen Foto.
     static let slot: CGFloat = 76
 
@@ -257,6 +267,12 @@ enum Montage {
         return String(before) + "\u{00A0}" + String(text[text.index(after: space)...])
     }
 
+    /// Was hinter „Mehr“ steht: die vollen Sätze zu den Hinweisen, die oben kurz und immer sichtbar dastehen.
+    @MainActor static func moreLines(_ lines: [String], unsure: UnsureWords?, isSlow: Bool) -> [String] {
+        let start: [String] = isSlow ? [T("slow.once")] : []
+        return start + lines + (unsure?.more ?? [])
+    }
+
     /// Schriftgröße des Urteils: „Kein Unterschied erkennbar“ passt so auch auf ein schmales iPhone in eine Zeile.
     static func titleSize(width: CGFloat) -> CGFloat {
         if width < 380 { return 25 }
@@ -283,11 +299,10 @@ enum Montage {
         }
     }
 
-    /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung, zum langsamen Rückgang.
+    /// Zeichen vor den Ratschlägen: zur Praxis, zur Behandlung.
     enum Sign: String, CaseIterable {
         case practice = "stethoscope"
         case treatment = "pills"
-        case slow = "hourglass"
     }
 
     /// Das kurze Ergebnis eines Bereichs, jeder für sich bewertet. Die Dichte-Stufe steht in der Einzelansicht.

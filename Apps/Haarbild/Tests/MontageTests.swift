@@ -475,6 +475,41 @@ final class MontageTests: XCTestCase {
         }
     }
 
+    /// Hat sich der Ansatz verändert, zeigt das Paar mehr vom Haar darüber, aber immer noch die Kante und etwas Stirn.
+    func testAChangedHairlineShowsMoreHair() throws {
+        let steady: HairMath.Story = try story([check(-58), check(-30), check(-2)])
+        let less: HairMath.Story = try story([check(-86, 9), check(-58, 9), check(-30, 5), check(-2, 5)])
+        XCTAssertEqual(less.change.trends[.hairline], .down)
+        XCTAssertEqual(Montage.crop(.hairline, story: steady), HairZone.hairline.pair)
+        XCTAssertEqual(Montage.crop(.hairline, story: nil), HairZone.hairline.pair)
+        XCTAssertEqual(Montage.crop(.crown, story: less), HairZone.crown.pair)
+        let crop: PhotoCrop = Montage.crop(.hairline, story: less)
+        XCTAssertLessThan(crop.y, HairZone.hairline.pair.y)
+        let image = CGSize(width: 880, height: 1173)
+        for frame in [CGSize(width: 375, height: 52), CGSize(width: 375, height: 90), CGSize(width: 420, height: 140)] {
+            let hair: CGRect = SeamMath.imageRect(image: image, crop: crop, in: frame)
+            XCTAssertLessThan(hair.minY + 0.55 * hair.height, frame.height * 0.5, "Haar oben")
+            XCTAssertLessThan(hair.minY + 0.62 * hair.height, frame.height, "Stirn unten")
+        }
+    }
+
+    /// Der Hinweis zur Praxis steht offen da, der Anfang im Kleingedruckten; zusammen ist es der ganze kurze Hinweis. Der volle Wortlaut steht hinter „Mehr“.
+    func testTheCalmAdviceLosesNothing() {
+        XCTAssertEqual(Montage.slowStart() + " " + HairWords.split(T("slow.once.short")).rest, T("slow.once.short"))
+        XCTAssertEqual(Montage.moreLines([], unsure: nil, isSlow: true), [T("slow.once")])
+        let unsure = UnsureWords(tip: "a", protection: ["b"], more: ["c", "d"])
+        XCTAssertEqual(Montage.moreLines(["x"], unsure: unsure, isSlow: false), ["x", "c", "d"])
+        XCTAssertEqual(Montage.moreLines([], unsure: nil, isSlow: false), [])
+    }
+
+    /// Die Fotos stehen schon da: Der Knopf sagt, was dazukommt.
+    func testTheButtonNamesWhatItAdds() {
+        for key in ["today.history", "today.history.short", "today.big"] {
+            XCTAssertNotEqual(T(key), key)
+            XCTAssertNotEqual(T(key), T("today.compare"))
+        }
+    }
+
     func testNoWordStandsAloneInTheLastLine() {
         XCTAssertEqual(Montage.keepingLastWords("Ursache klären lassen"), "Ursache klären\u{00A0}lassen")
         XCTAssertEqual(Montage.keepingLastWords("Wort"), "Wort")

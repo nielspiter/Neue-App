@@ -490,9 +490,9 @@ struct TodayView: View {
         }
         if !advice.isUrgent, let story { conflictNote(story) }
         if doctor == nil, reading.showsSlowRow {
-            SlowNoteRow(lead: isSmall ? .body : lead, isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 12 : 18)
+            PracticeRow(isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 12 : 18)
         }
-        disclaimerLine(hasDoctor: doctor != nil, isWhole: needsWhole).padding(.top, isSmall ? 8 : 12)
+        disclaimerLine(hasDoctor: doctor != nil, isWhole: needsWhole, isSlow: doctor == nil && reading.showsSlowRow).padding(.top, isSmall ? 8 : 12)
         // Alles bis hierher muss ins erste Bild; die Luft hält die letzte Zeile vom weichen Rand über dem Knopf fern.
         Color.clear.frame(height: 12)
             .accessibilityHidden(true)
@@ -505,7 +505,9 @@ struct TodayView: View {
             AdviceText(text: calm, isAdvice: false).padding(.horizontal, Ink.margin).padding(.top, 14)
         }
         if board.isOut, story != nil { nextPhotoRules }
-        if !reading.more.isEmpty { MoreRow(lines: reading.more).padding(.horizontal, Ink.margin).padding(.top, 4) }
+        // Der volle Wortlaut der kurzen Hinweise, ganz unten.
+        let more: [String] = Montage.moreLines(reading.more, unsure: reading.unsure, isSlow: doctor == nil && reading.showsSlowRow)
+        if !more.isEmpty { MoreRow(lines: more).padding(.horizontal, Ink.margin).padding(.top, 4) }
         if showsNext { nextCheckRow.padding(.top, 12) }
         if !isDue, !board.isOut, offersProbe, !wantsBetterPhoto(story) { probeRow }
         // Passt nicht wenigstens die zweite Zeile noch ins erste Bild, beginnt die Pflege erst darunter.
@@ -544,9 +546,11 @@ struct TodayView: View {
     }
 
     /// Was die App nicht ist, immer im ersten Bild: leise unter einem Rat, der die Praxis schon nennt, sonst ganz und gut lesbar.
-    private func disclaimerLine(hasDoctor: Bool, isWhole: Bool) -> some View {
+    /// - Parameter isSlow: Es beginnt damit, wie spät ein langsamer Rückgang zu sehen ist, in voller Schriftfarbe.
+    private func disclaimerLine(hasDoctor: Bool, isWhole: Bool, isSlow: Bool) -> some View {
         let short: String = StoryNotes.disclaimer(once: true) + (hasDoctor ? " " + T("doctor.foot") : "")
-        return Text(isWhole ? StoryNotes.disclaimer(once: false) : short)
+        let slow: Text = Text(isSlow ? Montage.slowStart() + " " : "").foregroundColor(Ink.text)
+        return (slow + Text(isWhole ? StoryNotes.disclaimer(once: false) : short))
             .font(isWhole || isLarge ? .subheadline : .footnote)
             .foregroundStyle(isWhole ? Ink.text : Ink.muted)
             .fixedSize(horizontal: false, vertical: true)
@@ -579,12 +583,13 @@ struct TodayView: View {
         if let before = board.pair.before, let after = board.pair.after {
             let first: String = Montage.day(before.date, comparedTo: after.date)
             let second: String = newestDay(after, comparedTo: before.date)
+            let crop: PhotoCrop = Montage.crop(board.zone, story: board.story)
             Button { open(board.zone, after) } label: {
                 VStack(spacing: 0) {
-                    DatedPhoto(image: before.zoneImage(board.zone), zone: board.zone, day: first)
+                    DatedPhoto(image: before.zoneImage(board.zone), zone: board.zone, day: first, crop: crop)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     Rectangle().fill(Ink.page).frame(height: between)
-                    DatedPhoto(image: after.zoneImage(board.zone), zone: board.zone, day: second)
+                    DatedPhoto(image: after.zoneImage(board.zone), zone: board.zone, day: second, crop: crop)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .contentShape(Rectangle())
@@ -777,8 +782,11 @@ struct TodayView: View {
         .accessibilityIdentifier(isDue || isNew ? "today.check" : wantsOlderPhoto ? "today.older" : "today.compare")
     }
 
+    /// Mit einem älteren Foto aus der Mediathek gibt es noch keinen Verlauf, nur die zwei Fotos im Großen.
+    private var opensBigCompare: Bool { trend.count < 2 && canCompareOlder }
+
     private func mainAction() {
-        if isDue { onCheck() } else if wantsOlderPhoto { showImport = true } else if trend.count < 2, canCompareOlder { showCompare = true } else { onCompare() }
+        if isDue { onCheck() } else if wantsOlderPhoto { showImport = true } else if opensBigCompare { showCompare = true } else { onCompare() }
     }
 
     /// Eine Gegenprobe kostet ohne Abo einen Gratis-Check, deshalb steht sie nur mit Abo (auch in den Gratis-Tagen) da.
@@ -788,6 +796,8 @@ struct TodayView: View {
         if latest == nil { return T("today.first.cta") }
         if isDue { return T("today.due.cta") }
         if wantsOlderPhoto { return T("today.older") }
+        // Neue Gestaltung: Die zwei Fotos stehen schon da, also sagt der Knopf, was dazukommt: alle Checks oder die große Ansicht.
+        if LookVariant.shown(lookRaw) == .bold { return T(opensBigCompare ? "today.big" : isLarge ? "today.history.short" : "today.history") }
         return isLarge ? T("today.compare.short") : T("today.compare")
     }
 

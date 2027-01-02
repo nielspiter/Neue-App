@@ -155,6 +155,9 @@
 "today.new" = "Nowa kontrola za %d dni";
 "today.new.one" = "Nowa kontrola za %d dzień";
 "today.compare.short" = "Porównaj";
+"today.history" = "Zobacz całą historię";
+"today.history.short" = "Historia";
+"today.big" = "Porównaj w powiększeniu";
 "today.all" = "Wszystkie (%d)";
 "today.less" = "Mniej";
 "welcome.title" = "Zobacz, co naprawdę się zmienia";

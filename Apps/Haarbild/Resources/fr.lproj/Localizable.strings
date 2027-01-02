@@ -155,6 +155,9 @@
 "today.new" = "Nouveau bilan dans %d jours";
 "today.new.one" = "Nouveau bilan dans %d jour";
 "today.compare.short" = "Comparer";
+"today.history" = "Voir tout l’historique";
+"today.history.short" = "Historique";
+"today.big" = "Comparer en grand";
 "today.all" = "Les %d";
 "today.less" = "Moins";
 "welcome.title" = "Vois ce qui change vraiment";

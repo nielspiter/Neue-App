@@ -9,11 +9,13 @@ struct DatedPhoto: View {
     let image: UIImage?
     let zone: HairZone
     let day: String
+    /// Ausschnitt; `nil` = der übliche des Paars.
+    var crop: PhotoCrop?
 
     var body: some View {
         Color.clear
             .overlay {
-                if let image { CropPhoto(image: image, crop: zone.pair) } else { Ink.slot }
+                if let image { CropPhoto(image: image, crop: crop ?? zone.pair) } else { Ink.slot }
             }
             .overlay(alignment: .bottomLeading) { label }
             .clipped()
@@ -126,7 +128,7 @@ private struct SignedAdvice<Content: View>: View {
 }
 
 /// Alles, was auf die Praxis oder die Behandlung verweist, in einem Block auf einem grauen, randbreiten Streifen: oben groß,
-/// was zuerst zu tun ist, darunter nach einer feinen Linie das Übrige, kleiner und auch mit fettem Anfang. Immer ganz zu lesen.
+/// was zuerst zu tun ist, darunter das Übrige als ein ruhiger Satz. Immer ganz zu lesen.
 struct AdviceBlock: View {
     let points: [AdvicePoint]
     /// Größe des ersten Rats.
@@ -141,8 +143,9 @@ struct AdviceBlock: View {
                 VStack(alignment: .leading, spacing: isSmall ? 8 : 10) {
                     words(first, title: lead, detail: isSmall ? .callout : .body)
                     ForEach(Array(points.dropFirst())) { point in
-                        Hairline()
-                        words(point, title: .subheadline, detail: .subheadline)
+                        Text(whole(point.sentence)).font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
             }
@@ -210,24 +213,23 @@ struct NextCheckLine: View {
     }
 }
 
-/// Kurz und gut sichtbar, dass ein langsamer Rückgang erst spät zu sehen ist (fett) und was in eine Hautarztpraxis gehört. Ein Tipp zeigt
-/// den ganzen Satz. Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`).
-struct SlowNoteRow: View {
-    /// Größe des fetten ersten Satzes.
-    var lead: Font = .title3
-    /// Kleines iPhone: der Satz darunter etwas kleiner, wie bei `AdviceBlock`.
+/// Die eine Aussage, wenn nichts Dringendes ansteht: wann in eine Hautarztpraxis, mit Zeichen davor und immer ganz zu lesen.
+/// Der Pflichthinweis nennt die Praxis dann nicht noch einmal (`StoryNotes.disclaimer`); dass ein langsamer Rückgang erst spät zu sehen
+/// ist, steht an seinem Anfang.
+struct PracticeRow: View {
+    /// Kleines iPhone: etwas kleiner, wie bei `AdviceBlock`.
     var isSmall = false
-    @State private var isOpen = false
 
     var body: some View {
-        Button { isOpen.toggle() } label: {
-            SignedAdvice(sign: .slow, font: lead) {
-                FoldText(text: isOpen ? T("slow.once") : T("slow.once.short"), isOpen: isOpen, lead: lead, detail: isSmall ? .callout : .body)
-            }
-                .dynamicTypeSize(...Montage.adviceLimit)
-                .contentShape(Rectangle())
+        let font: Font = isSmall ? .callout : .body
+        SignedAdvice(sign: .practice, font: font) {
+            Text(HairWords.split(T("slow.once.short")).rest)
+                .font(font.weight(.semibold))
+                .foregroundStyle(Ink.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .buttonStyle(.plain)
+        .dynamicTypeSize(...Montage.adviceLimit)
         .accessibilityIdentifier("today.slow")
     }
 }
@@ -236,23 +238,11 @@ struct SlowNoteRow: View {
 private struct FoldText: View {
     let text: String
     let isOpen: Bool
-    /// Der erste Satz steht in dieser Größe als eigener Absatz fett da.
-    var lead: Font?
-    var detail: Font = .body
 
     var body: some View {
-        let arrow = Text(Image(systemName: isOpen ? "chevron.up" : "chevron.down")).font(.footnote.weight(.semibold)).foregroundColor(Ink.muted)
-        let parts: (lead: String, rest: String) = lead != nil ? HairWords.split(text) : (lead: text, rest: "")
-        let hasLead: Bool = !parts.rest.isEmpty
-        let last: Text = Text(hasLead ? parts.rest : parts.lead) + Text("\u{00A0}") + arrow
-        return VStack(alignment: .leading, spacing: 2) {
-            if hasLead, let lead {
-                Balanced { Text(parts.lead).font(lead.weight(.semibold)) }
-                last.font(detail)
-            } else {
-                last
-            }
-        }
+        let arrow: Text = Text(Image(systemName: isOpen ? "chevron.up" : "chevron.down")).font(.footnote.weight(.semibold)).foregroundColor(Ink.muted)
+        let whole: Text = Text(text) + Text("\u{00A0}") + arrow
+        return whole
         .foregroundStyle(Ink.text)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
@@ -261,34 +251,35 @@ private struct FoldText: View {
     }
 }
 
-/// Nach mehreren unsicheren Fotos: fett der Rat zum nächsten Foto, der Pfeil daran zeigt die Erklärung. Der Schutz darunter steht immer da.
+/// Nach mehreren unsicheren Fotos: fett der Rat zum nächsten Foto, darunter mit Zeichen der Schutz, der immer ganz dasteht. Die Erklärung
+/// liegt weiter unten hinter „Mehr“.
 struct UnsureAdvice: View {
     let words: UnsureWords
     /// Kleines iPhone: weniger Luft.
     var isSmall = false
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var isOpen = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: isSmall ? 5 : 6) {
-            Button { isOpen.toggle() } label: {
-                FoldText(text: words.tip, isOpen: isOpen)
-                    .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T(isOpen ? "today.less" : "today.more"))
-            .accessibilityIdentifier("today.unsure")
-            if isOpen { sentences(words.more).padding(.bottom, 4) }
+            Text(words.tip).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("today.unsure")
             sentences(words.protection)
         }
         .dynamicTypeSize(...Montage.adviceLimit)
     }
 
+    /// Das Zeichen der Praxis steht im Text vor dem ersten Satz: So behalten alle Zeilen die ganze Breite und die Fotos ihre Höhe.
+    private func signed(_ line: String) -> Text {
+        guard line == words.protection.first else { return Text(line) }
+        return Text(Image(systemName: Montage.Sign.practice.rawValue)) + Text("\u{00A0}" + line)
+    }
+
     private func sentences(_ lines: [String]) -> some View {
         ForEach(lines, id: \.self) { line in
-            Text(line).font(typeSize.isAccessibilitySize ? .body : .callout).foregroundStyle(Ink.text)
+            signed(line).font(typeSize.isAccessibilitySize ? .body : .callout).foregroundStyle(Ink.text)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -296,7 +287,7 @@ struct UnsureAdvice: View {
     }
 }
 
-/// „Mehr“: was zum nicht gezählten Foto noch zu sagen ist. Der Schutzhinweis steht nie nur hier.
+/// „Mehr“: was zum Foto noch zu sagen ist. Der Schutzhinweis steht nie nur hier.
 struct MoreRow: View {
     let lines: [String]
     @State private var isOpen = false

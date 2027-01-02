@@ -65,7 +65,7 @@ extension HairZone {
 
 extension HairZone {
     /// Ein Foto des Paars auf „Heute“: randbreit und flach, mit dem Haaransatz und einem Streifen Stirn darunter. Beide Fotos eines Paars
-    /// nutzen immer genau diesen Ausschnitt.
+    /// nutzen immer genau denselben Ausschnitt (`Montage.crop`).
     var pair: PhotoCrop {
         switch self {
         case .hairline: return PhotoCrop(x: 0.5, y: 0.595, span: .width(1))
