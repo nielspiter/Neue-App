@@ -152,6 +152,8 @@
 "today.slot" = "noch %d Tage";
 "today.slot.one" = "noch %d Tag";
 "today.slot.now" = "heute";
+"today.slot.first" = "Hier kommt dein erstes Foto hin";
+"today.slot.next" = "Hier kommt dein nächstes Foto hin";
 "today.new" = "Neuer Check in %d Tagen";
 "today.new.one" = "Neuer Check in %d Tag";
 "today.compare.short" = "Vergleichen";

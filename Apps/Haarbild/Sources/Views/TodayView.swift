@@ -461,7 +461,7 @@ struct TodayView: View {
         return FeelingSection.conflict(story, feeling: latest.feeling, hasLoss: latest.hasLoss) != nil
     }
 
-    /// Reihenfolge: zwei Fotos bis unter die Uhr, Urteil, die drei Bereiche zum Antippen, EIN Rat, der Pflichthinweis; darunter fest der Knopf. Alles bis dorthin steht
+    /// Reihenfolge: zwei Fotos bis unter die Uhr, die drei Bereiche zum Antippen, Urteil, EIN Rat, der Pflichthinweis; darunter fest der Knopf. Alles bis dorthin steht
     /// im ersten Bild, die Fotos nehmen die Höhe, die übrig bleibt (`PageStack`). Was auf die Praxis oder die Behandlung verweist, liegt in einem
     /// gemeinsamen Block (`AdviceBlock`).
     /// - Parameter nextAtButton: „Neuer Check in … Tagen“ steht schon fest über dem Knopf.
@@ -480,16 +480,20 @@ struct TodayView: View {
         let linesLead: Bool = !advice.isUrgent && !reading.showsSlowRow
         // Nennt kein Rat die Praxis, steht der Pflichthinweis ganz da, größer und in voller Schriftfarbe.
         let needsWhole: Bool = doctor == nil && !reading.showsSlowRow && !namesPractice && reading.unsure == nil
-        let look = PhotoLook(between: between, clock: clock, isCompact: isSmall || advice.isUrgent, isUrgent: advice.isUrgent)
+        let look = PhotoLook(between: between, clock: clock, isCompact: isSmall || advice.isUrgent)
         let flex: PageFlex = Montage.flex(width: size.width, isPair: board.pair.isComplete, between: between, isLarge: isLarge,
                                           lead: look.lead, isUrgent: advice.isUrgent)
+        let namesZone: Bool = !showsZones && board.pair.after != nil
         montage(board, look).layoutValue(key: PageFlexKey.self, value: flex)
-        caption(board, showsZones: showsZones)
-        verdict(board, width: size.width, isSmall: isSmall, hasCaption: !showsZones || board.pair.after == nil || ScreenshotSupport.showsSamples)
+        // Die Auswahl steuert die Fotos, also steht sie direkt darunter; erst dann kommt das Urteil.
+        if !isLarge, showsZones, let story { zones(board, story).padding(.top, isSmall ? 8 : 10) }
+        caption(board, namesZone: namesZone)
+        verdict(board, width: size.width, isSmall: isSmall, hasCaption: namesZone || (isLarge && showsSampleNote(board)))
         // In den größten Schriften steht der Hinweis auf die Praxis noch vor dem Knopf, damit er im ersten Bild beginnt.
         if isLarge, advice.isUrgent { urgentAdvice(advice, lead: lead, isSmall: isSmall) }
         if isLarge { buttons(story).padding(.horizontal, Ink.margin).padding(.top, 16) }
-        if showsZones, let story { zoneRow(board, story).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 8 : 12) }
+        // In den größten Schriften sind die drei Bereiche so hoch, dass sie Urteil und Knopf aus dem ersten Bild schöben.
+        if isLarge, showsZones, let story { zones(board, story).padding(.top, 12) }
         if !isLarge, advice.isUrgent { urgentAdvice(advice, lead: lead, isSmall: isSmall) }
         montageWords(story, advice.lines, leads: linesLead, isSmall: isSmall)
         if let unsure = reading.unsure {
@@ -499,7 +503,7 @@ struct TodayView: View {
         let isCalm: Bool = doctor == nil && reading.showsSlowRow
         if isCalm {
             // Der Pflichthinweis steht hier schon am Ende.
-            CalmAdvice(isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 10 : 14)
+            CalmAdvice(isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 8 : 12)
         } else {
             disclaimerLine(hasDoctor: doctor != nil, isWhole: needsWhole).padding(.top, isSmall ? 8 : 12)
         }
@@ -541,6 +545,10 @@ struct TodayView: View {
         .padding(.top, hasCaption ? tight : roomy)
     }
 
+    private func zones(_ board: Board, _ story: HairMath.Story) -> some View {
+        zoneRow(board, story).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Ink.margin)
+    }
+
     /// Der Block mit dem Hinweis auf die Praxis. Eine Frage und ihre Antworten gehören zusammen.
     @ViewBuilder private func urgentAdvice(_ advice: MontageAdvice, lead: Font, isSmall: Bool) -> some View {
         AdviceBlock(points: advice.points, lead: lead, isSmall: isSmall).padding(.top, isSmall ? 10 : 14)
@@ -578,14 +586,13 @@ struct TodayView: View {
         }
     }
 
-    /// Was die App nicht ist, immer im ersten Bild: leise unter einem Rat, der die Praxis schon nennt, sonst ganz und gut lesbar.
+    /// Was die App nicht ist, immer im ersten Bild: leise unter einem Rat, der die Praxis schon nennt, sonst ganz, in zwei Zeilen: zuerst,
+    /// wann in eine Praxis. Vor dem ersten Foto klein, sonst größer.
     private func disclaimerLine(hasDoctor: Bool, isWhole: Bool) -> some View {
-        let short: String = StoryNotes.disclaimer(once: true) + (hasDoctor ? " " + T("doctor.foot") : "")
-        return Text(isWhole ? StoryNotes.disclaimer(once: false) : short)
-            .font(isWhole || isLarge ? .subheadline : .footnote)
-            .foregroundStyle(isWhole ? Ink.text : Ink.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        let words: (practice: String?, note: String) = Montage.disclaimerWords(isWhole: isWhole)
+        let note: String = words.note + (hasDoctor ? " " + T("doctor.foot") : "")
+        return CareNote(practice: words.practice, note: note, isSmall: latest == nil && !isLarge)
+            .accessibilityElement(children: .combine)
             .padding(.horizontal, Ink.margin)
             .dynamicTypeSize(...Montage.adviceLimit)
     }
@@ -615,7 +622,6 @@ struct TodayView: View {
         /// Höhe der Uhrzeile, hinter der das obere Foto liegt.
         let clock: CGFloat
         let isCompact: Bool
-        let isUrgent: Bool
 
         var lead: CGFloat { Montage.lead(clock: clock) }
     }
@@ -642,24 +648,47 @@ struct TodayView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("today.pair.stacked.a11y", board.zone.title, first, second))
+            .accessibilityLabel(spoken(T("today.pair.stacked.a11y", board.zone.title, first, second), board))
             .accessibilityHint(T("timeline.open.hint"))
             .accessibilityIdentifier("today.montage")
         } else {
-            VStack(spacing: 0) {
-                onlyPhoto(board, look).frame(maxWidth: .infinity, maxHeight: .infinity)
-                Rectangle().fill(Ink.page).frame(height: look.between)
-                Button(action: onCheck) {
-                    NextPhotoPlace(title: isDue ? T("today.slot.now") : T("today.new", daysLeft), day: isDue ? nil : nextCheck.dayMonth)
+            // Derselbe Aufbau wie mit zwei Fotos: oben eines, darunter gleich hoch der leere Rahmen für das nächste.
+            GeometryReader { geo in
+                let part: CGFloat = max((geo.size.height - look.between - look.lead) / 2, 0)
+                VStack(spacing: 0) {
+                    onlyPhoto(board, look).frame(height: part + look.lead)
+                    Rectangle().fill(Ink.page).frame(height: look.between)
+                    emptyPlace(board, look).frame(height: part)
                 }
-                .buttonStyle(.plain)
-                .frame(height: isLarge ? Montage.largePhoto(isUrgent: look.isUrgent) : Montage.slot)
-                .accessibilityLabel(isDue ? T("today.due.cta") : T("today.new", daysLeft))
-                .accessibilityHint(T("today.early"))
-                .accessibilityIdentifier("today.slot")
+                .frame(width: geo.size.width)
             }
         }
     }
+
+    /// Der leere Rahmen: Vor dem ersten Foto tut ein Tipp dasselbe wie der Hauptknopf.
+    private func emptyPlace(_ board: Board, _ look: PhotoLook) -> some View {
+        let isFirst: Bool = latest == nil
+        let title: String
+        if isFirst { title = T("today.slot.first") } else if isDue { title = T("today.slot.next") } else { title = T("today.new", daysLeft) }
+        let label: String
+        if isFirst { label = T("today.first.cta") } else if isDue { label = T("today.due.cta") } else { label = title }
+        return Button(action: onCheck) {
+            EmptyPhotoPlace(zone: board.zone, title: title, day: isDue ? nil : nextCheck.dayMonth, isCompact: look.isCompact)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityHint(isFirst ? title : T("today.early"))
+        .accessibilityIdentifier("today.slot")
+    }
+
+    /// Liegen dort Beispielbilder? Vor dem ersten Foto immer, sonst nur mit Beispieldaten.
+    private func showsSampleNote(_ board: Board) -> Bool { board.pair.after == nil || ScreenshotSupport.showsSamples }
+
+    /// Der Hinweis auf die Beispielbilder, unten rechts auf dem Foto; in den größten Schriften steht er darunter (`caption`).
+    private func photoNote(_ board: Board) -> String? { showsSampleNote(board) && !isLarge ? T("q.examples") : nil }
+
+    /// Was auf dem Foto steht, auch für VoiceOver.
+    private func spoken(_ text: String, _ board: Board) -> String { photoNote(board).map { text + " " + $0 } ?? text }
 
     /// Der verglichene Ausschnitt ist in beiden Fotos gleich hoch; nur das obere zeigt zusätzlich den Streifen hinter der Uhr.
     private func pairOfPhotos(_ board: Board, _ look: PhotoLook, before: HairCheck, after: HairCheck, first: String, second: String) -> some View {
@@ -671,7 +700,7 @@ struct TodayView: View {
                 DatedPhoto(image: before.zoneImage(board.zone), day: first, crop: crop, lead: lead, clock: look.clock, isCompact: look.isCompact)
                     .frame(height: part + lead)
                 Rectangle().fill(Ink.page).frame(height: look.between)
-                DatedPhoto(image: after.zoneImage(board.zone), day: second, crop: crop, lead: lead, isCompact: look.isCompact)
+                DatedPhoto(image: after.zoneImage(board.zone), day: second, crop: crop, lead: lead, isCompact: look.isCompact, note: photoNote(board))
                     .frame(height: part)
             }
             .frame(width: geo.size.width)
@@ -683,45 +712,36 @@ struct TodayView: View {
         if let only = board.pair.after {
             let day: String = only.date.dayMonth
             Button { open(board.zone, only) } label: {
-                DatedPhoto(image: only.zoneImage(board.zone), day: day, crop: board.zone.pair, lead: look.lead, clock: look.clock, isCompact: look.isCompact)
+                DatedPhoto(image: only.zoneImage(board.zone), day: day, crop: board.zone.pair, lead: look.lead, clock: look.clock, isCompact: look.isCompact,
+                           note: photoNote(board))
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(board.zone.title + ", " + day)
+            .accessibilityLabel(spoken(board.zone.title + ", " + day + ".", board))
             .accessibilityHint(T("timeline.open.hint"))
             .accessibilityIdentifier("today.montage")
         } else {
-            // Vor dem ersten Foto ein Beispiel, wie das Startbild aussehen soll; darunter steht, dass es mit KI erzeugt ist.
+            // Vor dem ersten Foto ein Beispiel, wie das Startbild aussehen soll; darauf steht, dass es mit KI erzeugt ist.
             DatedPhoto(image: DemoArt.question(board.zone), day: board.zone.title, crop: board.zone.pair, lead: look.lead, clock: look.clock,
-                       isCompact: look.isCompact)
+                       isCompact: look.isCompact, note: photoNote(board))
                 .allowsHitTesting(false)
-                .accessibilityHidden(true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken(board.zone.title + ".", board))
         }
     }
 
-    /// Unter den Fotos: der Hinweis auf die Beispielbilder. Steht die Reihe der Bereiche nicht darunter, auch, welcher Bereich das ist.
-    @ViewBuilder private func caption(_ board: Board, showsZones: Bool) -> some View {
-        if board.pair.after == nil {
-            ExampleNote().dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        } else if isLarge {
-            SampleNote()
-            if !showsZones {
-                zoneName(board, font: .subheadline.weight(.medium), color: Ink.text)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else if showsZones {
-            SampleNote()
-        } else {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                zoneName(board)
-                Spacer(minLength: 0)
-                SampleNote()
-            }
+    /// Unter den Fotos: welcher Bereich das ist, wenn die Reihe der Bereiche fehlt. In den größten Schriften auch der Hinweis auf die
+    /// Beispielbilder, sonst steht er auf dem Foto.
+    @ViewBuilder private func caption(_ board: Board, namesZone: Bool) -> some View {
+        if isLarge, showsSampleNote(board) { ExampleNote().dynamicTypeSize(...DynamicTypeSize.xxLarge) }
+        if namesZone {
+            zoneName(board, font: isLarge ? .subheadline.weight(.medium) : .footnote, color: isLarge ? Ink.text : Ink.muted)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func zoneName(_ board: Board, font: Font = .footnote, color: Color = Ink.muted) -> some View {
+    private func zoneName(_ board: Board, font: Font, color: Color) -> some View {
         Text(board.zone.title).font(font).foregroundStyle(color)
             .padding(.leading, Ink.margin)
             .padding(.top, 8)

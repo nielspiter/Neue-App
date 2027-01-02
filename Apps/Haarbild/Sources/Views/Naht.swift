@@ -529,6 +529,8 @@ struct ZoneTiles: View {
 /// Blasser Kopfumriss auf einem leeren Platz, solange es noch gar kein Foto gibt: dieselbe Zeichnung wie in der Kamera.
 struct ZoneOutline: View {
     let zone: HairZone
+    /// Gestrichelt und kräftiger: der leere Rahmen auf „Heute“ (neue Gestaltung).
+    var isDashed = false
 
     private struct Outline: Shape {
         let zone: HairZone
@@ -547,7 +549,8 @@ struct ZoneOutline: View {
 
     var body: some View {
         Outline(zone: zone)
-            .stroke(Ink.quiet.opacity(0.55), style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
+            .stroke(Ink.quiet.opacity(isDashed ? 1 : 0.55),
+                    style: StrokeStyle(lineWidth: isDashed ? 1.6 : 1.4, lineCap: .round, lineJoin: .round, dash: isDashed ? [5, 5] : []))
             .padding(8)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

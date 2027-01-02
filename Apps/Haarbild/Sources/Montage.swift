@@ -219,11 +219,27 @@ enum Montage {
         return PhotoCrop(x: 0.5, y: 0.57, span: .width(1))
     }
 
-    /// Der ruhige Hinweis: vorn, wie spät ein langsamer Rückgang zu sehen ist, dahinter, wann in eine Hautarztpraxis, und der Pflichthinweis.
-    @MainActor static func calmWords() -> (lead: String, rest: String) {
+    /// Die drei Sätze des ruhigen Hinweises.
+    struct CalmWords: Equatable {
+        /// Wie spät ein langsamer Rückgang zu sehen ist.
+        let lead: String
+        /// Wann in eine Hautarztpraxis; `nil` = steht noch im ersten Satz.
+        let practice: String?
+        /// Was die App nicht ist.
+        let note: String
+    }
+
+    @MainActor static func calmWords() -> CalmWords {
         let parts = HairWords.split(T("slow.once.short"))
-        let note: String = StoryNotes.disclaimer(once: true)
-        return (lead: parts.lead, rest: parts.rest.isEmpty ? note : parts.rest + " " + note)
+        return CalmWords(lead: parts.lead, practice: parts.rest.isEmpty ? nil : parts.rest, note: StoryNotes.disclaimer(once: true))
+    }
+
+    /// Der Pflichthinweis, in seine zwei Sätze geteilt. Lässt er sich nicht trennen, steht er ganz in `note`.
+    /// - Parameter isWhole: Kein Rat darüber nennt die Praxis.
+    @MainActor static func disclaimerWords(isWhole: Bool) -> (practice: String?, note: String) {
+        guard isWhole else { return (practice: nil, note: StoryNotes.disclaimer(once: true)) }
+        guard let practice = StoryNotes.practiceSentence else { return (practice: nil, note: StoryNotes.disclaimer(once: false)) }
+        return (practice: practice, note: StoryNotes.disclaimer(once: true))
     }
 
     /// So viel höher ist das obere Foto: Es reicht bis unter die Uhr. Der Streifen zeigt nur etwas mehr vom selben Foto; der
@@ -246,9 +262,6 @@ enum Montage {
         let y: CGFloat = min(max(frame.height / 2 - crop.y * height, frame.height - height), -lead)
         return CGRect(x: x, y: y, width: width, height: height)
     }
-
-    /// Der Platz für den nächsten Check unter dem einzigen Foto.
-    static let slot: CGFloat = 76
 
     /// Höhe eines Fotos bei sehr großer Schrift. Steht ein Hinweis auf die Praxis an, rückt er mit niedrigeren Fotos nach oben.
     static func largePhoto(isUrgent: Bool) -> CGFloat { isUrgent ? 110 : 180 }
@@ -284,7 +297,7 @@ enum Montage {
     /// Höhe der zwei Fotos zusammen. Sie nehmen, was neben Urteil, Pflichthinweis und Rat im ersten Bild übrig bleibt (`PageStack`): Auf
     /// kleinen iPhones werden eher die Fotos flacher, als dass ein Schutzhinweis herausfällt.
     /// - Parameters:
-    ///   - isPair: Es gibt zwei Fotos; sonst liegt unter dem einen der Platz für den nächsten Check.
+    ///   - isPair: Es gibt zwei Fotos; sonst liegt unter dem einen gleich hoch der leere Rahmen. Dort steht weniger Text, die Fotos dürfen höher sein.
     ///   - between: Linie oder Lücke zwischen den Fotos.
     ///   - lead: Streifen hinter der Uhr, um den das obere Foto höher ist.
     static func flex(width: CGFloat, isPair: Bool, between: CGFloat, isLarge: Bool, lead: CGFloat = 0, isUrgent: Bool = false) -> PageFlex {
@@ -292,12 +305,11 @@ enum Montage {
             let both: CGFloat = 2 * largePhoto(isUrgent: isUrgent) + between + lead
             return PageFlex(min: both, good: both, max: both)
         }
-        guard isPair else {
-            let rest: CGFloat = slot + between + lead
-            return PageFlex(min: 104 + rest, good: 180 + rest, max: (width * 0.7).rounded() + rest)
-        }
         let extra: CGFloat = between + lead
-        return PageFlex(min: 2 * 52 + extra, good: 2 * 100 + extra, max: 2 * (width * 0.5).rounded() + extra)
+        // Im leeren Rahmen müssen zwei Zeilen Text Platz haben.
+        let least: CGFloat = isPair ? 52 : 84
+        let most: CGFloat = (width * (isPair ? 0.5 : 0.62)).rounded()
+        return PageFlex(min: 2 * least + extra, good: 2 * 100 + extra, max: 2 * most + extra)
     }
 
     /// Kleines iPhone, auch ohne festen Knopf (SE: knapp 600): kleinere Sätze und Abstände, damit der nächste Schritt ohne Rollen zu sehen ist.

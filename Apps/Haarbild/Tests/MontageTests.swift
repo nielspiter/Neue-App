@@ -577,12 +577,45 @@ final class MontageTests: XCTestCase {
     func testTheCalmAdviceLosesNothing() {
         let words = Montage.calmWords()
         XCTAssertFalse(words.lead.isEmpty)
-        XCTAssertEqual(words.lead + " " + words.rest, T("slow.once.short") + " " + T("disclaimer.once"))
-        XCTAssertTrue(words.rest.hasPrefix(HairWords.split(T("slow.once.short")).rest), "Die Praxis steht direkt darunter")
+        XCTAssertEqual(words.lead + " " + (words.practice ?? ""), T("slow.once.short"), "Die Praxis steht direkt darunter")
+        XCTAssertEqual(words.note, T("disclaimer.once"))
         XCTAssertEqual(Montage.moreLines([], unsure: nil, isSlow: true), [T("slow.once")])
         let unsure = UnsureWords(tip: "a", protection: ["b"], more: ["c", "d"])
         XCTAssertEqual(Montage.moreLines(["x"], unsure: unsure, isSlow: false), ["x", "c", "d"])
         XCTAssertEqual(Montage.moreLines([], unsure: nil, isSlow: false), [])
+    }
+
+    /// Vor dem ersten Foto und überall, wo kein Rat die Praxis nennt, steht der Pflichthinweis ganz da, nur in zwei Zeilen.
+    func testTheDisclaimerIsSplitNotShortened() {
+        let whole = Montage.disclaimerWords(isWhole: true)
+        XCTAssertEqual(whole.note + " " + (whole.practice ?? ""), T("disclaimer"))
+        let short = Montage.disclaimerWords(isWhole: false)
+        XCTAssertNil(short.practice)
+        XCTAssertEqual(short.note, T("disclaimer.once"))
+    }
+
+    /// Mit einem oder keinem Foto: oben und unten gleich hoch, auf dem SE flacher, auf großen iPhones höher als das Paar.
+    func testTheEmptyPlaceIsAsTallAsThePhoto() {
+        let lead: CGFloat = 12
+        let small = Montage.flex(width: 375, isPair: false, between: Montage.line, isLarge: false, lead: lead)
+        let height: CGFloat = small.height(needs: [190], fold: 512)
+        XCTAssertEqual(height, 314, "nimmt genau den Rest bis zum Knopf")
+        XCTAssertEqual((height - Montage.line - lead) / 2, 149)
+        XCTAssertEqual(small.height(needs: [400], fold: 512), small.min)
+        let pair = Montage.flex(width: 402, isPair: true, between: Montage.line, isLarge: false)
+        let empty = Montage.flex(width: 402, isPair: false, between: Montage.line, isLarge: false)
+        XCTAssertGreaterThan(empty.max, pair.max)
+        XCTAssertGreaterThanOrEqual(empty.min, pair.min)
+    }
+
+    func testTheEmptyPlaceHasWordsInEveryLanguage() throws {
+        for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in ["today.slot.first", "today.slot.next"] {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: nil, table: nil), key, code)
+            }
+        }
     }
 
     func testNoWordStandsAloneInTheLastLine() {

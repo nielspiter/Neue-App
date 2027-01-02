@@ -15,6 +15,8 @@ struct DatedPhoto: View {
     var clock: CGFloat?
     /// Niedrige Fotos: kleineres Schild.
     var isCompact = false
+    /// Steht klein unten rechts: dass es Beispiele sind, mit KI erzeugt.
+    var note: String?
 
     var body: some View {
         GeometryReader { geo in
@@ -24,7 +26,13 @@ struct DatedPhoto: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
-        .overlay(alignment: .bottomLeading) { label }
+        .overlay(alignment: .bottom) {
+            HStack(alignment: .bottom, spacing: 12) {
+                label.layoutPriority(1)
+                Spacer(minLength: 0)
+                if let note { sampleNote(note) }
+            }
+        }
         .clipped()
     }
 
@@ -45,6 +53,20 @@ struct DatedPhoto: View {
         } else {
             Ink.slot
         }
+    }
+
+    /// Weiß auf einem dunklen Schild wie der Tag, damit es auf Haut und Haar zu lesen ist. Lange Sprachen brechen um.
+    private func sampleNote(_ note: String) -> some View {
+        Text(note).font(.footnote)
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.trailing)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .padding(.leading, 10)
+            .padding(.trailing, 12)
+            .padding(.vertical, isCompact ? 3 : 5)
+            .background(Color.black.opacity(0.62), in: UnevenRoundedRectangle(topLeadingRadius: 10, style: .continuous))
     }
 
     private var label: some View {
@@ -73,32 +95,50 @@ private struct ClockShade: View {
     }
 }
 
-/// Der Platz unter dem einzigen Foto: wann der nächste Check dran ist, mit Kamera davor.
-struct NextPhotoPlace: View {
+/// Der Platz unter dem einzigen Foto, so hoch wie dieses und klar leer: ein gestrichelter Rahmen mit der Kopfform, daneben, was hier
+/// hinkommt. Antippen öffnet die Kamera.
+struct EmptyPhotoPlace: View {
+    let zone: HairZone
     let title: String
-    /// Tag des nächsten Checks; `nil` = heute.
+    /// Tag des nächsten Checks; `nil` = heute oder noch kein Termin.
     let day: String?
+    /// Kleines iPhone: weniger Luft.
+    var isCompact = false
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "camera")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Ink.text)
-                .frame(width: 44, height: 44)
-                .background(Ink.page, in: Circle())
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.body.weight(.medium)).foregroundStyle(Ink.text)
-                if let day { Text(day).font(.subheadline).foregroundStyle(Ink.muted) }
+        HStack(spacing: isCompact ? 14 : 20) {
+            ZoneOutline(zone: zone, isDashed: true).frame(maxWidth: 112, maxHeight: .infinity)
+            // Ist der Rahmen niedrig oder die Schrift groß, weicht die Kamera dem Text.
+            ViewThatFits(in: .vertical) {
+                words(hasSign: true)
+                words(hasSign: false)
             }
-            .multilineTextAlignment(.leading)
-            .minimumScaleFactor(0.7)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, isCompact ? 12 : 18)
+        .padding(.vertical, isCompact ? 4 : 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay {
+            Rectangle().strokeBorder(Ink.quiet, style: StrokeStyle(lineWidth: 1.2, dash: [6, 5]))
         }
         .padding(.horizontal, Ink.margin)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Ink.slot)
+        .padding(.top, isCompact ? 6 : 12)
+        .padding(.bottom, 2)
+        .background(Ink.page)
         .contentShape(Rectangle())
+    }
+
+    private func words(hasSign: Bool) -> some View {
+        VStack(alignment: .leading, spacing: isCompact ? 2 : 6) {
+            if hasSign {
+                Image(systemName: "camera").font(.system(size: isCompact ? 17 : 20, weight: .medium)).foregroundStyle(Ink.text)
+            }
+            Text(title).font((isCompact ? Font.subheadline : Font.body).weight(.semibold)).foregroundStyle(Ink.text)
+            if let day { Text(day).font(.subheadline).foregroundStyle(Ink.muted) }
+        }
+        .multilineTextAlignment(.leading)
+        .minimumScaleFactor(0.7)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -252,7 +292,30 @@ struct NextCheckLine: View {
     }
 }
 
-/// Wenn nichts Dringendes ansteht, zwei getrennte Absätze: fett, wie spät ein langsamer Rückgang zu sehen ist; darunter, wann in eine
+/// Wann in eine Hautarztpraxis, in voller Schriftfarbe, darunter leise, was die App nicht ist. Jeder Satz hat seine eigene Zeile.
+struct CareNote: View {
+    /// `nil` = ein Rat darüber nennt die Praxis schon.
+    let practice: String?
+    let note: String
+    var isSmall = true
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let isLarge: Bool = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 3) {
+            if let practice {
+                Text(practice).font(isSmall ? .footnote : .subheadline).foregroundStyle(Ink.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(note).font(isLarge ? .subheadline : .footnote).foregroundStyle(Ink.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Wenn nichts Dringendes ansteht, drei kurze Sätze in Rängen: wie spät ein langsamer Rückgang zu sehen ist; darunter klein, wann in eine
 /// Hautarztpraxis, und der Pflichthinweis. Immer ganz zu lesen, ohne Pfeil; den langen Wortlaut zeigt „Mehr“ weiter unten.
 struct CalmAdvice: View {
     /// Kleines iPhone: weniger Luft.
@@ -261,14 +324,12 @@ struct CalmAdvice: View {
 
     var body: some View {
         let isLarge: Bool = typeSize.isAccessibilitySize
-        let words: (lead: String, rest: String) = Montage.calmWords()
-        VStack(alignment: .leading, spacing: isSmall ? 5 : 8) {
-            Text(words.lead).font((isLarge ? Font.body : Font.callout).weight(.semibold))
+        let words: Montage.CalmWords = Montage.calmWords()
+        VStack(alignment: .leading, spacing: isSmall ? 6 : 10) {
+            Text(words.lead).font(isLarge ? .body : .subheadline).foregroundStyle(Ink.text)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(words.rest).font(isLarge ? .body : .subheadline)
-                .fixedSize(horizontal: false, vertical: true)
+            CareNote(practice: words.practice, note: words.note, isSmall: !isLarge)
         }
-        .foregroundStyle(Ink.text)
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...Montage.adviceLimit)

@@ -152,6 +152,8 @@
 "today.slot" = "nog %d dagen";
 "today.slot.one" = "nog %d dag";
 "today.slot.now" = "vandaag";
+"today.slot.first" = "Hier komt je eerste foto";
+"today.slot.next" = "Hier komt je volgende foto";
 "today.new" = "Nieuwe check over %d dagen";
 "today.new.one" = "Nieuwe check over %d dag";
 "today.compare.short" = "Vergelijken";
