@@ -697,6 +697,13 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Ohne Fehler getestet und übernommen: Wandklar 170, Notenpult 261, GainPlate 3.054, Pulsbuch 190, Formwerk 205. Damit 117 Stände seit dem 1.1.
 - GitHub verwarf die Testversion von Menuewahl nach drei Stunden Warten; neu erst mit der neuen Hauptseite.
 
+### Nachtrag 2.1.2027, 16:20 Uhr Wien
+
+- **Blindvergleich r100 am Gerät (neu gegen alt, drei Prüfer):** gewonnen Pfotencheck „Sofort“ 3:0 (7,6:7,0) und „Bald“ 3:0 (7,5:6,9), Trinota „Lieber nicht“ 3:0 (7,7:7,0) und „Passt, wenn“ 3:0 (7,6:6,6), Rasenrat Moos 2:1, Haarbild „lichter“ 2:1. Knapp verloren Haarbild „kein Unterschied“ 1:2 und Rasenrat Giftpflanze 1:2; dort steht die Giftwarnung jetzt direkt unter der Arbeit, die doppelte Zeile ist weg (Runde 166).
+- **Strenge Noten (note9):** Belego 7,75 (7,2), Pfotencheck 7,7 (7,65), Trinota 7,65 (7,35), Rasenrat 7,55 (7,3), Aspekta 7,35 (6,95), Haarbild 7,2 (7,1). Schnitt aller 59: 7,43.
+- **Nachgebessert (Runde 167):** Pfotencheck „Weiter beobachten“: Notfallzeichen einzeln und auf ruhigem Grund statt Bandwurmsatz auf Rosa; Haarbild vor dem ersten Foto ein Beispielfoto statt einer Strichzeichnung; Trinota Namensschild einzeilig.
+- Übernommen: Pfotencheck 201, Trinota 232, Haarbild 195, Homevia 301, Belego 315, Pictolex 155 Tests ohne Fehler, zusammen 134 Stände.
+
 ### Nachtrag 2.1.2027, 15:35 Uhr Wien
 
 - **Blindvergleich r99 am Gerät:** gewonnen Finmetra Hauptseite „Bachforelle?“ 3:0 (7,1:6,7), Kilovia offene Fahrt 2:1 (7,5:7,3). Verloren Finmetra Schonzeit 0:3 (6,5:7,2) und Kilovia erste Fahrt 0:3: Verbot steht wieder rot mit Zeichen über dem Foto samt Messlinien, Fahrzeugzeile steht wieder über „Bereit für die erste Fahrt“ (Runde 164).
