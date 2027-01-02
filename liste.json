@@ -1,16 +1,51 @@
 [
  {
-  "app": "Fangbuch",
-  "zweig": "claude/pruef2-fangbuch",
+  "app": "Farbsaison",
+  "zweig": "claude/pruef2-farbsaison",
   "fotos": true,
   "tests": "ja",
-  "namen": "71-ergebnis-geschaetzt-neu,102-ergebnis-schonzeit-neu"
+  "namen": "02n-typ-neu,02n-typ-neu-ohne-teile,04n-typ-mehrheit-neu,08n-typ-dunkel-neu"
  },
  {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
   "fotos": true,
   "tests": "ja",
-  "namen": "110-zwei-umstiege-neu,10-verspaetet-umstieg-zu-kurz-neu"
+  "namen": "02-karte-viele-sitze-neu,02-karte-pl-neu,02-karte-dunkel-neu"
+ },
+ {
+  "app": "Heimtunnel",
+  "zweig": "claude/pruef2-heimtunnel",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "1d2-ursache-neu,1d2-ursache-neu-dunkel"
+ },
+ {
+  "app": "Hausrunde",
+  "zweig": "claude/pruef2-hausrunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "40n-heute-neu,40n-heute-neu-weit-zurueck,40n-heute-neu-weit-zurueck-pl,40n-heute-neu-bestzeit,40n-heute-neu-nicht-vergleichbar"
+ },
+ {
+  "app": "SchlafTagebuch",
+  "zweig": "claude/pruef2-schlaftagebuch",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "07-verlauf-unten-neu,07-verlauf-neu,07-verlauf-dunkel-neu"
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "07-wert-neu,07-wert-neu-gefallen,07-wert-neu-pl"
+ },
+ {
+  "app": "Handfest",
+  "zweig": "claude/pruef2-handfest",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-dunkel-neu,35-angebote-pl-neu,35-angebote-wenig-neu"
  }
 ]
