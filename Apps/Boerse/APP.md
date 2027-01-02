@@ -61,10 +61,10 @@ Keine Anlage- oder Steuerberatung.“ Rechtsprüfung (WpHG/KWG) vor Veröffentli
 - Position: kein Band mehr von der Stückzahl zur Summe, nur die Summenzeile ist hinterlegt. „Was ist das?“ steht immer ganz da.
 
 ## Neue Gestaltung des Depots (nur zum Testen)
-- `Flaechenblatt` (`LookVariant.bold`) statt Blattstapel: je Position eine Kachel, Fläche = Anteil am Wert heute, darauf Name und Prozent. Das Bild sagt nur das; der Unterschied zum Kaufpreis steht als Zahl darüber. Keine Erklärung darunter. Verloren haben (2.1.2027) und kommen nicht wieder: Säulen mit „Breite = bezahlt, Hellblau = mehr wert“, Nummern statt Namen, Abblenden der übrigen beim Antippen.
+- `Flaechenblatt` (`LookVariant.bold`) statt Blattstapel: je Position eine Kachel, Fläche = Anteil am Wert heute, darauf Name und Prozent (mindestens 12 pt, nie geteilt; zu klein: Kurzname aus `Kachelname` wie „Munich Re“ oder „MSCI World“, sonst kein Text). 5 pt Fuge trennt ähnliche Töne. Das Bild sagt nur das; der Unterschied zum Kaufpreis steht als Zahl darüber. Keine Erklärung darunter. Verloren haben (2.1.2027) und kommen nicht wieder: Säulen mit „Breite = bezahlt, Hellblau = mehr wert“, Nummern statt Namen, Abblenden der übrigen beim Antippen.
 - Tipp auf eine Kachel umrandet sie und hebt ihre Zeile hervor; die Farbmarke vor der Zeile hat die Farbe der Kachel. `Kachelplan` wählt die Anordnung, bei der die meisten Namen ganz passen. Ab der sechsten Position ein gemeinsamer grauer Rest mit seiner Summe. Anteile unter 3 % sind etwas größer gezeichnet, damit man sie trifft; die Zahl stimmt.
 - Nichts halb über der Menüleiste (`Kantenlage`): Das Bild auf Depot und Erträge wächst, bis der erste Ausschnitt unter einer ganzen Zeile endet. Neue Zeilen dort brauchen `.zeilenkante()`.
-- Erträge (`JahresSaeulen`): zwölf Säulen im selben Maßstab ohne Mindesthöhe, über jeder der Betrag in ganzen Euro. Nach dem Vorjahr Mögliches gestrichelt, mit Monat und Betrag darunter.
+- Erträge (`JahresSaeulen`): zwölf Säulen im selben Maßstab ohne Mindesthöhe, über jeder der Betrag in ganzen Euro, mindestens 12 pt (wird es eng, erst ohne Währung, dann fehlt der kleinere von zwei Nachbarn). Nach dem Vorjahr Mögliches gestrichelt, mit Monat und Betrag darunter.
 - Ohne Kaufpreis (Depotauszug, fehlender Kaufbeleg): „Kaufpreis fehlt“ in der Zeile, nie ein Gewinn. Beträge verborgen: dieselben Kacheln, nur mit Anteilen.
 - Stand älter als 60 Tage (`Depotflaeche.altAb`): Datum und Alter in Magenta, dazu „Neueren Depotauszug erfassen“.
 - Eine einzige Position: kein Bild. Leeres Depot: wie bisher.

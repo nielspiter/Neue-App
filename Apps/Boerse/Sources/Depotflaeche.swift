@@ -8,7 +8,8 @@ struct Depotflaeche: Equatable {
     static let hoechstens = 5
     /// Auch das kleinste Stück bleibt zu sehen und zu treffen. Seinen wahren Anteil nennt die Zahl.
     static let mindestens = 0.03
-    static let fuge: CGFloat = 3
+    /// Trennt auch benachbarte Töne, die sich ähnlich sehen.
+    static let fuge: CGFloat = 5
 
     struct Teil: Equatable, Identifiable {
         /// Rang in der Liste; `hoechstens` = der gemeinsame Rest.

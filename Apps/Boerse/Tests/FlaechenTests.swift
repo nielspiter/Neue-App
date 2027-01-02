@@ -43,7 +43,7 @@ final class FlaechenTests: XCTestCase {
             XCTAssertEqual(kacheln.first?.feld.origin, .zero, "die größte links oben")
             for (teil, k) in zip(f.teile, kacheln) {
                 XCTAssertTrue(k.feld.minX >= 0 && k.feld.minY >= 0 && k.feld.maxX <= bild.width + 0.01 && k.feld.maxY <= bild.height + 0.01, "\(bild) \(k)")
-                // Die Fugen nehmen jeder Kachel einen Rand von 1,5.
+                // Die Fugen nehmen jeder Kachel einen Rand von 2,5.
                 let soll: CGFloat = bild.width * bild.height * CGFloat(teil.anteil) / 100
                 let mitRand: CGFloat = (k.feld.width + Depotflaeche.fuge) * (k.feld.height + Depotflaeche.fuge)
                 XCTAssertLessThanOrEqual(k.feld.width * k.feld.height, soll + 0.5)
@@ -71,6 +71,18 @@ final class FlaechenTests: XCTestCase {
         XCTAssertNil(Depotflaeche.bezahlt(papier("C", wert: 5, bezahlt: 4), ohne: ["C"]), "ein Kaufbeleg fehlt")
     }
 
+    /// Kleine Kacheln bekommen einen Kurznamen, den man versteht, nie nur das erste Wort.
+    func testKurznamenSindVerstaendlich() {
+        XCTAssertEqual(Kachelname.auswahl("Münchener Rück AG"), ["Münchener Rück\u{00A0}AG", "Münchener Rück", "Munich Re"])
+        XCTAssertEqual(Kachelname.auswahl("Siemens AG"), ["Siemens\u{00A0}AG", "Siemens"])
+        XCTAssertEqual(Kachelname.auswahl("iShares Core MSCI World"), ["iShares Core MSCI World", "MSCI World"])
+        XCTAssertEqual(Kachelname.auswahl("Vanguard FTSE All-World"), ["Vanguard FTSE All-World", "FTSE All-World"])
+        XCTAssertEqual(Kachelname.auswahl("Deutsche Börse AG").last, "Deutsche Börse")
+        XCTAssertEqual(Kachelname.auswahl("Apple Inc.").last, "Apple")
+        XCTAssertEqual(Kachelname.auswahl("SE"), ["SE"])
+        XCTAssertTrue(Kachelname.auswahl("").isEmpty)
+    }
+
     /// Jede Kachel trägt ihren Namen, ganz und lesbar, auf jedem iPhone, auch mit dem gemeinsamen Rest.
     @MainActor
     func testJedeKachelTraegtIhrenNamen() {
@@ -81,12 +93,24 @@ final class FlaechenTests: XCTestCase {
             for (f, anzahl) in [(fuenf, 5), (viele, 6)] {
                 let plan = Kachelplan.bester(f, bild)
                 XCTAssertEqual(plan.schriften.count, anzahl, "\(bild) \(plan.schriften)")
-                for schrift in plan.schriften.values { XCTAssertGreaterThanOrEqual(schrift.punkt, 11) }
+                for (kachel, teil) in zip(plan.kacheln, f.teile) {
+                    guard let schrift = plan.schriften[kachel.id] else { continue }
+                    XCTAssertGreaterThanOrEqual(schrift.punkt, 12)
+                    let erlaubt: [String] = kachel.id == Depotflaeche.hoechstens ? [teil.name] : Kachelname.auswahl(teil.name)
+                    XCTAssertTrue(erlaubt.contains(schrift.text), schrift.text)
+                    let innen: CGFloat = kachel.feld.width - 2 * Kachelschrift.seite
+                    for wort in schrift.text.split(separator: " ") {
+                        XCTAssertLessThanOrEqual(Kachelschrift.weite(String(wort), schrift.punkt), innen, "\(bild) \(wort)")
+                    }
+                }
             }
         }
         XCTAssertNil(Kachelschrift.passend("Vanguard FTSE All-World", CGSize(width: 30, height: 90)), "lieber nichts als ein halbes Wort")
         XCTAssertNil(Kachelschrift.passend("", CGSize(width: 120, height: 90)))
-        XCTAssertEqual(Kachelschrift.passend("Vanguard FTSE All-World", CGSize(width: 90, height: 44))?.text, "Vanguard")
+        XCTAssertEqual(Kachelschrift.passend("Vanguard FTSE All-World", CGSize(width: 90, height: 44))?.text, "FTSE All-World")
+        XCTAssertNil(Kachelschrift.passend("Vanguard FTSE All-World", CGSize(width: 90, height: 30)), "„Vanguard“ allein sagt zu wenig")
+        XCTAssertEqual(Kachelschrift.passend("Münchener Rück AG", CGSize(width: 88, height: 48))?.text, "Munich Re")
+        XCTAssertGreaterThanOrEqual(Depotflaeche.fuge, 4, "ähnliche Töne trennt die Fuge")
     }
 
     /// Auch die kleinste Position ist zu sehen und mit dem Finger zu treffen.
@@ -121,9 +145,26 @@ final class FlaechenTests: XCTestCase {
         for breite in [280, 335, 362] as [CGFloat] {
             let mitten: [CGFloat] = (0..<12).map { breite / 12 * (CGFloat($0) + 0.5) }
             let worte: [String] = Array(repeating: JahresSaeulen.wort(88, groesster: 88), count: 12)
-            let punkt: CGFloat = JahresSaeulen.schrift(worte, mitten: mitten, breite: breite)
-            XCTAssertGreaterThanOrEqual(punkt, 9)
-            XCTAssertLessThanOrEqual(JahresSaeulen.weite(worte[0], punkt), breite / 12 + 2, "\(breite)")
+            if let punkt = JahresSaeulen.schrift(worte, mitten: mitten, breite: breite) {
+                XCTAssertLessThanOrEqual(JahresSaeulen.weite(worte[0], punkt), breite / 12, "\(breite)")
+            }
+            for betrag in [88, 365, 1240, 12_400] as [Double] {
+                let schild = JahresSaeulen.beschriftung(Array(repeating: betrag, count: 12), mitten: mitten, breite: breite)
+                XCTAssertGreaterThanOrEqual(schild.punkt, 12)
+                let gezeigt: [Int] = schild.worte.indices.filter { !schild.worte[$0].isEmpty }
+                XCTAssertGreaterThanOrEqual(gezeigt.count, betrag < 100 ? 12 : 4, "\(breite) \(betrag)")
+                var ende: CGFloat = -2
+                for i in gezeigt {
+                    let weite: CGFloat = JahresSaeulen.weite(schild.worte[i], schild.punkt)
+                    let links: CGFloat = JahresSaeulen.betragLinks(mitte: mitten[i], weite: weite, breite: breite)
+                    XCTAssertGreaterThanOrEqual(links - ende, 1.9, "\(breite) \(betrag)")
+                    ende = links + weite
+                }
+            }
+            // Der höchste Betrag steht immer da.
+            var werte: [Double] = Array(repeating: 1240, count: 12)
+            werte[5] = 12_400
+            XCTAssertFalse(JahresSaeulen.beschriftung(werte, mitten: mitten, breite: breite).worte[5].isEmpty)
         }
     }
 

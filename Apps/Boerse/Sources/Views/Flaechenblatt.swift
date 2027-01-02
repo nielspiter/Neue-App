@@ -122,19 +122,18 @@ struct Flaechenblatt: View {
         }
     }
 
-    /// Name und Anteil stehen auf der Kachel. Nur wo sie zu klein ist, führt ihre Farbe zur Zeile.
+    /// Name und Anteil stehen auf der Kachel, gemessen und nie verkleinert (`Kachelschrift`). Nur wo sie zu klein ist, führt ihre Farbe zur Zeile.
     private func zeichne(_ teil: Depotflaeche.Teil, _ schrift: Kachelschrift?) -> some View {
         let form = RoundedRectangle(cornerRadius: 4, style: .continuous)
         return form.fill(DepotView.farbe(teil.id))
             .overlay(alignment: .topLeading) {
                 if let schrift {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(schrift.text).font(.custom("Figtree-SemiBold", fixedSize: schrift.punkt))
+                        Text(schrift.text.festeStriche).font(.custom("Figtree-SemiBold", fixedSize: schrift.punkt))
                             .fixedSize(horizontal: false, vertical: true)
-                        if schrift.mitAnteil { Text(teil.anteil.prozent).font(.custom("Figtree-Medium", fixedSize: schrift.punkt)).monospacedDigit().lineLimit(1) }
+                        if schrift.mitAnteil { Text(teil.anteil.prozent).font(.custom("Figtree-Medium", fixedSize: schrift.punkt)).monospacedDigit().fixedSize() }
                     }
                     .multilineTextAlignment(.leading)
-                    .minimumScaleFactor(0.8)
                     .foregroundStyle(Self.aufKachel(teil.id))
                     .padding(.horizontal, Kachelschrift.seite).padding(.vertical, Kachelschrift.oben)
                 }
@@ -249,10 +248,14 @@ struct Farbmarke: View {
     }
 }
 
-/// Was auf einer Kachel steht: am liebsten der ganze Name mit dem Anteil, sonst das erste Wort. Nie abgeschnitten, nie mitten im Wort geteilt.
+/// Was auf einer Kachel steht: am liebsten der ganze Name mit dem Anteil, sonst ein Kurzname, den man versteht (`Kachelname`), sonst nichts.
+/// Nie unter 12 Punkt, nie abgeschnitten, nie mitten im Wort oder am Bindestrich geteilt.
 struct Kachelschrift: Equatable {
     static let seite: CGFloat = 9
     static let oben: CGFloat = 7
+    static let kleinste: CGFloat = 12
+    /// Luft beim Messen: iOS setzt manchmal etwas breiter, als es misst.
+    static let luft: CGFloat = 1.06
 
     let text: String
     let punkt: CGFloat
@@ -260,27 +263,87 @@ struct Kachelschrift: Equatable {
 
     /// `ganz`: nur der ganze Name gilt („7 weitere“). `nil`: Auf der Kachel hat nichts Platz.
     static func passend(_ name: String, _ kachel: CGSize, ganz: Bool = false) -> Kachelschrift? {
-        let breite: CGFloat = kachel.width - 2 * seite, platz: CGFloat = kachel.height - 2 * oben
-        let wort: String = ganz ? name : name.split(separator: " ").first.map(String.init) ?? name
-        guard !wort.isEmpty else { return nil }
-        for (text, groessen) in [(name, [17, 15, 13]), (wort, [15, 13, 12, 11])] as [(String, [CGFloat])] {
-            for punkt in groessen {
-                if let hoehe = hoehe(text, punkt, breite), hoehe + punkt * 1.25 + 1 <= platz { return Kachelschrift(text: text, punkt: punkt, mitAnteil: true) }
-            }
+        let namen: [String] = ganz ? [name] : Kachelname.auswahl(name)
+        for (rang, text) in namen.enumerated() {
+            let groessen: [CGFloat] = rang == 0 ? [17, 15, 13] : [15, 13, kleinste]
+            if let schrift = mitZahl(text, groessen, kachel) { return schrift }
         }
-        for punkt in [13, 12, 11] as [CGFloat] {
-            if let hoehe = hoehe(wort, punkt, breite), hoehe <= platz { return Kachelschrift(text: wort, punkt: punkt, mitAnteil: false) }
+        let breite: CGFloat = kachel.width - 2 * seite, platz: CGFloat = kachel.height - 2 * oben
+        for text in namen {
+            for punkt in [13, kleinste] as [CGFloat] {
+                guard let mass = umbruch(text, punkt, breite), mass.hoehe <= platz else { continue }
+                return Kachelschrift(text: text, punkt: punkt, mitAnteil: false)
+            }
         }
         return nil
     }
 
-    /// Höhe des umbrochenen Texts; `nil`, wenn ein Wort nicht in die Breite passt.
-    private static func hoehe(_ text: String, _ punkt: CGFloat, _ breite: CGFloat) -> CGFloat? {
-        guard breite > 0 else { return nil }
-        let schrift: [NSAttributedString.Key: Any] = [.font: Stil.uiSchrift(.figtree, .semibold, punkt)]
-        for wort in text.split(separator: " ") where (String(wort) as NSString).size(withAttributes: schrift).width + 1 > breite { return nil }
-        let raum = CGSize(width: breite - 1, height: .greatestFiniteMagnitude)
-        return (text as NSString).boundingRect(with: raum, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: schrift, context: nil).height.rounded(.up)
+    /// Lieber etwas kleiner in zwei Zeilen als groß in dreien.
+    private static func mitZahl(_ text: String, _ groessen: [CGFloat], _ kachel: CGSize) -> Kachelschrift? {
+        let breite: CGFloat = kachel.width - 2 * seite, platz: CGFloat = kachel.height - 2 * oben
+        for hoechstens in [2, 9] {
+            for punkt in groessen {
+                guard weite("88,8 %", punkt) <= breite, let mass = umbruch(text, punkt, breite), mass.zeilen <= hoechstens else { continue }
+                if mass.hoehe + punkt * 1.25 + 1 <= platz { return Kachelschrift(text: text, punkt: punkt, mitAnteil: true) }
+            }
+        }
+        return nil
+    }
+
+    /// Breite in einer Zeile, mit Luft.
+    static func weite(_ text: String, _ punkt: CGFloat) -> CGFloat {
+        let schrift: UIFont = Stil.gleicheZiffern(Stil.uiSchrift(.figtree, .semibold, punkt))
+        return (text as NSString).size(withAttributes: [.font: schrift]).width * luft
+    }
+
+    /// Zeilen und Höhe des umbrochenen Texts; `nil`, wenn ein Wort nicht in die Breite passt. Umgebrochen wird nur an Leerzeichen.
+    private static func umbruch(_ text: String, _ punkt: CGFloat, _ breite: CGFloat) -> (zeilen: Int, hoehe: CGFloat)? {
+        guard breite > 0, !text.isEmpty else { return nil }
+        var zeilen = 1
+        var zeile = ""
+        for teil in text.split(separator: " ") {
+            let wort = String(teil)
+            if weite(wort, punkt) > breite { return nil }
+            let laenger: String = zeile.isEmpty ? wort : zeile + " " + wort
+            if weite(laenger, punkt) > breite {
+                zeilen += 1
+                zeile = wort
+            } else {
+                zeile = laenger
+            }
+        }
+        let zeilenHoehe: CGFloat = Stil.uiSchrift(.figtree, .semibold, punkt).lineHeight
+        return (zeilen, (zeilenHoehe * CGFloat(zeilen)).rounded(.up))
+    }
+}
+
+/// Namen für eine Kachel, der beste zuerst: „Münchener Rück AG“, „Münchener Rück“, „Munich Re“. Nie nur das erste Wort („Münchener“, „iShares“).
+enum Kachelname {
+    private static let rechtsformen: Set<String> = [
+        "ag", "se", "kg", "kgaa", "gmbh", "co", "inc", "corp", "corporation", "plc", "ltd", "nv", "sa", "spa", "ab", "asa", "oyj", "&"
+    ]
+    /// Hier beginnt bei Fonds der Index, nach dem man sie kennt; davor steht nur der Anbieter.
+    private static let indizes: Set<String> = ["msci", "ftse", "s&p", "euro", "stoxx", "dax", "mdax", "tecdax", "nasdaq", "nasdaq-100", "dow"]
+    /// Wie sich das Unternehmen selbst kurz nennt.
+    private static let marken: [String: String] = ["münchener rück": "Munich Re", "deutsche telekom": "Telekom"]
+
+    private static func form(_ wort: String) -> String { wort.lowercased().replacingOccurrences(of: ".", with: "") }
+
+    static func auswahl(_ name: String) -> [String] {
+        let worte: [String] = name.split(separator: " ").map(String.init)
+        guard !worte.isEmpty else { return [] }
+        var kern = worte
+        while kern.count > 1, let letztes = kern.last, rechtsformen.contains(form(letztes)) { kern.removeLast() }
+        // Die Rechtsform steht nie allein in einer Zeile.
+        let zusatz: [String] = Array(worte.dropFirst(kern.count))
+        let kurz: String = kern.joined(separator: " ")
+        var namen: [String] = [kurz]
+        if !zusatz.isEmpty { namen.insert(kurz + "\u{00A0}" + zusatz.joined(separator: "\u{00A0}"), at: 0) }
+        if let i = kern.firstIndex(where: { indizes.contains($0.lowercased()) }), i > 0, i < kern.count - 1 {
+            namen.append(kern[i...].joined(separator: " "))
+        }
+        if let marke = marken[kurz.lowercased()] { namen.append(marke) }
+        return namen
     }
 }
 
