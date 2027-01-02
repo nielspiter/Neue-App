@@ -188,7 +188,8 @@ struct Z2BoldMeals: View {
                     .font(.footnote)
                     .foregroundColor(style.secondaryText.color)
                     .lineLimit(1)
-                    .fixedSize()
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
             }
         }
         .multilineTextAlignment(.leading)
