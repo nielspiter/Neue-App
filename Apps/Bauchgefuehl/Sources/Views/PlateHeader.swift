@@ -157,7 +157,8 @@ struct PhotoHeader: View {
     private var label: some View {
         if !name.isEmpty || !note.isEmpty {
             ViewThatFits(in: .horizontal) {
-                Text([name, note].filter { !$0.isEmpty }.joined(separator: ", ")).lineLimit(1)
+                // Ohne feste Breite brach auch „Sorvana, Beispiel“ um, obwohl Platz war.
+                Text([name, note].filter { !$0.isEmpty }.joined(separator: ", ")).lineLimit(1).fixedSize()
                 // Lange Namen enden mit „…“, „Beispiel“ bleibt immer stehen; jede Zutat steht unten einzeln.
                 VStack(alignment: .leading, spacing: 1) {
                     if !name.isEmpty { Text(name).lineLimit(2) }
