@@ -629,7 +629,7 @@ struct MapScreen: View {
                                                       isMild: role.isMild, isRaised: role.isRaised, large: big) : []
             short[f.id] = FacilityPin.shortSize(lines, isFramed: isBold, large: big)
             if isSeat, !role.isFaint { reaches[f.id] = plumeReach(f, from: p, proxy) }
-            items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p,
+            items.append(NameLayout.Item(id: f.id, isSeat: isSeat, point: p, home: p,
                                          radius: FacilityPin.radius(isSeat: isSeat, isChosen: isChosen, isQuiet: isQuiet, hasFit: outlook.fit != .unknown,
                                                                     isTight: isTight, isFaint: role.isFaint, isMild: role.isMild,
                                                                     isRaised: role.isRaised, large: big),

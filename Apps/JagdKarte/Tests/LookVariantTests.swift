@@ -333,7 +333,7 @@ final class LookVariantTests: XCTestCase {
                                                          isFaint: isFaint, isMild: isMild, isRaised: !isChosen && !isFaint && !isMild, large: false)
                 var name: CGSize = seat.short
                 if isTight, !isFaint { name.width *= isChosen ? 15.0 / 16 : 14.0 / 16 }
-                let item = NameLayout.Item(id: UUID(), isSeat: true, point: point(seat.lat, seat.lon), radius: radius,
+                let item = NameLayout.Item(id: UUID(), isSeat: true, point: point(seat.lat, seat.lon), home: point(seat.lat, seat.lon), radius: radius,
                                            size: isTight || (isBare && !isChosen) ? name : seat.size, isMinor: isFaint, isSpare: isFaint)
                 items.append(item)
                 short[item.id] = name
@@ -402,6 +402,7 @@ final class LookVariantTests: XCTestCase {
             XCTAssertFalse(boxes.contains { $0.intersects(box.insetBy(dx: -5.9, dy: -5.9)) }, name, file: file, line: line)
             let text: CGRect = box.insetBy(dx: 0, dy: 3.5)
             XCTAssertFalse(NameLayout.crosses(scene.border, text.insetBy(dx: -2, dy: -1.5)), name, file: file, line: line)
+            XCTAssertTrue(NameLayout.covers(scene.border, text), "\(name) steht außerhalb des Reviers", file: file, line: line)
             if !loose.contains(name) { XCTAssertFalse(scene.plumes.contains { NameLayout.covers($0, text) }, name, file: file, line: line) }
             boxes.append(box)
         }
@@ -475,11 +476,13 @@ final class LookVariantTests: XCTestCase {
     private static let unfit: Set<String> = ["Hochsitz 2", "Hochsitz 4", "Hochsitz 5", "Hochsitz 7", "Wiesenleiter"]
     private static let named: Set<String> = ["Eichenkanzel", "Dickungsrand", "Hochsitz 1", "Hochsitz 3", "Hochsitz 6", "Bachsitz", "Hochsitz 8"]
 
-    /// Kleines iPhone: dieselben, auch direkt neben dem empfohlenen und am Rand. Für die unpassenden ist kein freier Platz, sie bleiben ohne Namen.
+    /// Kleines iPhone: alle passenden, auch direkt neben dem empfohlenen. Ein nur knapp passender am Rand (Hochsitz 8) darf fehlen, denn sein Name fände
+    /// nur außerhalb der Grenze Platz und stünde dort irreführend. Für die unpassenden ist kein freier Platz, sie bleiben ohne Namen.
     @MainActor
     func testFittingSeatsAreNamedOnTheSmallPhone() {
         let scene = NameScene.small(), spots = scene.spots
-        XCTAssertEqual(scene.list(spots), Self.named)
+        XCTAssertTrue(scene.list(spots).isSubset(of: Self.named))
+        XCTAssertTrue(scene.list(spots).isSuperset(of: Self.named.subtracting(["Hochsitz 8"])), "\(Self.named.subtracting(scene.list(spots)))")
         check(scene, spots, loose: ["Hochsitz 1", "Hochsitz 8"])
     }
 
@@ -659,6 +662,26 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(scale.dusk, 264)
         XCTAssertEqual(scale.x(end), 264)
         XCTAssertEqual(scale.x(start.addingTimeInterval(3600)), (LightScale.knob + 264) / 2, accuracy: 0.01)
+        // Die Uhrzeit des Lichtendes beginnt an der Kante zum Dunkel und läuft nie aus dem Bild.
+        XCTAssertEqual(scale.endLabel(42) - 21, scale.dusk, accuracy: 0.01)
+        XCTAssertEqual(scale.endLabel(90), 335 - 45, accuracy: 0.01)
+    }
+
+    /// Ein Sitz im Revier trägt seinen Namen nie draußen neben der Grenze; ein Sitz außerhalb darf es.
+    func testNamesStayOnTheirSideOfTheBorder() throws {
+        let field = CGRect(x: 0, y: 0, width: 375, height: 300), size = CGSize(width: 74, height: 18)
+        let border = [CGPoint(x: 120, y: 40), CGPoint(x: 280, y: 40), CGPoint(x: 280, y: 260), CGPoint(x: 120, y: 260)]
+        let inside = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 126, y: 150), radius: 12, size: size)
+        let spot = try XCTUnwrap(SeatNames.spots([inside], short: [:], in: field, avoiding: [border])[inside.id])
+        XCTAssertGreaterThan(inside.point.x + spot.offset.x - size.width / 2, 120)
+        // Rechts daneben steht ein anderes Zeichen, drinnen ist nirgends Platz: lieber kein Name.
+        let strip = [CGPoint(x: 120, y: 40), CGPoint(x: 160, y: 40), CGPoint(x: 160, y: 260), CGPoint(x: 120, y: 260)]
+        XCTAssertNil(SeatNames.spots([inside], short: [:], in: field, avoiding: [strip])[inside.id])
+        // Ausgewichen ist nur das Zeichen; es zählt, wo der Sitz wirklich steht.
+        let pushed = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 116, y: 150), home: CGPoint(x: 126, y: 150), radius: 12, size: size)
+        XCTAssertNil(SeatNames.spots([pushed], short: [:], in: field, avoiding: [strip])[pushed.id])
+        let outside = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 60, y: 150), radius: 12, size: size)
+        XCTAssertNotNil(SeatNames.spots([outside], short: [:], in: field, avoiding: [border])[outside.id])
     }
 
     func testPicturesAreBundled() {

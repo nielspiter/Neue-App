@@ -411,6 +411,9 @@ struct LightScale: Equatable {
         return Self.knob + CGFloat(part) * (dusk - Self.knob)
     }
 
+    /// Mitte einer Uhrzeit, die genau dort beginnt, wo das dunkle Stück anfängt: „16:59“ gehört an diese Kante, nicht unter die Mitte des Dunkels.
+    func endLabel(_ label: CGFloat) -> CGFloat { min(dusk + label / 2, width - label / 2) }
+
     /// Die Stunde, die dem Finger am nächsten liegt.
     func nearest(_ x: CGFloat, in slots: [WindSlot]) -> WindSlot? {
         slots.min { abs(self.x($0.date) - x) < abs(self.x($1.date) - x) }

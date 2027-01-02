@@ -996,6 +996,11 @@ struct LightBand: View {
             if isLabeled {
                 let word = Text(T("map.dark")).font(.system(size: 14, weight: .medium)).foregroundColor(.white)
                 ctx.draw(ctx.resolve(word), at: CGPoint(x: (scale.dusk + size.width) / 2, y: mid))
+                // Ein Strich an jeder Stunde, die darunter steht: So sieht man, dass die Abstände der Zeit folgen.
+                for slot in captioned where !slot.isNow {
+                    let place = scale.x(slot.date)
+                    light.fill(Path(CGRect(x: place - 0.75, y: mid + half - 7, width: 1.5, height: 7)), with: .color(place < first ? .white : AppRecipe.onYellow))
+                }
             }
             func dot(_ x: CGFloat, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: x - r, y: mid - r, width: 2 * r, height: 2 * r)) }
             let x = scale.x(chosen?.date ?? scale.start)
@@ -1019,7 +1024,7 @@ struct LightBand: View {
         if isLabeled { labels(scale) } else { plainCaptions(scale) }
     }
 
-    /// Neue Gestaltung: Stunden mit ihrem Wind, unter dem dunklen Stück die Uhrzeit, ab der es gilt. Der Wind steht unter „Jetzt“, der gewählten Stunde
+    /// Neue Gestaltung: Stunden mit ihrem Wind, am Anfang des dunklen Stücks die Uhrzeit, ab der es gilt. Der Wind steht unter „Jetzt“, der gewählten Stunde
     /// und dort, wo er dreht.
     private func labels(_ scale: LightScale) -> some View {
         let winds: Set<Date> = SeatText.windChanges(captioned).union([chosen?.date, timeline.now?.date].compactMap { $0 })
@@ -1028,7 +1033,8 @@ struct LightBand: View {
         }
         let end: Date? = timeline.lightEnd
         if let end { texts.append(Caption(id: end, top: end.clock, bottom: nil)) }
-        func middle(_ id: Date) -> CGFloat { id == end ? (scale.dusk + scale.width) / 2 : scale.x(id) }
+        let endWidth: CGFloat = end.map { Self.width($0.clock, 16, .semibold) } ?? 0
+        func middle(_ id: Date) -> CGFloat { id == end ? scale.endLabel(endWidth) : scale.x(id) }
         // Vorrang: gewählte Stunde, die Stunde, in der der Wind dreht, jetzt, das Ende des Lichts, die übrigen.
         let first: [Date] = [chosen?.date, timeline.turn?.date, timeline.now?.date, end].compactMap { $0 }
         let order: [Caption] = first.compactMap { id in texts.first { $0.id == id } } + texts.filter { !first.contains($0.id) }
@@ -1039,7 +1045,7 @@ struct LightBand: View {
             guard let bottom = text.bottom else { return nil }
             return (id: text.id, x: middle(text.id), width: Self.width(bottom, 15, .medium))
         }
-        let places = LightScale.labels(wanted, in: scale.width, gap: 12, slack: 20)
+        let places = LightScale.labels(wanted, in: scale.width, gap: 10, slack: 20)
         let notes = LightScale.labels(below, in: scale.width, gap: 10, slack: 24)
         return ZStack(alignment: .topLeading) {
             ForEach(texts) { text in

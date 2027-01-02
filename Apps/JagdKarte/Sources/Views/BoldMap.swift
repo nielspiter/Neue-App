@@ -146,7 +146,7 @@ enum ScentTag {
 /// jeder seinen Namen, in der Reihenfolge der Liste, danach die Zeile darunter, wo noch Platz ist. Findet einer keinen, darf ein Nachbar an eine andere
 /// Seite seines Zeichens rücken. Nie steht ein Name auf der Grenze oder auf einer Fahne; lieber fehlt er, das Zeichen bleibt antippbar. Nur wer passt
 /// oder knapp passt und sonst leer ausginge, darf auf eine Fahne und dichter an die Grenze; fehlt dann noch einer, wird neu verteilt, die am stärksten
-/// eingeengten zuerst. Unpassende neben einer Empfehlung (`Item.isSpare`) kommen ganz zuletzt, nur auf wirklich freien Platz. Der gewählte Sitz (`always`) hat immer einen Namen.
+/// eingeengten zuerst. Der Name eines Sitzes im Revier steht nie draußen neben der Grenze, sonst sähe es aus, als läge der Sitz dort. Unpassende neben einer Empfehlung (`Item.isSpare`) kommen ganz zuletzt, nur auf wirklich freien Platz. Der gewählte Sitz (`always`) hat immer einen Namen.
 struct SeatNames {
     /// Abstand der Schrift zum eigenen Zeichen.
     static let reach: CGFloat = 4
@@ -319,12 +319,32 @@ struct SeatNames {
             let isOnBorder: Bool = borders.contains { NameLayout.crosses($0, text) }
             var cost: CGFloat = option.cost + 60 * CGFloat(signs) + 120 * CGFloat(others)
             if isOnBorder { cost += 60 }
+            if isOutside(text, around(i)) { cost += 90 }
             if cost < result?.cost ?? .infinity { result = Place(offset: option.offset, box: box, cost: cost) }
         }
         return result
     }
 
     // MARK: Plätze eines Namens
+
+    /// Die Grenzen, in denen der Sitz wirklich steht.
+    private func around(_ i: Int) -> [[CGPoint]] {
+        let home: CGPoint = items[i].home ?? items[i].point
+        return borders.filter { Self.holds($0, home) }
+    }
+
+    /// Steht der Name außerhalb des Reviers, in dem sein Sitz steht?
+    private func isOutside(_ text: CGRect, _ around: [[CGPoint]]) -> Bool {
+        around.contains { !Self.holds($0, CGPoint(x: text.midX, y: text.midY)) }
+    }
+
+    private static func holds(_ area: [CGPoint], _ point: CGPoint) -> Bool {
+        guard area.count >= 3 else { return false }
+        var path = Path()
+        path.addLines(area)
+        path.closeSubpath()
+        return path.contains(point)
+    }
 
     /// Über und unter den Buchstaben ist die Zeile leer; gemessen wird ab der Schrift.
     private var lead: CGFloat { strict ? 5 : 3.5 }
@@ -364,16 +384,18 @@ struct SeatNames {
         guard size.width > 0 else { return result }
         // Bei sehr großer Schrift brauchen Kirrung und Suhle mehr Luft: Lieber steht dort nur ihr Zeichen als ein Name dicht an einem Sitz.
         let margin: CGFloat = strict ? (item.isSeat ? 1.5 : 10) : item.isMinor ? Self.minorMargin : Self.margin
+        let own: [[CGPoint]] = around(i)
         for option in tries(item.radius, size) {
             let box = CGRect(x: item.point.x + option.offset.x - size.width / 2, y: item.point.y + option.offset.y - size.height / 2,
                              width: size.width, height: size.height)
             guard bounds.contains(box) else { continue }
             let text: CGRect = box.insetBy(dx: 0, dy: lead)
+            guard !isOutside(text, own) else { continue }
             guard !items.contains(where: { $0.mark?.intersects(text.insetBy(dx: -2, dy: -2)) ?? false }) else { continue }
-            let own: CGFloat = max(gap(box, item), 0)
+            let apart: CGFloat = max(gap(box, item), 0)
             var nearest: CGFloat = .infinity
             for j in items.indices where j != i { nearest = min(nearest, gap(box, items[j])) }
-            guard nearest >= own + margin else { continue }
+            guard nearest >= apart + margin else { continue }
             var cost: CGFloat = option.cost + 1.5 * max(Self.calm - nearest, 0)
             let under = plumes.filter { $0.frame.intersects(text) && NameLayout.covers($0.area, text.insetBy(dx: -2, dy: -1)) }
             let isCovered: Bool = under.contains { !Self.isWide($0.frame) }

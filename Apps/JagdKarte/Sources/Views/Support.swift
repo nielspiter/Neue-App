@@ -746,6 +746,8 @@ enum NameLayout {
         var isSeat: Bool
         /// Mitte des Zeichens.
         var point: CGPoint
+        /// Wo es wirklich steht, falls das Zeichen dichten Nachbarn ausweicht (neue Gestaltung).
+        var home: CGPoint?
         var radius: CGFloat
         /// Größe des Namens.
         var size: CGSize
