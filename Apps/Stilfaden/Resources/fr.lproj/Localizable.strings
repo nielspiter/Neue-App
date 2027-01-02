@@ -515,6 +515,7 @@
 "today.take.shoes" = "Pas encore de chaussures.";
 "today.wear" = "Je porte ça aujourd’hui";
 "today.worn" = "Porté aujourd’hui";
+"today.worn.note" = "C’est noté. Rien d’autre à faire aujourd’hui.";
 "trip.day" = "Jour %d";
 "trip.days" = "%d jours";
 "trip.days.one" = "%d jour";

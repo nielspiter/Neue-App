@@ -74,12 +74,11 @@ final class LookVariantTests: XCTestCase {
         let fit = NameFit(items, swap: "Tauschen", width: area.width, typeSize: typeSize)
         let least: CGFloat = max(fit.least(items), CalmPlan.least)
         let size = CGSize(width: area.width, height: max(area.height, least))
-        let bottomEdge: CGFloat = CalmPlan.bottomEdge(aspect: 0.44)
-        let plan = CalmPlan(items, hem: hem, size: size, fit: fit, bottomEdge: bottomEdge)
+        let plan = CalmPlan(items, hem: hem, size: size, fit: fit)
         let note: String = "\(items.map(\.kind.rawValue)) \(area) \(typeSize) \(hem)"
         XCTAssertLessThanOrEqual(NameFit.widest(items.map(\.name), fit.name), plan.labelWidth, note)
         for (index, kind) in plan.kinds.enumerated() {
-            let left: CGFloat = plan.labelXs[index], top: CGFloat = plan.tops[index]
+            let left: CGFloat = plan.labelX, top: CGFloat = plan.tops[index]
             XCTAssertLessThanOrEqual(left + plan.labelWidth, area.width - CalmPlan.right + 0.01, note)
             // Der Name steht neben allem, was auf seiner Höhe liegt.
             for other in plan.kinds {
@@ -88,8 +87,7 @@ final class LookVariantTests: XCTestCase {
                 let low: CGFloat = other == .dress ? hem : frame.maxY
                 guard top < low * plan.scale,
                       top + plan.heights[index] > frame.minY * plan.scale else { continue }
-                let end: CGFloat = other == .bottom ? bottomEdge : frame.maxX
-                XCTAssertGreaterThanOrEqual(left, plan.x + end * plan.scale, "\(kind.rawValue) " + note)
+                XCTAssertGreaterThanOrEqual(left, plan.x + frame.maxX * plan.scale, "\(kind.rawValue) " + note)
             }
         }
         XCTAssertGreaterThanOrEqual(plan.x, CalmPlan.left - 0.01, note)
@@ -102,16 +100,31 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThanOrEqual(free, size.height + 0.01, note)
     }
 
-    /// Hemd und Jeans: Die Figur steht näher an der Mitte als früher (28 Punkte vom Rand), und der Name der Hose rückt an die Hose heran.
-    func testTrouserNameSitsCloseToTheTrousers() {
-        let items: [StageName] = [StageName(kind: .top, name: "Hellblaues Hemd"), StageName(kind: .bottom, name: "Dunkle Jeans")]
+    /// Namen stehen in einem festen Raster: eine gemeinsame linke Kante, gleiche Abstände, auch wenn ein Name zwei Zeilen braucht.
+    func testNamesStandInAFixedRaster() {
+        let items: [StageName] = [StageName(kind: .top, name: "Hellblaues Hemd"), StageName(kind: .bottom, name: "Dunkle Jeans"),
+                                  StageName(kind: .shoes, name: "Braune Lederschuhe", only: "deine einzigen Schuhe")]
         for size in [CGSize(width: 420, height: 566), CGSize(width: 375, height: 400)] {
-            let fit = NameFit(items, swap: "Tauschen", width: size.width, typeSize: .large)
-            let plan = CalmPlan(items, hem: 503, size: size, fit: fit, bottomEdge: CalmPlan.bottomEdge(aspect: 0.44))
-            XCTAssertGreaterThan(plan.x, 28)
-            XCTAssertLessThan(plan.labelXs[1], plan.labelXs[0])
-            XCTAssertEqual(plan.labelXs[0] - (plan.x + 207 * plan.scale), CalmPlan.gap, accuracy: 0.01)
+            for count in [2, 3] {
+                let some: [StageName] = Array(items.prefix(count))
+                let fit = NameFit(some, swap: "Tauschen", width: size.width, typeSize: .large)
+                let plan = CalmPlan(some, hem: 503, size: size, fit: fit)
+                XCTAssertGreaterThan(plan.x, CalmPlan.left)
+                XCTAssertEqual(plan.labelX - (plan.x + 207 * plan.scale), CalmPlan.gap, accuracy: 0.01)
+                let figure: CGFloat = CalmPlan.tall(plan.kinds, hem: 503) * plan.scale
+                XCTAssertEqual(plan.tops[1] - plan.tops[0], figure / CGFloat(count), accuracy: 0.5, "\(size) \(count)")
+            }
         }
+        XCTAssertEqual(CalmPlan.raster([80, 60], figure: 400, gap: 12), [60, 260])
+        XCTAssertNil(CalmPlan.raster([80, 60], figure: 180, gap: 12), "zu eng")
+    }
+
+    /// Getragen: „Tauschen“ weicht der Zahl, wie oft das Teil schon dran war.
+    func testWornPiecesOfferNoSwap() {
+        let shirt = Garment(name: "Hemd", category: .top, colorName: "", colorHex: "#A4B9DA")
+        shirt.wearCount = 5
+        XCTAssertNil(StageName(shirt, owned: [.top: 3]).only)
+        XCTAssertEqual(StageName(shirt, owned: [.top: 3], isWorn: true).only, T("worn.times", 5))
     }
 
     /// Ein sehr langes Wort macht die Schrift kleiner, statt mittendrin zu brechen; „T-Shirt“ bleibt ganz.

@@ -79,8 +79,9 @@ Schuhe sind von vorn fotografiert und stecken unter langen Hosen. Der Beispiel-S
 ## Neue Gestaltung zum Testen
 Unter „Ich“ lässt sich in Debug- und TestFlight-Fassungen zwischen „Bisher“ und „Neu“ wählen (`Sources/LookVariant.swift`, Startargument
 `-lookVariant bold`). Im App Store gilt immer „Bisher“. „Alles löschen“ stellt zurück. Seit Runde 21 (31.12.2026) hat „Neu“
-eine eigene Heute-Seite (`Sources/Views/TodayStage.swift`): oben grau „Freitag, mild, Alltag“ (Antippen ändert Wetter und Anlass), darunter als Überschrift
-der Grund für die Kombi, dann die Kombi groß, rechts am Teil Name und Kapsel „Tauschen“, kein Faden über der Kleidung, unten „Andere Kombi“ als ruhige Taste neben „Trage ich heute“.
+eine eigene Heute-Seite (`Sources/Views/TodayStage.swift`): oben als Kapsel „Freitag, mild, Alltag“ (Antippen ändert Wetter und Anlass), darunter als Überschrift
+der Grund für die Kombi, dann die Kombi groß, rechts in einem festen Raster (eine Kante, gleiche Abstände, `CalmPlan.raster`) Name und Kapsel „Tauschen“, kein Faden über der Kleidung, unten „Andere Kombi“ als ruhige Taste neben „Trage ich heute“.
+Ist die Kombi getragen: großer Haken, „Heute getragen“ und eine kurze Bestätigung (`DoneHeadline`), an jedem Teil „5-mal getragen“ statt „Tauschen“, unten nur leise „Zurücknehmen“; „Andere Kombi“ steht dann im Plus.
 Den Knopf „…“ gibt es dort nicht mehr; sein Inhalt steht im Plus („Mehr zu dieser Kombi“, „Deine Kombis“, Woche, Reise, Kombi bauen). Wie oft ein Teil getragen
 ist, steht im Schrank beim Teil. Schrift und Höhe der Namen werden gemessen (`NameFit`, `CalmPlan`); reicht die Höhe nicht, rollt die Seite (`HeadOverStage`).
 Nach dem Wetter fragt sie nur, wenn es noch nie gewählt wurde: als Überschrift mit drei Tasten.

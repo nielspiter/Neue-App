@@ -515,6 +515,7 @@
 "today.take.shoes" = "No shoes chosen yet.";
 "today.wear" = "Wear today";
 "today.worn" = "Worn today";
+"today.worn.note" = "Logged. You’re all set for today.";
 "trip.day" = "Day %d";
 "trip.days" = "%d days";
 "trip.days.one" = "%d day";

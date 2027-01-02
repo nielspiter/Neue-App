@@ -2,7 +2,8 @@ import PhotoCore
 import SwiftUI
 import UIKit
 
-// „Heute“ in der neuen Gestaltung: eine Aussage, darunter die Kombi groß, direkt daneben Name und „Tauschen“. Kein Faden über der Kleidung:
+// „Heute“ in der neuen Gestaltung: eine Aussage, darunter die Kombi groß, rechts in einem festen Raster
+// Name und „Tauschen“. Ist die Kombi getragen, steht dort statt „Tauschen“, wie oft das Teil schon dran war. Kein Faden über der Kleidung:
 // Genäht wird erst, was getragen ist (`WornView`).
 // Schrift und Platz der Namen werden gemessen, nicht geschätzt: Kein Wort bricht mittendrin, kein Name liegt auf einem anderen.
 
@@ -27,6 +28,27 @@ struct Headline: View {
         guard text.hasSuffix(".") else { return text }
         let rest = String(text.dropLast())
         return rest.contains { ".!?".contains($0) } ? text : rest
+    }
+}
+
+/// Erledigt: großer Haken vor „Heute getragen“, darunter eine kurze Bestätigung.
+struct DoneHeadline: View {
+    let text: String
+    let note: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(.largeTitle, weight: .regular))
+                .foregroundStyle(Tone.onInk, Tone.ink)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Headline(text: text)
+                Text(note).font(.subheadline).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -62,7 +84,7 @@ struct HeadOverStage: Layout {
 struct StageName: Equatable {
     let kind: GarmentCategory
     let name: String
-    /// Statt „Tauschen“, wenn es das einzige seiner Art ist.
+    /// Statt „Tauschen“: wenn es das einzige seiner Art ist, oder „5-mal getragen“, wenn die Kombi heute schon getragen ist.
     var only: String?
     /// „bitte ansehen“ bei unsicher erkannten Teilen.
     var check: String?
@@ -72,10 +94,10 @@ struct StageName: Equatable {
 }
 
 extension StageName {
-    init(_ garment: Garment, owned: [GarmentCategory: Int]) {
+    init(_ garment: Garment, owned: [GarmentCategory: Int], isWorn: Bool = false) {
         let isOnly: Bool = (owned[garment.category] ?? 0) <= 1
         self.init(kind: garment.category, name: garment.name,
-                  only: isOnly ? OnlyOne.text(garment.category) : nil,
+                  only: isWorn ? T("worn.times", garment.wearCount) : isOnly ? OnlyOne.text(garment.category) : nil,
                   check: garment.needsCheck ? T("unsure.badge") : nil)
     }
 }
@@ -188,22 +210,15 @@ struct CalmPlan {
     let hem: CGFloat
     let scale: CGFloat
     let x: CGFloat
-    /// Linke Kante je Name. Neben der schmaleren Hose rückt er heran.
-    let labelXs: [CGFloat]
+    /// Linke Kante aller Namen.
+    let labelX: CGFloat
     let labelWidth: CGFloat
     let heights: [CGFloat]
     let tops: [CGFloat]
 
     static func tall(_ kinds: [GarmentCategory], hem: CGFloat) -> CGFloat { hem + (kinds.contains(.shoes) ? 100 : 2) }
 
-    /// Rechte Kante der Hose in Maßen der Figur; `aspect` ist Breite durch Höhe des Bildes.
-    static func bottomEdge(aspect: CGFloat) -> CGFloat {
-        guard aspect > 0, let frame = StagePlan.frame(.bottom, among: [.bottom]) else { return StagePlan.size.width }
-        return frame.midX + min(frame.width, frame.height * aspect) / 2
-    }
-
-    /// `bottomEdge`: rechte Kante der Hose, wenn eine dabei ist.
-    init(_ items: [StageName], hem: CGFloat, size: CGSize, fit: NameFit, bottomEdge: CGFloat? = nil) {
+    init(_ items: [StageName], hem: CGFloat, size: CGSize, fit: NameFit) {
         let kinds: [GarmentCategory] = items.map(\.kind)
         let byHeight: CGFloat = (size.height - 2) / Self.tall(kinds, hem: hem)
         let room: CGFloat = size.width - Self.left - Self.gap - Self.right - fit.column
@@ -220,41 +235,29 @@ struct CalmPlan {
         let labelX: CGFloat = start + wide + Self.gap
         let labelWidth: CGFloat = max(size.width - labelX - Self.right, 60)
         let heights: [CGFloat] = items.map { fit.height($0, width: labelWidth) }
-        let tops: [CGFloat] = Self.places(kinds, hem: hem, scale: scale, heights: heights, gap: fit.gap, limit: size.height)
+        let figure: CGFloat = min(Self.tall(kinds, hem: hem) * scale, size.height)
+        let tops: [CGFloat] = Self.raster(heights, figure: figure, gap: fit.gap)
+            ?? Self.places(kinds, hem: hem, scale: scale, heights: heights, gap: fit.gap, limit: size.height)
 
         self.kinds = kinds
         self.hem = hem
         self.scale = scale
         self.x = x
+        self.labelX = labelX
         self.labelWidth = labelWidth
         self.heights = heights
         self.tops = tops
-        let low: CGFloat = x + Self.lowEdge(kinds, bottomEdge: bottomEdge) * scale + Self.gap
-        let isClear: Bool = !fit.isCompact && Self.isClear(kinds, tops: tops, hem: hem, scale: scale)
-        labelXs = kinds.map { isClear && Self.isLow($0) ? min(low, labelX) : labelX }
     }
 
-    private static func isLow(_ kind: GarmentCategory) -> Bool { kind == .bottom || kind == .shoes }
-
-    /// Rechte Kante von Hose und Schuhen zusammen: Ihre Namen stehen in einer Flucht.
-    private static func lowEdge(_ kinds: [GarmentCategory], bottomEdge: CGFloat?) -> CGFloat {
-        let shoes: CGFloat = kinds.contains(.shoes) ? StagePlan.frame(.shoes, among: kinds)?.maxX ?? 0 : 0
-        let bottom: CGFloat = kinds.contains(.bottom) ? bottomEdge ?? StagePlan.size.width : 0
-        return max(shoes, bottom)
+    /// Festes Raster: Die Höhe der Figur wird gleichmäßig geteilt, alle Namen stehen in gleichem Abstand. `nil`, wenn ein Feld zu niedrig ist.
+    static func raster(_ heights: [CGFloat], figure: CGFloat, gap: CGFloat) -> [CGFloat]? {
+        guard let most = heights.max() else { return [] }
+        let field: CGFloat = figure / CGFloat(heights.count)
+        guard field >= most + gap else { return nil }
+        return heights.indices.map { CGFloat($0) * field + (field - most) / 2 }
     }
 
-    /// Die Namen von Hose und Schuhen dürfen nur heranrücken, wenn neben ihnen kein Ärmel, Mantel oder Kleid mehr liegt.
-    private static func isClear(_ kinds: [GarmentCategory], tops: [CGFloat], hem: CGFloat, scale: CGFloat) -> Bool {
-        guard !kinds.contains(where: { StagePlan.isBeside($0) }) else { return false }
-        var end: CGFloat = 0
-        for kind in kinds where !isLow(kind) {
-            let low: CGFloat = kind == .dress ? hem : StagePlan.frame(kind, among: kinds)?.maxY ?? 0
-            end = max(end, low * scale)
-        }
-        return zip(kinds, tops).allSatisfy { !isLow($0.0) || $0.1 >= end }
-    }
-
-    /// Jeder Name auf Höhe seines Teils, in fester Reihenfolge, alle über `limit`.
+    /// Zu eng für das Raster: jeder Name auf Höhe seines Teils, in fester Reihenfolge, alle über `limit`.
     private static func places(_ kinds: [GarmentCategory], hem: CGFloat, scale: CGFloat, heights: [CGFloat],
                                gap: CGFloat, limit: CGFloat) -> [CGFloat] {
         var tops: [CGFloat] = []
@@ -300,6 +303,8 @@ struct CalmStage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let pieces: [Garment]
     let owned: [GarmentCategory: Int]
+    /// Heute schon getragen: nichts mehr zu tauschen.
+    var isWorn = false
     let onTap: (Garment) -> Void
 
     static func shown(_ pieces: [Garment]) -> [Garment] {
@@ -317,18 +322,17 @@ struct CalmStage: View {
         let items: [Garment] = Self.shown(pieces)
         let ids: [UUID] = items.map(\.uid)
         GeometryReader { geo in
-            let names: [StageName] = items.map { StageName($0, owned: owned) }
+            let names: [StageName] = items.map { StageName($0, owned: owned, isWorn: isWorn) }
             let fit = NameFit(names, swap: T("today.swap"), width: geo.size.width, typeSize: typeSize)
             let worn: [FigurePiece] = items.filter { $0.category == .bottom || $0.category == .dress }.map { FigurePiece($0) }
-            let edge: CGFloat? = worn.first(where: { $0.category == .bottom }).map { CalmPlan.bottomEdge(aspect: $0.aspect) }
-            let plan = CalmPlan(names, hem: StagePlan.hemLine(of: worn), size: geo.size, fit: fit, bottomEdge: edge)
+            let plan = CalmPlan(names, hem: StagePlan.hemLine(of: worn), size: geo.size, fit: fit)
             ZStack(alignment: .topLeading) {
                 Color.clear
                 figures(items, plan: plan)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
                     CalmName(garment: garment, item: names[index], fit: fit) { onTap(garment) }
                         .frame(width: plan.labelWidth, alignment: .leading)
-                        .offset(x: plan.labelXs[index], y: plan.tops[index])
+                        .offset(x: plan.labelX, y: plan.tops[index])
                         .zIndex(30)
                 }
             }
@@ -357,7 +361,7 @@ struct CalmStage: View {
         }
         .buttonStyle(.plain)
         // Der offene Mantel liegt über allem; Tippen trifft das Teil darunter, getauscht wird er an seinem Namen.
-        .allowsHitTesting(garment.category != .outerwear || garment.photo != nil)
+        .allowsHitTesting(!isWorn && (garment.category != .outerwear || garment.photo != nil))
         .offset(x: x + frame.minX, y: frame.minY)
         .transition(.opacity)
         // Der Name rechts trägt dieselbe Handlung, darum liest VoiceOver das Bild nicht noch einmal vor.

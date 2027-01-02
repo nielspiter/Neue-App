@@ -344,7 +344,10 @@ struct TodayView: View {
 
     private var buttons: some View {
         HStack(spacing: 8) {
-            if isBold, list.count > 1, !big {
+            if isBold, showsWorn {
+                // Erledigt: „Andere Kombi“ steht dann im Plus.
+                EmptyView()
+            } else if isBold, list.count > 1, !big {
                 calmNext
             } else if list.count > 1 && !big {
                 Button(action: next) { Text(nextTitle).lineLimit(2).minimumScaleFactor(0.75) }
@@ -361,16 +364,17 @@ struct TodayView: View {
 
     @ViewBuilder
     private func wearButton(_ item: OutfitSuggestion) -> some View {
-        if let event = wornEvent(item) {
+        if isBold, let event = wornEvent(item), headLine == .caption, !hasOpen(item) {
+            // „Heute getragen“ steht schon mit Haken als Überschrift da; hier bleibt nur leise der Weg zurück.
             Button { Wardrobe.undo(event, context: context) } label: {
-                if isBold, headLine == .caption, !hasOpen(item) {
-                    // „Heute getragen“ steht schon als Überschrift da.
-                    Text(T("common.undo"))
-                } else {
-                    VStack(spacing: 1) {
-                        Text(T("today.worn"))
-                        Text(T("common.undo")).font(Face.small).foregroundStyle(Tone.muted)
-                    }
+                Text(T("common.undo")).frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
+            }
+            .buttonStyle(TextButtonStyle())
+        } else if let event = wornEvent(item) {
+            Button { Wardrobe.undo(event, context: context) } label: {
+                VStack(spacing: 1) {
+                    Text(T("today.worn"))
+                    Text(T("common.undo")).font(Face.small).foregroundStyle(Tone.muted)
                 }
             }
             .buttonStyle(.quietInk)
@@ -526,7 +530,7 @@ struct TodayView: View {
             .frame(minHeight: size.height, alignment: .top)
             calmRow(first: false)
             VStack(alignment: .leading, spacing: 8) {
-                if list.count > 1 { Button(nextTitle, action: next).buttonStyle(.quietInk) }
+                if list.count > 1, !showsWorn { Button(nextTitle, action: next).buttonStyle(.quietInk) }
                 if list.indices.contains(page) { ideaLine(list[page]) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -549,7 +553,7 @@ struct TodayView: View {
     private var calmStage: some View {
         TabView(selection: $page) {
             ForEach(Array(list.enumerated()), id: \.offset) { index, item in
-                CalmStage(pieces: pieces(item), owned: owned) { sheet = .swap($0.uid) }
+                CalmStage(pieces: pieces(item), owned: owned, isWorn: wornEvent(item) != nil) { sheet = .swap($0.uid) }
                     .tag(index)
             }
         }
@@ -560,7 +564,7 @@ struct TodayView: View {
     @ViewBuilder
     private func calmRow(first: Bool) -> some View {
         if list.indices.contains(page) {
-            OutfitRow(pieces: pieces(list[page]), owned: owned, first: first, isCalm: true) { sheet = .swap($0.uid) }
+            OutfitRow(pieces: pieces(list[page]), owned: owned, first: first, isCalm: true, isWorn: wornEvent(list[page]) != nil) { sheet = .swap($0.uid) }
         }
     }
 
@@ -571,7 +575,7 @@ struct TodayView: View {
                 Spacer(minLength: 0)
                 calmMenu
             }
-            .padding(.bottom, 4)
+            .padding(.bottom, 8)
             if list.indices.contains(page) {
                 calmUnder(list[page])
             } else if missing == nil {
@@ -583,15 +587,17 @@ struct TodayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// „Freitag, mild, Alltag“: Ein Tipp ändert Wetter und Anlass.
+    /// „Freitag, mild, Alltag“ als Kapsel wie die anderen Tasten: Ein Tipp ändert Wetter und Anlass.
     private var calmDay: some View {
         Button { sheet = .day } label: {
             HStack(spacing: 6) {
                 Text(calmDayText).font(Face.body).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Image(systemName: "chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
             }
-            .foregroundStyle(Tone.muted)
+            .foregroundStyle(Tone.ink)
+            .padding(.horizontal, 16)
             .frame(minHeight: 44, alignment: .leading)
+            .background(Tone.soft, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -610,6 +616,9 @@ struct TodayView: View {
     private var calmMenu: some View {
         PlusMenu(start: start) {
             Section {
+                if showsWorn, list.count > 1 {
+                    Button(action: next) { Label(nextTitle, systemImage: "arrow.right") }
+                }
                 if list.indices.contains(page) {
                     Menu { comboActions(list[page]) } label: { Label(T("today.more"), systemImage: "ellipsis.circle") }
                 }
@@ -640,7 +649,11 @@ struct TodayView: View {
             .padding(.top, 10)
             calmGap(item)
         case .weather, .caption:
-            Headline(text: calmTitle(item))
+            if wornEvent(item) != nil, !hasOpen(item) {
+                DoneHeadline(text: calmTitle(item), note: T("today.worn.note"))
+            } else {
+                Headline(text: calmTitle(item))
+            }
             calmGap(item)
             if !big { ideaLine(item) }
         }
@@ -649,6 +662,9 @@ struct TodayView: View {
     private func calmGap(_ item: OutfitSuggestion) -> some View {
         gapButton(item).dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
+
+    /// Die gezeigte Kombi ist heute schon eingetragen.
+    private var showsWorn: Bool { list.indices.contains(page) && wornEvent(list[page]) != nil }
 
     private func hasOpen(_ item: OutfitSuggestion) -> Bool { pieces(item).contains { $0.needsCheck } }
 
@@ -1058,6 +1074,8 @@ struct OutfitRow: View {
     let first: Bool
     /// Neue Gestaltung: kein Faden über der Kleidung, „Tauschen“ mit Zeichen, Schrift etwas begrenzt.
     var isCalm = false
+    /// Heute schon getragen: statt „Tauschen“ steht da, wie oft das Teil schon dran war.
+    var isWorn = false
     let onSwap: (Garment) -> Void
 
     private var shown: [Garment] { BodyOrder.sorted(pieces) { $0.category } }
@@ -1113,8 +1131,8 @@ struct OutfitRow: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text(garment.name).font(Face.strong).foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
             if garment.needsCheck { Text(T("unsure.badge")).font(Face.body).foregroundStyle(Tone.warn) }
-            if isOnly {
-                Text(OnlyOne.text(garment.category)).font(Face.body).foregroundStyle(Tone.muted)
+            if isWorn || isOnly {
+                Text(isWorn ? T("worn.times", garment.wearCount) : OnlyOne.text(garment.category)).font(Face.body).foregroundStyle(Tone.muted)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Button { onSwap(garment) } label: {

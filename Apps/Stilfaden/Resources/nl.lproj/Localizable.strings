@@ -515,6 +515,7 @@
 "today.take.shoes" = "Er zijn nog geen schoenen bij.";
 "today.wear" = "Dit draag ik vandaag";
 "today.worn" = "Vandaag gedragen";
+"today.worn.note" = "Genoteerd. Voor vandaag is alles klaar.";
 "trip.day" = "Dag %d";
 "trip.days" = "%d dagen";
 "trip.days.one" = "%d dag";

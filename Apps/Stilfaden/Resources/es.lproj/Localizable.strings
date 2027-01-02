@@ -515,6 +515,7 @@
 "today.take.shoes" = "Aún faltan los zapatos.";
 "today.wear" = "Me lo pongo hoy";
 "today.worn" = "Puesto hoy";
+"today.worn.note" = "Anotado. Por hoy, todo listo.";
 "trip.day" = "Día %d";
 "trip.days" = "%d días";
 "trip.days.one" = "%d día";
