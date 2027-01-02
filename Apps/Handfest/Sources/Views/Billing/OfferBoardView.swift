@@ -3,7 +3,8 @@ import PhotoCore
 
 /// Neue Gestaltung der Angebote (`LookVariant.bold`): oben, was zugesagt und noch nicht berechnet ist, darunter der größte dieser
 /// Aufträge mit seinem Bild und dem Knopf zur Rechnung. Dann die übrigen zugesagten, die wartenden mit ihrer Restzeit, Entwürfe und
-/// Erledigtes. Ist nichts zugesagt, steht das Angebot groß da, das zuerst abläuft.
+/// Erledigtes, jede Gruppe unter einer kräftigen Linie. Groß steht nur eine Zahl; die Zeilen haben alle dasselbe kleine Bild.
+/// Ist nichts zugesagt, steht das Angebot groß da, das zuerst abläuft.
 struct OfferBoardView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -22,21 +23,32 @@ struct OfferBoardView: View {
             case .bill(let job):
                 amount(board.toBillCents, T("offers.toBillSum"))
                 jobLead(job, board)
-                ForEach(board.otherAccepted) { jobRow($0) }
+                ForEach(board.otherAccepted) { jobRow($0, hasLine: true) }
                 if !board.waiting.isEmpty {
-                    GroupTitle(title: T("offers.group.waiting"), trailing: board.waitingCents.euro).padding(.bottom, 9)
+                    groupTitle(T("offers.group.waiting"), isFirst: false)
                     ForEach(board.waiting) { waitingRow($0, isNext: $0.id == board.waiting.first?.id) }
                 }
             case .answer(let doc):
                 amount(board.waitingCents, T(board.waiting.count == 1 ? "offers.waitingOne" : "offers.waitingSum"))
                 answerLead(doc, board)
                 ForEach(board.otherWaiting) { waitingRow($0, isNext: false) }
-                paidJobs(board.otherAccepted)
+                paidJobs(board.otherAccepted, isFirst: false)
             case .none:
-                paidJobs(board.otherAccepted)
+                paidJobs(board.otherAccepted, isFirst: true)
             }
-            plain(.drafts, board.drafts)
-            plain(.done, board.done)
+            plain(.drafts, board.drafts, isFirst: board.lead == OfferBoard.Lead.none && board.otherAccepted.isEmpty)
+            plain(.done, board.done, isFirst: board.lead == OfferBoard.Lead.none && board.otherAccepted.isEmpty && board.drafts.isEmpty)
+        }
+    }
+
+    /// Anfang einer Gruppe: eine kräftige Linie trennt sie von dem, was darüber steht. Die Zeilen selbst trennt nur eine feine.
+    private func groupTitle(_ title: String, isFirst: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !isFirst {
+                Rectangle().fill(Palette.ink).frame(height: 2).accessibilityHidden(true)
+            }
+            // Mit der Linie genügt weniger Abstand darüber.
+            GroupTitle(title: title).padding(.top, isFirst || isLarge ? 0 : -8)
         }
     }
 
@@ -77,6 +89,8 @@ struct OfferBoardView: View {
             Button(writeTitle(job)) { write(job) }
                 .buttonStyle(InkPillStyle(minHeight: isCompact ? 50 : 54))
                 .padding(.top, 10)
+                // Der Knopf gehört zum Auftrag darüber: Abstand, dann beginnt mit einer Linie der nächste.
+                .padding(.bottom, board.count == 1 ? 0 : 12)
                 .accessibilityHint(name(doc))
         }
     }
@@ -148,7 +162,7 @@ struct OfferBoardView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)
-                .padding(.bottom, board.otherWaiting.isEmpty ? 0 : 16)
+                .padding(.bottom, board.count == 1 ? 0 : 16)
         }
     }
 
@@ -180,12 +194,21 @@ struct OfferBoardView: View {
 
     // MARK: Zeilen
 
+    /// Abstand über und unter dem Inhalt einer Zeile.
+    private var rowPadding: CGFloat { isCompact ? 8 : 10 }
+
+    /// Das kleine Bild einer Zeile, überall gleich groß: das Foto, sonst das Zeichen der Leistung.
+    private func rowPicture(_ doc: BillingDocument) -> some View {
+        WorkFigure(picture: store.workPicture(for: doc.id).inRow(title: doc.workTitle))
+    }
+
     /// Tippen öffnet den Auftrag; die Rechnung steht dort als Hauptknopf und hier bei langem Druck.
-    private func jobRow(_ job: OfferBoard.Job) -> some View {
+    private func jobRow(_ job: OfferBoard.Job, hasLine: Bool) -> some View {
         var parts = [job.isPartlyBilled ? T("offers.restAfter", work(job.offer)) : work(job.offer)]
         if job.hasDraft { parts.append(T("offers.invoiceDraft")) }
         return NavigationLink(value: route(job)) {
             HStack(spacing: 14) {
+                if !isLarge { rowPicture(job.offer) }
                 VStack(alignment: .leading, spacing: 0) {
                     titleAndAmount(name(job.offer), job.cents.euro)
                     Text(parts.joined(separator: "\n")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
@@ -193,8 +216,9 @@ struct OfferBoardView: View {
                 RowArrow()
             }
             .multilineTextAlignment(.leading)
-            .padding(.vertical, 9)
+            .padding(.vertical, rowPadding)
             .frame(minHeight: 60)
+            .overlay(alignment: .top) { if hasLine { Hairline() } }
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
         }
@@ -219,11 +243,12 @@ struct OfferBoardView: View {
         let validity = doc.dueDate.map { OfferValidity(end: $0, today: store.today) }
         let asks = isNext || (validity.map { $0.isSoon || $0.isExpired } ?? false)
         return VStack(alignment: .leading, spacing: 0) {
-            Hairline()
+            // Die erste steht gleich unter der Überschrift ihrer Gruppe.
+            if !isNext { Hairline() }
             NavigationLink(value: DocRoute(id: doc.id)) {
                 HStack(alignment: .top, spacing: 14) {
                     // Bei sehr großer Schrift braucht der Text die ganze Breite.
-                    if !isLarge { WorkFigure(picture: store.workPicture(for: doc.id)) }
+                    if !isLarge { rowPicture(doc) }
                     VStack(alignment: .leading, spacing: 0) {
                         titleAndAmount(name(doc), doc.totals.grossCents.euro)
                         HStack(alignment: .top, spacing: 8) {
@@ -238,7 +263,7 @@ struct OfferBoardView: View {
                     }
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.vertical, 11)
+                .padding(.vertical, rowPadding)
                 .contentShape(Rectangle())
                 .accessibilityElement(children: .combine)
             }
@@ -246,7 +271,7 @@ struct OfferBoardView: View {
             .contextMenu { answers(doc) }
             .accessibilityActions { answers(doc) }
             .overlay(alignment: .bottomTrailing) {
-                if asks, !isLarge { answerButton(doc).padding(.bottom, 11) }
+                if asks, !isLarge { answerButton(doc).padding(.bottom, rowPadding) }
             }
             if asks, isLarge {
                 Button { answering = doc } label: { Text(T("offers.answer")).frame(maxWidth: .infinity) }
@@ -282,17 +307,17 @@ struct OfferBoardView: View {
 
     /// Zugesagt, aber es bleibt nichts zu berechnen (der Rechnungsentwurf ist schon bezahlt): weiter erreichbar, zählt oben nicht mit.
     @ViewBuilder
-    private func paidJobs(_ jobs: [OfferBoard.Job]) -> some View {
+    private func paidJobs(_ jobs: [OfferBoard.Job], isFirst: Bool) -> some View {
         if !jobs.isEmpty {
-            GroupTitle(title: T("offers.group.accepted"))
-            ForEach(jobs) { jobRow($0) }
+            groupTitle(T("offers.group.accepted"), isFirst: isFirst)
+            ForEach(jobs) { jobRow($0, hasLine: $0.id != jobs.first?.id) }
         }
     }
 
     @ViewBuilder
-    private func plain(_ group: OfferListView.Group, _ docs: [BillingDocument]) -> some View {
+    private func plain(_ group: OfferListView.Group, _ docs: [BillingDocument], isFirst: Bool) -> some View {
         if !docs.isEmpty {
-            GroupTitle(title: group.title)
+            groupTitle(group.title, isFirst: isFirst)
             ForEach(docs) { doc in
                 NavigationLink(value: DocRoute(id: doc.id)) {
                     LedgerRow(title: name(doc), subtitle: group == .drafts ? work(doc) : doneText(doc), amount: doc.totals.grossCents.euro,

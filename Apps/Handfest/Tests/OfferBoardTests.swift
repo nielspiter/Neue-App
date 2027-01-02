@@ -95,6 +95,28 @@ final class OfferBoardTests: XCTestCase {
         XCTAssertGreaterThan(board.accepted.first?.line.openCents ?? 0, 0, "Abschlag gesendet, noch nicht bezahlt")
     }
 
+    /// In der Liste gibt es nur Fotos und Zeichen, keine winzige Wand; das Foto bleibt das Foto.
+    func testRowsShowPhotoOrSymbolOnly() throws {
+        for data in [SampleData.make(), SampleData.offerMix()] {
+            let store = makeStore(data)
+            let board = store.offerBoard
+            let rows: [BillingDocument] = board.waiting + board.otherAccepted.map(\.offer)
+            XCTAssertFalse(rows.isEmpty)
+            for doc in rows {
+                let picture = store.workPicture(for: doc.id), shown = picture.inRow(title: doc.workTitle)
+                if case .sketch = picture {
+                    XCTAssertEqual(shown, .drawing(WorkDrawing(title: doc.workTitle)), doc.workTitle)
+                } else {
+                    XCTAssertEqual(shown, picture, doc.workTitle)
+                }
+            }
+        }
+        let store = makeStore(SampleData.make())
+        let wall = try XCTUnwrap(store.offerBoard.waiting.last)
+        guard case .sketch = store.workPicture(for: wall.id) else { return XCTFail("gemessene Wand") }
+        XCTAssertEqual(WorkPicture.photo("a").inRow(title: wall.workTitle), .photo("a"))
+    }
+
     func testTermRunsFromSendingToTheLastDay() throws {
         let calendar = Calendar.inApp
         let today = Date.now

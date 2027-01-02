@@ -20,6 +20,13 @@ enum WorkPicture: Equatable, Sendable {
             self = .none
         }
     }
+
+    /// Für die kleinen Bilder der Angebotsliste: Eine gemessene Wand wäre so klein nur ein grüner Balken, darum steht dort das Zeichen
+    /// der Leistung. Fotos bleiben.
+    func inRow(title: String) -> WorkPicture {
+        if case .sketch = self { return .drawing(WorkDrawing(title: title)) }
+        return self
+    }
 }
 
 /// Zeichen für eine Leistung ohne Foto und ohne Aufmaß, erkannt am Namen der Arbeit in den acht Sprachen der App. Was kein Wort
