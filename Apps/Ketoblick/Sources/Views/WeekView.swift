@@ -116,10 +116,15 @@ struct WeekView: View {
     @ViewBuilder
     private var filled: some View {
         // Links steht, was gegessen wurde, nicht was noch frei ist. Bei sehr großer Schrift folgen die Dosen gleich auf den Kopf.
-        if !isLarge {
+        // In der neuen Gestaltung steht es in den Balken selbst; ohne Tagesgrenze (Schutz) gibt es dort nur Gegessenes.
+        let isBold: Bool = LookVariant.shown(lookRaw) == .bold
+        let namesParts: Bool = isBold && WeekRules(plan: planStore.plan).showsLine && week.contains { $0.limit != nil }
+        if !isLarge, namesParts {
+            Text(T("box.net").firstUppercase).font(.subheadline).foregroundStyle(Tone.quiet).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
+        } else if !isLarge {
             Text(T("week.eaten")).font(.footnote).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
         }
-        if LookVariant.shown(lookRaw) == .bold {
+        if isBold {
             WeekBars(days: week, rules: WeekRules(plan: planStore.plan), showsLevel: showsRewards).padding(.top, isLarge ? 16 : 4)
         } else {
             WeekBoxes(days: week, meals: meals, showsLevel: showsRewards).padding(.top, isLarge ? 16 : 4)

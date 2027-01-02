@@ -94,6 +94,37 @@ final class WeakStatesTests: XCTestCase {
         XCTAssertEqual(WeekScale.twoLines("19 g drüber"), "19 g\ndrüber")
     }
 
+    /// „gegessen“ und „frei“ stehen je einmal in den Balken, möglichst am selben Tag und nur, wo sie hineinpassen.
+    func testWeekNamesEatenAndFreeInTheBars() {
+        func parts(_ nets: [CGFloat], unit: CGFloat = 4.2) -> [WeekWords.Parts] {
+            nets.map { WeekWords.Parts(filled: min($0, 30) * unit, empty: max(30 - $0, 0) * unit) }
+        }
+        XCTAssertEqual(WeekWords.place(parts([20, 49, 18]), eaten: 62, free: 27), WeekWords(eaten: 0, free: 0))
+        XCTAssertEqual(WeekWords.place(parts([49, 29, 20]), eaten: 62, free: 27), WeekWords(eaten: 2, free: 2), "lieber beide am selben Tag")
+        XCTAssertEqual(WeekWords.place(parts([49, 3]), eaten: 62, free: 27), WeekWords(eaten: 0, free: 1))
+        XCTAssertEqual(WeekWords.place(parts([3, 2]), eaten: 62, free: 27), WeekWords(eaten: nil, free: 0), "nie über den Rand")
+        XCTAssertEqual(WeekWords.place([], eaten: 62, free: 27), WeekWords())
+        XCTAssertEqual("net carbs".firstUppercase, "Net carbs")
+        XCTAssertEqual("".firstUppercase, "")
+    }
+
+    /// In schmalen Fächern sind mindestens vier Fünftel des Gerichts zu sehen, nie verzerrt; passt das Foto ungefähr, füllt es das Fach.
+    func testDishStaysRecognisableInNarrowTiles() {
+        let photo = CGSize(width: 930, height: 910)
+        for tile in [CGSize(width: 71, height: 113), CGSize(width: 71, height: 153), CGSize(width: 64, height: 72), CGSize(width: 200, height: 90)] {
+            let size: CGSize = TilePhoto.placed(photo, in: tile)
+            XCTAssertEqual(size.width / size.height, photo.width / photo.height, accuracy: 0.001)
+            XCTAssertGreaterThanOrEqual(tile.width / size.width, TilePhoto.share - 0.001, "\(tile)")
+            XCTAssertGreaterThanOrEqual(tile.height / size.height, TilePhoto.share - 0.001, "\(tile)")
+            XCTAssertTrue(size.width >= tile.width - 0.01 || size.height >= tile.height - 0.01, "\(tile)")
+        }
+        let filled: CGSize = TilePhoto.placed(photo, in: CGSize(width: 100, height: 110))
+        XCTAssertGreaterThanOrEqual(filled.width, 100)
+        XCTAssertGreaterThanOrEqual(filled.height, 109.9)
+        let tiny: CGSize = TilePhoto.placed(photo, in: CGSize(width: 10, height: 150))
+        XCTAssertGreaterThanOrEqual(tiny.height, 149.9, "ganz schmal: volle Fläche")
+    }
+
     /// iPhone SE: Die vier Zeilen in der Dose kleben nicht am Rand (Zeilenhöhen: Zahl 1,14, „frei“ 0,33 oder 21, dann 22 und 18, Abstände 4).
     func testCompactNumberLeavesAir() {
         for height in [CGFloat(208), 181, 168] {
@@ -119,9 +150,9 @@ final class WeakStatesTests: XCTestCase {
         XCTAssertEqual(CompactBox.height(header: 63), 208)
         XCTAssertEqual(CompactBox.height(header: 90), 181)
         XCTAssertEqual(CompactBox.height(header: 200), 168)
-        // iPhone SE, gemessen: 468 Punkte über dem Auslauf der Knöpfe; zwei Einträge 102, Eiweiß und Fett 50, Abstände 16, 14 und 10.
+        // iPhone SE, gemessen: 468 Punkte über dem Auslauf der Knöpfe; zwei Einträge mit größerer Uhrzeit 106, Eiweiß und Fett 50, Abstände 16, 12 und 10.
         for header in [CGFloat(63), 104] {
-            XCTAssertLessThanOrEqual(header + 16 + CompactBox.height(header: header) + 14 + 102 + 10 + 50, 468, "\(header)")
+            XCTAssertLessThanOrEqual(header + 16 + CompactBox.height(header: header) + 12 + 106 + 10 + 50, 468, "\(header)")
         }
     }
 

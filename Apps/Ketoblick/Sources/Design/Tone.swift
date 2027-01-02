@@ -9,6 +9,8 @@ enum Tone {
     static let ink = pair(0x5B2350, 0xD9A0CF)
     static let text = pair(0x17131A, 0xF5F3F7)
     static let mute = pair(0x66616C, 0xA9A4B0)
+    /// Kleine Angaben in der neuen Gestaltung (Uhrzeit, Eiweiß, Fett): dunkler als `mute`, damit sie ohne Mühe zu lesen sind.
+    static let quiet = pair(0x46414C, 0xCAC5D0)
     static let line = pair(0xEBEAEF, 0x2A2730)
     static let ground = pair(0xFFFFFF, 0x0E0D11)
     static let soft = pair(0xF4F3F7, 0x1D1B22)
@@ -150,11 +152,14 @@ struct ValueRow<Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private let title: String
     private let detail: String?
+    /// Die Angabe darunter größer und dunkler (neue Gestaltung).
+    private let isClear: Bool
     private let trailing: Trailing
 
-    init(_ title: String, detail: String? = nil, @ViewBuilder trailing: () -> Trailing) {
+    init(_ title: String, detail: String? = nil, isClear: Bool = false, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.detail = detail
+        self.isClear = isClear
         self.trailing = trailing()
     }
 
@@ -181,7 +186,7 @@ struct ValueRow<Trailing: View>: View {
     private var texts: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title).font(.body).foregroundStyle(Tone.text)
-            if let detail { Text(detail).font(.footnote).foregroundStyle(Tone.mute) }
+            if let detail { Text(detail).font(isClear ? .subheadline : .footnote).foregroundStyle(isClear ? Tone.quiet : Tone.mute) }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)

@@ -312,6 +312,8 @@ struct MealRow: View {
     let meal: KetoMeal
     /// Herkunft der Werte unter dem Namen. Auf „Heute“ genügt die Uhrzeit; „≈“ am Wert zeigt die Schätzung.
     var showsSource = true
+    /// Uhrzeit größer und dunkler (neue Gestaltung).
+    var isClear = false
     let onEdit: () -> Void
     @State private var saveFailed = false
 
@@ -319,7 +321,7 @@ struct MealRow: View {
         Button(action: onEdit) {
             HStack(spacing: 12) {
                 if showsSource, !typeSize.isAccessibilitySize { compartment }
-                ValueRow(meal.name, detail: detail(withSource: showsSource)) {
+                ValueRow(meal.name, detail: detail(withSource: showsSource), isClear: isClear) {
                     Text(meal.netText)
                         .font(.body.monospacedDigit())
                         .foregroundStyle(Tone.text)

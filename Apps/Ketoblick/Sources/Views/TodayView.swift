@@ -21,8 +21,9 @@ struct TodayView: View {
     private var now: Date { DayClock.shared.now }
     private var today: [KetoMeal] { meals.on(max(now, .now)) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
     /// Neue Gestaltung auf kleinen iPhones: Die Dose ist niedriger, damit zwei Einträge samt Eiweiß und Fett ganz über den Knöpfen stehen.
-    private var isCompact: Bool { LookVariant.shown(lookRaw) == .bold && !isLarge && SmallPhone.isCurrent }
+    private var isCompact: Bool { isBold && !isLarge && SmallPhone.isCurrent }
     @State private var headerHeight: CGFloat = 63
     /// Sichtbare Höhe ohne die Leiste „Rückgängig“ (neue Gestaltung): Kommt sie dazu, springt nichts.
     @State private var viewport: CGFloat = 0
@@ -69,9 +70,9 @@ struct TodayView: View {
             let isFirst: Bool = meal.id == list.first?.id
             VStack(spacing: 0) {
                 if !isFirst { Hairline() }
-                MealRow(meal: meal, showsSource: false) { editMeal = meal }
+                MealRow(meal: meal, showsSource: false, isClear: true) { editMeal = meal }
             }
-            .padding(.top, isFirst ? (isCompact ? 14 : 28) : 0)
+            .padding(.top, isFirst ? (isCompact ? 12 : 28) : 0)
         }
         // Eiweiß und Fett gehören zusammen: beide oder keins.
         if !list.isEmpty { nutrients.padding(.top, isCompact ? 10 : 16) }
@@ -115,7 +116,7 @@ struct TodayView: View {
                     Color.clear.onChange(of: geo.size.height, initial: true) { _, height in headerHeight = height }
                 }
             }
-        TodayBox(meals: today, limit: planStore.limit, height: isCompact ? CompactBox.height(header: headerHeight) : nil)
+        TodayBox(meals: today, limit: planStore.limit, height: isCompact ? CompactBox.height(header: headerHeight) : nil, isBold: isBold)
             .padding(.top, isLarge ? 12 : 16)
         if let plan = planStore.plan, plan.hasCaution {
             PlanCautions(plan: plan).padding(.top, 24)
@@ -191,7 +192,7 @@ struct TodayView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(.body)
-        .foregroundStyle(Tone.mute)
+        .foregroundStyle(isBold ? Tone.quiet : Tone.mute)
         .accessibilityElement(children: .combine)
     }
 
@@ -283,6 +284,14 @@ struct TodayBox: View {
     let limit: Double?
     /// Eigene Höhe der Dose; `nil` = die übliche.
     var height: CGFloat?
+    /// Neue Gestaltung: Gerichte bleiben im Fach erkennbar, kleine Angaben sind dunkler.
+    var isBold = false
+
+    private var style: BoxStyle {
+        var style: BoxStyle = isLarge ? BoxStyle(rim: 10, radius: 42) : BoxStyle()
+        style.showsDish = isBold
+        return style
+    }
 
     private var budget: Double { limit ?? BoxScale.open(net) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -302,7 +311,7 @@ struct TodayBox: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            LunchBox(tiles: tiles, budget: budget, style: isLarge ? BoxStyle(rim: 10, radius: 42) : BoxStyle()) { tile, size in
+            LunchBox(tiles: tiles, budget: budget, style: style) { tile, size in
                 caption(tile, size)
             } free: { size in
                 freeLabel(size)
@@ -400,7 +409,7 @@ struct TodayBox: View {
     }
 
     private var estimated: some View {
-        Text(T("box.estimated", freeRange.low.whole, freeRange.high.whole)).font(.subheadline).foregroundStyle(Tone.mute)
+        Text(T("box.estimated", freeRange.low.whole, freeRange.high.whole)).font(.subheadline).foregroundStyle(isBold ? Tone.quiet : Tone.mute)
     }
 
     /// Über dem Budget: „11 g drüber“ auf dem Fach, das hinausragt.

@@ -63,8 +63,36 @@ enum WeekScale {
     }
 }
 
+/// Wo „gegessen“ und „frei“ in den Balken stehen: am ersten Tag, an dem beide Platz haben, sonst jedes Wort am ersten Tag, an dem es passt.
+/// So erklärt sich das Bild an Ort und Stelle, ohne Legende und ohne Wiederholung.
+struct WeekWords: Equatable {
+    var eaten: Int?
+    var free: Int?
+    /// Luft links und rechts eines Worts.
+    static let side: CGFloat = 8
+
+    struct Parts {
+        /// Breite des gefüllten und des leeren Teils; leer = 0, wenn der Tag über der Grenze liegt oder keine hat.
+        let filled: CGFloat
+        let empty: CGFloat
+    }
+
+    static func place(_ parts: [Parts], eaten: CGFloat, free: CGFloat) -> WeekWords {
+        func fitsEaten(_ part: Parts) -> Bool { part.filled >= eaten + 2 * side }
+        func fitsFree(_ part: Parts) -> Bool { part.empty >= free + side }
+        if let both = parts.firstIndex(where: { fitsEaten($0) && fitsFree($0) }) { return WeekWords(eaten: both, free: both) }
+        return WeekWords(eaten: parts.firstIndex(where: fitsEaten), free: parts.firstIndex(where: fitsFree))
+    }
+}
+
+extension String {
+    /// „net carbs“ als Überschrift: „Net carbs“.
+    var firstUppercase: String { self.prefix(1).uppercased() + String(self.dropFirst()) }
+}
+
 /// Neue Gestaltung des Verlaufs: je Tag eine flache Dose, einfarbig gefüllt bis zum gegessenen Wert. Eine durchgehende, beschriftete
 /// Linie zeigt die Grenze; was darüber liegt, läuft im selben Maßstab heller darüber hinaus, der Betrag steht schlicht daneben.
+/// Was gegessen und was frei ist, steht einmal in den Balken selbst (`WeekWords`).
 struct WeekBars: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let days: [DaySummary]
@@ -189,13 +217,47 @@ struct WeekBars: View {
         .accessibilityLabel(spoken(day))
     }
 
+    private var eatenWord: String { T("today.meals").lowercased() }
+    private var freeWord: String { T("box.free.word") }
+    /// Nie höher als der Balken.
+    private var wordSize: CGFloat { min(labelSize, barHeight * 0.5) }
+
+    private func wordWidth(_ text: String) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: wordSize, weight: .semibold)
+        return ((text as NSString).size(withAttributes: [.font: font]).width * 1.03).rounded(.up)
+    }
+
+    private func words(unit: CGFloat) -> WeekWords {
+        let parts: [WeekWords.Parts] = days.map { (day: DaySummary) -> WeekWords.Parts in
+            guard let limit = shownLimit(day), day.hasMeals else { return WeekWords.Parts(filled: 0, empty: 0) }
+            let edge: CGFloat = CGFloat(limit) * unit - WeekScale.lineGap
+            let filled: CGFloat = min(CGFloat(day.netCarbs) * unit, edge)
+            return WeekWords.Parts(filled: filled, empty: isOver(day) ? 0 : edge - filled)
+        }
+        return WeekWords.place(parts, eaten: wordWidth(eatenWord), free: wordWidth(freeWord))
+    }
+
+    private func word(_ text: String, color: Color) -> some View {
+        Text(text).font(.system(size: wordSize, weight: .semibold)).foregroundStyle(color).lineLimit(1).fixedSize()
+    }
+
     private func chart(_ day: DaySummary) -> some View {
         GeometryReader { geo in
             let unit: CGFloat = self.unit(room: geo.size.width)
+            let words: WeekWords = self.words(unit: unit)
+            let index: Int? = days.firstIndex { $0.day == day.day }
             ZStack(alignment: .leading) {
                 if let limit = shownLimit(day) {
                     let edge: CGFloat = CGFloat(limit) * unit
                     box(day, edge: edge, unit: unit)
+                    if let index, index == words.eaten {
+                        word(eatenWord, color: .white).offset(x: WeekWords.side + 2)
+                    }
+                    if let index, index == words.free {
+                        word(freeWord, color: Tone.quiet)
+                            .frame(width: max(edge - WeekScale.lineGap - CGFloat(day.netCarbs) * unit, 0))
+                            .offset(x: CGFloat(day.netCarbs) * unit)
+                    }
                     if isOver(day) { over(day, edge: edge, unit: unit) }
                     Rectangle()
                         .fill(Tone.text)

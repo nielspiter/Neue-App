@@ -34,6 +34,8 @@ struct BoxStyle {
     var inner: CGFloat?
     /// Weite des Schattens unter der Dose.
     var shadow: CGFloat = 13
+    /// Neue Gestaltung von „Heute“: In schmalen Fächern bleibt das Gericht erkennbar (`TilePhoto`), statt zur Hälfte abgeschnitten zu sein.
+    var showsDish = false
 
     /// Leichter Rahmen für Nebenseiten; der volle Rahmen bleibt „Heute“ und der Begrüßung.
     static let light = BoxStyle(rim: 7, radius: 32, tileRadius: 12, shadow: 7)
@@ -120,7 +122,9 @@ struct LunchBox<Caption: View, Free: View>: View {
 
     @ViewBuilder
     private func picture(_ tile: BoxTile, size: CGSize) -> some View {
-        if let image = tile.image {
+        if let image = tile.image, style.showsDish {
+            TilePhoto(image: image, size: size)
+        } else if let image = tile.image {
             Image(uiImage: image)
                 .resizable()
                 .scaledToFill()
@@ -150,6 +154,52 @@ struct LunchBox<Caption: View, Free: View>: View {
             topTrailingRadius: isRight && isTop ? big : small,
             style: .continuous
         )
+    }
+}
+
+/// Foto in einem schmalen Fach: Vom Gericht sind mindestens vier Fünftel zu sehen. Was das Fach höher oder breiter ist als das Foto, füllt dasselbe
+/// Foto unscharf; die Ränder laufen weich aus. Passt das Foto ungefähr ins Fach, füllt es ihn wie bisher.
+struct TilePhoto: View {
+    let image: UIImage
+    let size: CGSize
+
+    static let share: CGFloat = 0.8
+
+    /// Größe des scharfen Fotos im Fach; nie verzerrt.
+    static func placed(_ image: CGSize, in tile: CGSize) -> CGSize {
+        guard image.width > 0, image.height > 0 else { return tile }
+        let fill: CGFloat = max(tile.width / image.width, tile.height / image.height)
+        let fit: CGFloat = min(tile.width / image.width, tile.height / image.height)
+        // In ganz schmalen Fächern wäre das Gericht winzig: Dort zählt die Farbe.
+        let isTiny: Bool = min(tile.width, tile.height) < 40
+        let scale: CGFloat = isTiny ? fill : min(fill, fit / share)
+        return CGSize(width: image.width * scale, height: image.height * scale)
+    }
+
+    var body: some View {
+        let sharp: CGSize = Self.placed(image.size, in: size)
+        let isShort: Bool = sharp.height < size.height - 1
+        let isNarrow: Bool = sharp.width < size.width - 1
+        ZStack {
+            if isShort || isNarrow {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: size.width, height: size.height)
+                    .blur(radius: 9, opaque: true)
+            }
+            Image(uiImage: image).resizable()
+                .frame(width: sharp.width, height: sharp.height)
+                .mask { fade(isOn: isShort, from: .top, to: .bottom) }
+                .mask { fade(isOn: isNarrow, from: .leading, to: .trailing) }
+        }
+        .frame(width: size.width, height: size.height)
+        .clipped()
+    }
+
+    private func fade(isOn: Bool, from: UnitPoint, to: UnitPoint) -> LinearGradient {
+        let edge: Color = isOn ? .clear : .black
+        let stops: [Gradient.Stop] = [.init(color: edge, location: 0), .init(color: .black, location: 0.12),
+                                      .init(color: .black, location: 0.88), .init(color: edge, location: 1)]
+        return LinearGradient(stops: stops, startPoint: from, endPoint: to)
     }
 }
 

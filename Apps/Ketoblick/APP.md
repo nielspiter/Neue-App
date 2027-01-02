@@ -28,6 +28,7 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
   Widersprechen sich zwei gelesene Etikett-Werte, steht „Bitte prüfen“ mit beiden da, nie 0 g. Ohne Bestandteile gibt es keine Angabe. Spanne auf dem Foto, Soße und Portion verändern das Fach sofort. Beim Rollen: weitere Tausche, Bestandteile zum Abwählen,
   versteckte Kohlenhydrate, Nährwerte, Name, Herkunft der Werte, Korrigieren.
 - **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge; gespeichert wird das getauschte Gericht mit eigenem Namen ohne das alte Foto; das Fach zeigt seine Bestandteile als beschriftete Farbfelder, die Ersparnis wird gezählt.
+- **Neue Fassung (Test, `LookVariant.bold`):** In schmalen Fächern bleiben vier Fünftel des Gerichts sichtbar (`TilePhoto`), der Rest des Fachs ist dasselbe Foto unscharf. Im Verlauf stehen „gegessen“ und „frei“ einmal in den Balken selbst (`WeekWords`), „≈ 19 g drüber“ hinter der Linie.
 - **Verlauf:** sieben kleine Dosen im selben Maßstab, „5 von 6 Tagen“ (der laufende Tag zählt noch nicht), Etappen 1, 3, 7, 14, 30 Tage im Budget
   (zusammengezählt), fünf Wochen als Kalender mit Wochentagen und Monaten, Durchschnitt, Serie, Ersparnis, Tagebuch der letzten zwei Wochen, Export als Tabelle.
 - **Etiketten richtig gerechnet:** In Europa sind Ballaststoffe bei „Kohlenhydrate“ schon abgezogen, in den USA und Kanada nicht. Der Vermittler
