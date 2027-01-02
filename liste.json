@@ -1,16 +1,16 @@
 [
  {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
+  "app": "Fangbuch",
+  "zweig": "claude/pruef2-fangbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-neu,02-heute-neu-nichts,02-heute-neu-fertig,00-erster-tag-neu,02-heute-neu-dunkel,02-heute-neu-pl,02-heute-neu-groesste-schrift"
+  "namen": "102-ergebnis-schonzeit-neu,72-ergebnis-untermassig-neu,71-ergebnis-geschaetzt-neu,106-ergebnis-art-unsicher-neu"
  },
  {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
+  "app": "Wegbuch",
+  "zweig": "claude/pruef2-wegbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "01n-start-neu-ergebnis,01n-start-neu-eigenes-ergebnis,19n-erster-start-neu-ergebnis,22n-start-neu-woche-verbraucht-ergebnis,36g-dunkel-start-neu-ergebnis,18n-start-neu-pl-ergebnis,02n-befund-neu-ergebnis"
+  "namen": "16n-erste-fahrt-neu,03n-eingang-neu"
  }
 ]
