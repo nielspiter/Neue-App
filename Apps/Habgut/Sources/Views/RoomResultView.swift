@@ -35,6 +35,8 @@ struct RoomResultView: View {
     @State private var saveFailed = false
     /// Nur neue Gestaltung (`ResultPickPage.swift`): Sache, deren Blatt offen ist.
     @State private var detail: ResultDetail?
+    /// Nur neue Gestaltung: Stand vor jeder Antwort auf „Ist das zweimal dieselbe Sache?“, zum Zurücknehmen.
+    @State private var answered: [ResultPick] = []
 
     enum Leave { case close, retake }
 
@@ -93,105 +95,77 @@ struct RoomResultView: View {
 
     // MARK: Neue Gestaltung
 
-    private var pickPage: some View {
-        ResultPickPage(
-            images: images, analysis: analysis, isDemo: isDemo, pick: $pick, counts: $counts, detail: $detail, roomMenu: roomPicker,
-            question: { index, height in boldQuestion(index, height) },
-            onSave: save, onClose: { leaving = .close }, onRetake: { leaving = .retake }
-        )
-    }
-
-    @ViewBuilder private func boldQuestion(_ index: Int, _ height: CGFloat) -> some View {
-        if let twin = pick.twins[index] {
-            if pick.isOpen(index) { boldOpen(index, twin, height) } else { boldAnswered(index) }
+    /// Erst jede offene Frage „Ist das zweimal dieselbe Sache?“ auf einer eigenen Seite, dann die Liste.
+    @ViewBuilder private var pickPage: some View {
+        if let open = openTwins.first {
+            TwinQuestionPage(
+                twin: twinCase(open), isDemo: isDemo, roomMenu: boldRoom(.body.weight(.semibold)),
+                onAnswer: { isSame in answer(open, isSame: isSame) }, onUndo: answered.isEmpty ? nil : { takeBack() }, onClose: { leaving = .close }
+            )
+            .id(open)
+        } else {
+            ResultPickPage(
+                images: images, analysis: analysis, isDemo: isDemo, pick: $pick, counts: $counts, detail: $detail,
+                roomMenu: { font in boldRoom(font) }, answered: { index in boldAnswered(index) },
+                onSave: save, onClose: { leaving = .close }, onRetake: { leaving = .retake }
+            )
         }
     }
 
-    /// Eine Entscheidung: oben die Frage mit dem Namen der Sache, darunter beide Aufnahmen groß nebeneinander, darunter zwei gleichwertige
-    /// Antworten. Unter jedem Bild steht, woher es kommt, nicht die Nummer.
-    /// - Parameter height: Höhe der beiden Bilder.
-    private func boldOpen(_ index: Int, _ twin: Twin, _ height: CGFloat) -> some View {
-        let answers = big ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+    private var openTwins: [Int] { analysis.items.indices.filter { pick.isOpen($0) } }
+
+    /// Die vorige Frage steht wieder offen da.
+    private func takeBack() {
+        guard let last = answered.last else { return }
+        Haptics.tick()
+        withAnimation(.easeOut(duration: 0.2)) {
+            pick = last
+            answered.removeLast()
+        }
+    }
+
+    private func twinCase(_ index: Int) -> TwinCase {
         let own: String = title(item(index), index)
-        return VStack(alignment: .leading, spacing: 12) {
-            switch twin {
-            case .listed(let id):
-                if let known = roomItems.first(where: { $0.id == id }) {
-                    let name: String = known.titleWithCount(known.displayName)
-                    let isOneName: Bool = own == name && isOnPhoto(index)
-                    let right = TwinPicture(data: known.photo, piece: Furniture.of(known), color: PieceColor.of(name, kind: Furniture.of(known)),
-                                            height: height, title: T("twin.listed"))
-                    boldAsk(name: isOneName ? name : nil, value: known.valueLine)
-                    boldPair(cutout(index, height, T("twin.new")), right)
-                    if !isOneName { boldNames((T("twin.new"), own), (T("twin.listed"), name), value: known.valueLine) }
-                }
-            case .suggested(let first):
-                let other: DetectedItem = item(first)
-                let name: String = title(other, first)
-                let isOneName: Bool = own == name && isOnPhoto(index)
-                let right = TwinPicture(data: cutouts[index], piece: item(index).piece, color: PieceColor.of(own, kind: item(index).piece),
-                                        height: height, title: photoName(index))
-                boldAsk(name: isOneName ? name : nil, value: value(other))
-                boldPair(cutout(first, height, photoName(first)), right)
-                if !isOneName { boldNames((photoName(first), name), (photoName(index), own), value: value(other)) }
+        var sides: [TwinSide] = []
+        var names: [String] = [own]
+        var amount: String = value(item(index))
+        switch pick.twins[index] {
+        case .listed(let id):
+            if let cut = cutout(index, T("twin.new")) { sides.append(cut) }
+            if let known = roomItems.first(where: { $0.id == id }) {
+                let name: String = known.titleWithCount(known.displayName)
+                let piece: Furniture = Furniture.of(known)
+                sides.append(TwinSide(data: known.photo, piece: piece, color: PieceColor.of(name, kind: piece), title: T("twin.listed")))
+                amount = known.valueLine
+                if own != name || !isOnPhoto(index) { names = ["\(T("twin.new")): \(own)", "\(T("twin.listed")): \(name)"] }
             }
-            answers {
-                boldAnswer(index, isSame: true).accessibilityIdentifier("twin.same.\(index + 1)")
-                boldAnswer(index, isSame: false).accessibilityIdentifier("twin.extra.\(index + 1)")
-            }
+        case .suggested(let first):
+            let name: String = title(item(first), first)
+            let piece: Furniture = item(index).piece
+            if let cut = cutout(first, photoName(first)) { sides.append(cut) }
+            sides.append(TwinSide(data: cutouts[index], piece: piece, color: PieceColor.of(own, kind: piece), title: photoName(index)))
+            amount = value(item(first))
+            if own != name || !isOnPhoto(index) { names = ["\(photoName(first)): \(name)", "\(photoName(index)): \(own)"] }
+        case nil:
+            break
         }
-        .multilineTextAlignment(.leading)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Die Frage; heißen beide gleich, steht der Name gleich darunter, sonst jeder einzeln unter den Bildern.
-    private func boldAsk(name: String?, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(T("twin.ask.twice")).font(.headline).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
-            if let name {
-                Text(name).font(.callout).foregroundStyle(Tone.ink)
-                Text(value).font(.subheadline).foregroundStyle(Tone.mute)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
+        let next: String = TwinCase.next(open: openTwins.count, items: analysis.items.count - pick.same.count)
+        return TwinCase(index: index, sides: sides, names: names, value: amount,
+                        yes: answerTitle(index, isSame: true), no: answerTitle(index, isSame: false), next: next)
     }
 
     private func isOnPhoto(_ index: Int) -> Bool { PhotoFiling.spot(of: item(index), photos: images.count) != nil }
 
-    /// „Foto 2“: die Aufnahme, auf der die Sache steht. Ohne sicheren Ort hilft nur ihre Nummer in der Liste.
+    /// „Foto 2“: die Aufnahme, auf der die Sache steht; ohne sicheren Ort nur „Neues Foto“.
     private func photoName(_ index: Int) -> String {
-        guard let photo = PhotoFiling.spot(of: item(index), photos: images.count) else { return T("twin.above", "\(index + 1)") }
+        guard let photo = PhotoFiling.spot(of: item(index), photos: images.count) else { return T("twin.new") }
         return T("twin.photo.n", "\(photo + 1)")
     }
 
-    /// Der Ausschnitt einer Sache vom Foto. Ohne sicheren Ort (`picture`) fehlt er; dann nennt `boldNames` sie mit Namen.
-    private func cutout(_ index: Int, _ height: CGFloat, _ title: String) -> TwinPicture? {
+    /// Der Ausschnitt einer Sache vom Foto. Ohne sicheren Ort (`picture`) fehlt er; dann nennen die Namen darunter beide.
+    private func cutout(_ index: Int, _ title: String) -> TwinSide? {
         guard let cut = cutouts[index] else { return nil }
-        return TwinPicture(data: cut, piece: item(index).piece, color: .neutral, height: height, title: title)
-    }
-
-    /// Beide Aufnahmen, die frühere oder neue links, je über die halbe Breite; unter jedem Bild steht, was es zeigt.
-    private func boldPair(_ one: TwinPicture?, _ two: TwinPicture) -> some View {
-        HStack(alignment: .top, spacing: ResultFold.twinGap) {
-            if let one { one }
-            two
-            // Ein einzelnes Bild bleibt halb so breit wie die Seite.
-            if one == nil { Color.clear.frame(maxWidth: .infinity).frame(height: 0) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Zwei verschiedene Namen: je eine Zeile, die sagt, zu welchem Bild er gehört.
-    private func boldNames(_ one: (head: String, name: String), _ two: (head: String, name: String), value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text("\(one.head): \(one.name)").font(.subheadline).foregroundStyle(Tone.ink)
-            Text("\(two.head): \(two.name)").font(.subheadline).foregroundStyle(Tone.ink)
-            Text(value).font(.subheadline).foregroundStyle(Tone.mute)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+        return TwinSide(data: cut, piece: item(index).piece, color: .neutral, title: title)
     }
 
     /// „Nein, zwei Stück“; gehören zur Sache schon mehrere, stimmt die Zahl nicht: dann „Zusätzlich“.
@@ -200,27 +174,13 @@ struct RoomResultView: View {
         return item(index).count > 1 ? T("twin.extra") : T("twin.no")
     }
 
-    private func boldAnswer(_ index: Int, isSame: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 23, style: .continuous)
-        return Button { answer(index, isSame: isSame) } label: {
-            Text(answerTitle(index, isSame: isSame)).font(.callout.weight(.semibold)).foregroundStyle(Tone.line)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .background(Tone.page, in: shape)
-                .overlay { shape.strokeBorder(Tone.line, lineWidth: 1.5) }
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressDim())
-    }
-
-    /// Nach der Antwort bleibt eine Zeile, mit der sie sich ändern lässt.
+    /// Nach der Antwort bleibt über der Liste eine Zeile, mit der sie sich ändern lässt.
     private func boldAnswered(_ index: Int) -> some View {
         let isSame: Bool = pick.same.contains(index)
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
         let result: String = isSame ? T("twin.same.done") : T("twin.extra.done")
         return layout {
-            Text("\(T("twin.above", "\(index + 1)")): \(result)").font(.subheadline).foregroundStyle(Tone.ink)
+            Text("\(item(index).coreName): \(result)").font(.subheadline).foregroundStyle(Tone.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button { answer(index, isSame: !isSame) } label: {
@@ -233,6 +193,21 @@ struct RoomResultView: View {
             .accessibilityIdentifier("twin.change.\(index + 1)")
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Raum in der neuen Gestaltung: dunkel, über der Liste als Titel der Seite, bei der Frage kleiner als diese.
+    private func boldRoom(_ font: Font) -> some View {
+        Menu { roomChoices } label: {
+            HStack(spacing: 5) {
+                Text(roomName).font(font).foregroundStyle(Tone.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Tone.line).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityLabel(choice.isNew ? T("result.room.new", roomName) : T("result.room", roomName))
+        .accessibilityIdentifier("result.room")
     }
 
     // MARK: Nichts erkannt
@@ -394,14 +369,18 @@ struct RoomResultView: View {
         return CGPoint(x: min(max(point.x, 20), area.width - 20), y: min(max(point.y, 20), area.height - 20))
     }
 
+    @ViewBuilder private var roomChoices: some View {
+        ForEach(rooms) { option in
+            Button(option.name) { choice = .existing(option.id) }
+        }
+        if !rooms.contains(where: { $0.kind == analysis.room }) {
+            Button(T("result.room.new", analysis.room.title)) { choice = .new(analysis.room) }
+        }
+    }
+
     private var roomPicker: some View {
         Menu {
-            ForEach(rooms) { option in
-                Button(option.name) { choice = .existing(option.id) }
-            }
-            if !rooms.contains(where: { $0.kind == analysis.room }) {
-                Button(T("result.room.new", analysis.room.title)) { choice = .new(analysis.room) }
-            }
+            roomChoices
         } label: {
             HStack(spacing: 5) {
                 Text(roomName).lineLimit(1).minimumScaleFactor(0.7)
@@ -560,6 +539,7 @@ struct RoomResultView: View {
 
     private func answer(_ index: Int, isSame: Bool) {
         Haptics.tick()
+        if pick.isOpen(index) { answered.append(pick) }
         withAnimation(.easeOut(duration: 0.2)) { pick.answer(index, isSame: isSame) }
     }
 
@@ -569,6 +549,7 @@ struct RoomResultView: View {
     }
 
     private func compare() {
+        answered = []
         pick.setTwins(ResultPick.findTwins(analysis.items, listed: roomItems.map { ($0.id, $0.traits) }, photos: images.count))
         for (index, twin) in pick.twins {
             if cutouts[index] == nil { cutouts[index] = twinPicture(analysis.items[index]) }
@@ -678,52 +659,15 @@ enum RoomChoice: Equatable {
     }
 }
 
-/// Eines der zwei Bilder bei „Ist das dieselbe Sache?“, so breit wie sein Platz, mit Beschriftung darunter.
-struct TwinPicture: View {
-    let data: Data?
-    let piece: Furniture
-    let color: PieceColor
-    let height: CGFloat
-    let title: String
-
-    /// Halbe Seitenbreite in voller Schärfe.
-    private static let pixels = 900
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Tone.soft
-                .frame(maxWidth: .infinity)
-                .frame(height: height)
-                .overlay { picture }
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-            Text(title).font(.subheadline).foregroundStyle(Tone.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private var picture: some View {
-        if let data, let image = Thumbs.image(data, maxPixel: Self.pixels) {
-            Image(uiImage: image).resizable().scaledToFill()
-        } else {
-            ItemThumb(data: nil, piece: piece, color: color, size: height)
-        }
-    }
-}
-
 /// Nummer eines Fundstücks; gefüllt = wird übernommen. Dieselbe Marke auf dem Foto und in der Liste.
 struct NumberMark: View {
     @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 28
     let number: Int
     let isOn: Bool
     var onPhoto = false
-    /// Feste Größe auf der neuen Ergebnisseite.
-    var fixed: CGFloat?
 
     var body: some View {
-        let size = fixed ?? (onPhoto ? 28 : min(scaled, 40))
+        let size = onPhoto ? 28 : min(scaled, 40)
         Text("\(number)")
             .font(.system(size: size * 0.5, weight: .semibold))
             .monospacedDigit()

@@ -102,7 +102,6 @@
 "result.valuable.hint" = "Misschien iets kostbaars. Dan helpt alleen een aankoopbon of taxatie, geen schatting.";
 "result.honest" = "De waarden zijn geschat vanaf de foto en geen bewijs. Wat in de kasten ligt, voeg je zelf toe.";
 "result.demo" = "Voorbeeld, niet van jouw foto";
-"result.demo.short" = "Voorbeeld";
 "result.photo.a11y" = "Je foto met nummers bij de gevonden spullen";
 "result.save" = "%1$@ van %2$@ toevoegen";
 "result.save.none" = "Vink aan wat op de lijst moet";
@@ -535,8 +534,6 @@
 "claim.start.2" = "Aanvinken of invullen wat getroffen is";
 "claim.start.3" = "Schadelijst als pdf doorgeven";
 "claim.step.next" = "Gedaan, verder";
-"result.picked" = "%d spullen gekozen";
-"result.picked.one" = "%d ding gekozen";
 "result.picked.none" = "Nog niets gekozen";
 "result.pick.all" = "Alles kiezen";
 "result.pick.clear" = "Keuze wissen";
@@ -547,3 +544,11 @@
 "result.below.all" = "Toon alle %d spullen";
 "result.below.all.one" = "Toon %d ding";
 "result.later" = "Naam en waarde kun je na het toevoegen wijzigen.";
+"result.take" = "%d spullen toevoegen";
+"result.take.one" = "%d ding toevoegen";
+"result.photo.marks" = "Je foto met markeringen bij de gevonden spullen";
+"twin.then" = "Daarna: kiezen uit %d spullen";
+"twin.then.one" = "Daarna: %d ding kiezen";
+"twin.then.ask" = "Daarna nog %d vragen";
+"twin.then.ask.one" = "Daarna nog %d vraag";
+"twin.then.ask.few" = "Daarna nog %d vragen";

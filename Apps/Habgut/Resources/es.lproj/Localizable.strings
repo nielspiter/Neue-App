@@ -102,7 +102,6 @@
 "result.valuable.hint" = "Quizá sea un objeto de valor. Entonces hace falta un recibo o una tasación, no una estimación.";
 "result.honest" = "Los valores se estiman a partir de la foto y no son una prueba. Lo que hay en los armarios lo añades a mano.";
 "result.demo" = "Ejemplo, no es de tu foto";
-"result.demo.short" = "Ejemplo";
 "result.photo.a11y" = "Tu foto con números en las cosas encontradas";
 "result.save" = "Añadir %1$@ de %2$@";
 "result.save.none" = "Marca lo que va en la lista";
@@ -535,8 +534,6 @@
 "claim.start.2" = "Marcar o añadir lo afectado";
 "claim.start.3" = "Entregar la lista de daños en PDF";
 "claim.step.next" = "Hecho, siguiente";
-"result.picked" = "%d cosas seleccionadas";
-"result.picked.one" = "%d cosa seleccionada";
 "result.picked.none" = "Nada seleccionado todavía";
 "result.pick.all" = "Seleccionar todo";
 "result.pick.clear" = "Quitar selección";
@@ -547,3 +544,11 @@
 "result.below.all" = "Ver las %d cosas";
 "result.below.all.one" = "Ver %d cosa";
 "result.later" = "Podrás cambiar el nombre y el valor después de añadirla.";
+"result.take" = "Añadir %d cosas";
+"result.take.one" = "Añadir %d cosa";
+"result.photo.marks" = "Tu foto con marcas en las cosas encontradas";
+"twin.then" = "Después: elegir entre %d cosas";
+"twin.then.one" = "Después: elegir %d cosa";
+"twin.then.ask" = "Después, %d preguntas más";
+"twin.then.ask.one" = "Después, %d pregunta más";
+"twin.then.ask.few" = "Después, %d preguntas más";

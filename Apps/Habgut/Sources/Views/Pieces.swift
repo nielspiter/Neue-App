@@ -464,6 +464,34 @@ enum Photo {
         return draw(size: target) { image.draw(in: drawn) }.jpegData(compressionQuality: 0.75)
     }
 
+    /// Ausschnitt im Verhältnis 4 zu 3 für das kleine Bild in der Liste nach dem Foto, ganz im Bild.
+    static func rowRect(size: CGSize, spotX: Int, spotY: Int, share: CGFloat) -> CGRect {
+        let height: CGFloat = min(size.width, size.height) * min(share, 0.75)
+        let width: CGFloat = height * 4 / 3
+        let x: CGFloat = CGFloat(spotX) / 1000 * size.width - width / 2
+        let y: CGFloat = CGFloat(spotY) / 1000 * size.height - height / 2
+        return CGRect(x: min(max(x, 0), size.width - width), y: min(max(y, 0), size.height - height), width: width, height: height)
+    }
+
+    /// Dieser Ausschnitt in dreifacher Größe der Zeile.
+    static func rowPicture(_ image: UIImage, spotX: Int, spotY: Int, share: CGFloat) -> UIImage? {
+        guard image.size.width > 0, image.size.height > 0 else { return nil }
+        let rect: CGRect = rowRect(size: image.size, spotX: spotX, spotY: spotY, share: share)
+        let target = CGSize(width: 224, height: 168)
+        let scale: CGFloat = target.height / rect.height
+        let drawn = CGRect(x: -rect.minX * scale, y: -rect.minY * scale, width: image.size.width * scale, height: image.size.height * scale)
+        return draw(size: target) { image.draw(in: drawn) }
+    }
+
+    /// Einmal verkleinert, bevor viele kleine Ausschnitte daraus werden.
+    static func reduced(_ image: UIImage, maxSide: CGFloat = 1_600) -> UIImage {
+        let longest: CGFloat = max(image.size.width, image.size.height)
+        guard longest > maxSide else { return image }
+        let scale: CGFloat = maxSide / longest
+        let size = CGSize(width: (image.size.width * scale).rounded(.down), height: (image.size.height * scale).rounded(.down))
+        return draw(size: size) { image.draw(in: CGRect(origin: .zero, size: size)) }
+    }
+
     /// Lage eines Punkts, wenn das Foto die Fläche ganz füllt und übersteht; nil, wenn der Punkt abgeschnitten ist.
     static func place(spotX: Int, spotY: Int, image: CGSize, in area: CGSize) -> CGPoint? {
         guard (0...1000).contains(spotX), (0...1000).contains(spotY), image.width > 0, image.height > 0 else { return nil }

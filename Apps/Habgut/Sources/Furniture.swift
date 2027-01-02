@@ -125,6 +125,15 @@ enum Furniture: String, CaseIterable {
         }
     }
 
+    /// Anteil für das kleine Bild in der Liste nach dem Foto (neue Gestaltung): etwas weiter, damit die ganze Sache zu sehen ist.
+    var rowShare: CGFloat {
+        switch self {
+        case .rug: return 0.52
+        case .sofa: return photoShare
+        default: return photoShare * 1.1
+        }
+    }
+
     /// Platz an der Rückwand, wenn die KI keinen Ort genannt hat (0 = ganz links, 1 = ganz rechts).
     var usualPlace: CGFloat {
         switch self {

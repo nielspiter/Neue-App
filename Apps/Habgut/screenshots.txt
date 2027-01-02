@@ -63,6 +63,7 @@ n-02-pl -shotStage 2 -seedDemo YES -startTab home -lookVariant bold -app.languag
 19-foto-neu-lange-namen -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound long
 19-foto-neu-fotos -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound photos
 19-foto-neu-schon-da -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotTwin YES
+19-foto-neu-zwei-fragen -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound photos -shotTwin YES
 19-foto-neu-einzelheiten -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotSheet details
 19-foto-neu-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -app.language pl
 19-foto-neu-leer-pl -shotStage 2 -seedDemo YES -shotScan YES -lookVariant bold -shotFound open -app.language pl

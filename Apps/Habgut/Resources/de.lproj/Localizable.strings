@@ -102,7 +102,6 @@
 "result.valuable.hint" = "Vielleicht eine Wertsache. Dann hilft nur ein Kaufbeleg oder ein Gutachten, keine Schätzung.";
 "result.honest" = "Die Werte sind aus dem Foto geschätzt und kein Nachweis. Was in Schränken liegt, trägst du von Hand nach.";
 "result.demo" = "Beispiel, nicht aus deinem Foto";
-"result.demo.short" = "Beispiel";
 "result.photo.a11y" = "Dein Foto mit Nummern an den gefundenen Sachen";
 "result.save" = "%1$@ von %2$@ übernehmen";
 "result.save.none" = "Hake ab, was in die Liste soll";
@@ -535,8 +534,6 @@
 "claim.start.2" = "Markieren oder eintragen, was betroffen ist";
 "claim.start.3" = "Schadensliste als PDF weitergeben";
 "claim.step.next" = "Erledigt, weiter";
-"result.picked" = "%d Sachen ausgewählt";
-"result.picked.one" = "%d Sache ausgewählt";
 "result.picked.none" = "Noch nichts ausgewählt";
 "result.pick.all" = "Alle auswählen";
 "result.pick.clear" = "Auswahl aufheben";
@@ -547,3 +544,11 @@
 "result.below.all" = "Alle %d Sachen zeigen";
 "result.below.all.one" = "%d Sache zeigen";
 "result.later" = "Name und Wert kannst du nach dem Übernehmen ändern.";
+"result.take" = "%d Sachen übernehmen";
+"result.take.one" = "%d Sache übernehmen";
+"result.photo.marks" = "Dein Foto mit Marken an den gefundenen Sachen";
+"twin.then" = "Danach: %d Sachen auswählen";
+"twin.then.one" = "Danach: %d Sache auswählen";
+"twin.then.ask" = "Danach noch %d Fragen";
+"twin.then.ask.one" = "Danach noch %d Frage";
+"twin.then.ask.few" = "Danach noch %d Fragen";

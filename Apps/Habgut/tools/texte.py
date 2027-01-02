@@ -609,8 +609,6 @@ look.bold | Neu | New | Nouvelle | Nuevo | Nuovo | Novo | Nieuw | Nowy
 
 add("""
 # Ergebnis mit Liste unter dem Foto (neue Gestaltung)
-result.picked | %d Sachen ausgewählt | %d items selected | %d objets sélectionnés | %d cosas seleccionadas | %d oggetti selezionati | %d objetos selecionados | %d spullen gekozen | Wybrano %d rzeczy
-result.picked.one | %d Sache ausgewählt | %d item selected | %d objet sélectionné | %d cosa seleccionada | %d oggetto selezionato | %d objeto selecionado | %d ding gekozen | Wybrano %d rzecz
 result.picked.none | Noch nichts ausgewählt | Nothing selected yet | Rien de sélectionné | Nada seleccionado todavía | Ancora nessuna selezione | Nada selecionado ainda | Nog niets gekozen | Nic jeszcze nie wybrano
 result.pick.all | Alle auswählen | Select all | Tout sélectionner | Seleccionar todo | Seleziona tutto | Selecionar tudo | Alles kiezen | Wybierz wszystkie
 result.pick.clear | Auswahl aufheben | Clear selection | Tout désélectionner | Quitar selección | Deseleziona tutto | Limpar seleção | Keuze wissen | Cofnij wybór
@@ -621,6 +619,14 @@ result.below.one | Noch %d Sache | %d more item | Encore %d objet | %d cosa más
 result.below.all | Alle %d Sachen zeigen | Show all %d items | Voir les %d objets | Ver las %d cosas | Mostra tutti i %d oggetti | Ver os %d objetos | Toon alle %d spullen | Pokaż wszystkie rzeczy (%d)
 result.below.all.one | %d Sache zeigen | Show %d item | Voir %d objet | Ver %d cosa | Mostra %d oggetto | Ver %d objeto | Toon %d ding | Pokaż %d rzecz
 result.later | Name und Wert kannst du nach dem Übernehmen ändern. | You can change the name and value after adding it. | Vous pourrez modifier le nom et la valeur après l’ajout. | Podrás cambiar el nombre y el valor después de añadirla. | Potrai cambiare nome e valore dopo l’aggiunta. | Pode alterar o nome e o valor depois de adicionar. | Naam en waarde kun je na het toevoegen wijzigen. | Nazwę i wartość możesz zmienić po dodaniu.
+result.take | %d Sachen übernehmen | Add %d items | Ajouter %d objets | Añadir %d cosas | Aggiungi %d oggetti | Adicionar %d objetos | %d spullen toevoegen | Dodaj %d rzeczy
+result.take.one | %d Sache übernehmen | Add %d item | Ajouter %d objet | Añadir %d cosa | Aggiungi %d oggetto | Adicionar %d objeto | %d ding toevoegen | Dodaj %d rzecz
+result.photo.marks | Dein Foto mit Marken an den gefundenen Sachen | Your photo with marks on the things found | Votre photo avec des repères sur les objets trouvés | Tu foto con marcas en las cosas encontradas | La tua foto con segni sugli oggetti trovati | A sua foto com marcas nos objetos encontrados | Je foto met markeringen bij de gevonden spullen | Twoje zdjęcie ze znacznikami przy znalezionych rzeczach
+twin.then | Danach: %d Sachen auswählen | Next: choose from %d items | Ensuite : choisir parmi %d objets | Después: elegir entre %d cosas | Poi: scegli tra %d oggetti | Depois: escolher entre %d objetos | Daarna: kiezen uit %d spullen | Potem: wybór rzeczy (%d)
+twin.then.one | Danach: %d Sache auswählen | Next: choose %d item | Ensuite : choisir %d objet | Después: elegir %d cosa | Poi: scegli %d oggetto | Depois: escolher %d objeto | Daarna: %d ding kiezen | Potem: wybór rzeczy (%d)
+twin.then.ask | Danach noch %d Fragen | Then %d more questions | Puis encore %d questions | Después, %d preguntas más | Poi altre %d domande | Depois, mais %d perguntas | Daarna nog %d vragen | Potem jeszcze %d pytań
+twin.then.ask.one | Danach noch %d Frage | Then %d more question | Puis encore %d question | Después, %d pregunta más | Poi ancora %d domanda | Depois, mais %d pergunta | Daarna nog %d vraag | Potem jeszcze %d pytanie
+twin.then.ask.few | Danach noch %d Fragen | Then %d more questions | Puis encore %d questions | Después, %d preguntas más | Poi altre %d domande | Depois, mais %d perguntas | Daarna nog %d vragen | Potem jeszcze %d pytania
 """)
 
 INFO = {

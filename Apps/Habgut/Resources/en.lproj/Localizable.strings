@@ -102,7 +102,6 @@
 "result.valuable.hint" = "Possibly a valuable. That needs a receipt or an appraisal, not an estimate.";
 "result.honest" = "The values are estimated from the photo and are not proof. Add what’s inside cupboards by hand.";
 "result.demo" = "Example, not from your photo";
-"result.demo.short" = "Example";
 "result.photo.a11y" = "Your photo with numbers on the things found";
 "result.save" = "Add %1$@ of %2$@";
 "result.save.none" = "Tick what belongs on the list";
@@ -535,8 +534,6 @@
 "claim.start.2" = "Mark or add what is affected";
 "claim.start.3" = "Pass on the claim list as a PDF";
 "claim.step.next" = "Done, next";
-"result.picked" = "%d items selected";
-"result.picked.one" = "%d item selected";
 "result.picked.none" = "Nothing selected yet";
 "result.pick.all" = "Select all";
 "result.pick.clear" = "Clear selection";
@@ -547,3 +544,11 @@
 "result.below.all" = "Show all %d items";
 "result.below.all.one" = "Show %d item";
 "result.later" = "You can change the name and value after adding it.";
+"result.take" = "Add %d items";
+"result.take.one" = "Add %d item";
+"result.photo.marks" = "Your photo with marks on the things found";
+"twin.then" = "Next: choose from %d items";
+"twin.then.one" = "Next: choose %d item";
+"twin.then.ask" = "Then %d more questions";
+"twin.then.ask.one" = "Then %d more question";
+"twin.then.ask.few" = "Then %d more questions";

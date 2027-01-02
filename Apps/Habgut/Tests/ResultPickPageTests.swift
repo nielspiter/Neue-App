@@ -15,7 +15,7 @@ final class ResultPickPageTests: XCTestCase {
         let items: [DetectedItem] = try demo().items
         let some = ResultSum(items, selected: [0, 2])
         XCTAssertEqual(some.range, ValueRange(low: 1_060, high: 1_680))
-        XCTAssertEqual(some.number, ValueRange(low: 1_060, high: 1_680).headline(approximate: false))
+        XCTAssertEqual(some.number, ValueRange(low: 1_060, high: 1_680).compact(approximate: false))
         XCTAssertEqual(ResultSum(items, selected: Set(items.indices)).range, ValueRange(low: 2_540, high: 4_360))
     }
 
@@ -39,45 +39,65 @@ final class ResultPickPageTests: XCTestCase {
 
     // MARK: Liste
 
-    /// Neben dem Namen bleibt auch auf dem SE Platz für die Rückfrage; ein sehr langer Name schickt sie unter den Preis.
-    func testQuestionFitsBesideTheName() {
+    /// „Anzahl stimmt?“ steht hinter dem Preis; wo beides zu lang ist, darunter statt in winziger Schrift.
+    func testQuestionStandsBehindThePrice() {
+        let large = ResultRow(width: 420, typeSize: .large)
+        XCTAssertNotNil(large.scale(price: "160–280 € zusammen", ask: "Anzahl stimmt?"))
         for width in [375, 420] as [CGFloat] {
             let row = ResultRow(width: width, typeSize: .large)
             XCTAssertGreaterThanOrEqual(row.height, 44)
-            XCTAssertNotNil(row.scale(name: "etwa 2 × Bücherregal", price: "160–280 € zusammen", ask: "Anzahl stimmt?"), "\(width)")
-            XCTAssertNotNil(row.scale(name: "Teppich", price: "120–260 €", ask: "Größe 160 × 230 cm?"), "\(width)")
-            XCTAssertNil(row.scale(name: "Geschirrspülmaschinenbesteckkorb", price: "20–40 €", ask: "Anzahl stimmt?"), "\(width)")
+            XCTAssertGreaterThanOrEqual(row.textWidth, 220, "\(width)")
+            XCTAssertEqual(row.scale(price: "20 €", ask: "Wert stimmt?"), 1, "\(width)")
+            XCTAssertNotNil(row.scale(price: "120–260 €", ask: "Größe stimmt?"), "\(width)")
+            XCTAssertNil(row.scale(price: "12.000–18.000 € zusammen", ask: "Größe 160 × 230 × 75 cm?"), "\(width)")
         }
     }
 
-    /// Alle sieben Sachen passen auf dem Air unter das Foto, auf dem SE vier und die Zeile „Noch 3 Sachen“.
+    /// Alle sieben Sachen passen auf dem Air unter das Foto, auf dem SE fünf und die Zeile „Noch 2 Sachen“.
     func testFirstScreenShowsTheItems() throws {
         let spots: [CGPoint] = try demo().items.compactMap { entry in
             guard let x = entry.spotX, let y = entry.spotY else { return nil }
             return CGPoint(x: CGFloat(x) / 1000, y: CGFloat(y) / 1000)
         }
         let shape = ResultFold.Shape(image: CGSize(width: 1_600, height: 1_280), spots: spots)
-        for (width, room, count) in [(420, 600, 7), (375, 424, 4)] as [(CGFloat, CGFloat, Int)] {
+        for (width, room, count) in [(420, 636, 7), (375, 476, 5)] as [(CGFloat, CGFloat, Int)] {
             let one: CGFloat = ResultRow(width: width, typeSize: .large).height
-            // Zuerst die Zeile mit der Auswahl und „Alle auswählen“.
-            let choice: CGFloat = 44
-            let rows: [CGFloat] = [choice] + Array(repeating: one, count: 7)
+            let rows: [CGFloat] = Array(repeating: one, count: 7)
             let least: CGFloat = ResultFold.least([shape], width: width)
-            let first = ResultFold.first(room: room, question: nil, rows: rows, least: least, most: ResultFold.most(width: width))
+            let first = ResultFold.first(room: room, rows: rows, least: least, most: ResultFold.most(width: width))
             XCTAssertEqual(first.isCut, count < 7)
             XCTAssertGreaterThanOrEqual(first.photo, least)
             let free: CGFloat = room - first.photo - (first.isCut ? ResultFold.hint : 0)
-            XCTAssertGreaterThanOrEqual(free + 0.5, choice + one * CGFloat(count))
+            XCTAssertGreaterThanOrEqual(free + 0.5, one * CGFloat(count))
         }
     }
 
-    /// Zwischen Nummer und Haken bleibt Platz für Name, Rückfrage und die Luft daneben; große iPhones bekommen höhere Zeilen.
+    /// Große iPhones bekommen höhere Zeilen; das Bild passt immer ganz hinein.
     func testRowsGetMoreAirWhereThereIsRoom() {
         let small = ResultRow(width: 375, typeSize: .large)
         let large = ResultRow(width: 420, typeSize: .large)
         XCTAssertGreaterThan(large.air, small.air)
-        XCTAssertGreaterThan(large.askGap, small.askGap)
-        XCTAssertEqual(small.taken("Anzahl stimmt?"), small.askWidth("Anzahl stimmt?") + ResultRow.gap, accuracy: 0.01)
+        for row in [small, large] { XCTAssertGreaterThanOrEqual(row.height, max(ResultRow.picture.height, row.textLines) + 2 * row.air) }
+    }
+
+    /// Das kleine Bild zeigt jede Sache des Beispiels ganz (Kanten im Foto von Hand gemessen), ist 4 zu 3 und ragt nie aus dem Foto.
+    func testRowPictureShowsTheWholeThing() throws {
+        let items: [DetectedItem] = try demo().items
+        let size = CGSize(width: 1_600, height: 1_280)
+        let things: [Int: CGRect] = [0: CGRect(x: 548, y: 590, width: 550, height: 245), 1: CGRect(x: 1_122, y: 385, width: 300, height: 170),
+                                     2: CGRect(x: 180, y: 340, width: 390, height: 460), 4: CGRect(x: 622, y: 790, width: 436, height: 225)]
+        for (index, entry) in items.enumerated() {
+            let x: Int = try XCTUnwrap(entry.spotX), y: Int = try XCTUnwrap(entry.spotY)
+            let rect: CGRect = Photo.rowRect(size: size, spotX: x, spotY: y, share: entry.rowShare)
+            XCTAssertEqual(rect.width / rect.height, 4 / 3, accuracy: 0.001)
+            XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -0.01, dy: -0.01).contains(rect), entry.name)
+            XCTAssertGreaterThanOrEqual(entry.rowShare, entry.photoShare, entry.name)
+            if let thing = things[index] { XCTAssertTrue(rect.contains(thing), "\(entry.name): \(rect)") }
+        }
+        // Auch ein Hochfoto und eine Sache ganz am Rand.
+        let tall = CGSize(width: 1_200, height: 1_600)
+        let edge: CGRect = Photo.rowRect(size: tall, spotX: 1_000, spotY: 0, share: 2)
+        XCTAssertTrue(CGRect(origin: .zero, size: tall).insetBy(dx: -0.01, dy: -0.01).contains(edge))
     }
 
     /// Der Hinweis wird nur so weit enger gesetzt, wie es für zwei Zeilen nötig ist; sonst bleibt er in voller Größe.
@@ -91,41 +111,30 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ResultHint.fitting(german, size: 14, width: 0), .normal)
     }
 
-    /// Eine offene Frage steht allein unter dem Foto; die Liste ist darunter angekündigt.
-    func testOpenQuestionComesFirst() {
-        let rows: [CGFloat] = Array(repeating: 46, count: 7)
-        let first = ResultFold.first(room: 560, question: 180, rows: rows, least: 155, most: 344)
-        XCTAssertTrue(first.isCut)
-        XCTAssertEqual(first.photo, 560 - ResultFold.hint - 180, accuracy: 0.01)
-        XCTAssertFalse(ResultFold.first(room: 560, question: 180, rows: [46], least: 155, most: 344).isCut, "wenig Sachen passen mit darunter")
-    }
+    // MARK: Frage
 
-    /// Unter den Antworten steht keine einzelne Zeile verloren: Die Liste beginnt dort mit einer ganzen Sache oder erst unter dem Bild.
-    func testListNeverStartsHalfUnderTheQuestion() throws {
-        let rows: [CGFloat] = [44, 46, 46]
-        XCTAssertEqual(try XCTUnwrap(ResultFold.photoAsking(196, gap: 30, rows: rows, width: 393)), 226, accuracy: 0.01)
-        XCTAssertEqual(try XCTUnwrap(ResultFold.photoAsking(196, gap: 80, rows: rows, width: 393)), 196 + 393 * 0.12, accuracy: 0.01)
-        XCTAssertNil(ResultFold.photoAsking(196, gap: 92, rows: rows, width: 393), "eine ganze Sache passt mit ins Bild")
-        XCTAssertEqual(ResultFold.photoAsking(110, gap: 0, rows: rows, width: 375), 110)
-        XCTAssertNil(ResultFold.photoAsking(110, gap: -4, rows: rows, width: 375))
-    }
-
-    /// Die zwei Bilder zum Vergleichen sind groß, und Frage samt Antworten passt auch auf dem SE ganz unter das Foto.
+    /// Die zwei Aufnahmen teilen sich, was Frage und Name übrig lassen: auf Air und SE ist alles im ersten Bild, ohne zu rollen.
     func testComparisonFitsTheFirstScreen() {
-        for (page, above) in [(CGSize(width: 420, height: 646), 42), (CGSize(width: 375, height: 486), 42)] as [(CGSize, CGFloat)] {
-            let picture: CGFloat = ResultFold.twinPicture(page: page)
-            XCTAssertGreaterThanOrEqual(picture, 90)
-            // Überschrift, Beschriftung, Name, Preis, Antworten und Abstände.
-            let question: CGFloat = picture + 186
-            let least: CGFloat = ResultFold.leastAsking(width: page.width)
-            let most: CGFloat = ResultFold.mostAsking(width: page.width)
-            let first = ResultFold.first(room: page.height - above, question: question, rows: Array(repeating: 46, count: 7), least: least, most: most)
-            XCTAssertTrue(first.isCut)
-            XCTAssertGreaterThanOrEqual(first.photo, least)
-            XCTAssertLessThanOrEqual(first.photo + question, page.height - above - ResultFold.hint + 0.01, "nichts von der Frage ist verdeckt")
-            XCTAssertLessThanOrEqual(first.photo, page.width * 0.5)
-            XCTAssertEqual(ResultFold.isShortTag(first.photo), page.width == 375, "auf dem SE verdeckt das Schild nicht das Foto")
+        // Höhe zwischen Kopf und Antworten; Überschrift in zwei Zeilen, Name und Wert mit Abständen.
+        for (width, room) in [(420, 640), (375, 497)] as [(CGFloat, CGFloat)] {
+            let fixed: CGFloat = 92 + 64
+            let photo: CGFloat = TwinFold.photo(room: room, fixed: fixed, count: 2, width: width)
+            XCTAssertGreaterThanOrEqual(photo, 160, "\(width)")
+            XCTAssertLessThanOrEqual(2 * photo + TwinFold.gap + fixed, room + 0.01, "\(width)")
         }
+        // Ist zu wenig Platz, rollt die Seite, statt die Aufnahmen zu Streifen zu machen; ist viel da, werden sie nicht höher als nötig.
+        XCTAssertEqual(TwinFold.photo(room: 200, fixed: 180, count: 2, width: 375), 375 * 0.36, accuracy: 0.01)
+        XCTAssertEqual(TwinFold.photo(room: 2_000, fixed: 180, count: 2, width: 400), 256, accuracy: 0.01)
+        XCTAssertEqual(TwinFold.photo(room: 2_000, fixed: 180, count: 1, width: 400), 320, accuracy: 0.01)
+        XCTAssertEqual(TwinFold.photo(room: 500, fixed: 180, count: 0, width: 400), 0)
+    }
+
+    /// Unter den Antworten steht, was danach kommt: die nächste Frage oder die Liste.
+    func testQuestionSaysWhatComesNext() {
+        XCTAssertEqual(TwinCase.next(open: 1, items: 7), T("twin.then", 7))
+        XCTAssertEqual(TwinCase.next(open: 2, items: 7), T("twin.then.ask", 1))
+        XCTAssertEqual(TwinCase.next(open: 3, items: 7), T("twin.then.ask", 2))
+        XCTAssertTrue(TwinCase.next(open: 3, items: 7).contains("2"))
     }
 
     /// Zum Vergleichen wird eine breite, niedrige Sache auf einem Querfoto enger ausgeschnitten; Hohes bleibt ganz.
@@ -178,8 +187,8 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ResultFold.height(room: 100, rows: rows, least: 180, most: 320), 180, accuracy: 0.01)
     }
 
-    /// Der Ausschnitt füllt die Fläche immer ganz, und auf dem Beispielfoto bleibt auch ganz flach jede Nummer im Bild.
-    func testNoNumberIsCutOff() throws {
+    /// Der Ausschnitt füllt die Fläche immer ganz, und auf dem Beispielfoto bleibt auch ganz flach jede Marke im Bild.
+    func testNoMarkIsCutOff() throws {
         let items: [DetectedItem] = try demo().items
         let spots: [CGPoint] = items.compactMap { entry in
             guard let x = entry.spotX, let y = entry.spotY else { return nil }
@@ -207,23 +216,6 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ResultFold.drawn(ResultFold.Shape(image: .zero, spots: []), in: CGSize(width: 10, height: 10)), .zero)
     }
 
-    /// Bei der Frage steht die Nummer halb auf der Lehne: Sie berührt das Sofa, verdeckt seine Mitte nicht und bleibt im Bild.
-    func testNumberStandsOnTheSofa() throws {
-        let sofa: DetectedItem = try demo().items[0]
-        let image = CGSize(width: 1_600, height: 1_280)
-        let at = CGPoint(x: CGFloat(try XCTUnwrap(sofa.spotX)) / 1000, y: CGFloat(try XCTUnwrap(sofa.spotY)) / 1000)
-        let drawn: CGRect = ResultFold.drawn(ResultFold.Shape(image: image, spots: [at]), in: CGSize(width: 420, height: 210))
-        let lift: CGFloat = ResultFold.lift(share: sofa.twinShare(photo: image), drawn: drawn.size)
-        let y: CGFloat = drawn.minY + at.y * drawn.height - lift
-        let half: CGFloat = ResultFold.askedMark / 2
-        // Oberkante der Lehne im Beispielfoto: 46 % der Bildhöhe.
-        let back: CGFloat = drawn.minY + 0.462 * drawn.height
-        XCTAssertLessThan(y - half, back, "ragt über die Kante")
-        XCTAssertGreaterThan(y + half, back + half * 0.75, "liegt auf dem Sofa, schwebt nicht an der Wand")
-        XCTAssertGreaterThan(lift, half, "die Mitte bleibt frei")
-        XCTAssertGreaterThanOrEqual(y, 20)
-    }
-
     // MARK: Beispiele für die Bildschirmfotos
 
     func testShotVariants() throws {
@@ -239,26 +231,55 @@ final class ResultPickPageTests: XCTestCase {
         XCTAssertEqual(ScreenshotSupport.varied(found, as: "sonst"), found)
     }
 
-    /// Das Schild „Beispiel“ nimmt die erste Ecke ohne Nummer: oben rechts, unten rechts, unten links, oben links.
-    func testExampleTagNeverCoversANumber() {
-        let area = CGSize(width: 393, height: 178), long = CGSize(width: 205, height: 20), short = CGSize(width: 70, height: 20)
+    /// Das Schild „Beispiel, nicht aus deinem Foto“ nimmt die erste Ecke ohne Marke: oben rechts, unten rechts, unten links, oben links.
+    func testExampleTagNeverCoversAMark() {
+        let area = CGSize(width: 393, height: 178), size = CGSize(width: 215, height: 20)
         func mark(_ x: CGFloat, _ y: CGFloat) -> CGRect { CGRect(x: x - 14, y: y - 14, width: 28, height: 28) }
-        let topRight = mark(312, 20), bottomRight = mark(300, 158), bottomLeft = mark(90, 158)
-        func corner(_ marks: [CGRect], dots: Bool = false) -> (text: Int, right: Bool, top: Bool) {
-            let found = ResultFold.tag([long, short], marks: marks, dots: dots, in: area)
-            XCTAssertFalse(marks.contains { $0.intersects(found.frame) })
-            XCTAssertTrue(CGRect(origin: .zero, size: area).contains(found.frame))
-            return (found.text, found.frame.maxX > area.width - 13, found.frame.minY < 5)
+        let topRight = mark(312, 20), bottomRight = mark(300, 158), bottomLeft = mark(90, 158), topLeft = mark(40, 20)
+        func corner(_ marks: [CGRect], dots: Bool = false) -> CGRect {
+            let found: CGRect = ResultFold.tag(size, marks: marks, dots: dots, in: area)
+            XCTAssertFalse(marks.contains { $0.intersects(found) })
+            XCTAssertTrue(CGRect(origin: .zero, size: area).contains(found))
+            XCTAssertEqual(found.size, size, "immer der ganze Satz")
+            return found
         }
-        XCTAssertTrue(corner([]) == (0, true, true))
-        XCTAssertTrue(corner([topRight]) == (0, true, false), "der Fernseher bleibt frei")
-        XCTAssertTrue(corner([topRight, bottomRight]) == (0, false, false))
-        XCTAssertTrue(corner([topRight, bottomRight, bottomLeft]) == (0, false, true))
-        XCTAssertEqual(corner([topRight, mark(250, 158), bottomLeft, mark(30, 20)]).text, 1, "dann der kurze Text")
-        XCTAssertTrue(corner([topRight], dots: true) == (0, false, true), "nicht auf den Seitenpunkten")
-        // Nirgends frei: Das Schild fehlt trotzdem nicht; es liegt unter den Nummern.
-        let full = ResultFold.tag([long, short], marks: [mark(340, 20), mark(340, 158), mark(40, 158), mark(40, 20)], dots: false, in: area)
-        XCTAssertEqual(full.text, 1)
-        XCTAssertFalse(full.frame.isEmpty)
+        let right: CGFloat = 393 - 12 - 215
+        XCTAssertEqual(corner([]).origin, CGPoint(x: right, y: 4))
+        XCTAssertEqual(corner([topRight]).origin, CGPoint(x: right, y: 154), "der Fernseher bleibt frei")
+        XCTAssertEqual(corner([topRight, bottomRight]).origin, CGPoint(x: 12, y: 154))
+        XCTAssertEqual(corner([topRight, bottomRight, bottomLeft]).origin, CGPoint(x: 12, y: 4))
+        XCTAssertEqual(corner([topRight], dots: true).origin, CGPoint(x: 12, y: 4), "nicht auf den Seitenpunkten")
+        // Alle Ecken belegt: der freie Streifen dazwischen.
+        let between: CGRect = corner([topRight, bottomRight, bottomLeft, topLeft])
+        XCTAssertGreaterThan(between.minY, 34)
+        XCTAssertLessThan(between.maxY, 144)
+    }
+
+    /// Auf dem Beispielfoto hat der ganze Satz auf jedem iPhone einen Platz, an dem er keine Marke berührt, auch mit 25 Sachen.
+    func testExampleTagFitsTheExamplePhoto() throws {
+        let found: InventoryAnalysis = try demo()
+        for kind in ["", "many"] {
+            let items: [DetectedItem] = ScreenshotSupport.varied(found, as: kind).items
+            let spots: [CGPoint] = items.map { CGPoint(x: CGFloat($0.spotX ?? 0) / 1000, y: CGFloat($0.spotY ?? 0) / 1000) }
+            let shape = ResultFold.Shape(image: CGSize(width: 1_600, height: 1_280), spots: spots)
+            for width in [375, 393, 420, 440] as [CGFloat] {
+                let least: CGFloat = ResultFold.least([shape], width: width)
+                let half: CGFloat = width < 390 ? 12 : 13.5
+                for height in [least, least + 25, least + 70] {
+                    let area = CGSize(width: width, height: height)
+                    let drawn: CGRect = ResultFold.drawn(shape, in: area)
+                    var marks: [CGRect] = []
+                    for spot in spots {
+                        let x: CGFloat = min(max(drawn.minX + spot.x * drawn.width, 20), width - 20)
+                        let y: CGFloat = drawn.minY + spot.y * drawn.height
+                        guard y >= 0, y <= height else { continue }
+                        let middle: CGFloat = min(max(y, 20), height - 20)
+                        marks.append(CGRect(x: x - half, y: middle - half, width: 2 * half, height: 2 * half))
+                    }
+                    let tag: CGRect = ResultFold.tag(CGSize(width: 225, height: 20), marks: marks, dots: false, in: area)
+                    XCTAssertFalse(marks.contains { $0.intersects(tag) }, "\(kind) \(width) \(height)")
+                }
+            }
+        }
     }
 }

@@ -102,7 +102,6 @@
 "result.valuable.hint" = "Forse un oggetto di valore. Serve allora uno scontrino o una perizia, non una stima.";
 "result.honest" = "I valori sono stimati dalla foto e non sono una prova. Aggiungi a mano ciò che sta negli armadi.";
 "result.demo" = "Esempio, non dalla tua foto";
-"result.demo.short" = "Esempio";
 "result.photo.a11y" = "La tua foto con i numeri sugli oggetti trovati";
 "result.save" = "Aggiungi %1$@ di %2$@";
 "result.save.none" = "Spunta ciò che va nell’elenco";
@@ -535,8 +534,6 @@
 "claim.start.2" = "Segnare o aggiungere ciò che è colpito";
 "claim.start.3" = "Consegnare l’elenco dei danni in PDF";
 "claim.step.next" = "Fatto, avanti";
-"result.picked" = "%d oggetti selezionati";
-"result.picked.one" = "%d oggetto selezionato";
 "result.picked.none" = "Ancora nessuna selezione";
 "result.pick.all" = "Seleziona tutto";
 "result.pick.clear" = "Deseleziona tutto";
@@ -547,3 +544,11 @@
 "result.below.all" = "Mostra tutti i %d oggetti";
 "result.below.all.one" = "Mostra %d oggetto";
 "result.later" = "Potrai cambiare nome e valore dopo l’aggiunta.";
+"result.take" = "Aggiungi %d oggetti";
+"result.take.one" = "Aggiungi %d oggetto";
+"result.photo.marks" = "La tua foto con segni sugli oggetti trovati";
+"twin.then" = "Poi: scegli tra %d oggetti";
+"twin.then.one" = "Poi: scegli %d oggetto";
+"twin.then.ask" = "Poi altre %d domande";
+"twin.then.ask.one" = "Poi ancora %d domanda";
+"twin.then.ask.few" = "Poi altre %d domande";

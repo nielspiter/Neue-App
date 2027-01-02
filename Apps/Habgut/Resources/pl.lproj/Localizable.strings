@@ -102,7 +102,6 @@
 "result.valuable.hint" = "To może być rzecz wartościowa. Wtedy pomoże tylko dowód zakupu lub wycena rzeczoznawcy.";
 "result.honest" = "Wartości oszacowano na podstawie zdjęcia, nie są dowodem. Zawartość szafek dopisz ręcznie.";
 "result.demo" = "Przykład, nie z Twojego zdjęcia";
-"result.demo.short" = "Przykład";
 "result.photo.a11y" = "Twoje zdjęcie z numerami przy znalezionych rzeczach";
 "result.save" = "Dodaj %1$@ z %2$@";
 "result.save.none" = "Zaznacz, co ma trafić na listę";
@@ -535,8 +534,6 @@
 "claim.start.2" = "Zaznaczyć lub wpisać, czego dotyczy szkoda";
 "claim.start.3" = "Przekazać listę szkód w PDF";
 "claim.step.next" = "Zrobione, dalej";
-"result.picked" = "Wybrano %d rzeczy";
-"result.picked.one" = "Wybrano %d rzecz";
 "result.picked.none" = "Nic jeszcze nie wybrano";
 "result.pick.all" = "Wybierz wszystkie";
 "result.pick.clear" = "Cofnij wybór";
@@ -547,3 +544,11 @@
 "result.below.all" = "Pokaż wszystkie rzeczy (%d)";
 "result.below.all.one" = "Pokaż %d rzecz";
 "result.later" = "Nazwę i wartość możesz zmienić po dodaniu.";
+"result.take" = "Dodaj %d rzeczy";
+"result.take.one" = "Dodaj %d rzecz";
+"result.photo.marks" = "Twoje zdjęcie ze znacznikami przy znalezionych rzeczach";
+"twin.then" = "Potem: wybór rzeczy (%d)";
+"twin.then.one" = "Potem: wybór rzeczy (%d)";
+"twin.then.ask" = "Potem jeszcze %d pytań";
+"twin.then.ask.one" = "Potem jeszcze %d pytanie";
+"twin.then.ask.few" = "Potem jeszcze %d pytania";

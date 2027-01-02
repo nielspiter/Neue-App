@@ -58,6 +58,7 @@ struct DetectedItem: Codable, Equatable, Hashable {
     var kind: ItemCategory { ItemCategory(rawValue: category) ?? .other }
     /// Wie eng der eigene Bildausschnitt um die Sache liegt.
     var photoShare: CGFloat { shape.flatMap(Furniture.init(rawValue:))?.photoShare ?? 0.46 }
+    var rowShare: CGFloat { shape.flatMap(Furniture.init(rawValue:))?.rowShare ?? 0.5 }
     func twinShare(photo: CGSize) -> CGFloat { shape.flatMap(Furniture.init(rawValue:))?.twinShare(photo: photo) ?? photoShare }
     var level: Certainty { Certainty(rawValue: confidence) ?? .low }
     var count: Int { max(quantity, 1) }
