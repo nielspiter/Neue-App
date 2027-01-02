@@ -326,7 +326,7 @@
 "scam.recent" = "Comprobados hace poco";
 "scam.screenshot" = "Elegir una captura";
 "scam.sub" = "Klarilo comprueba si es una estafa.";
-"scam.steps.harmless" = "Llame de todos modos para comprobarlo: a un número que ya conozca, no al del mensaje. Si se trata de dinero o de un enlace: no pague nada, no toque nada. Nunca entregue datos, códigos ni tarjetas.";
+"scam.steps.harmless" = "Compruébelo igualmente: llame a un número que ya conozca, no al del mensaje. No pague nada, no toque nada. Nunca entregue datos, códigos ni tarjetas.";
 "scam.steps.unclear" = "Pregunte primero: llame usted mismo a un número que ya conozca, no al del mensaje. Hasta entonces, no pague nada, no toque nada. No entregue datos, códigos ni tarjetas.";
 "scam.text" = "Pegar el texto";
 "scam.text.placeholder" = "Pegue aquí el mensaje o describa lo que quería quien llamó";

@@ -441,7 +441,7 @@ struct NoteScreen: View {
                 }
                 .frame(minHeight: pageHeight, alignment: .top)
                 VStack(alignment: .leading, spacing: Look.gap) {
-                    if plan == .rules { boldMessage(zettel, reason: firstReason(zettel)) }
+                    if plan.cardIsBelow { boldMessage(zettel, reason: firstReason(zettel)) }
                     boldRest(zettel, pageHeight: pageHeight, skipsReason: plan != .message && firstReason(zettel) != nil)
                 }
                 // Unter „Zurück“, das beim Rollen stehen bleibt.
@@ -492,8 +492,13 @@ struct NoteScreen: View {
         return VStack(alignment: .leading, spacing: fit.gap) {
             boldHead(zettel)
             if !zettel.showsNeedLine { alerts(zettel) }
-            if plan != .rules { boldMessage(zettel, reason: plan == .messageAndReason ? firstReason(zettel) : nil) }
-            FixedSteps(verdict: zettel.note.verdict, isReading: current == "fixed", showsCord: false, gap: fit.stepGap, advice: advice(zettel))
+            if plan == .line {
+                MessageLine(caption: ScamWords.caption(zettel.note.verdict, source: zettel.source), message: boldText(zettel))
+            } else if !plan.cardIsBelow {
+                boldMessage(zettel, reason: plan == .messageAndReason ? firstReason(zettel) : nil)
+            }
+            FixedSteps(verdict: zettel.note.verdict, isReading: current == "fixed", showsCord: false, gap: fit.stepGap, advice: advice(zettel),
+                       width: screenWidth - 2 * Look.gutter)
         }
     }
 

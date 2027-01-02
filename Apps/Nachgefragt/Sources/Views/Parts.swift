@@ -337,6 +337,8 @@ struct FixedSteps: View {
     var gap: CGFloat = 10
     /// Neue Gestaltung: der Rat zu diesem Urteil (`ScamWords.advice`); sonst überall `scam.fixed`.
     var advice: String?
+    /// Neue Gestaltung: Breite der Liste. Dann bricht kein Schritt mitten im Wort um („antip-pen“).
+    var width: CGFloat?
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var circle: CGFloat = 26
     /// Kreis ohne Schnur: so hoch wie eine Zeile der Werkseinstellung.
@@ -372,7 +374,7 @@ struct FixedSteps: View {
     private func row(_ number: Int, _ item: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             if !isLarge { badge(number).frame(width: showsCord ? CordColumn.center * 2 : Self.plainSide) }
-            Text(verbatim: isLarge ? "\(number). \(item)" : item)
+            Text(verbatim: isLarge ? "\(number). \(item)" : wrapped(item))
                 .font(Look.lead.weight(.semibold))
                 .foregroundStyle(Look.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -381,6 +383,11 @@ struct FixedSteps: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(number). \(item)")
+    }
+
+    private func wrapped(_ item: String) -> String {
+        guard let width else { return item }
+        return TextFit.wholeWords(item, style: .body, weight: .semibold, width: width - Self.plainSide - 12, typeSize: typeSize)
     }
 
     private func badge(_ number: Int) -> some View {

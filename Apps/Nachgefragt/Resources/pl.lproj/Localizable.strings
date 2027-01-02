@@ -326,7 +326,7 @@
 "scam.recent" = "Ostatnio sprawdzone";
 "scam.screenshot" = "Wybierz zrzut ekranu";
 "scam.sub" = "Klarilo sprawdza, czy to oszustwo.";
-"scam.steps.harmless" = "Mimo to proszę sprawdzić: zadzwonić samemu pod numer, który już Państwo znają, nie ten z wiadomości. Jeśli chodzi o pieniądze lub link: nic nie płacić i niczego nie dotykać. Nigdy nie podawać danych ani kodów, nie oddawać karty.";
+"scam.steps.harmless" = "Mimo to proszę sprawdzić: zadzwonić pod numer, który już Państwo znają, nie ten z wiadomości. Nic nie płacić, niczego nie dotykać. Nigdy nie podawać danych ani kodów, nie oddawać karty.";
 "scam.steps.unclear" = "Najpierw proszę zapytać: zadzwonić samemu pod numer, który już Państwo znają, nie ten z wiadomości. Do tego czasu nic nie płacić i niczego nie dotykać. Nie podawać danych ani kodów, nie oddawać karty.";
 "scam.text" = "Wklej tekst";
 "scam.text.placeholder" = "Wklej tu wiadomość albo opisz, czego chciał dzwoniący";

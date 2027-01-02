@@ -594,7 +594,11 @@ enum ResultFit {
 
 /// Was neben Urteil und Regeln auf den ersten Bildschirm passt. Die drei Regeln gehen immer vor; was hier fehlt, beginnt gleich darunter.
 enum ResultPlan: Equatable {
-    case rules, message, messageAndReason
+    /// `line`: Die Karte hat keinen Platz, aber eine Zeile der Nachricht steht über den Schritten; die ganze Karte folgt darunter.
+    case rules, line, message, messageAndReason
+
+    /// Die Karte mit der Nachricht steht erst unter dem ersten Bildschirm.
+    var cardIsBelow: Bool { self == .rules || self == .line }
 
     struct Content {
         let subtitle: String
@@ -632,7 +636,10 @@ enum ResultPlan: Equatable {
             let extra: CGFloat = CheckedMessage.reasonGap + tall(CheckedMessage.signSpace + reason, .subheadline, inner)
             if base + card + extra <= viewport { return .messageAndReason }
         }
-        return base + card <= viewport ? .message : .rules
+        if base + card <= viewport { return .message }
+        // „Mehr dazu lesen“ und der KI-Hinweis dürfen dafür unter den ersten Bildschirm rutschen, kein Schritt.
+        let needed: CGFloat = base - moreRow - (fit == .low ? warningRow : 0) + tall("A", .subheadline, inner) + fit.gap
+        return needed <= viewport ? .line : .rules
     }
 }
 
@@ -674,6 +681,22 @@ enum TextFit {
             lines.append(line)
         }
         return lines.joined(separator: "\n")
+    }
+}
+
+/// Eine Zeile der geprüften Nachricht, wo die Karte keinen Platz hat: So ist gleich zu sehen, worum es geht.
+struct MessageLine: View {
+    let caption: String
+    let message: String
+
+    var body: some View {
+        Text(verbatim: "„" + message.split(whereSeparator: \.isWhitespace).joined(separator: " ") + "“")
+            .font(.system(.subheadline))
+            .foregroundStyle(Look.mute)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityLabel("\(caption). \(message)")
     }
 }
 
@@ -789,7 +812,7 @@ struct CheckedMessage: View {
         let wording = Self.wording(message, width: inner, maxLines: fit.maxLines, typeSize: typeSize)
         return VStack(alignment: .leading, spacing: Self.reasonGap) {
             quote(wording, inner: inner)
-            if let reason { reasonLine(reason) }
+            if let reason { reasonLine(reason, inner: inner) }
         }
         .padding(.horizontal, Self.sidePadding)
         .padding(.vertical, fit.cardPadding)
@@ -838,9 +861,12 @@ struct CheckedMessage: View {
     }
 
     /// Das Zeichen steht im Text, damit die zweite Zeile die volle Breite hat.
-    private func reasonLine(_ reason: String) -> some View {
+    private func reasonLine(_ reason: String, inner: CGFloat) -> some View {
+        // Der Platz des Zeichens zählt in der ersten Zeile mit.
+        let broken: String = TextFit.wholeWords(Self.signSpace + reason, style: .subheadline, weight: .regular, width: inner, typeSize: typeSize)
+        let shown = String(broken.dropFirst(Self.signSpace.count))
         let sign = Text(Image(systemName: reasonSymbol)).foregroundStyle(verdict.color)
-        return Text("\(sign) \(Text(verbatim: reason))")
+        return Text("\(sign) \(Text(verbatim: shown))")
             .font(.system(.subheadline))
             .foregroundStyle(Look.ink)
             .fixedSize(horizontal: false, vertical: true)

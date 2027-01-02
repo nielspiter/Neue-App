@@ -326,7 +326,7 @@
 "scam.recent" = "Zuletzt geprüft";
 "scam.screenshot" = "Bildschirmfoto auswählen";
 "scam.sub" = "Klarilo prüft, ob es Betrug ist.";
-"scam.steps.harmless" = "Fragen Sie trotzdem nach: unter einer Nummer, die Sie schon kennen, nicht der aus der Nachricht. Geht es um Geld oder einen Link: nichts zahlen, nichts antippen. Daten, Codes und Karten nie herausgeben.";
+"scam.steps.harmless" = "Trotzdem nachfragen: unter einer Nummer, die Sie schon kennen, nicht der aus der Nachricht. Nichts zahlen, nichts antippen. Daten, Codes und Karten nie herausgeben.";
 "scam.steps.unclear" = "Erst fragen: Rufen Sie selbst an, unter einer Nummer, die Sie schon kennen, nicht der aus der Nachricht. Bis dahin nichts zahlen, nichts antippen. Keine Daten, Codes oder Karten herausgeben.";
 "scam.text" = "Text einfügen";
 "scam.text.placeholder" = "Text der Nachricht hier einfügen oder beschreiben, was der Anrufer wollte";

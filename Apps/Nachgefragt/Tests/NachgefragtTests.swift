@@ -939,7 +939,10 @@ final class NachgefragtTests: XCTestCase {
             return ResultPlan.of(content, width: width, viewport: viewport, fit: fit, typeSize: .xxxLarge)
         }
         let reason = "Eine kleine Gebühr soll schnell über einen Link bezahlt werden."
-        XCTAssertEqual(plan(335, 479, .low, reason: reason), .rules)
+        XCTAssertEqual(plan(335, 500, .low, reason: reason), .line, "auf dem SE wenigstens eine Zeile der Nachricht")
+        XCTAssertEqual(plan(335, 420, .low, reason: reason), .rules, "die Schritte gehen vor")
+        XCTAssertTrue(ResultPlan.line.cardIsBelow, "die ganze Nachricht folgt darunter")
+        XCTAssertFalse(ResultPlan.message.cardIsBelow)
         XCTAssertEqual(plan(380, 610, .roomy, reason: reason), .messageAndReason)
         XCTAssertEqual(plan(380, 610, .roomy), .message, "ohne Grund nie eine leere Zeile")
         XCTAssertEqual(plan(380, 610, .roomy, reason: String(repeating: "lang ", count: 80)), .message, "ein langer Grund steht erst darunter")
@@ -983,7 +986,7 @@ final class NachgefragtTests: XCTestCase {
                 XCTAssertEqual(steps.count, 3, "\(language) \(key)")
                 XCTAssertEqual(steps.joined(separator: " "), text, "\(language) \(key)")
                 for word in parts.known { XCTAssertTrue(steps.first?.contains(word) == true, "\(language) \(key): \(word) zuerst") }
-                for word in parts.rest { XCTAssertTrue(text.contains(word), "\(language) \(key): \(word)") }
+                for word in parts.rest { XCTAssertTrue(text.lowercased().contains(word.lowercased()), "\(language) \(key): \(word)") }
             }
         }
         XCTAssertEqual(ScamWords.advice(.caution), T("scam.fixed"))
