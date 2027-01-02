@@ -291,7 +291,7 @@ struct InboxView: View {
     /// wird nur noch überblendet.
     private func urgentStrip(_ trip: Trip, open: [Trip]) -> some View {
         let road: StrassenBild? = showsRoad ? self.road(trip, open: open) : nil
-        let stands: String? = road.flatMap { missingStands(trip, on: $0) }
+        let stands: String? = road == nil ? nil : Self.stands(trip)
         return ZStack(alignment: .top) {
             VStack(alignment: .leading, spacing: isTight ? 6 : 12) {
                 if let road { road } else { strip(trip) }
@@ -300,8 +300,17 @@ struct InboxView: View {
                         Text(TripText.route(trip)).weg(.tripName).foregroundStyle(W.fg)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(TripText.when(trip)).wegNote()
-                        if let stands { Text(stands).wegNote() }
+                        if let stands {
+                            ViewThatFits(in: .horizontal) {
+                                Text(TripText.when(trip) + " · " + stands).wegNote().lineLimit(1).fixedSize()
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(TripText.when(trip)).wegNote()
+                                    Text(stands).wegNote()
+                                }
+                            }
+                        } else {
+                            Text(TripText.when(trip)).wegNote()
+                        }
                     }
                     .wegMargin()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -332,11 +341,8 @@ struct InboxView: View {
 
     // MARK: Straße (neue Gestaltung)
 
-    /// „84.259 bis 84.283“ unter der Strecke, nur wenn für die Schilder kein Platz ist. Fehlt ein Stand, der andere mit
-    /// Namen.
-    private func missingStands(_ trip: Trip, on road: StrassenBild) -> String? {
-        let stands: [String] = [trip.odoStart, trip.odoEnd].compactMap { $0?.odo }
-        if road.showsStands(stands) { return nil }
+    /// „84.259 bis 84.283“ unter der Strecke; auf der Straße stehen nur die Orte. Fehlt ein Stand, der andere mit Namen.
+    private static func stands(_ trip: Trip) -> String? {
         switch (trip.odoStart, trip.odoEnd) {
         case let (start?, end?): return T("range", start.odo, end.odo)
         case let (start?, nil): return T("field.odoStart") + " " + start.odo
@@ -345,7 +351,7 @@ struct InboxView: View {
         }
     }
 
-    /// Die letzten Fahrten als Straße mit ihren Kilometern, an der gefragten Ort und Stand von Start und Ziel. Der Ausschnitt richtet sich
+    /// Die letzten Fahrten als Straße mit ihren Kilometern, an der gefragten Start und Ziel. Der Ausschnitt richtet sich
     /// nach der Fahrt mit der nächsten Frist und bleibt stehen, wenn eine andere gewählt wird: Nur Farbe und Schilder wandern.
     private func road(_ trip: Trip, open: [Trip]) -> StrassenBild {
         let all: [RoadStep] = Rules.road(store.roadTrips, readings: store.readings, vehicleID: trip.vehicleID)
@@ -562,7 +568,7 @@ struct InboxView: View {
         })
     }
 
-    /// Neue Gestaltung: das Auto auf dem Stück, das gerade gefahren wird, am Anfang Ort und Stand; darunter groß die Zeit.
+    /// Neue Gestaltung: das Auto auf dem Stück, das gerade gefahren wird, am Anfang der Ort; darunter groß die Zeit.
     private func runningRoad(_ running: Trip, before all: [RoadStep], label: String) -> some View {
         let window: Range<Int> = Rules.roadBeforeRunning(count: all.count)
         let steps: [RoadStep] = Array(all[window])
@@ -792,7 +798,7 @@ struct InboxView: View {
         }
     }
 
-    /// Neue Gestaltung: die Lücke in der Straße, an beiden Enden Ort und Stand; darunter, von wann bis wann sie liegt.
+    /// Neue Gestaltung: die Lücke in der Straße, an beiden Enden der Ort; darunter die Stände und von wann bis wann sie liegt.
     private func gapRoad(_ gap: OdometerGap, at index: Int) -> some View {
         let all: [RoadStep] = ownRoad
         let window: Range<Int> = Rules.roadWindow(count: all.count, anchor: index)

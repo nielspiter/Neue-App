@@ -11,13 +11,13 @@ struct StrassenFarbe {
     let side: Color
     let ink: Color
 
-    /// Die gewählte offene Fahrt ist kräftig gelb, die übrigen offenen sind blass.
+    /// Alle offenen Fahrten sind gelb, die gewählte am kräftigsten. Auch im Dunkeln leuchten sie: Braun sah erledigt aus.
     init(_ kind: RoadKind, isSelected: Bool) {
         switch kind {
         case .open where !isSelected:
-            top = WegHex(0xFFEBB0, 0x5C4B14).color
-            side = WegHex(0xE2C780, 0x3D320E).color
-            ink = WegHex(0x14171F, 0xF2F4F8).color
+            top = WegHex(0xFFDE85, 0xD9A21B).color
+            side = WegHex(0xDDB240, 0x94690A).color
+            ink = kind.ink
         case .open:
             top = kind.fill
             side = WegHex(0xD99A00, 0xB98200).color
@@ -62,14 +62,14 @@ struct StrassenBild: View {
     var target: Purpose?
     /// Der gewählten Fahrt fehlt noch etwas (Fragezeichen).
     var asks = false
-    /// Orte und Stände an beiden Enden der gewählten Stelle.
+    /// Orte an beiden Enden der gewählten Stelle.
     var start: StrassenOrt?
     var end: StrassenOrt?
-    /// Es wird gerade gefahren: Startort und Stand. Das Auto steht dann auf dem Stück, das hier beginnt.
+    /// Es wird gerade gefahren: der Startort. Das Auto steht dann auf dem Stück, das hier beginnt.
     var running: StrassenOrt?
     /// Hinweis für VoiceOver bei offenen Fahrten, die nicht gewählt sind.
     var hint: String = ""
-    /// Offene Fahrten: mehr Platz für die gefragte und zwei Schilder in derselben Form.
+    /// Offene Fahrten: mehr Platz für die gefragte.
     var isRoomy = false
     var height: CGFloat = StrassenBild.height
     let tap: (RoadStep) -> Void
@@ -95,11 +95,14 @@ struct StrassenBild: View {
         return result
     }
 
-    /// Die gefragte Fahrt bekommt mehr Platz, und „13 km fehlen“ passt auch in das Stück, das links aus dem Bild läuft.
+    /// Die gefragte Fahrt bekommt mehr Platz, und „13 km fehlen“ passt auch in längeren Sprachen.
     private func least(_ index: Int) -> Double {
-        if index == anchor { return 32 }
-        return index == 0 && !startsBook && steps[index].kind == .hole ? 30 : 0
+        if index == anchor { return 30 }
+        return steps[index].kind == .hole ? 24 : 0
     }
+
+    /// Liegen offene und eingetragene Fahrten nebeneinander, tragen die eingetragenen einen Haken.
+    private var isMixed: Bool { steps.contains { $0.kind == .open } }
 
     private func label(_ step: RoadStep, isSelected: Bool) -> String {
         switch step {
@@ -108,23 +111,20 @@ struct StrassenBild: View {
             return gap.mayBeMeasuring ? TripText.km(gap.km) : T("gap.missing", gap.km.kmShort)
         case .trip(let trip):
             guard trip.distance > 0 else { return "" }
-            // Nur die gewählte Fahrt fragt; die übrigen offenen sind blass gelb und tragen ihre Kilometer.
-            return TripText.km(trip) + (isSelected && asks ? " ?" : "")
+            return Self.label(TripText.km(trip), isOpen: isSelected ? asks : step.kind == .open, isMixed: isMixed)
         }
+    }
+
+    /// Farbe allein erklärt sich nicht: Ein Fragezeichen heißt offen, ein Haken eingetragen.
+    nonisolated static func label(_ km: String, isOpen: Bool, isMixed: Bool) -> String {
+        if isOpen { return km + " ?" }
+        return isMixed ? "✓ " + km : km
     }
 
     private func plan(_ parts: [StrassenTeil], size: CGSize) -> StrassenPlan {
         // Das Ende einer laufenden Fahrt ist noch offen.
-        let goal: StrassenOrt? = running == nil ? end : StrassenOrt(name: "", stand: "")
-        return StrassenPlan(parts, from: running ?? start, to: goal, size: size, hasCar: hasCar, pairs: isRoomy,
-                            span: { T("range", $0, $1) }, measure: Self.width)
-    }
-
-    /// Die Schilder nennen alle diese Stände. Bei sehr langen Namen auf schmalen iPhones haben sie keinen Platz.
-    func showsStands(_ stands: [String]) -> Bool {
-        let size = CGSize(width: UIScreen.main.bounds.width, height: height)
-        let words: String = plan(parts, size: size).signs.map { $0.place.name + " " + $0.place.stand }.joined(separator: " ")
-        return stands.allSatisfy { words.contains($0) }
+        let goal: StrassenOrt? = running == nil ? end : StrassenOrt(name: "")
+        return StrassenPlan(parts, from: running ?? start, to: goal, size: size, hasCar: hasCar, measure: Self.width)
     }
 
     var body: some View {
@@ -134,8 +134,10 @@ struct StrassenBild: View {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     var soft = context
-                    soft.clipToLayer { mask in
-                        mask.fill(Path(CGRect(origin: .zero, size: geo.size)), with: Self.fading)
+                    if parts.allSatisfy({ $0.kind == .ahead }) {
+                        soft.clipToLayer { mask in
+                            mask.fill(Path(CGRect(origin: .zero, size: geo.size)), with: Self.fading)
+                        }
                     }
                     drawRoad(soft, parts, plan)
                     drawCar(context, plan)
@@ -162,9 +164,10 @@ struct StrassenBild: View {
         return path
     }
 
-    /// Links durchsichtig, nach wenigen Punkten voll: So laufen die Enden der Straße weich aus dem Bild.
+    /// Vor der ersten Fahrt: Das freie Ende links läuft weich aus, dort geht es weiter.
     private static var fading: GraphicsContext.Shading {
-        .linearGradient(Gradient(colors: [Color.black.opacity(0), Color.black]), startPoint: .zero, endPoint: CGPoint(x: Strasse.fade, y: 0))
+        .linearGradient(Gradient(colors: [Color.black.opacity(0), Color.black]), startPoint: CGPoint(x: Strasse.freshFade.lowerBound, y: 0),
+                        endPoint: CGPoint(x: Strasse.freshFade.upperBound, y: 0))
     }
 
     private func drawRoad(_ context: GraphicsContext, _ parts: [StrassenTeil], _ plan: StrassenPlan) {
@@ -192,10 +195,11 @@ struct StrassenBild: View {
             guard let kind = part.kind else { continue }
             let range = plan.ranges[index]
             if kind == .hole {
-                let points: [CGPoint] = road.outline(from: range.lowerBound + 4, to: range.upperBound - 4, half: road.half - 2)
+                // Leise: schmaler als die Straße, blasse Fläche, dünner Rand.
+                let points: [CGPoint] = road.outline(from: range.lowerBound + 4, to: range.upperBound - 4, half: road.half - 6)
                 let edge: Path = path(points, down: 4)
-                context.fill(edge, with: .color(W.bg))
-                context.stroke(edge, with: .color(W.hole), style: StrokeStyle(lineWidth: 2, dash: [7, 6]))
+                context.fill(edge, with: .color(W.soft))
+                context.stroke(edge, with: .color(W.hole), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
                 continue
             }
             let colors = StrassenFarbe(kind, isSelected: part.isSelected)
@@ -223,13 +227,14 @@ struct StrassenBild: View {
     private func drawTexts(_ context: GraphicsContext, _ parts: [StrassenTeil], _ plan: StrassenPlan) {
         for (index, part) in parts.enumerated() {
             guard let kind = part.kind, let place = plan.texts[index] else { continue }
-            let isMain: Bool = part.isSelected && kind != .hole
+            let isStrong: Bool = !part.isSelected && kind != .hole
+            let ink: Color = kind == .hole && !part.isSelected ? W.mute : StrassenFarbe(kind, isSelected: part.isSelected).ink
             var layer = context
             layer.translateBy(x: place.center.x, y: place.center.y + (kind == .hole ? 4 : 0))
             layer.rotate(by: .radians(Double(place.angle)))
             let words = Text(part.label)
-                .font(.custom(Self.fontName(isStrong: !isMain), fixedSize: place.size))
-                .foregroundStyle(StrassenFarbe(kind, isSelected: part.isSelected).ink)
+                .font(.custom(Self.fontName(isStrong: isStrong), fixedSize: place.size))
+                .foregroundStyle(ink)
             layer.draw(words, at: .zero, anchor: .center)
         }
     }
@@ -244,24 +249,12 @@ struct StrassenBild: View {
         context.fill(Path(ellipseIn: dot.insetBy(dx: 2, dy: 2)), with: .color(W.fg))
         var lifted = context
         lifted.addFilter(.shadow(color: Color(hex: 0x14204A).opacity(0.16), radius: 5, x: 0, y: 3))
-        let plate = Path(roundedRect: sign.box, cornerRadius: sign.isTall ? 12 : 10, style: .continuous)
+        let plate = Path(roundedRect: sign.box, cornerRadius: 10, style: .continuous)
         lifted.fill(plate, with: .color(WegHex(0xFFFFFF, 0x272B36).color))
         let name = Text(sign.place.name)
-            .font(.custom(Self.fontName(isStrong: true), fixedSize: sign.isTall ? 16 : 14))
+            .font(.custom(Self.fontName(isStrong: true), fixedSize: 14))
             .foregroundStyle(W.fg)
-        let stand = Text(sign.place.stand)
-            .font(.custom(Self.fontName(isStrong: false), fixedSize: 14))
-            .foregroundStyle(W.mute)
-        let box: CGRect = sign.box
-        if sign.isTall {
-            context.draw(name, at: CGPoint(x: box.midX, y: box.minY + 14), anchor: .center)
-            context.draw(stand, at: CGPoint(x: box.midX, y: box.minY + 31), anchor: .center)
-        } else if sign.place.stand.isEmpty {
-            context.draw(name, at: CGPoint(x: box.midX, y: box.midY), anchor: .center)
-        } else {
-            context.draw(name, at: CGPoint(x: box.minX + 9, y: box.midY), anchor: .leading)
-            context.draw(stand, at: CGPoint(x: box.maxX - 9, y: box.midY), anchor: .trailing)
-        }
+        context.draw(name, at: CGPoint(x: sign.box.midX, y: sign.box.midY), anchor: .center)
     }
 
     nonisolated private static func fontName(isStrong: Bool) -> String { isStrong ? "SofiaSans-SemiBold" : "SofiaSans-Regular" }
@@ -333,7 +326,7 @@ extension StrassenOrt {
     init(place: String, stand: Double?) {
         let name: String = Strasse.short(place.trimmed)
         let number: String = stand?.odo ?? ""
-        self.init(name: name.isEmpty ? number : name, stand: name.isEmpty ? "" : number)
+        self.init(name: name.isEmpty ? number : name)
     }
 }
 

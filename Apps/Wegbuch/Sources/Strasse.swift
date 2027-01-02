@@ -17,10 +17,9 @@ struct StrassenTeil: Equatable {
     var least: Double = 0
 }
 
-/// Ein Ort mit seinem Tachostand, für das Schild an der Fuge.
+/// Ein Ort für das Schild an der Fuge. Ohne Namen trägt es den Tachostand.
 struct StrassenOrt: Equatable {
     var name: String
-    var stand: String
 }
 
 /// Beschriftung im Abschnitt.
@@ -32,16 +31,16 @@ struct StrassenText: Equatable {
     let box: CGRect
 }
 
-/// Schild mit Ort und Stand, durch einen Strich mit seiner Stelle verbunden.
+/// Schild mit dem Ort. Es steht dicht neben der Straße, ein kurzer Strich führt zur Fuge am Straßenrand.
 struct StrassenSchild: Equatable {
     let place: StrassenOrt
     let point: CGPoint
     let box: CGRect
-    /// Zwei Zeilen, sonst Ort und Stand nebeneinander.
-    let isTall: Bool
 
     /// Wo der Strich das Schild trifft.
     var foot: CGPoint { Self.foot(from: point, to: box) }
+    /// Länge des Strichs.
+    var reach: CGFloat { Strasse.distance(point, foot) }
 
     static func foot(from point: CGPoint, to box: CGRect) -> CGPoint {
         if point.y >= box.minY && point.y <= box.maxY {
@@ -53,24 +52,23 @@ struct StrassenSchild: Equatable {
     }
 }
 
-/// Verlauf der Straße in einer Fläche: unten von links nach rechts, in einer Kehre nach oben und nach links hinaus. Vor der ersten Fahrt
-/// beginnt sie rechts unten und führt groß und leer nach links hinaus.
+/// Verlauf der Straße in einer Fläche: unten von links nach rechts, in einer Kehre nach oben und zurück nach links. Vor der ersten Fahrt
+/// beginnt sie rechts unten und führt groß und leer nach links. Sie liegt immer ganz im Bild: Angeschnittenes wirkte wie ein Fehler.
 struct Strasse {
     /// Blick schräg von oben: Der Boden ist in der Höhe gestaucht.
     static let tilt: CGFloat = 0.64
     /// Dicke der Straße.
     static let depth: CGFloat = 9
     private static let turns: [CGPoint] = [
-        CGPoint(x: -70, y: 378), CGPoint(x: 40, y: 369), CGPoint(x: 150, y: 366), CGPoint(x: 262, y: 362),
+        CGPoint(x: 28, y: 369), CGPoint(x: 90, y: 368), CGPoint(x: 150, y: 366), CGPoint(x: 262, y: 362),
         CGPoint(x: 338, y: 330), CGPoint(x: 362, y: 268), CGPoint(x: 322, y: 212), CGPoint(x: 236, y: 186),
-        CGPoint(x: 150, y: 166), CGPoint(x: 62, y: 128), CGPoint(x: -24, y: 92), CGPoint(x: -100, y: 66),
+        CGPoint(x: 150, y: 166), CGPoint(x: 62, y: 130), CGPoint(x: 22, y: 113),
     ]
     private static let freshTurns: [CGPoint] = [
-        CGPoint(x: 372, y: 243), CGPoint(x: 300, y: 231), CGPoint(x: 210, y: 201), CGPoint(x: 110, y: 157), CGPoint(x: 20, y: 110),
-        CGPoint(x: -70, y: 60),
+        CGPoint(x: 372, y: 243), CGPoint(x: 300, y: 231), CGPoint(x: 210, y: 201), CGPoint(x: 110, y: 158), CGPoint(x: 40, y: 126),
     ]
-    /// So weit innen vom linken Bildrand ist die Straße noch nicht ganz da: Sie läuft weich aus dem Bild.
-    static let fade: CGFloat = 32
+    /// Vor der ersten Fahrt läuft das freie Ende zwischen diesen beiden Stellen weich aus.
+    static let freshFade: ClosedRange<CGFloat> = 14...96
     /// So weit rückt die Straße nach oben, damit ihre Kante und ihr Schatten unten nicht abgeschnitten sind.
     private static let lift: CGFloat = 8
 
@@ -97,9 +95,9 @@ struct Strasse {
             points = Self.freshTurns.map { CGPoint(x: $0.x * wide, y: $0.y * tall) }
         } else {
             let tall: CGFloat = size.height / 270
-            let flat: CGFloat = size.height < 230 ? 0.9 : 1
+            let flat: CGFloat = size.height < 230 ? 0.84 : 1
             half = 32 * min(wide, 1) * flat
-            carSize = 116 * wide
+            carSize = 108 * wide
             let up: CGFloat = Self.lift / Self.tilt
             points = Self.turns.map { CGPoint(x: $0.x * wide, y: $0.y * tall - up) }
         }
@@ -165,14 +163,21 @@ struct Strasse {
         var left: [CGPoint] = []
         var right: [CGPoint] = []
         for d in stops {
-            let here = ground(d)
-            let norm: CGFloat = max(hypot(here.dx, here.dy), 0.001)
-            let nx: CGFloat = -here.dy / norm * half
-            let ny: CGFloat = here.dx / norm * half
-            left.append(CGPoint(x: here.point.x + nx, y: (here.point.y + ny) * Self.tilt))
-            right.append(CGPoint(x: here.point.x - nx, y: (here.point.y - ny) * Self.tilt))
+            let sides: (CGPoint, CGPoint) = edges(d, half: half)
+            left.append(sides.0)
+            right.append(sides.1)
         }
         return left + right.reversed()
+    }
+
+    /// Die beiden Ränder der Straße an dieser Stelle auf dem Bildschirm.
+    func edges(_ d: CGFloat, half: CGFloat) -> (CGPoint, CGPoint) {
+        let here = ground(d)
+        let norm: CGFloat = max(hypot(here.dx, here.dy), 0.001)
+        let nx: CGFloat = -here.dy / norm * half
+        let ny: CGFloat = here.dx / norm * half
+        return (CGPoint(x: here.point.x + nx, y: (here.point.y + ny) * Self.tilt),
+                CGPoint(x: here.point.x - nx, y: (here.point.y - ny) * Self.tilt))
     }
 
     /// Abstand eines Bildschirmpunkts zur Mittellinie (auf dem Boden) und wo auf dem Weg das ist.
@@ -224,7 +229,7 @@ struct Strasse {
         var at: CGFloat = length
         while at > 0 {
             let body: CGRect = carBody(at: at)
-            if body.minX >= 6 && body.minY >= 2 { return at }
+            if body.minX >= 16 && body.minY >= 2 { return at }
             at -= 4
         }
         return 0
@@ -266,19 +271,19 @@ struct StrassenPlan {
     /// Breite eines Texts: Text, Schriftgröße, kräftig.
     typealias Measure = (String, CGFloat, Bool) -> CGFloat
 
-    /// `span` verbindet zwei Stände zu „84.259 bis 84.283“. `pairs`: Zwei Schilder haben möglichst dieselbe Form.
-    init(_ parts: [StrassenTeil], from start: StrassenOrt? = nil, to end: StrassenOrt? = nil, size: CGSize, hasCar: Bool, pairs: Bool = false,
-         span: (String, String) -> String = { $0 + "–" + $1 }, measure: Measure) {
+    /// `start` und `end`: die Orte an den beiden Enden des gewählten Abschnitts.
+    init(_ parts: [StrassenTeil], from start: StrassenOrt? = nil, to end: StrassenOrt? = nil, size: CGSize, hasCar: Bool, measure: Measure) {
         // Vor der ersten Fahrt steht das Auto auf dem Anfang der Straße; ein Stück davon ist hinter ihm zu sehen.
         let isFresh: Bool = parts.allSatisfy { $0.kind == nil || $0.kind == .ahead }
         let road = Strasse(size: size, isFresh: isFresh)
         // Während einer Fahrt liegt schon ein Stück der gefahrenen Strecke hinter dem Auto.
         let isRunning: Bool = parts.last?.kind == .running
-        let ahead: CGFloat = isRunning ? 0.9 : (isFresh ? 0.72 : 0.08)
+        // Sonst parkt es ganz auf dem freien Stück, damit auch das Ende der letzten Fahrt zu sehen ist.
+        let ahead: CGFloat = isRunning ? 0.9 : (isFresh ? 0.72 : 0.56)
         // Die freie Straße beginnt früh genug, dass das ganze Auto im Bild steht.
         let stop: CGFloat = road.carStop
         let free: CGFloat = hasCar && !isRunning ? road.length - stop + road.carSize * ahead : 0
-        let ranges: [ClosedRange<CGFloat>] = Self.ranges(parts, length: road.length, hasCar: hasCar, free: free)
+        let ranges: [ClosedRange<CGFloat>] = Self.ranges(parts, length: road.length, free: free)
         var carAt: CGFloat?
         if hasCar, let last = ranges.last {
             let wanted: CGFloat = last.lowerBound + road.carSize * ahead
@@ -289,28 +294,24 @@ struct StrassenPlan {
         self.ranges = ranges
         self.carAt = carAt
 
-        // Stellen, an denen Schilder hängen. Steht dort schon das Auto, nennt das erste Schild beide Stände.
+        // Schilder hängen am Rand der Straße, oben oder unten, je nachdem, wo sie näher stehen.
         var places: [StrassenOrt] = []
-        var spots: [CGPoint] = []
-        var both: StrassenOrt?
+        var spots: [[CGPoint]] = []
         if let index = parts.firstIndex(where: \.isSelected), let start, let end {
-            let stands: [String] = [start.stand, end.stand].filter { !$0.isEmpty }
-            let joined: String = stands.count == 2 ? span(stands[0], stands[1]) : stands.first ?? ""
-            both = StrassenOrt(name: start.name, stand: joined)
-            let first: CGPoint = road.point(ranges[index].lowerBound)
-            let second: CGPoint = road.point(ranges[index].upperBound)
-            let seen: ClosedRange<CGFloat> = 6...max(size.width - 6, 7)
-            if seen.contains(first.x) {
-                places = [start, end]
-                spots = [first, second]
-                let hidden: Bool = car.map { $0.insetBy(dx: -7, dy: -7).contains(second) } ?? false
-                if hidden || !seen.contains(second.x) {
-                    places = [both ?? start]
-                    spots = [first]
+            let seen = CGRect(x: 6, y: 2, width: max(size.width - 12, 1), height: max(size.height - Strasse.depth - 4, 1))
+            let stops: [(StrassenOrt, CGFloat)] = [(start, ranges[index].lowerBound), (end, ranges[index].upperBound)]
+            for (place, at) in stops where !place.name.isEmpty {
+                let sides: (CGPoint, CGPoint) = road.edges(at, half: road.half)
+                let free: [CGPoint] = [sides.0, sides.1].filter { side in
+                    seen.contains(side) && !(car.map { $0.insetBy(dx: -3, dy: -3).contains(side) } ?? false)
+                }
+                if !free.isEmpty {
+                    places.append(place)
+                    spots.append(free)
                 }
             }
         }
-        let pins: [CGRect] = spots.map { CGRect(x: $0.x - 8, y: $0.y - 8, width: 16, height: 16) }
+        let pins: [CGRect] = spots.flatMap { $0 }.map(Self.pin)
 
         // Zuerst die gewählte Fahrt, dann die übrigen.
         var taken: [CGRect] = pins
@@ -319,38 +320,39 @@ struct StrassenPlan {
         let order: [Int] = parts.indices.filter { parts[$0].isSelected } + parts.indices.filter { !parts[$0].isSelected }
         for index in order where !parts[index].label.isEmpty {
             let isMain: Bool = parts[index].isSelected && parts[index].kind != .hole
-            let largest: Int = isMain ? 34 : (parts[index].isSelected ? 22 : 18)
-            guard let text = Self.text(parts[index].label, in: ranges[index], road: road, largest: largest, isStrong: !isMain,
-                                       inset: isMain || parts[index].kind == .hole ? 12 : 5,
+            let isHole: Bool = parts[index].kind == .hole
+            // Nur der gewählte Abschnitt ist groß beschriftet; die Lücke bleibt leise.
+            let largest: Int = isMain ? 34 : (parts[index].isSelected ? 22 : (isHole ? 15 : 16))
+            guard let text = Self.text(parts[index].label, in: ranges[index], road: road, largest: largest, isStrong: !isMain && !isHole,
+                                       inset: isHole ? 12 : (isMain ? 8 : 5),
                                        avoid: taken, measure: measure) else { continue }
             texts[index] = text
             taken.append(text.box)
         }
         self.texts = texts
-        let blocked: [CGRect] = taken.filter { !pins.contains($0) }
-        signs = spots.isEmpty ? [] : Self.signs(places, at: spots, both: both, pairs: pairs, pins: pins, road: road, blocked: blocked,
-                                                   measure: measure)
+        signs = Self.signs(places, at: spots, road: road, blocked: Array(taken.dropFirst(pins.count)), measure: measure)
     }
+
+    /// Platz des Punkts am Ende eines Strichs.
+    private static func pin(_ point: CGPoint) -> CGRect { CGRect(x: point.x - 6, y: point.y - 6, width: 12, height: 12) }
 
     // MARK: Abschnitte
 
     /// Längere Fahrten sind länger, aber nie so kurz, dass die Zahl nicht hineinpasst. Übriger Platz gehört der Fahrt, um die es geht.
     /// `free`: So lang ist das letzte Stück mindestens, damit das Auto darauf ganz zu sehen ist.
-    static func ranges(_ parts: [StrassenTeil], length: CGFloat, hasCar: Bool, free: CGFloat = 0) -> [ClosedRange<CGFloat>] {
+    static func ranges(_ parts: [StrassenTeil], length: CGFloat, free: CGFloat = 0) -> [ClosedRange<CGFloat>] {
         var weights: [Double] = []
-        for (index, part) in parts.enumerated() {
+        for part in parts {
             var weight: Double = min(max(part.km, 11), 26)
-            if part.kind == .hole { weight = max(weight, 16) }
+            if part.kind == .hole { weight = max(weight, 19) }
             if part.kind == .ahead { weight = 17 }
             if part.kind == .running { weight = 30 }
-            if part.kind == nil { weight = 12 }
-            // Links läuft die Straße aus dem Bild.
-            if index == 0 && part.kind != nil { weight = max(weight, 18) }
+            if part.kind == nil { weight = 6 }
+            // Die gefragte Fahrt trägt ihre Kilometer groß.
+            if part.isSelected && part.kind != .hole { weight = max(weight, 21) }
             if part.isAnchor { weight = max(weight, 24) }
             weights.append(max(weight, part.least))
         }
-        // Das Auto verdeckt das Ende der letzten Fahrt.
-        if hasCar && weights.count > 1 { weights[weights.count - 2] = max(weights[weights.count - 2], 20) }
         let rest: Double = 110 - weights.reduce(0, +)
         if rest > 0, let index = parts.firstIndex(where: \.isAnchor) { weights[index] += rest }
         if free > 0 && free < length && weights.count > 1 {
@@ -428,48 +430,38 @@ struct StrassenPlan {
 
     private static let cell: CGFloat = 4
 
-    /// Beide Schilder so nah wie möglich an ihrer Stelle; ist es zu eng, einzeilig, und sonst ein Schild mit beiden Ständen.
-    private static func signs(_ places: [StrassenOrt], at spots: [CGPoint], both: StrassenOrt?, pairs: Bool, pins: [CGRect],
-                              road: Strasse, blocked: [CGRect], measure: Measure) -> [StrassenSchild] {
+    /// Beide Schilder so nah wie möglich an ihrer Fuge: Es gilt die Anordnung mit den kürzesten Strichen. Passen nicht beide, bleibt das erste,
+    /// das Platz hat.
+    private static func signs(_ places: [StrassenOrt], at spots: [[CGPoint]], road: Strasse, blocked: [CGRect],
+                              measure: Measure) -> [StrassenSchild] {
+        guard let first = spots.first else { return [] }
         let map: [[Bool]] = roadMap(road)
-        if places.count == 2 {
-            let tries: [(first: Bool, second: Bool, lean: CGFloat)] = [
-                (true, true, 0), (true, false, 0), (true, false, -50), (false, true, 0), (false, false, 0), (false, false, -50),
-            ]
-            // Auf flachen Bildern sonst eines zweizeilig, eines einzeilig.
-            let forms = pairs ? tries.filter { $0.first == $0.second } + tries.filter { $0.first != $0.second } : tries
-            for one in forms {
-                var best: [StrassenSchild] = []
-                var length: CGFloat = .greatestFiniteMagnitude
-                for order in [[0, 1], [1, 0]] {
-                    var avoid: [CGRect] = blocked
-                    var found: [Int: StrassenSchild] = [:]
-                    var posts: [StrassenSchild] = []
-                    for index in order {
-                        let isTall: Bool = index == 0 ? one.first : one.second
-                        let lean: CGFloat = index == 0 ? one.lean : 0
-                        guard let sign = sign(places[index], at: spots[index], isTall: isTall, lean: lean, road: road, map: map,
-                                              avoid: avoid + [pins[1 - index]], posts: posts, measure: measure) else { break }
-                        found[index] = sign
-                        posts.append(sign)
-                        avoid.append(sign.box)
-                    }
-                    guard let a = found[0], let b = found[1] else { continue }
-                    let sum: CGFloat = Strasse.distance(a.point, a.foot) + Strasse.distance(b.point, b.foot)
-                    if sum < length {
-                        length = sum
-                        best = [a, b]
+        var best: [StrassenSchild] = []
+        var length: CGFloat = .greatestFiniteMagnitude
+        if spots.count == 2 {
+            for one in first {
+                for two in spots[1] {
+                    let points: [CGPoint] = [one, two]
+                    for order in [[0, 1], [1, 0]] {
+                        let a: Int = order[0]
+                        let b: Int = order[1]
+                        guard let near = sign(places[a], at: points[a], road: road, map: map, avoid: blocked + [pin(points[b])],
+                                              measure: measure),
+                              let far = sign(places[b], at: points[b], road: road, map: map, avoid: blocked + [pin(points[a]), near.box],
+                                             posts: [near], measure: measure) else { continue }
+                        let sum: CGFloat = near.reach + far.reach
+                        if sum < length {
+                            length = sum
+                            best = a == 0 ? [near, far] : [far, near]
+                        }
                     }
                 }
-                if !best.isEmpty { return best }
             }
+            if !best.isEmpty { return best }
         }
-        guard let single = places.count == 1 ? places.first : both else { return [] }
-        let avoid: [CGRect] = blocked + pins.dropFirst()
-        for isTall in [true, false] {
-            if let sign = sign(single, at: spots[0], isTall: isTall, lean: 0, road: road, map: map, avoid: avoid, measure: measure) {
-                return [sign]
-            }
+        for (place, points) in zip(places, spots) {
+            let found: [StrassenSchild] = points.compactMap { sign(place, at: $0, road: road, map: map, avoid: blocked, measure: measure) }
+            if let single = found.min(by: { $0.reach < $1.reach }) { return [single] }
         }
         return []
     }
@@ -513,34 +505,26 @@ struct StrassenPlan {
         return true
     }
 
-    /// Schriftgrößen: zweizeilig Ort 16 und Stand 14, einzeilig beides 14.
-    static func signSize(_ place: StrassenOrt, isTall: Bool, measure: Measure) -> CGSize {
-        let stand: CGFloat = place.stand.isEmpty ? 0 : measure(place.stand, 14, false)
-        if isTall { return CGSize(width: max(measure(place.name, 16, true), stand) + 22, height: 44) }
-        let gap: CGFloat = place.stand.isEmpty ? 0 : 6
-        return CGSize(width: measure(place.name, 14, true) + gap + stand + 18, height: 28)
-    }
+    /// Ein Ort in Schriftgröße 14.
+    static func signSize(_ place: StrassenOrt, measure: Measure) -> CGSize { CGSize(width: measure(place.name, 14, true) + 18, height: 28) }
 
-    /// Der nächste freie Platz neben der Straße. `lean` rückt den Wunschplatz zur Seite. `posts`: schon gesetzte Schilder, deren Strich
-    /// frei bleiben muss.
-    private static func sign(_ place: StrassenOrt, at point: CGPoint, isTall wanted: Bool, lean: CGFloat, road: Strasse, map: [[Bool]],
-                             avoid: [CGRect], posts: [StrassenSchild] = [], measure: Measure) -> StrassenSchild? {
+    /// Der nächste freie Platz neben der Straße. `posts`: schon gesetzte Schilder, deren Strich frei bleiben muss.
+    private static func sign(_ place: StrassenOrt, at point: CGPoint, road: Strasse, map: [[Bool]], avoid: [CGRect],
+                             posts: [StrassenSchild] = [], measure: Measure) -> StrassenSchild? {
         guard !place.name.isEmpty else { return nil }
-        let isTall: Bool = wanted && !place.stand.isEmpty
-        let size: CGSize = signSize(place, isTall: isTall, measure: measure)
+        let size: CGSize = signSize(place, measure: measure)
         let field = CGRect(x: 14, y: 2, width: road.size.width - 28, height: road.size.height - 4)
-        let air: CGFloat = isTall ? 6 : 1
         var best: CGRect?
         var nearest: CGFloat = .greatestFiniteMagnitude
         for dy in stride(from: CGFloat(-150), through: 120, by: 6) {
             for dx in stride(from: CGFloat(-210), through: 210, by: 10) {
-                let far: CGFloat = hypot(dx - lean, dy)
+                let far: CGFloat = hypot(dx, dy)
                 guard far < nearest else { continue }
                 let box = CGRect(x: point.x + dx - size.width / 2, y: point.y + dy - size.height / 2, width: size.width, height: size.height)
                 guard field.contains(box) else { continue }
                 let foot: CGPoint = StrassenSchild.foot(from: point, to: box)
                 guard Strasse.distance(point, foot) <= 110 else { continue }
-                let wide: CGRect = box.insetBy(dx: -air, dy: -air)
+                let wide: CGRect = box.insetBy(dx: -1, dy: -1)
                 guard !avoid.contains(where: { $0.intersects(wide) }), isFree(box, map), !crosses(point, foot, avoid) else { continue }
                 let free: [CGRect] = [box.insetBy(dx: -3, dy: -3)]
                 if posts.contains(where: { crosses($0.point, $0.foot, free) }) { continue }
@@ -549,7 +533,7 @@ struct StrassenPlan {
                 best = box
             }
         }
-        return best.map { StrassenSchild(place: place, point: point, box: $0, isTall: isTall) }
+        return best.map { StrassenSchild(place: place, point: point, box: $0) }
     }
 
     /// Zwei Striche kreuzen sich: Dann ordnet man die Orte falsch zu.

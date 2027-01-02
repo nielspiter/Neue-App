@@ -8,8 +8,8 @@ import PhotoCore
 final class LookVariantTests: XCTestCase {
     /// iPhone Air und iPhone SE.
     private let sizes: [CGSize] = [CGSize(width: 420, height: 320), CGSize(width: 375, height: 214)]
-    private let start = StrassenOrt(name: "Büro", stand: "84.259")
-    private let end = StrassenOrt(name: "Meier GmbH", stand: "84.283")
+    private let start = StrassenOrt(name: "Büro")
+    private let end = StrassenOrt(name: "Meier GmbH")
 
     private func part(_ kind: RoadKind?, _ km: Double = 0, _ label: String = "", anchor: Bool = false, selected: Bool = false) -> StrassenTeil {
         StrassenTeil(kind: kind, km: km, label: label, isAnchor: anchor, isSelected: selected)
@@ -23,7 +23,7 @@ final class LookVariantTests: XCTestCase {
     }
 
     private func plan(_ parts: [StrassenTeil], _ size: CGSize, start: StrassenOrt? = nil, end: StrassenOrt? = nil) -> StrassenPlan {
-        StrassenPlan(parts, from: start, to: end, size: size, hasCar: true, span: { $0 + " bis " + $1 }, measure: StrassenBild.width)
+        StrassenPlan(parts, from: start, to: end, size: size, hasCar: true, measure: StrassenBild.width)
     }
 
     /// Schilder liegen neben der Straße, Zahlen ganz im Bild und nicht unter dem Auto, nichts überdeckt sich.
@@ -94,7 +94,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(Rules.roadEnd(count: 0).isEmpty)
     }
 
-    func testOpenRoadShowsEveryTripAndBothStands() {
+    func testOpenRoadShowsEveryTripAndBothPlaces() {
         for size in sizes {
             for selected in [2, 3, 5] {
                 let made = plan(openRoad(selected: selected), size, start: start, end: end)
@@ -102,9 +102,8 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertTrue(showsWholeCar(made, size), "\(size), \(selected)")
                 for index in [1, 2, 3, 4, 5] { XCTAssertNotNil(made.texts[index], "\(size): Zahl \(index) fehlt") }
                 XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, 18, "gewählte Fahrt größer")
-                let stands: String = made.signs.map(\.place.stand).joined(separator: " ")
-                XCTAssertTrue(stands.contains("84.259"), "\(size), \(selected)")
-                XCTAssertTrue(stands.contains("84.283"), "\(size), \(selected)")
+                XCTAssertEqual(made.signs.map(\.place), [start, end], "\(size), \(selected)")
+                XCTAssertTrue(staysInside(made, size), "\(size), \(selected)")
             }
         }
     }
@@ -114,13 +113,11 @@ final class LookVariantTests: XCTestCase {
         let after: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.booked(.business), 24, "24 km"),
                                      part(.open, 24, "24 km ?", anchor: true, selected: true), part(.booked(.commute), 13, "13 km"),
                                      part(.open, 13, "13 km ?"), part(.ahead)]
-        let next = StrassenOrt(name: "Büro", stand: "84.307")
+        let next = StrassenOrt(name: "Büro")
         for size in sizes + [CGSize(width: 402, height: 302), CGSize(width: 375, height: 278)] {
             let made = plan(after, size, start: end, end: next)
             check(made, size, "eingetragen \(size)")
-            let stands: String = made.signs.map(\.place.stand).joined(separator: " ")
-            XCTAssertTrue(stands.contains("84.283"), "\(size)")
-            XCTAssertTrue(stands.contains("84.307"), "\(size)")
+            XCTAssertEqual(made.signs.map(\.place), [end, next], "\(size)")
             if made.signs.count == 2 {
                 let one = made.signs[0], two = made.signs[1]
                 XCTAssertFalse(StrassenPlan.linesMeet(one.point, one.foot, two.point, two.foot), "Striche kreuzen sich \(size)")
@@ -135,9 +132,9 @@ final class LookVariantTests: XCTestCase {
             for count in 1...3 {
                 let head: [StrassenTeil] = count < 3 ? [part(nil)] : []
                 let parts: [StrassenTeil] = head + Array(before.prefix(count)) + [part(.running, selected: true)]
-                let made = plan(parts, size, start: StrassenOrt(name: "Büro", stand: "84.307"), end: StrassenOrt(name: "", stand: ""))
+                let made = plan(parts, size, start: StrassenOrt(name: "Büro"), end: StrassenOrt(name: ""))
                 check(made, size, "unterwegs \(size), \(count)")
-                XCTAssertEqual(made.signs.map(\.place.stand), ["84.307"], "\(size), \(count)")
+                XCTAssertEqual(made.signs.map(\.place.name), ["Büro"], "\(size), \(count)")
                 XCTAssertEqual(made.texts.count, count, "\(size), \(count)")
                 let car: CGRect = made.carAt.map { made.road.carBody(at: $0) } ?? .null
                 XCTAssertTrue(CGRect(origin: .zero, size: size).contains(car), "\(size), \(count)")
@@ -160,6 +157,7 @@ final class LookVariantTests: XCTestCase {
             XCTAssertLessThan(made.carAt ?? .greatestFiniteMagnitude, made.road.length / 2, "am Anfang \(size)")
             XCTAssertLessThan(made.road.point(0).x, size.width, "der Anfang ist zu sehen \(size)")
             XCTAssertTrue(endsInside(made, size), "\(size)")
+            XCTAssertTrue(staysInside(made, size), "\(size)")
         }
         XCTAssertEqual(Strasse.freshHeight(screen: CGSize(width: 375, height: 667)), 170)
         XCTAssertEqual(Strasse.freshHeight(screen: CGSize(width: 420, height: 912)), 317, accuracy: 0.5)
@@ -173,35 +171,58 @@ final class LookVariantTests: XCTestCase {
         return seen.allSatisfy { $0.y + Strasse.depth <= size.height }
     }
 
+    /// Die ganze Straße liegt im Bild, auch links: Angeschnittenes wirkte wie ein Fehler.
+    private func staysInside(_ plan: StrassenPlan, _ size: CGSize) -> Bool {
+        let road: Strasse = plan.road
+        let edge: [CGPoint] = road.outline(from: 0, to: road.length, half: road.half)
+        return edge.allSatisfy { $0.x >= 4 && $0.x <= size.width - 2 && $0.y >= 0 && $0.y + Strasse.depth <= size.height }
+    }
+
+    /// Offen trägt ein Fragezeichen, eingetragen einen Haken, sobald beides nebeneinander liegt: Farbe allein erklärt sich nicht.
+    func testOpenAndBookedAreMarkedNotOnlyColoured() {
+        XCTAssertEqual(StrassenBild.label("24 km", isOpen: true, isMixed: true), "24 km ?")
+        XCTAssertEqual(StrassenBild.label("13 km", isOpen: false, isMixed: true), "✓ 13 km")
+        XCTAssertEqual(StrassenBild.label("13 km", isOpen: false, isMixed: false), "13 km", "fertiger Monat: nichts zu unterscheiden")
+    }
+
+    /// Das Ende der letzten Fahrt liegt nicht unter dem Auto.
+    func testCarParksOnTheFreeRoad() {
+        for size in sizes {
+            let made = plan(openRoad(), size)
+            let car: CGRect = made.carAt.map { made.road.carBody(at: $0) } ?? .null
+            XCTAssertFalse(car.contains(made.road.point(made.ranges[5].upperBound)), "\(size)")
+        }
+    }
+
     func testRoadIsNeverCutOffAtTheBottom() {
         for size in sizes + [CGSize(width: 420, height: 302), CGSize(width: 375, height: 196), CGSize(width: 402, height: 270)] {
             XCTAssertTrue(endsInside(plan(openRoad(), size), size), "\(size)")
         }
     }
 
-    /// Offene Fahrten im Eingang: Kilometer auf jedem Abschnitt, Start und Ziel der gefragten an Schildern, auf dem iPhone SE beide einzeilig.
-    func testInboxRoadNamesEveryTripAndTheStandsInQuestion() {
+    /// Offene Fahrten im Eingang: Kilometer auf jedem Abschnitt, nur an der gefragten stehen Start und Ziel, alles ganz im Bild.
+    func testInboxRoadNamesEveryTripAndThePlacesInQuestion() {
         let stands: [Int: (StrassenOrt, StrassenOrt)] = [
-            1: (start, end), 2: (end, StrassenOrt(name: "Büro", stand: "84.307")),
-            4: (StrassenOrt(name: "Büro", stand: "84.320"), StrassenOrt(name: "Zuhause", stand: "84.333")),
+            1: (start, end), 2: (end, StrassenOrt(name: "Büro")),
+            4: (StrassenOrt(name: "Büro"), StrassenOrt(name: "Zuhause")),
         ]
         for size in [CGSize(width: 440, height: 302), CGSize(width: 420, height: 302), CGSize(width: 402, height: 302), CGSize(width: 375, height: 214)] {
             for (selected, places) in stands {
-                var parts: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.open, 24, "24 km", anchor: true), part(.open, 24, "24 km"),
-                                             part(.booked(.commute), 13, "13 km"), part(.open, 13, "13 km"), part(.ahead)]
-                parts[0].least = 30
-                parts[1].least = 32
+                var parts: [StrassenTeil] = [part(.hole, 13, "13 km fehlen"), part(.open, 24, "24 km ?", anchor: true), part(.open, 24, "24 km ?"),
+                                             part(.booked(.commute), 13, "✓ 13 km"), part(.open, 13, "13 km ?"), part(.ahead)]
+                parts[0].least = 24
+                parts[1].least = 30
                 parts[selected].isSelected = true
-                parts[selected].label += " ?"
-                let made = StrassenPlan(parts, from: places.0, to: places.1, size: size, hasCar: true, pairs: true,
-                                        span: { $0 + " bis " + $1 }, measure: StrassenBild.width)
+                let made = StrassenPlan(parts, from: places.0, to: places.1, size: size, hasCar: true, measure: StrassenBild.width)
                 check(made, size, "Eingang \(size), \(selected)")
                 XCTAssertTrue(showsWholeCar(made, size), "\(size), \(selected)")
                 XCTAssertEqual(Set(made.texts.keys), [0, 1, 2, 3, 4], "\(size), \(selected)")
                 XCTAssertGreaterThan(made.texts[selected]?.size ?? 0, 18, "\(size), \(selected)")
-                let words: String = made.signs.map(\.place.stand).joined(separator: " ")
-                XCTAssertTrue(words.contains(places.0.stand) && words.contains(places.1.stand), "\(size), \(selected): \(words)")
-                XCTAssertEqual(Set(made.signs.map(\.isTall)).count, 1, "gleiche Form \(size), \(selected)")
+                XCTAssertEqual(made.signs.map(\.place), [places.0, places.1], "\(size), \(selected)")
+                XCTAssertTrue(staysInside(made, size), "\(size), \(selected)")
+                for (index, text) in made.texts where index != selected {
+                    XCTAssertLessThan(text.size, made.texts[selected]?.size ?? 0, "nur die gewählte ist groß \(size), \(selected)")
+                }
             }
         }
         XCTAssertEqual(Strasse.openHeight(screen: 667), 214)
@@ -215,16 +236,16 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Fehlende Angabe: „7 km ?“ steht im gelben Stück, daneben die Stände; das Auto ist ganz zu sehen.
+    /// Fehlende Angabe: „7 km ?“ steht im gelben Stück, daneben die Orte; das Auto ist ganz zu sehen.
     func testIncompleteTripOnTheRoad() {
         let parts: [StrassenTeil] = [part(.booked(.commute), 13, "13 km"), part(.booked(.commute), 13, "13 km"),
                                      part(.open, 7, "7 km ?", anchor: true, selected: true), part(.ahead)]
         for size in sizes {
-            let made = plan(parts, size, start: StrassenOrt(name: "Büro", stand: "84.333"), end: StrassenOrt(name: "Stadtwerke", stand: "84.340"))
+            let made = plan(parts, size, start: StrassenOrt(name: "Büro"), end: StrassenOrt(name: "Stadtwerke"))
             check(made, size, "fehlt \(size)")
             XCTAssertNotNil(made.texts[2], "\(size)")
             XCTAssertTrue(showsWholeCar(made, size), "\(size)")
-            XCTAssertTrue(made.signs.map(\.place.stand).joined().contains("84.333"), "\(size)")
+            XCTAssertEqual(made.signs.map(\.place.name), ["Büro", "Stadtwerke"], "\(size)")
         }
     }
 
@@ -247,10 +268,10 @@ final class LookVariantTests: XCTestCase {
             let gap: [StrassenTeil] = [part(.booked(.privat), 6, "6 km"), part(.hole, 13, "13 km fehlen", anchor: true, selected: true),
                                        part(.booked(.business), 24, "24 km"), part(.booked(.business), 24, "24 km"),
                                        part(.booked(.commute), 13, "13 km"), part(.booked(.commute), 13, "13 km"), part(.ahead)]
-            let open = plan(gap, size, start: StrassenOrt(name: "Zuhause", stand: "84.246"), end: start)
+            let open = plan(gap, size, start: StrassenOrt(name: "Zuhause"), end: start)
             check(open, size, "Lücke \(size)")
             XCTAssertNotNil(open.texts[1])
-            XCTAssertFalse(open.signs.isEmpty)
+            XCTAssertEqual(open.signs.map(\.place.name), ["Zuhause", "Büro"])
             XCTAssertTrue(showsWholeCar(open, size), "Lücke \(size)")
             let done: [StrassenTeil] = gap.map { part($0.kind == .hole ? .booked(.commute) : $0.kind, $0.km, $0.label, anchor: $0.isAnchor) }
             let month = plan(done, size)
@@ -286,6 +307,7 @@ final class LookVariantTests: XCTestCase {
         let long = StrassenOrt(place: "Hauptniederlassung Bielefeld-Sennestadt", stand: 1_234_567)
         XCTAssertLessThanOrEqual(long.name.count, 13)
         XCTAssertEqual(StrassenOrt(place: " ", stand: nil).name, "")
+        XCTAssertEqual(StrassenOrt(place: "", stand: 84_259).name, 84_259.0.odo, "ohne Ort steht der Stand da")
         for size in sizes {
             let far: [StrassenTeil] = openRoad().map { part($0.kind, $0.km * 50, $0.label.isEmpty ? "" : "1.234,5 km ?", anchor: $0.isAnchor, selected: $0.isSelected) }
             check(plan(far, size, start: long, end: long), size, "lang \(size)")
@@ -298,12 +320,12 @@ final class LookVariantTests: XCTestCase {
     }
 
     func testRangesFillTheRoadWithoutGaps() {
-        let ranges = StrassenPlan.ranges(openRoad(), length: 1_000, hasCar: true)
+        let ranges = StrassenPlan.ranges(openRoad(), length: 1_000)
         XCTAssertEqual(ranges.count, 7)
         XCTAssertEqual(ranges.first?.lowerBound, 0)
         XCTAssertEqual(ranges.last?.upperBound ?? 0, 1_000, accuracy: 0.5)
         for (a, b) in zip(ranges, ranges.dropFirst()) { XCTAssertEqual(a.upperBound, b.lowerBound) }
-        XCTAssertEqual(StrassenPlan.ranges([], length: 1_000, hasCar: true).count, 0)
+        XCTAssertEqual(StrassenPlan.ranges([], length: 1_000).count, 0)
     }
 
     func testHeightFitsSmallAndLargePhones() {
