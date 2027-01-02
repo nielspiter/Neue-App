@@ -1,16 +1,9 @@
 [
  {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
+  "app": "Restitu",
+  "zweig": "claude/pruef2-restitu",
   "fotos": true,
   "tests": "ja",
-  "namen": "05-verlauf-neu,05-verlauf-wenig-neu,05-verlauf-30-tage-neu,05-verlauf-kein-ziel-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-polnisch-neu,05-verlauf-dunkel-neu"
- },
- {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-viele,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-zwei-fragen,19-foto-neu-pl,19-foto-neu-dunkel,19-foto-neu-schon-da-groesste-schrift"
+  "namen": "02d-fristen-eben-gesendet,02b-fristen-frueh"
  }
 ]
