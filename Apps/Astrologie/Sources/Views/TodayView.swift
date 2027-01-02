@@ -179,10 +179,10 @@ struct TodayView: View {
         .padding(.horizontal, Ink.gutter)
     }
 
-    /// Derselbe Hinweis, ganz und immer sichtbar, aber leise: in zwei statt drei Zeilen. Die Farbe hat auf dem Grund mehr als 4,5 zu 1 Kontrast.
+    /// Derselbe Hinweis, ganz, immer sichtbar und gut lesbar (kleiner verlor im Blindvergleich r82 0:3). Die Farbe hat auf dem Grund mehr als 4,5 zu 1 Kontrast.
     private var newProtection: some View {
         Text(T("note.entertainment"))
-            .font(InkFont.small(12))
+            .font(InkFont.small(14))
             .foregroundStyle(Ink.mute)
             .fixedSize(horizontal: false, vertical: true)
     }
