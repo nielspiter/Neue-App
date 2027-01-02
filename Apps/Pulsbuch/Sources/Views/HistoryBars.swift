@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 // Neue Gestaltung (`LookVariant.bold`), Verlauf: das große Bild über der Tagesliste. Je Tag ein Strich morgens und einer abends, vom oberen
-// zum unteren Wert in echter Skala, dazu die zwei Grenzen des eigenen Ziels. Ob eine Tageszeit im Ziel ist, entscheidet wie überall
+// zum unteren Wert in echter Skala, dazu die zwei Grenzen des eigenen Ziels. Ab 15 Tagen würden daraus Streifen: Dann steht je Tag ein
+// Strich, das Mittel seiner Tageszeiten, und darunter steht, dass es so ist. Ob eine Tageszeit im Ziel ist, entscheidet wie überall
 // `Insights.isInTarget`; ohne verglichenes Ziel gibt es keine Linien und kein Himbeere. Eine fehlende Messung ist einfach kein Strich.
 
 /// Was das Bild zeigt: je Tag und Tageszeit das Mittel, dieselben Zahlen wie in der Liste darunter. War eine Messung darin sehr hoch, zeigt
@@ -11,11 +12,13 @@ struct HistoryBars: Equatable {
     struct Bar: Equatable {
         /// Tag ab `first`.
         let day: Int
-        let part: Daypart
+        /// `nil`: das Mittel des ganzen Tages.
+        let part: Daypart?
         /// Das Mittel, oder die eine sehr hohe Messung (`isSingle`). Beide Enden des Strichs kommen von hier.
         let value: Average
         let check: TargetCheck
-        /// Nicht im Ziel. Ohne verglichenes Ziel immer `false`.
+        /// Nicht im Ziel; bei einem ganzen Tag: mindestens eine seiner Tageszeiten nicht, auch wenn das Mittel des Tages darunter liegt.
+        /// Ohne verglichenes Ziel immer `false`.
         let isOver: Bool
         /// Aus mehreren Messungen steht hier die sehr hohe allein, nicht das Mittel.
         let isSingle: Bool
@@ -26,7 +29,18 @@ struct HistoryBars: Equatable {
         var isHollow: Bool { part == .evening }
     }
 
-    /// Bis zu so vielen Tagen sind zwei Striche je Tag zu unterscheiden.
+    /// Woraus der eine Strich je Tag gemittelt ist.
+    enum Mix: Equatable {
+        case morningEvening
+        /// Auch tagsüber oder nachts gemessen.
+        case everyPart
+
+        var text: String { T(self == .morningEvening ? "history.chart.daily" : "history.chart.daily.all") }
+    }
+
+    /// Bis zu so vielen Tagen sind morgens und abends nebeneinander zu unterscheiden.
+    static let mostPairedDays = 14
+    /// Bis zu so vielen Tagen ist ein Strich je Tag zu unterscheiden.
     static let mostDays = 45
 
     let first: Date
@@ -35,8 +49,11 @@ struct HistoryBars: Equatable {
     let today: Int?
     let bars: [Bar]
     let target: TargetRange?
+    /// Gesetzt, wenn jeder Strich das Mittel eines ganzen Tages ist.
+    let mix: Mix?
 
     var isWeek: Bool { count <= 7 }
+    var isDaily: Bool { mix != nil }
 
     /// `nil`: keine Messung, zu viele Tage für einzelne Striche, oder ein Zeitraum, dessen Diagramm zu Premium gehört.
     static func of(_ readings: [ReadingValue], period: Period, target: TargetRange?, isUnlocked: Bool = false,
@@ -46,6 +63,7 @@ struct HistoryBars: Equatable {
         guard days.count <= mostDays else { return nil }
         let grouped = Dictionary(grouping: readings) { calendar.startOfDay(for: $0.date) }
         // Nur morgens gemessen: Der eine Strich steht in der Mitte seines Tages.
+        let mix: Mix? = days.count > mostPairedDays ? mixed(grouped.values.map { day in Insights.dayparts(day).map { $0.part } }) : nil
         let usual: [Daypart] = [Daypart.morning, .evening].filter { part in readings.contains { $0.daypart == part } }
         var bars: [Bar] = []
         var today: Int?
@@ -53,6 +71,10 @@ struct HistoryBars: Equatable {
             guard let day = calendar.date(byAdding: .day, value: index, to: days.first) else { continue }
             if calendar.isDate(day, inSameDayAs: now) { today = index }
             let found = Insights.dayparts(grouped[calendar.startOfDay(for: day)] ?? [])
+            if mix != nil {
+                if let whole = makeDay(found.map { $0.readings }, day: index, target: target) { bars.append(whole) }
+                continue
+            }
             let measured: [Daypart] = found.map { $0.part }
             let parts: [Daypart] = [Daypart.night, .morning, .daytime, .evening].filter { usual.contains($0) || measured.contains($0) }
             for (slot, part) in parts.enumerated() {
@@ -62,16 +84,52 @@ struct HistoryBars: Equatable {
             }
         }
         guard !bars.isEmpty else { return nil }
-        return HistoryBars(first: days.first, count: days.count, today: today, bars: bars, target: target)
+        return HistoryBars(first: days.first, count: days.count, today: today, bars: bars, target: target, mix: mix)
+    }
+
+    /// Zu mitteln gibt es nur etwas, wenn an einem Tag mehr als eine Tageszeit gemessen ist. Sonst bleibt jeder Strich seine Tageszeit.
+    private static func mixed(_ days: [[Daypart]]) -> Mix? {
+        guard days.contains(where: { $0.count > 1 }) else { return nil }
+        let isPlain: Bool = days.allSatisfy { day in day.allSatisfy { $0 == .morning || $0 == .evening } }
+        return isPlain ? .morningEvening : .everyPart
+    }
+
+    /// Das Mittel der Tageszeiten: Morgens und abends zählen gleich viel, auch wenn morgens öfter gemessen wurde. So lässt es sich aus den
+    /// zwei Zahlen der Liste nachrechnen.
+    static func dayMean(_ sittings: [[ReadingValue]]) -> Average? {
+        let means: [Average] = sittings.compactMap { Insights.average($0) }
+        guard !means.isEmpty else { return nil }
+        let number = Double(means.count)
+        // Auf ein Millionstel gerundet: Ein Rechenrest macht aus genau 135 nie knapp darunter.
+        func mean(_ sum: Double) -> Double { (sum / number * 1_000_000).rounded() / 1_000_000 }
+        let upper: Double = mean(means.reduce(0) { $0 + $1.exactSystolic })
+        let lower: Double = mean(means.reduce(0) { $0 + $1.exactDiastolic })
+        return Average(exactSystolic: upper, exactDiastolic: lower, pulse: 0, count: sittings.reduce(0) { $0 + $1.count })
+    }
+
+    private static func makeDay(_ sittings: [[ReadingValue]], day: Int, target: TargetRange?) -> Bar? {
+        guard let mean = dayMean(sittings) else { return nil }
+        // Ein ruhiger Abend verdeckt keinen zu hohen Morgen.
+        let isOver: Bool = target.map { goal in sittings.contains { !Insights.isInTarget($0, target: goal) } } ?? false
+        return make(sittings.flatMap { $0 }, mean: mean, part: nil, day: day, place: 0, isOver: isOver, target: target)
     }
 
     private static func make(_ sitting: [ReadingValue], part: Daypart, day: Int, place: Double, target: TargetRange?) -> Bar? {
         guard let mean = Insights.average(sitting) else { return nil }
-        // Die neueste sehr hohe Messung, dieselbe wie im Hinweis über dem Bild.
-        let high: ReadingValue? = sitting.count > 1
-            ? sitting.filter { Insights.isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) }.max { $0.instant < $1.instant } : nil
-        let value: Average = high.map { Average(systolic: $0.systolic, diastolic: $0.diastolic) } ?? mean
         let isOver: Bool = target.map { !Insights.isInTarget(sitting, target: $0) } ?? false
+        return make(sitting, mean: mean, part: part, day: day, place: place, isOver: isOver, target: target)
+    }
+
+    private static func make(_ readings: [ReadingValue], mean: Average, part: Daypart?, day: Int, place: Double, isOver: Bool,
+                             target: TargetRange?) -> Bar {
+        // Je Tageszeit die neueste sehr hohe Messung, dieselbe wie im Hinweis über dem Bild. Steht der Strich für einen ganzen Tag, zählt
+        // die höchste, damit keine schwerere hinter einer späteren verschwindet.
+        let veryHigh: [ReadingValue] = readings.count > 1
+            ? readings.filter { Insights.isVeryHigh(systolic: $0.systolic, diastolic: $0.diastolic) } : []
+        let high: ReadingValue? = part == nil
+            ? veryHigh.max { ($0.systolic, $0.diastolic) < ($1.systolic, $1.diastolic) }
+            : veryHigh.max { $0.instant < $1.instant }
+        let value: Average = high.map { Average(systolic: $0.systolic, diastolic: $0.diastolic) } ?? mean
         return Bar(day: day, part: part, value: value, check: target?.check(value) ?? TargetCheck(), isOver: isOver,
                    isSingle: high != nil, place: place)
     }
@@ -173,7 +231,10 @@ struct HistoryBarsLayout {
 
     private var unit: CGFloat { max(height - top - Self.foot, 1) / CGFloat(high - low) }
     var cell: CGFloat { plot / CGFloat(max(picture.count, 1)) }
-    var barWidth: CGFloat { picture.isWeek ? min(9, cell * 0.22) : max(min(cell * 0.33, 6), 1.5) }
+    var barWidth: CGFloat {
+        if picture.isDaily { return max(min(cell * 0.5, 8), 2) }
+        return picture.isWeek ? min(9, cell * 0.22) : max(min(cell * 0.33, 6), 1.5)
+    }
     /// Rand eines hohlen Strichs. Innen bleibt immer ein heller Spalt.
     var rim: CGFloat { min(barWidth * 0.28, 2.2) }
 
@@ -269,6 +330,8 @@ struct HistoryBarsView: View {
     private static var textSize: CGFloat { Praxis.size(15, relativeTo: .footnote, max: 19) }
     private static var smallSize: CGFloat { Praxis.size(13, relativeTo: .footnote, max: 17) }
     private static let nameGap: CGFloat = 6
+    /// So viele Tage nicht im Ziel werden im Monat einzeln vorgelesen, sonst nur ihre Zahl.
+    private static let mostSpokenDays = 10
 
     /// Kleines iPhone: niedriger, damit darunter noch zwei ganze Tage zu lesen sind. Steht der Hinweis auf einen sehr hohen Wert darüber, auch.
     static func height(screen: CGFloat, isTight: Bool) -> CGFloat {
@@ -299,20 +362,28 @@ struct HistoryBarsView: View {
 
     // MARK: Vorlesen
 
-    /// „Diagramm, 4. Dez. bis 10. Dez. Ziel: Oben unter 135, Unten unter 85. Nicht im Ziel: Mi, 9.12., Morgens 140/88“. Jeder Tag ist in
-    /// der Liste darunter einzeln zu hören; im Monat bleibt es deshalb beim Rahmen.
+    /// „Diagramm, 4. Dez. bis 10. Dez. Ziel: Oben unter 135, Unten unter 85. Nicht im Ziel: Mi, 9.12., Morgens 140/88“. Steht ein Strich für
+    /// einen ganzen Tag, hört man das zuerst und dann, wie viele Tage ganz im Ziel sind. Jeder Tag ist in der Liste darunter einzeln zu hören.
     static func spoken(_ picture: HistoryBars) -> String {
         var parts: [String] = [T("history.chart", picture.date(0).dayMonthShort, picture.date(picture.count - 1).dayMonthShort)]
+        if let mix = picture.mix { parts.append(mix.text) }
         if let target = picture.target {
             let upper: String = T("value.top") + " " + T("goal.limit", target.systolicBelow)
             let lower: String = T("value.bottom") + " " + T("goal.limit", target.diastolicBelow)
             parts.append(T("history.goal") + ": " + upper + ", " + lower)
         }
         let over: [HistoryBars.Bar] = picture.bars.filter(\.isOver)
-        if picture.isWeek, !over.isEmpty {
+        if picture.isDaily, picture.target != nil {
+            parts.append(T("history.chart.days", picture.bars.count - over.count, picture.bars.count))
+        }
+        if picture.isWeek || (picture.isDaily && over.count <= mostSpokenDays), !over.isEmpty {
             let named: [String] = over.map { bar in
                 let day = picture.date(bar.day)
-                return "\(day.weekdayShort) \(day.dayMonth()), \(bar.part.title) \(bar.value.shown(picture.target).text)"
+                let when: String = "\(day.weekdayShort) \(day.dayMonth())"
+                let value: String = bar.value.shown(picture.target).text
+                // Das Mittel eines solchen Tages kann unter dem Ziel liegen: Dann widerspräche die Zahl dem Satz. Die Werte stehen in der Liste.
+                guard let part = bar.part else { return bar.isSingle ? when + ", " + value : when }
+                return when + ", " + part.title + " " + value
             }
             parts.append(T("history.chart.over", named.joined(separator: "; ")))
         }
@@ -348,7 +419,7 @@ struct HistoryBarsView: View {
     }
 
     private func drawBar(_ bar: HistoryBars.Bar, layout: HistoryBarsLayout, in context: GraphicsContext) {
-        let color: Color = bar.isOver ? Praxis.over : bar.part.color
+        let color: Color = bar.isOver ? Praxis.over : (bar.part?.color ?? Praxis.ink)
         let body = layout.rect(bar)
         let shape = Path(roundedRect: body, cornerRadius: layout.barWidth / 2)
         guard bar.isHollow else {

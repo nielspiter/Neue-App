@@ -242,7 +242,7 @@ struct BoldVeryHighCard: View {
     private var figure: some View {
         let value = Average(systolic: reading.systolic, diastolic: reading.diastolic)
         let shown = value.shown(nil)
-        let size: CGFloat = InkMetrics.fitting([shown.text], size: 48, width: 150)
+        let size: CGFloat = InkMetrics.fitting([shown.text], size: 40, width: 150)
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
         return layout {
             InkNumber(shown, size: size, check: VeryHighSteps.check(reading, target: target))
@@ -260,7 +260,8 @@ struct BoldVeryHighCard: View {
 
     private var emergency: some View {
         VStack(alignment: .leading, spacing: 8) {
-            line(EmergencyCall.text(), .semibold).accessibilityIdentifier("veryhigh.emergency")
+            // Der kräftigste Satz der Karte; auf dem iPhone SE so groß wie bisher, damit sie ganz in den ersten Blick passt.
+            line(EmergencyCall.text(), size: isSmall ? 17 : 19, .semibold).accessibilityIdentifier("veryhigh.emergency")
             if let number = EmergencyCall.number(region: Locale.current.region?.identifier), let url = EmergencyCall.url() {
                 Button { openURL(url) } label: { callLabel(number) }
                     .buttonStyle(.plain)
@@ -285,17 +286,19 @@ struct BoldVeryHighCard: View {
         .contentShape(Capsule())
     }
 
+    /// Rangfolge nach dem Notruf: erst sitzen und neu messen als ein Absatz, darunter gleichrangig und kleiner Arztpraxis und Schwangerschaft.
     private var steps: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            line(T("veryhigh.step.1"), .semibold)
-            line(T("veryhigh.step.2"), .semibold)
-            line(T("veryhigh.step.3"))
-            line(T("veryhigh.pregnancy"))
+        VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
+            line(T("veryhigh.step.1") + " " + T("veryhigh.step.2"), size: 17, .medium)
+            VStack(alignment: .leading, spacing: isSmall ? 5 : 8) {
+                line(T("veryhigh.step.3"), size: 15, .regular)
+                line(T("veryhigh.pregnancy"), size: 15, .regular)
+            }
         }
     }
 
-    private func line(_ text: String, _ weight: Praxis.Weight = .regular) -> some View {
-        Text(text).font(Praxis.text(17, weight)).fixedSize(horizontal: false, vertical: true)
+    private func line(_ text: String, size: CGFloat, _ weight: Praxis.Weight) -> some View {
+        Text(text).font(Praxis.text(size, weight)).fixedSize(horizontal: false, vertical: true)
     }
 
     private var closeButton: some View {

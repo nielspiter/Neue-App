@@ -87,6 +87,10 @@
 "health.write" = "Eigene Einträge dort ablegen";
 "health.write.denied" = "TensiNote darf in Apple Health keinen Blutdruck ablegen. Ändern können Sie das unter: Health, Ihr Bild, Apps, TensiNote.";
 "history.chart" = "Diagramm, %1$@ bis %2$@";
+"history.chart.daily" = "Je Strich ein Tag: Mittel aus morgens und abends";
+"history.chart.daily.all" = "Je Strich ein Tag: Mittel aller Tageszeiten";
+"history.chart.daily.over" = "Mindestens eine Messzeit nicht im Ziel (ab %1$d/%2$d)";
+"history.chart.days" = "Tage ganz im Ziel: %1$d von %2$d";
 "history.chart.over" = "Nicht im Ziel: %@";
 "history.chart.single" = "Kein Mittel, sondern einzeln gemessen: %@";
 "history.edit" = "Öffnet die Messung zum Ändern";
@@ -110,6 +114,7 @@
 "history.open" = "Zeigt alle Messungen dieses Tages";
 "history.peak" = "Mittel aus %1$d Messungen, davon sehr hoch: %2$@";
 "history.single" = "%1$d von %2$d im Ziel";
+"history.single.times" = "%1$d von %2$d Messzeiten im Ziel";
 "legend.over" = "Nicht im Ziel: oben ab %1$d oder unten ab %2$d";
 "legend.over.short" = "Nicht im Ziel: ab %1$d / %2$d mmHg";
 "me.backup" = "Beim Wechsel auf ein neues iPhone kommen Ihre Messungen mit der Sicherung des iPhones mit. Einzeln sichern Sie sie mit dem Export.";

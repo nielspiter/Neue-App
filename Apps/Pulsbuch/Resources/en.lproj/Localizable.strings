@@ -87,6 +87,10 @@
 "health.write" = "Save my entries there";
 "health.write.denied" = "TensiNote is not allowed to save blood pressure to Apple Health. You can change this under: Health, your picture, Apps, TensiNote.";
 "history.chart" = "Chart, %1$@ to %2$@";
+"history.chart.daily" = "One bar per day: average of morning and evening";
+"history.chart.daily.all" = "One bar per day: average of all times of day";
+"history.chart.daily.over" = "One or more times not in target (from %1$d/%2$d)";
+"history.chart.days" = "Days fully in target: %1$d of %2$d";
 "history.chart.over" = "Not in target: %@";
 "history.chart.single" = "Not averaged, shown as measured: %@";
 "history.edit" = "Opens the reading for editing";
@@ -110,6 +114,7 @@
 "history.open" = "Shows every reading of this day";
 "history.peak" = "Average of %1$d readings, of these very high: %2$@";
 "history.single" = "%1$d of %2$d in target";
+"history.single.times" = "%1$d of %2$d measuring times in target";
 "legend.over" = "Not in target: upper from %1$d or lower from %2$d";
 "legend.over.short" = "Not in target: from %1$d / %2$d mmHg";
 "me.backup" = "When you move to a new iPhone, your readings come along with the iPhone backup. Use the export to keep a separate copy.";

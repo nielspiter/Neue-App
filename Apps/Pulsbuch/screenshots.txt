@@ -44,6 +44,9 @@ z0-frage-ziel-groesste-schrift-neu -shotStage 1 -shotGoal 140 -shotPractice YES 
 # Neue Gestaltung, Runde 18: Verlauf. Dazu gehören 05-verlauf und 05-verlauf-neu weiter oben
 05-verlauf-wenig-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotFew YES -lookVariant bold
 05-verlauf-30-tage-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotMonth YES -shotPeriod month -lookVariant bold
+05-verlauf-30-tage-sehr-hoher-wert-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotMonth YES -shotPeriod month -lookVariant bold -shotVeryHigh YES
+05-verlauf-30-tage-abends-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotMonth YES -shotPeriod month -lookVariant bold -shotPart evening
+05-verlauf-30-tage-polnisch-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotMonth YES -shotPeriod month -lookVariant bold -pb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 05-verlauf-90-tage-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotLong YES -shotPeriod quarter -lookVariant bold
 05-verlauf-filter-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotPart evening -lookVariant bold
 05-verlauf-kein-ziel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotNoTarget YES -lookVariant bold
@@ -59,3 +62,4 @@ dark
 z8-heute-sehr-hoher-wert-dunkel-neu -shotStage 2 -seedDemo YES -shotVeryHigh YES -shotNow 2026-12-10T09:41:00 -lookVariant bold
 z0-frage-ziel-dunkel-neu -shotStage 1 -shotGoal 140 -shotPractice YES -lookVariant bold
 05-verlauf-dunkel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -lookVariant bold
+05-verlauf-30-tage-dunkel-neu -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotMonth YES -shotPeriod month -lookVariant bold

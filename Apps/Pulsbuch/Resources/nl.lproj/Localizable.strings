@@ -87,6 +87,10 @@
 "health.write" = "Eigen invoer daar opslaan";
 "health.write.denied" = "TensiNote mag geen bloeddruk opslaan in Apple Health. U wijzigt dit onder: Gezondheid, uw foto, Apps, TensiNote.";
 "history.chart" = "Grafiek, %1$@ tot en met %2$@";
+"history.chart.daily" = "Eén streep per dag: gemiddelde van ochtend en avond";
+"history.chart.daily.all" = "Eén streep per dag: gemiddelde van alle momenten";
+"history.chart.daily.over" = "Minstens één meetmoment buiten doel (vanaf %1$d/%2$d)";
+"history.chart.days" = "Dagen helemaal binnen doel: %1$d van %2$d";
 "history.chart.over" = "Buiten doel: %@";
 "history.chart.single" = "Niet gemiddeld, zoals gemeten: %@";
 "history.edit" = "Opent de meting om te wijzigen";
@@ -110,6 +114,7 @@
 "history.open" = "Toont alle metingen van deze dag";
 "history.peak" = "Gemiddelde van %1$d metingen, waarvan zeer hoog: %2$@";
 "history.single" = "%1$d van %2$d binnen doel";
+"history.single.times" = "%1$d van %2$d meetmomenten binnen doel";
 "legend.over" = "Buiten doel: boven vanaf %1$d of onder vanaf %2$d";
 "legend.over.short" = "Buiten doel: vanaf %1$d / %2$d mmHg";
 "me.backup" = "Bij een nieuwe iPhone gaan uw metingen mee met de reservekopie van de iPhone. Met de export bewaart u een aparte kopie.";

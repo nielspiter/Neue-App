@@ -87,6 +87,10 @@
 "health.write" = "Guardar allí mis anotaciones";
 "health.write.denied" = "TensiNote no tiene permiso para guardar la tensión en Apple Health. Puede cambiarlo en: Salud, su foto, Apps, TensiNote.";
 "history.chart" = "Gráfico, del %1$@ al %2$@";
+"history.chart.daily" = "Una barra por día: media de mañana y noche";
+"history.chart.daily.all" = "Una barra por día: media de todas las horas";
+"history.chart.daily.over" = "Al menos un momento fuera del objetivo (desde %1$d/%2$d)";
+"history.chart.days" = "Días por completo en el objetivo: %1$d de %2$d";
 "history.chart.over" = "Fuera del objetivo: %@";
 "history.chart.single" = "Sin promediar, tal como se midió: %@";
 "history.edit" = "Abre la medición para editarla";
@@ -110,6 +114,7 @@
 "history.open" = "Muestra todas las mediciones de este día";
 "history.peak" = "Media de %1$d mediciones. Muy alta: %2$@";
 "history.single" = "%1$d de %2$d en el objetivo";
+"history.single.times" = "%1$d de %2$d momentos de medición en el objetivo";
 "legend.over" = "Fuera del objetivo: alta desde %1$d o baja desde %2$d";
 "legend.over.short" = "Fuera del objetivo: desde %1$d / %2$d mmHg";
 "me.backup" = "Al cambiar de iPhone, sus mediciones pasan con la copia de seguridad del iPhone. Con la exportación guarda una copia aparte.";

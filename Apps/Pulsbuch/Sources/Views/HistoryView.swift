@@ -75,7 +75,7 @@ struct HistoryView: View {
                     } else {
                         if people.active.practiceTarget != nil { PracticeReason(person: people.active).padding(.top, 16) }
                         if isBold { summary(shown, bars: bars, isTight: urgent != nil) }
-                        list(shown, hasBars: bars != nil, isTight: urgent != nil)
+                        list(shown, mark: mark(bars), isTight: urgent != nil)
                     }
                     // Größte Schrift: Die Legende rollt mit, sonst nähme sie der Liste ein Drittel der Seite.
                     if hasFoot, isLarge { legend.padding(.top, 28) }
@@ -94,12 +94,22 @@ struct HistoryView: View {
         HistoryBars.of(shown, period: period, target: target, isUnlocked: core.purchases.hasAccess)
     }
 
+    /// Vor den zwei Mitteln steht der Strich ihrer Tageszeit, wie im Bild. Zeigt das Bild je Tag einen Strich, gibt es dort keinen solchen.
+    private func mark(_ bars: HistoryBars?) -> MeanMark {
+        guard let bars else { return .dot }
+        return bars.isDaily ? .none : .stroke
+    }
+
     /// „10 von 12 im Ziel“, darunter das Bild der Tage. Ohne Ziel steht nur das Bild da. Zu viele Tage für einzelne Striche: die Linie des
     /// oberen Werts. Ohne Bild (größte Schrift, 90 Tage ohne Premium) steht hier, was der rote Punkt heißt.
     /// - Parameter isTight: Darüber steht der Hinweis auf einen sehr hohen Wert: etwas weniger Luft, und keine Zeile endet halb an der Menüleiste.
     private func summary(_ shown: [ReadingValue], bars: HistoryBars?, isTight: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let title = HistoryDay.headline(HistoryDay.days(shown), target: target) { headline(title).endsWhole(isTight && !isLarge) }
+        let isDaily: Bool = bars?.isDaily ?? false
+        let days: [HistoryDay] = HistoryDay.days(shown)
+        return VStack(alignment: .leading, spacing: 8) {
+            if let title = HistoryDay.headline(days, target: target, isDaily: isDaily) {
+                headline(title, number: isDaily ? HistoryDay.number(days, target: target) : nil).endsWhole(isTight && !isLarge)
+            }
             if let bars {
                 // Nur der Satz zu einer einzelnen sehr hohen Messung: Er erklärt die Zählung.
                 if Insights.hidesVeryHigh(shown, target: target) { SingleHighNote().endsWhole(isTight) }
@@ -116,13 +126,16 @@ struct HistoryView: View {
         .padding(.top, isTight ? 12 : (isSmall && !isLarge ? 8 : 14))
     }
 
-    /// Direkt unter dem Bild: was Himbeere heißt, auch wenn gerade nichts darin steht, und welcher Strich kein Mittel ist.
+    /// Direkt unter dem Bild: im Monat, was ein Strich ist; was Himbeere heißt, auch wenn gerade nichts darin steht; welcher Strich kein Mittel ist.
     @ViewBuilder
     private func barsKey(_ bars: HistoryBars) -> some View {
         let singles: [String] = bars.singles
-        if target != nil || !singles.isEmpty {
+        if target != nil || !singles.isEmpty || bars.isDaily {
             VStack(alignment: .leading, spacing: 4) {
-                if let target { OverKey(target: target, prefersLine: true) }
+                if let mix = bars.mix { dailyKey(mix.text) }
+                if let target {
+                    if bars.isDaily { dailyOverKey(target) } else { OverKey(target: target, prefersLine: true) }
+                }
                 if !singles.isEmpty {
                     Text(T("history.chart.single", singles.joined(separator: ", ")))
                         .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
@@ -133,17 +146,66 @@ struct HistoryView: View {
         }
     }
 
+    /// „Je Strich ein Tag: Mittel aus morgens und abends“, in einer Zeile wie die Farberklärung darunter, lange Sprachen etwas kleiner.
+    private func dailyKey(_ text: String) -> some View {
+        func line(_ size: CGFloat) -> some View {
+            Text(text).font(Praxis.text(size, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        return ViewThatFits(in: .horizontal) {
+            line(15)
+            line(13)
+            line(15)
+        }
+        // Das Bild selbst liest denselben Satz vor.
+        .accessibilityHidden(true)
+    }
+
+    /// „Mindestens eine Messzeit nicht im Ziel (ab 135/85)“: Ein Tag ist rot, auch wenn nur der Morgen zu hoch war.
+    private func dailyOverKey(_ target: TargetRange) -> some View {
+        let text: String = T("history.chart.daily.over", target.systolicBelow, target.diastolicBelow)
+        func line(_ size: CGFloat) -> some View {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                DotMark(color: Praxis.over)
+                Text(text).font(Praxis.text(size, relativeTo: .footnote)).foregroundStyle(Praxis.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        return ViewThatFits(in: .horizontal) {
+            line(15)
+            line(13)
+            line(15)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     /// Nur mit Premium, wie das Diagramm im Bericht.
     private func longTrend(_ shown: [ReadingValue]) -> HistoryTrend? {
         HistoryTrend.of(shown, period: period, isUnlocked: core.purchases.hasAccess)
     }
 
-    private func headline(_ title: String) -> some View {
-        Text(title)
-            .font(Praxis.text(26, .semibold, relativeTo: .title2, max: 38)).foregroundStyle(Praxis.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityIdentifier("history.count")
+    /// - Parameter number: Steht ein Strich für einen ganzen Tag, ist nur „46 von 54“ groß und daneben steht, was gezählt ist:
+    ///   „Messzeiten im Ziel“. So bleibt es eine Zeile.
+    private func headline(_ title: String, number: String?) -> some View {
+        ViewThatFits(in: .horizontal) {
+            headText(title, number: number, rest: 19)
+            headText(title, number: number, rest: 17)
+            headText(title, number: number, rest: 15)
+            headText(title, number: number, rest: 17)
+        }
+        .foregroundStyle(Praxis.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("history.count")
+    }
+
+    private func headText(_ title: String, number: String?, rest size: CGFloat) -> Text {
+        let big: Font = Praxis.text(26, .semibold, relativeTo: .title2, max: 38)
+        guard let number, title.hasPrefix(number) else { return Text(verbatim: title).font(big) }
+        let rest = Text(verbatim: String(title.dropFirst(number.count))).font(Praxis.text(size, .semibold, max: 28))
+        return Text(verbatim: number).font(big) + rest
     }
 
     /// Derselbe Inhalt wie auf „Heute“; er steht, bis er geschlossen wird.
@@ -226,11 +288,11 @@ struct HistoryView: View {
     // MARK: Liste
 
     @ViewBuilder
-    private func list(_ shown: [ReadingValue], hasBars: Bool, isTight: Bool) -> some View {
+    private func list(_ shown: [ReadingValue], mark: MeanMark, isTight: Bool) -> some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let days = HistoryDay.days(shown)
         if isBold, !isLarge {
-            means(shown, hasBars: hasBars, isTight: isTight)
+            means(shown, mark: mark, isTight: isTight)
         } else {
             head(shown, isLarge: isLarge, isTight: isTight)
         }
@@ -257,6 +319,9 @@ struct HistoryView: View {
 
     // MARK: Mittel, neue Gestaltung
 
+    /// Zeichen vor dem Namen eines Mittels.
+    private enum MeanMark { case stroke, dot, none }
+
     /// Was beide Mittel gemeinsam haben, damit sie Zeile für Zeile auf einer Höhe stehen.
     private struct MeanPlan {
         let name: CGFloat
@@ -267,7 +332,7 @@ struct HistoryView: View {
     }
 
     /// Die zwei Mittel groß unter dem Bild, der Abend auf der Kante der Abendwerte in der Liste. Eine Tageszeit ohne Messung fehlt.
-    private func means(_ shown: [ReadingValue], hasBars: Bool, isTight: Bool) -> some View {
+    private func means(_ shown: [ReadingValue], mark: MeanMark, isTight: Bool) -> some View {
         let found: [Daypart] = [Daypart.morning, .evening].filter { part in shown.contains { $0.daypart == part } }
         let plan = meanPlan(shown, found)
         let edge: CGFloat = HistoryRow.dayWidth + 2 * HistoryRow.mark + HistoryRow.room
@@ -277,7 +342,7 @@ struct HistoryView: View {
             if !found.isEmpty {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(found, id: \.self) { part in
-                        meanCell(part, shown, plan: plan, hasBars: hasBars, hasUnit: part == found.first)
+                        meanCell(part, shown, plan: plan, mark: mark, hasUnit: part == found.first)
                             .frame(width: part == found.first && found.count > 1 ? edge : nil, alignment: .leading)
                     }
                 }
@@ -310,14 +375,14 @@ struct HistoryView: View {
 
     /// „Morgens im Mittel“, „134/84 mmHg“, „5 von 7 im Ziel“.
     @ViewBuilder
-    private func meanCell(_ part: Daypart, _ shown: [ReadingValue], plan: MeanPlan, hasBars: Bool, hasUnit: Bool) -> some View {
+    private func meanCell(_ part: Daypart, _ shown: [ReadingValue], plan: MeanPlan, mark: MeanMark, hasUnit: Bool) -> some View {
         if let mean = Insights.average(shown, part) {
             let hits: (hits: Int, days: Int)? = target.map { Insights.daysInTarget(shown, part, target: $0) }
             let count: String = hits.map { T("history.single", $0.hits, $0.days) } ?? ""
             let short: String = hits.map { T("week.hits", $0.hits, $0.days) } ?? ""
             let spoken: String = "\(part.title), \(T("history.mean.word")), \(Spoken.mean(mean, target: target))"
             VStack(alignment: .leading, spacing: 8) {
-                meanName(part, plan: plan, hasBars: hasBars)
+                meanName(part, plan: plan, mark: mark)
                 HStack(alignment: .bottom, spacing: 6) {
                     InkNumber(mean.shown(target), size: plan.number, check: target?.check(mean) ?? TargetCheck())
                     if hasUnit {
@@ -334,12 +399,16 @@ struct HistoryView: View {
         }
     }
 
-    private func meanName(_ part: Daypart, plan: MeanPlan, hasBars: Bool) -> some View {
+    private func meanName(_ part: Daypart, plan: MeanPlan, mark: MeanMark) -> some View {
         let name = Text(part.title).font(.system(size: plan.name, weight: .semibold)).foregroundColor(Praxis.ink)
         let word = Text(T("history.mean.word")).font(.system(size: plan.name)).foregroundColor(Praxis.mute)
         return VStack(alignment: .leading, spacing: 1) {
             HStack(spacing: 7) {
-                if hasBars { StrokeMark(part: part) } else { DotMark(color: part.color) }
+                switch mark {
+                case .stroke: StrokeMark(part: part)
+                case .dot: DotMark(color: part.color)
+                case .none: EmptyView()
+                }
                 if plan.isOneLine { name + Text(verbatim: " ") + word } else { name }
             }
             if !plan.isOneLine { word }
@@ -487,12 +556,23 @@ struct HistoryDay: Identifiable {
     }
 
     /// „10 von 12 im Ziel“: jede gemessene Tageszeit zählt einmal. Ohne Ziel oder ohne Messung `nil`.
-    static func headline(_ days: [HistoryDay], target: TargetRange?) -> String? {
+    /// - Parameter isDaily: Im Bild steht ein Strich für einen ganzen Tag; dann steht dabei, was gezählt ist: „46 von 54 Messzeiten im Ziel“.
+    static func headline(_ days: [HistoryDay], target: TargetRange?, isDaily: Bool = false) -> String? {
+        guard let found = hits(days, target: target) else { return nil }
+        return T(isDaily ? "history.single.times" : "history.single", found.hits, found.all)
+    }
+
+    /// „46 von 54“, der Anfang derselben Überschrift.
+    static func number(_ days: [HistoryDay], target: TargetRange?) -> String? {
+        hits(days, target: target).map { T("week.hits", $0.hits, $0.all) }
+    }
+
+    private static func hits(_ days: [HistoryDay], target: TargetRange?) -> (hits: Int, all: Int)? {
         guard let target else { return nil }
         let parts: [[ReadingValue]] = days.flatMap { day in day.parts.map { $0.readings } }
         guard !parts.isEmpty else { return nil }
         let hits = parts.filter { Insights.isInTarget($0, target: target) }.count
-        return T("history.single", hits, parts.count)
+        return (hits: hits, all: parts.count)
     }
 
     /// Neuester Tag zuerst.

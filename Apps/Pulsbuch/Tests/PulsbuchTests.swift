@@ -1238,9 +1238,91 @@ final class PulsbuchTests: XCTestCase {
     func testEveningStrokesAreHollow() throws {
         let days = [r(13, 7, 130, 80), r(13, 19, 129, 82)]
         XCTAssertEqual(try XCTUnwrap(picture(days)).bars.map(\.isHollow), [false, true])
-        let month = HistoryBarsLayout(try XCTUnwrap(picture(days, period: .month)), plot: 290, height: 140, size: 15,
-                                      measure: { text, size in CGFloat(text.count) * size * 0.6 })
-        XCTAssertGreaterThan(month.barWidth - 2 * month.rim, 1)
+        let longest = try XCTUnwrap(picture(days + [r(1, 7, 131, 81)], period: .all, isUnlocked: true))
+        XCTAssertEqual(longest.count, HistoryBars.mostPairedDays)
+        XCTAssertNil(longest.mix)
+        let plan = HistoryBarsLayout(longest, plot: 290, height: 140, size: 15, measure: { text, size in CGFloat(text.count) * size * 0.6 })
+        XCTAssertGreaterThan(plan.barWidth - 2 * plan.rim, 1)
+    }
+
+    /// Im Monat ein Strich je Tag: das Mittel aus Morgen- und Abendmittel, gleich gewichtet, gefüllt und in der Mitte seines Tages.
+    @MainActor
+    func testTheMonthShowsOneStrokePerDay() throws {
+        let days = [r(12, 7, 142, 88), r(12, 7, 138, 88), r(12, 19, 132, 84), r(13, 7, 136, 84), r(13, 19, 128, 80), r(14, 7, 133, 84)]
+        let shown = try XCTUnwrap(picture(days, period: .month))
+        XCTAssertEqual(shown.mix, .morningEvening)
+        XCTAssertEqual(shown.bars.map(\.day), [27, 28, 29])
+        XCTAssertEqual(shown.bars.map { $0.value.text }, ["136/86", "132/82", "133/84"])
+        XCTAssertEqual(shown.bars.map(\.isOver), [true, true, false], "132/82 im Mittel, aber morgens 136: Der Tag ist nicht im Ziel")
+        XCTAssertNil(shown.upperText(1), "keine rote Zahl, die unter dem Ziel liegt")
+        XCTAssertFalse(try XCTUnwrap(picture(days, period: .month, target: nil)).bars.contains { $0.isOver })
+        XCTAssertEqual(shown.bars.map(\.place), [0, 0, 0])
+        XCTAssertFalse(shown.bars.contains { $0.isHollow || $0.isSingle || $0.part != nil })
+        XCTAssertEqual(picture(days + [r(13, 13, 130, 80)], period: .month)?.mix, .everyPart)
+        XCTAssertEqual(picture(days)?.bars.count, 5, "in der Woche bleiben es zwei je Tag")
+        let evenings = try XCTUnwrap(picture(days.filter { $0.daypart == .evening }, period: .month))
+        XCTAssertNil(evenings.mix, "nur eine Tageszeit: nichts zu mitteln")
+        XCTAssertEqual(evenings.bars.map(\.part), [.evening, .evening])
+    }
+
+    /// Eine sehr hohe Messung steht auch im Monat allein da, mit ihren beiden Zahlen, auch wenn sie die einzige ihrer Tageszeit ist.
+    @MainActor
+    func testTheMonthKeepsAVeryHighReadingAlone() throws {
+        let days = [r(12, 7, 130, 80), r(12, 19, 128, 79), r(13, 7, 120, 70), r(13, 19, 184, 100)]
+        let shown = try XCTUnwrap(picture(days, period: .month))
+        XCTAssertEqual(shown.bars.map { $0.value.text }, ["129/80", "184/100"])
+        XCTAssertEqual(shown.bars.map(\.isOver), [false, true])
+        XCTAssertEqual(shown.singles, ["184/100"])
+        XCTAssertEqual(shown.upperText(1), 184)
+        XCTAssertEqual(shown.lowerText(1), 100)
+        XCTAssertEqual(picture([r(13, 7, 120, 70), r(13, 19, 120, 112)], period: .month)?.singles, ["120/112"])
+    }
+
+    /// Genau auf der Grenze ist nicht im Ziel, auch wenn die Mittel Drittel enthalten.
+    @MainActor
+    func testTheDayMeanHasNoRoundingRest() throws {
+        let morning = [r(14, 7, 135, 80), r(14, 7, 135, 80), r(14, 7, 136, 81)]
+        let evening = [r(14, 19, 135, 80), r(14, 19, 135, 80), r(14, 19, 134, 79)]
+        let mean = try XCTUnwrap(HistoryBars.dayMean([morning, evening]))
+        XCTAssertEqual(mean.exactSystolic, 135)
+        XCTAssertTrue(Self.home.check(mean).isUpperOver)
+        XCTAssertEqual(mean.count, 6)
+        XCTAssertNil(HistoryBars.dayMean([]))
+    }
+
+    /// Zwischen den Strichen bleibt auch auf dem kleinen iPhone so viel Luft, wie sie breit sind, und keine Zahl verdeckt eine andere.
+    @MainActor
+    func testTheMonthIsNotABarcode() throws {
+        let days: [ReadingValue] = (1...14).flatMap { [r($0, 7, 141, 90), r($0, 19, 131, 82)] }
+        let shown = try XCTUnwrap(picture(days, period: .month))
+        let plan = HistoryBarsLayout(shown, plot: 290, height: 140, size: 15, measure: { text, size in CGFloat(text.count) * size * 0.6 })
+        XCTAssertGreaterThan(plan.barWidth, 4)
+        XCTAssertLessThanOrEqual(plan.barWidth, plan.cell / 2 + 0.001)
+        for (index, label) in plan.labels.enumerated() {
+            XCTAssertFalse(plan.labels.dropFirst(index + 1).contains { $0.rect.intersects(label.rect) })
+        }
+    }
+
+    /// Im Monat zählt die Überschrift weiter Messzeiten und sagt es; vorgelesen werden die Tage des Bilds getrennt davon.
+    @MainActor
+    func testTheMonthSaysWhatItCounts() throws {
+        let days = [r(12, 7, 142, 90), r(12, 19, 132, 84), r(13, 7, 131, 82), r(13, 19, 128, 80)]
+        let found = HistoryDay.days(days, calendar: calendar)
+        XCTAssertEqual(HistoryDay.headline(found, target: Self.home, isDaily: true), T("history.single.times", 3, 4))
+        let text = HistoryBarsView.spoken(try XCTUnwrap(picture(days, period: .month)))
+        XCTAssertTrue(text.contains(T("history.chart.daily")))
+        XCTAssertTrue(text.contains(T("history.chart.days", 1, 2)))
+        XCTAssertTrue(text.contains(date(12, 7).dayMonth()))
+        XCTAssertFalse(text.contains("137/87"), "nur der Tag: Sein Mittel könnte im Ziel liegen")
+        let high = HistoryBarsView.spoken(try XCTUnwrap(picture(days + [r(13, 20, 184, 100)], period: .month)))
+        XCTAssertTrue(high.contains("184/100"))
+        for code in LanguageChoice.codes {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let number = bundle.localizedString(forKey: "week.hits", value: nil, table: nil)
+            let title = bundle.localizedString(forKey: "history.single.times", value: nil, table: nil)
+            XCTAssertTrue(title.hasPrefix(number), "\(code): Die Zahl steht groß am Anfang")
+        }
     }
 
     /// Keine Zahl verdeckt eine andere oder verlässt das Bild, auch wenn morgens und abends jeden Tag nicht im Ziel sind.

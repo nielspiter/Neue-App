@@ -87,6 +87,10 @@
 "health.write" = "Y enregistrer mes saisies";
 "health.write.denied" = "TensiNote n’est pas autorisé à enregistrer la tension dans Apple Health. À modifier sous : Santé, votre photo, Apps, TensiNote.";
 "history.chart" = "Graphique, du %1$@ au %2$@";
+"history.chart.daily" = "Un trait par jour : moyenne du matin et du soir";
+"history.chart.daily.all" = "Un trait par jour : moyenne de tous les moments";
+"history.chart.daily.over" = "Au moins un moment hors objectif (dès %1$d/%2$d)";
+"history.chart.days" = "Jours entièrement dans l’objectif : %1$d sur %2$d";
 "history.chart.over" = "Hors objectif : %@";
 "history.chart.single" = "Sans moyenne, tel que mesuré : %@";
 "history.edit" = "Ouvre la mesure pour la modifier";
@@ -110,6 +114,7 @@
 "history.open" = "Affiche toutes les mesures de ce jour";
 "history.peak" = "Moyenne de %1$d mesures. Très élevé : %2$@";
 "history.single" = "%1$d sur %2$d dans l’objectif";
+"history.single.times" = "%1$d sur %2$d moments de mesure dans l’objectif";
 "legend.over" = "Hors objectif : haut dès %1$d ou bas dès %2$d";
 "legend.over.short" = "Hors objectif : dès %1$d / %2$d mmHg";
 "me.backup" = "Si vous changez d’iPhone, vos mesures suivent avec la sauvegarde de l’iPhone. L’export vous permet d’en garder une copie à part.";

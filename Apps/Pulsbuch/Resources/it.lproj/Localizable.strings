@@ -87,6 +87,10 @@
 "health.write" = "Salva lì i miei inserimenti";
 "health.write.denied" = "TensiNote non può salvare la pressione in Apple Health. Può modificarlo in: Salute, la Sua foto, App, TensiNote.";
 "history.chart" = "Grafico, dal %1$@ al %2$@";
+"history.chart.daily" = "Una barra al giorno: media di mattina e sera";
+"history.chart.daily.all" = "Una barra al giorno: media di tutti i momenti";
+"history.chart.daily.over" = "Almeno un momento fuori obiettivo (da %1$d/%2$d)";
+"history.chart.days" = "Giorni interamente nell’obiettivo: %1$d su %2$d";
 "history.chart.over" = "Fuori obiettivo: %@";
 "history.chart.single" = "Senza media, come misurato: %@";
 "history.edit" = "Apre la misurazione per modificarla";
@@ -110,6 +114,7 @@
 "history.open" = "Mostra tutte le misurazioni di questo giorno";
 "history.peak" = "Media di %1$d misurazioni. Molto alta: %2$@";
 "history.single" = "%1$d su %2$d nell’obiettivo";
+"history.single.times" = "%1$d su %2$d momenti di misurazione nell’obiettivo";
 "legend.over" = "Fuori obiettivo: massima da %1$d o minima da %2$d";
 "legend.over.short" = "Fuori obiettivo: da %1$d / %2$d mmHg";
 "me.backup" = "Quando cambia iPhone, le misurazioni passano con il backup dell’iPhone. Con l’esportazione ne conserva una copia a parte.";
