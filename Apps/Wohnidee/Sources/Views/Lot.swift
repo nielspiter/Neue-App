@@ -257,14 +257,14 @@ struct GeldAngabe: Equatable {
         self.note = note
     }
 
-    /// „Alle Schritte zusammen mind. 30 € über Ihrem Budget von 400 €“.
+    /// „Alle Schritte: mind. 30 € über dem Budget von 400 €“.
     static func overLine(_ stand: BudgetStand) -> String? {
         stand.overText.map { T("start.over.line", $0, stand.budget.euro) }
     }
 }
 
-/// Alles Geld: links, was dieser Schritt kostet, rechts, was nach allen Schritten vom Budget übrig bleibt. Reicht es nicht, steht in einem eigenen
-/// Kasten darunter, um wie viel und von welchem Budget, mit dem Weg zu den Preisen aller Schritte.
+/// Alles Geld in einem Kasten: links, was dieser Schritt kostet, rechts, was nach allen Schritten vom Budget übrig bleibt. Reicht es nicht, steht
+/// darunter, um wie viel und von welchem Budget, mit dem Weg zu den Preisen aller Schritte.
 struct GeldKasten: View {
     let step: GeldAngabe?
     let rest: GeldAngabe?
@@ -273,7 +273,7 @@ struct GeldKasten: View {
 
     var body: some View {
         if step != nil || rest != nil || over != nil {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
                 if step != nil || rest != nil {
                     ViewThatFits(in: .horizontal) {
                         beside
@@ -286,14 +286,15 @@ struct GeldKasten: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 9)
-                    .background(card)
                 }
-                if let over { UeberBudget(line: over, action: onOver).background(card) }
+                if let over {
+                    if step != nil { line.frame(height: 1).padding(.horizontal, 14) }
+                    UeberBudget(line: over, action: onOver)
+                }
             }
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card))
         }
     }
-
-    private var card: some View { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Grundriss.card) }
 
     private var line: some View { Rectangle().fill(Grundriss.later).accessibilityHidden(true) }
 
@@ -604,8 +605,7 @@ private struct TippForm: Shape {
     }
 }
 
-/// Über dem Budget: eine Aussage mit Warnzeichen, um wie viel und von welchem Budget. Nur das Zeichen ist rot. Darunter unterstrichen der Weg zu
-/// den Preisen aller Schritte, ohne Pfeil: Der einzige Pfeil der Seite gehört zum Namen des Schritts.
+/// Über dem Budget, unterer Teil von `GeldKasten`: um wie viel und von welchem Budget, mit Warnzeichen; darunter der Weg zu den Preisen aller Schritte.
 struct UeberBudget: View {
     let line: String
     let action: () -> Void
@@ -615,12 +615,13 @@ struct UeberBudget: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Grundriss.warn).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(line).font(Grundriss.strong).foregroundStyle(Grundriss.ink)
-                    Text(T("start.over.fix")).font(Grundriss.body).underline().foregroundStyle(Grundriss.ink)
+                    Text(line).font(Grundriss.strong).foregroundStyle(Grundriss.warn)
+                    Text(T("start.over.fix")).font(Grundriss.body).foregroundStyle(Grundriss.ink)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").foregroundStyle(Grundriss.ink).accessibilityHidden(true)
             }
             .font(.system(size: 16, weight: .semibold))
             .padding(.horizontal, 14)

@@ -484,7 +484,7 @@
 "start.cost.estimated" = "estimado";
 "start.cost.paid" = "pago";
 "start.planned" = "Ainda previsto";
-"start.over.line" = "Todos os passos juntos: %@ acima do orçamento de %@";
+"start.over.line" = "Todos os passos: %@ acima do orçamento de %@";
 "mark.next" = "Próximo passo";
 "mark.wall" = "Parede";
 "mark.curtain" = "Cortinas";

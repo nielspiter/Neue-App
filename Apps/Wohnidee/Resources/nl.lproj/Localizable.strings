@@ -484,7 +484,7 @@
 "start.cost.estimated" = "geschat";
 "start.cost.paid" = "betaald";
 "start.planned" = "Nog gepland";
-"start.over.line" = "Alle stappen samen: %@ boven uw budget van %@";
+"start.over.line" = "Alle stappen: %@ boven het budget van %@";
 "mark.next" = "Volgende stap";
 "mark.wall" = "Muur";
 "mark.curtain" = "Gordijnen";
