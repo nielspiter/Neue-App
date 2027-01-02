@@ -2,8 +2,8 @@ import SwiftUI
 import PhotoCore
 
 // Neue Gestaltung von „Heute“ (`LookVariant.bold`): oben das Urteil (die Farbstufe, ab vier zählenden Fotos der Vergleich), dann ein großes
-// Foto mit der Farbleiste. Beim Vergleich stehen dort zwei Fotos untereinander (`PhotoPair`). Bis dahin zeigt darunter die Reihe der Fotos, wie weit es ist (`PhotoRow`). Zählt das neueste Foto nicht,
-// stehen stattdessen zwei Fotos untereinander: weißes Blatt gegen gelbes.
+// Foto mit der Farbleiste. Beim Vergleich stehen dort zwei Fotos untereinander, je mit Tag und Stufe (`PhotoPair`). Bis dahin zeigt darunter
+// die Reihe der Fotos, wie weit es ist (`PhotoRow`). Zählt das neueste Foto nicht, stehen stattdessen zwei Fotos untereinander: weißes Blatt gegen gelbes.
 
 /// Höhe der Fotos: was neben Titel, Leiste und Text übrig bleibt (getestet). Gerollt wird nur, wenn mehr Text dasteht.
 enum TodaySize {
@@ -14,15 +14,16 @@ enum TodaySize {
 
     /// Höhe der kleinen Fotos in der Reihe bis zum Vergleich.
     static func slot(screen: CGFloat, hasRow: Bool) -> CGFloat {
-        if isSmall(screen) { return hasRow ? 32 : 40 }
-        return 56
+        if isSmall(screen) { return hasRow ? 32 : 48 }
+        return 76
     }
 
-    /// Zwei Fotos untereinander, sobald verglichen wird: das frühere über dem neuesten, je so hoch. Darunter stehen nur zwei Zeilen Text.
+    /// Zwei Fotos untereinander, sobald verglichen wird: das frühere über dem neuesten, je so hoch. Über der Leiste steht eine Zeile.
     /// - Parameter isOneLine: Unter dem Urteil steht nur „seit …“, nicht auch, wie geschätzt wurde.
-    static func compared(screen: CGFloat, hasRow: Bool, isOneLine: Bool) -> CGFloat {
+    /// - Parameter hasNote: Unter der Leiste steht noch, dass das Blatt fehlt.
+    static func compared(screen: CGFloat, hasRow: Bool, isOneLine: Bool, hasNote: Bool = false) -> CGFloat {
         let fixed: CGFloat = isSmall(screen) ? 194 : 242
-        let texts: CGFloat = 54 + (isOneLine ? 0 : 24)
+        let texts: CGFloat = 24 + (isOneLine ? 0 : 24) + (hasNote ? 44 : 0)
         let dentist: CGFloat = isPacked(screen: screen, hasRow: hasRow) ? 38 : row(hasRow)
         let rest: CGFloat = (screen - fixed - texts - dentist - pairGap) / 2
         return min(max(rest, 72), 190)
@@ -165,7 +166,8 @@ struct TodayResult<Row: View>: View {
         let isComparing: Bool = comparable.count >= ShadeTrend.photosForMeans
         let earlier: SmileCheck? = isComparing ? Self.earlier(comparable) : nil
         let fitting: CGFloat = TodaySize.photo(screen: screenHeight, hasRow: hasRow, isComparing: isComparing)
-        let pairHeight: CGFloat = TodaySize.compared(screen: screenHeight, hasRow: hasRow, isOneLine: Self.isOneLine(comparable))
+        let pairHeight: CGFloat = TodaySize.compared(screen: screenHeight, hasRow: hasRow, isOneLine: Self.isOneLine(comparable),
+                                                     hasNote: Self.pairNote(SmileStory.todayShade(newest).detail) != nil)
         let next = TodayNext.make(shade: SmileStory.todayShade(newest), counting: comparable.count, nextDay: nextDay,
                                   comparison: SmileStory.overall(comparable))
         heading(next.heading)
@@ -177,9 +179,16 @@ struct TodayResult<Row: View>: View {
             }
         }
         .padding(.top, isTight ? 8 : 16)
+        if earlier != nil {
+            Text(T("today.shade.new")).font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, Smile.margin)
+                .padding(.top, isTight ? 8 : 12)
+        }
         BigLadder(range: newest.shadeRange, bar: isTight ? 40 : 60, isInside: true)
             .padding(.horizontal, Smile.margin)
-            .padding(.top, isTight ? 8 : 12)
+            .padding(.top, earlier != nil ? 6 : (isTight ? 8 : 12))
         if isLarge { actions }
         nextBlock(next, hasPair: earlier != nil)
             .padding(.horizontal, Smile.margin)
@@ -188,19 +197,13 @@ struct TodayResult<Row: View>: View {
 
     @ViewBuilder
     private func nextBlock(_ next: TodayNext, hasPair: Bool) -> some View {
-        if hasPair, let detail = next.detail {
-            // Die Stufe steht schon in der Leiste. Mit zwei Fotos darüber ist gesagt, zu welchem sie gehört.
-            VStack(alignment: .leading, spacing: 10) {
-                Text(detail == T("today.shade.sub") ? T("today.shade.new") : detail)
-                    .font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
+        if hasPair {
+            // Die Stufen stehen an den Fotos, der Termin am Knopf. Hier nur noch, wenn die Schätzung ungenauer ist.
+            if let note = Self.pairNote(next.detail) {
+                Text(note).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                if let due = next.due {
-                    Text(due).font(.body).foregroundStyle(Smile.ink).fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                }
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
         } else if let detail = next.detail {
             VStack(alignment: .leading, spacing: 10) {
                 block(SmileStory(title: next.title, detail: detail), tone: Smile.ink)
@@ -222,6 +225,15 @@ struct TodayResult<Row: View>: View {
     static func earlier(_ comparable: [SmileCheck]) -> SmileCheck? {
         guard let start = SmileStory.start(comparable), let newest = comparable.first, start.id != newest.id else { return nil }
         return start.isGone || start.photo == nil ? nil : start
+    }
+
+    /// Dass geschätzt ist, steht schon über der Leiste. Fehlt das Blatt, steht das noch darunter.
+    static func pairNote(_ detail: String?) -> String? { detail == T("today.shade.sub") ? nil : detail }
+
+    /// Wann das nächste Foto dran ist, am Knopf: nur wenn zwei Fotos verglichen werden. Sonst sagt es die Reihe oder der Text darüber.
+    static func dueLine(_ checks: [SmileCheck], comparable: [SmileCheck], nextDay: Date?) -> String? {
+        guard SmileStory.newestPoor(checks.first) == nil, comparable.count >= ShadeTrend.photosForMeans, earlier(comparable) != nil else { return nil }
+        return nextDay.map { T("today.photo.next", Day.full($0)) } ?? T("today.photo.due")
     }
 
     /// Ohne sicheren Unterschied steht unter dem Urteil nur der Tag.
@@ -334,7 +346,7 @@ struct TodayResult<Row: View>: View {
     /// Größte Schrift: Der Knopf steht gleich hinter dem Ergebnis und rollt mit.
     private var actions: some View {
         TodayActions(isDue: Self.isDue(checks, nextDay: nextDay), number: Self.dueNumber(checks, comparable: comparable, nextDay: nextDay),
-                     onScan: onScan)
+                     due: Self.dueLine(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .padding(.horizontal, Smile.margin)
             .padding(.top, 14)
@@ -356,6 +368,8 @@ struct TodayActions: View {
     let isDue: Bool
     /// „Foto 4 machen“; `nil` = „Foto machen“.
     let number: Int?
+    /// „Nächstes Foto: Samstag, 9. Januar“, direkt unter dem Knopf: Der Hinweis bleibt direkt darüber.
+    var due: String?
     let onScan: () -> Void
 
     var body: some View {
@@ -369,6 +383,12 @@ struct TodayActions: View {
                 CameraLabel(number.map { T("scan.button.number", $0) } ?? T("scan.button"))
             }
             .buttonStyle(PillStyle(isDue ? .main : .line))
+            if let due {
+                Text(due).font(.subheadline).foregroundStyle(Smile.ink)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+            }
         }
     }
 }
@@ -414,13 +434,14 @@ struct PhotoRow: View {
         let day: String = nextDay.map { Day.mini($0) } ?? T("tab.today")
         return VStack(alignment: .leading, spacing: 4) {
             Text(T("photo.number", index + 1))
-                .font(.subheadline.weight(.semibold)).foregroundStyle(isNext ? Smile.accent : Smile.mute)
+                .font(.subheadline).foregroundStyle(isNext ? Smile.ink : Smile.mute)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity)
                 .frame(height: slotHeight)
-                .background(isNext ? Smile.page : Smile.soft)
-                .overlay { if isNext { Rectangle().strokeBorder(Smile.accent, lineWidth: 2) } }
+                .background(Smile.soft)
+                // Gestrichelt und ohne Akzentfarbe: ein leerer Platz, kein zweiter Knopf.
+                .overlay { if isNext { Rectangle().strokeBorder(Smile.mute, style: StrokeStyle(lineWidth: 1, dash: [4, 3])) } }
             if isNext { MiniDate(text: day, isStrong: true) }
         }
     }
@@ -433,7 +454,7 @@ struct PhotoRow: View {
     }
 }
 
-/// Was verglichen wird: oben das frühere Foto, darunter das neueste, die Münder deckungsgleich (`PairPlacement`), je mit Datum.
+/// Was verglichen wird: oben das frühere Foto, darunter das neueste, die Münder deckungsgleich (`PairPlacement`), je mit Tag und Stufe.
 struct PhotoPair: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let before: SmileCheck
@@ -458,8 +479,8 @@ struct PhotoPair: View {
 
     private var pair: some View {
         VStack(alignment: .leading, spacing: isLarge ? 10 : TodaySize.pairGap) {
-            side(before.date, isOld: true)
-            side(after.date, isOld: false)
+            side(before, isOld: true)
+            side(after, isOld: false)
         }
         .task(id: before.id) { await SmileAlbum.load(before, hasPreview: true) { old = $0 } }
         .task(id: after.id) { await SmileAlbum.load(after, hasPreview: true) { new = $0 } }
@@ -467,17 +488,23 @@ struct PhotoPair: View {
         .accessibilityLabel([spoken(before), spoken(after)].joined(separator: ". "))
     }
 
-    /// Bei Bedienungshilfe-Schriften steht das Datum über dem Foto, sonst als Schild darin.
-    private func side(_ date: Date, isOld: Bool) -> some View {
-        let day: String = TodayResult<EmptyView>.label(date)
+    /// „Stufe 7 bis 9“
+    static func stage(_ check: SmileCheck) -> String {
+        let range: ClosedRange<Int> = check.shadeRange
+        return range.count == 1 ? T("history.step", range.lowerBound) : T("strip.a11y.range", range.lowerBound, range.upperBound)
+    }
+
+    /// Bei Bedienungshilfe-Schriften stehen Tag und Stufe über dem Foto, sonst als Schild darin.
+    private func side(_ check: SmileCheck, isOld: Bool) -> some View {
+        let day: String = TodayResult<EmptyView>.label(check.date), stage: String = Self.stage(check)
         return VStack(alignment: .leading, spacing: 6) {
-            if isLarge { StripDate(day).padding(.horizontal, Smile.margin) }
+            if isLarge { StripDate(day, value: stage).padding(.horizontal, Smile.margin) }
             GeometryReader { geo in photo(isOld: isOld, strip: geo.size) }
                 .frame(height: height)
                 .frame(maxWidth: .infinity)
                 .background(Smile.soft)
                 .clipped()
-                .overlay(alignment: .bottomLeading) { if !isLarge { CornerDate(text: day, bottom: height < 120 ? 6 : 10) } }
+                .overlay(alignment: .bottomLeading) { if !isLarge { CornerDate(text: day + " · " + stage, isSmall: height < 120) } }
         }
     }
 
@@ -503,8 +530,7 @@ struct PhotoPair: View {
 
     /// Tag und geschätzte Spanne.
     private func spoken(_ check: SmileCheck) -> String {
-        let range: String = T("strip.a11y.range", check.lowStage, check.highStage)
-        return [Day.long(check.date), range].joined(separator: ", ")
+        return [Day.long(check.date), Self.stage(check)].joined(separator: ", ")
     }
 }
 

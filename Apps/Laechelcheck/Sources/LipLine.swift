@@ -152,8 +152,8 @@ struct PairPlacement {
             let newMouth: CGRect? = after.look.mouth ?? after.look.lips?.box
             let share: CGFloat = min(StripCrop.pairShare(image: before.image.size, mouth: oldMouth, strip: strip),
                                      StripCrop.pairShare(image: after.image.size, mouth: newMouth, strip: strip))
-            oldFrame = StripCrop.closeFrame(image: before.image.size, mouth: oldMouth, strip: strip, share: share)
-            newFrame = StripCrop.closeFrame(image: after.image.size, mouth: newMouth, strip: strip, share: share)
+            oldFrame = StripCrop.closeFrame(image: before.image.size, mouth: oldMouth, strip: strip, share: share, lift: StripCrop.pairLift(strip))
+            newFrame = StripCrop.closeFrame(image: after.image.size, mouth: newMouth, strip: strip, share: share, lift: StripCrop.pairLift(strip))
         } else {
             oldFrame = StripCrop.frame(image: before.image.size, mouth: before.look.mouth, strip: strip)
             newFrame = StripCrop.frame(image: after.image.size, mouth: after.look.mouth, strip: strip)

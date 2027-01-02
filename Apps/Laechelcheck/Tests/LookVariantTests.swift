@@ -37,10 +37,10 @@ final class LookVariantTests: XCTestCase {
 
     /// Titel, Leiste und Text brauchen den Rest: Auf keinem iPhone wird das Foto winzig oder verdrängt sie.
     func testPhotosFitSmallAndLargePhones() {
-        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: false), 166, "iPhone SE")
+        XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: false), 158, "iPhone SE, Reihe darunter größer")
         XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: true, isComparing: false), 136, "die Lippen bleiben ganz")
         XCTAssertEqual(TodaySize.photo(screen: 457, hasRow: false, isComparing: true), 159)
-        XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: false), 265, "iPhone Air")
+        XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: false), 245, "iPhone Air, Reihe darunter größer")
         XCTAssertEqual(TodaySize.photo(screen: 620, hasRow: false, isComparing: true), 274)
         XCTAssertEqual(TodaySize.photo(screen: 0, hasRow: false, isComparing: false), 96, "noch nicht gemessen")
         XCTAssertTrue(TodaySize.isTight(597), "iPhone SE mit größter Schrift")
@@ -52,11 +52,13 @@ final class LookVariantTests: XCTestCase {
         func compared(_ screen: CGFloat, _ hasRow: Bool, _ isOneLine: Bool) -> CGFloat {
             TodaySize.compared(screen: screen, hasRow: hasRow, isOneLine: isOneLine)
         }
-        XCTAssertEqual(compared(457, false, true), 103.5, "iPhone SE, zwei Fotos untereinander")
-        XCTAssertEqual(compared(457, false, false), 91.5, "zweite Zeile unter dem Urteil")
-        XCTAssertEqual(compared(457, true, true), 84.5)
-        XCTAssertEqual(compared(620, false, true), 161, "iPhone Air")
-        XCTAssertEqual(compared(620, true, true), 131)
+        XCTAssertEqual(compared(433, false, true), 106.5, "iPhone SE, zwei Fotos untereinander, der Termin steht am Knopf")
+        XCTAssertEqual(compared(433, false, false), 94.5, "zweite Zeile unter dem Urteil")
+        XCTAssertEqual(compared(433, true, true), 87.5)
+        XCTAssertEqual(compared(596, false, true), 164, "iPhone Air")
+        XCTAssertEqual(compared(596, true, true), 134)
+        XCTAssertEqual(TodaySize.compared(screen: 596, hasRow: false, isOneLine: true, hasNote: true), 142, "Platz für „Ohne Blatt“")
+        XCTAssertGreaterThan(TodaySize.slot(screen: 596, hasRow: false), 70, "in der Reihe sind die Zähne zu erkennen")
         XCTAssertEqual(compared(0, false, true), 72, "noch nicht gemessen")
         for isComparing in [true, false] {
             XCTAssertLessThan(TodaySize.photo(screen: 590, hasRow: true, isComparing: isComparing),
@@ -115,7 +117,7 @@ final class LookVariantTests: XCTestCase {
 
     /// Zwei Fotos untereinander: Die Münder liegen gleich, die Zähne sind auch auf dem iPhone SE ganz zu sehen, und kein Rand bleibt leer.
     func testComparedPhotosMatchAndShowAllTeeth() throws {
-        let strips = [CGSize(width: 420, height: 161), CGSize(width: 420, height: 131), CGSize(width: 375, height: 103.5),
+        let strips = [CGSize(width: 420, height: 161), CGSize(width: 420, height: 131), CGSize(width: 375, height: 106.5), CGSize(width: 375, height: 94.5),
                       CGSize(width: 375, height: 84.5), CGSize(width: 375, height: 72)]
         func picture(_ sample: Sample) throws -> SmilePicture {
             SmilePicture(image: try XCTUnwrap(sample.picture).image, look: SmileLook(hasPaper: true, lips: sample.lips))
@@ -135,9 +137,32 @@ final class LookVariantTests: XCTestCase {
                     // Zähne: 18 bis 68 % der Mundhöhe.
                     XCTAssertGreaterThanOrEqual(top + 0.18 * (bottom - top), 0, "\(strip)")
                     XCTAssertLessThanOrEqual(top + 0.68 * (bottom - top), strip.height, "\(strip)")
+                    // Das Schild mit Tag und Stufe (unten, mit Rand 27 Punkt hoch) liegt unter den Zähnen.
+                    if strip.height > 100 { XCTAssertLessThanOrEqual(top + 0.68 * (bottom - top), strip.height - 27, "\(strip)") }
                 }
             }
         }
+    }
+
+    /// Beide Fotos nennen ihre Stufe; der Termin steht am Knopf, und nur beim Vergleich.
+    func testComparisonNamesBothStagesAndTheNextDay() throws {
+        var checks: [SmileCheck] = []
+        for day in [0, 7, 14, 21] {
+            let one = try check()
+            one.date = Date().addingTimeInterval(-Double(day) * 86_400)
+            one.photo = Sample.today.data
+            checks.append(one)
+        }
+        XCTAssertEqual(PhotoPair.stage(checks[3]), T("strip.a11y.range", checks[3].lowStage, checks[3].highStage))
+        checks[3].lowStage = 8
+        checks[3].highStage = 8
+        XCTAssertEqual(PhotoPair.stage(checks[3]), T("history.step", 8))
+        let day = Date().addingTimeInterval(7 * 86_400)
+        XCTAssertEqual(TodayResult<EmptyView>.dueLine(checks, comparable: checks, nextDay: day), T("today.photo.next", Day.full(day)))
+        XCTAssertEqual(TodayResult<EmptyView>.dueLine(checks, comparable: checks, nextDay: nil), T("today.photo.due"))
+        XCTAssertNil(TodayResult<EmptyView>.dueLine(checks, comparable: Array(checks.prefix(3)), nextDay: day), "das zeigt die Reihe")
+        XCTAssertNil(TodayResult<EmptyView>.pairNote(T("today.shade.sub")))
+        XCTAssertEqual(TodayResult<EmptyView>.pairNote(T("today.shade.noPaper")), T("today.shade.noPaper"))
     }
 
     /// Das Beispiel für den Vergleich auf „Heute“ beginnt mit einem ähnlichen Bild; jedes Bild behält seine gemessene Stufe.

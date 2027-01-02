@@ -454,7 +454,7 @@
 "today.shade.one" = "%@, livello %d";
 "today.range" = "da %d a %d";
 "today.shade.sub" = "Colore dei denti stimato in questa foto.";
-"today.shade.new" = "Colore dei denti stimato nella nuova foto.";
+"today.shade.new" = "Colore dei denti stimato nella nuova foto";
 "today.shade.noPaper" = "Senza foglio nella foto, quindi la stima è meno precisa.";
 "ladder.lightest" = "il più chiaro";
 "ladder.darkest" = "il più scuro";

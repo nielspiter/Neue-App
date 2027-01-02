@@ -454,7 +454,7 @@
 "today.shade.one" = "%@, level %d";
 "today.range" = "%d to %d";
 "today.shade.sub" = "Estimated tooth shade in this photo.";
-"today.shade.new" = "Estimated tooth shade in the new photo.";
+"today.shade.new" = "Estimated tooth shade in the new photo";
 "today.shade.noPaper" = "No paper in the photo, so the estimate is less exact.";
 "ladder.lightest" = "lightest";
 "ladder.darkest" = "darkest";

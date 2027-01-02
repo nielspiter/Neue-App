@@ -67,7 +67,8 @@ private struct ComparisonToday: View {
         .bottomActions(isShown: !isLarge) {
             if isBold {
                 TodayActions(isDue: TodayResult<EmptyView>.isDue(checks, nextDay: nextDay),
-                             number: TodayResult<EmptyView>.dueNumber(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
+                             number: TodayResult<EmptyView>.dueNumber(checks, comparable: comparable, nextDay: nextDay),
+                             due: TodayResult<EmptyView>.dueLine(checks, comparable: comparable, nextDay: nextDay), onScan: onScan)
             } else {
                 photoButton
             }
