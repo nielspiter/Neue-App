@@ -29,7 +29,7 @@ light
 43-omega-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail omega3
 06-premium -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES
 32-woche-englisch -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (en) -AppleLocale en_US
-# Neue Gestaltung (Namen auf dem Tellerrand, nur Testversionen); „morgen“ = vier Plätze frei
+# Neue Gestaltung (Namen waagerecht neben dem Teller, nur Testversionen); „morgen“ = vier Plätze frei
 20n-woche-leer-neu -shotStage 2 -seedDemo YES -seedStand leer -startTab week -lookVariant bold
 02n-woche-neu -shotStage 2 -seedDemo YES -startTab week -lookVariant bold
 25n-woche-vier-frei-neu -shotStage 2 -seedDemo YES -seedStand morgen -startTab week -lookVariant bold

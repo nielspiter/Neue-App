@@ -56,7 +56,7 @@
 "food.sesame.d" = "hasta 140 mg de calcio por cucharada";
 "food.iodsalt" = "Sal yodada";
 "food.iodsalt.d" = "unos 20 µg de yodo por gramo; aun así, usa poca sal";
-"food.iodsalt.week" = "para el sitio libre; aun así, usa poca sal";
+"food.iodsalt.week" = "usa poca sal";
 "food.iodbread" = "Pan con sal yodada";
 "food.iodbread.d" = "pregunta en tu panadería, cubre una parte";
 "food.iodtablet" = "Pastilla de yodo";

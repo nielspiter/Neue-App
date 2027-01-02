@@ -17,6 +17,8 @@ enum Gruen {
     static let switchOn = pair(0x14161B, 0x8A91A0)
     /// Neutrale Füllung eines Felds ohne Foto: im Hellen dunkler, im Dunkeln heller als ein leeres Feld. So bleibt kein heller Fleck.
     static let tray = pair(0xC9D0DC, 0x5A6170)
+    /// Felder ohne Foto am Teller der neuen Gestaltung: deutlich anders als die leere Mulde.
+    static let leaf = pair(0xBFE08F, 0x4C6B2A)
     /// Porzellan: Rand, Spiegel, Umriss, leeres Feld.
     static let rimLight = pair(0xFFFFFF, 0x33363F)
     static let rimShade = pair(0xEDEFF3, 0x22242B)
@@ -244,11 +246,13 @@ struct RowText: View {
     let title: String
     var detail: String = ""
     var struck = false
+    /// Nebenzeile größer und in Tinte (neue Gestaltung).
+    var isStrong = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title).font(.body.weight(.semibold)).foregroundStyle(struck ? Gruen.mute : Gruen.ink)
-            if !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(Gruen.mute) }
+            if !detail.isEmpty { Text(detail).font(isStrong ? .subheadline : .footnote).foregroundStyle(isStrong ? Gruen.ink : Gruen.mute) }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)

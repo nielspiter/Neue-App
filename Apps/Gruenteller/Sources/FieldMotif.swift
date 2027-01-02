@@ -246,10 +246,11 @@ struct FieldMotifView: View {
     let gap: CGFloat
     /// Auf sehr kleinen Tellern wären Wörter nicht lesbar, dort steht ein Besteck-Zeichen.
     var showsNames = true
+    var ground: Color = Gruen.tray
 
     var body: some View {
         ZStack {
-            PlateWedge(index: index, reach: reach, gap: gap).fill(Gruen.tray)
+            PlateWedge(index: index, reach: reach, gap: gap).fill(ground)
             content
         }
         .frame(width: radius * 2, height: radius * 2)
@@ -278,7 +279,11 @@ struct FieldMotifView: View {
     }
 
     /// Ist das Feld nur teils gefüllt, steht der Name oben und unten im freien Teil darüber, nicht auf der Kante der Füllung.
-    private var nameShare: CGFloat { reach < 1 && index % 3 == 0 ? 0.83 : 0.64 }
+    private var nameShare: CGFloat {
+        guard reach < 1 else { return 0.64 }
+        if index % 3 == 0 { return reach < 0.6 ? 0.74 : 0.83 }
+        return reach < 0.6 ? 0.7 : 0.64
+    }
 
     private func place(_ share: CGFloat) -> CGSize {
         PlateWedge.place(PlateWedge.angle(index), radius * share)

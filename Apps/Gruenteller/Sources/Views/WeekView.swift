@@ -53,7 +53,7 @@ struct WeekView: View {
                             more(plate.week, showsToday: !isFirst)
                         }
                         .padding(.horizontal, Gruen.margin)
-                        .padding(.top, 4)
+                        .padding(.top, isBold ? PlateLabels.top(isLow: isLowPage) : 4)
                         .padding(.bottom, Gruen.tail)
                     }
                     .task {
@@ -138,10 +138,10 @@ struct WeekView: View {
         return max(min(byHeight, byWidth, 170), 110).rounded(.down)
     }
 
-    /// Kleines iPhone: Überschrift eine Stufe kleiner, der Zeitraum steht unter der Ergänzung. So passt deren Zeile ganz ins erste Bild.
+    /// Kleines iPhone: Überschrift eine Stufe kleiner, mehr Luft unter der Uhr, der Teller nimmt den Rest.
     private var isLowPage: Bool { page.height > 0 && page.height < 560 }
 
-    /// Neue Gestaltung: großer Teller mit den Namen auf dem Rand, darunter Vorschlag und Ergänzungen ganz über dem Knopf.
+    /// Neue Gestaltung: großer Teller mit waagerechten Namen daneben, darunter Vorschlag und Ergänzungen ganz über dem Knopf.
     @ViewBuilder
     private func boldTop(_ plate: WeekPlate, isFirst: Bool) -> some View {
         let isLow: Bool = isLowPage
@@ -149,17 +149,15 @@ struct WeekView: View {
         let radius: CGFloat = boldRadius
         let slack: CGFloat = isLarge ? 0 : PlateLabels.slack(page: page, head: headHeight, rows: rowsHeight, radius: radius, isLow: isLow)
         VStack(alignment: .leading, spacing: 2) {
-            if !isLow {
-                Text(range)
-                    .font(.subheadline)
-                    .foregroundStyle(Gruen.mute)
-            }
+            Text(range)
+                .font(.subheadline)
+                .foregroundStyle(Gruen.mute)
             boldTitle(title(plate.week, isShort: true), isLow: isLow)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
-        SetPlate(plate: plate, plus: plus(plate.week), isExample: isNew(plate), radius: radius, note: isFirst ? nil : estimate(plate.week),
-                 onTap: { select($0) })
-            .padding(.top, isLow ? 6 : 10)
+        SetPlate(plate: plate, plus: plus(plate.week), isExample: isNew(plate), radius: radius,
+                 half: PlateLabels.half(page: page, margin: Gruen.margin), note: isFirst ? nil : estimate(plate.week), onTap: { select($0) })
+            .padding(.top, isLow ? 4 : 10)
         VStack(alignment: .leading, spacing: 0) {
             if isFirst {
                 Text(T("week.today.empty"))
@@ -172,7 +170,7 @@ struct WeekView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
         .padding(.top, (isLow ? 4 : 6) + slack)
-        basis(plate.week, range: isLow ? range : nil).padding(.top, 24)
+        basis(plate.week).padding(.top, 24)
         if isLarge {
             Button(T("quick.open")) { showQuick = true }
                 .buttonStyle(PlateButtonStyle(soft: true))
@@ -415,10 +413,9 @@ struct WeekView: View {
         }
     }
 
-    /// Worauf der Teller beruht. `range`: auf dem kleinen iPhone der Zeitraum, der oben keinen Platz hat.
-    private func basis(_ week: WeekStatus, range: String? = nil) -> some View {
+    /// Worauf der Teller beruht.
+    private func basis(_ week: WeekStatus) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let range { SmallPrint(range) }
             if week.loggedDays > 0 { SmallPrint(week.loggedDays == 1 ? T("week.basis.one") : T("week.basis", week.loggedDays)) }
             if week.todayPending { SmallPrint(T("week.pending")) }
             if week.uncertainCount > 0 { SmallPrint(T("week.uncertain", week.uncertainCount, week.plateCount)) }

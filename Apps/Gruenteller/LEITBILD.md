@@ -7,6 +7,8 @@ Platz, kein Fehler. Derselbe Teller trägt jede Seite: Einstieg, Kamera, Ergebni
 
 **Sprache des Tellers**
 - Feld voll = „gut“, kleineres Stück = „etwas“, graue Mulde = „noch Platz“. Überall diese drei Wörter.
+  In der neuen Gestaltung gilt für alle sechs Stücke: gefüllt bis zur Kante = „gut“, halbe Höhe = „etwas“, leer = „noch Platz“. Solange etwas
+  fehlt, zeigt eine graue gestrichelte Linie, bis wohin ein volles Stück reicht. Namen und Stufen stehen immer waagerecht, nie gebogen.
 - Nur die Füllhöhe zeigt die Menge. Foto oder Grün ist keine zweite Aussage: Grün füllt, wo es kein Foto gibt. Woher die Angabe kommt
   (aus dem Foto erkannt, angenommen, ohne Foto eingetragen, abgehakt), steht im Blatt des Nährstoffs. Keine Legende, keine Haken im Feld.
 - Leere Seiten zeigen einen blassen Teller mit Beispielfotos und dem Wort „Beispiel“.

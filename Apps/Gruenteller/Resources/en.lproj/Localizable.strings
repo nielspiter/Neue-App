@@ -57,7 +57,7 @@
 "food.sesame.d" = "up to 140 mg calcium per tablespoon";
 "food.iodsalt" = "Iodised salt";
 "food.iodsalt.d" = "about 20 µg iodine per gram, still salt sparingly";
-"food.iodsalt.week" = "for the empty spot, still salt sparingly";
+"food.iodsalt.week" = "salt sparingly";
 "food.iodbread" = "Bread made with iodised salt";
 "food.iodbread.d" = "ask your baker, covers part of it";
 "food.iodtablet" = "Iodine tablet";

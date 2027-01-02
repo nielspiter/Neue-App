@@ -57,7 +57,7 @@
 "food.sesame.d" = "bis 140 mg Calcium je Esslöffel";
 "food.iodsalt" = "Jodsalz";
 "food.iodsalt.d" = "ca. 20 µg Jod je Gramm, trotzdem sparsam salzen";
-"food.iodsalt.week" = "für den leeren Platz, sparsam salzen";
+"food.iodsalt.week" = "sparsam salzen";
 "food.iodbread" = "Brot mit Jodsalz";
 "food.iodbread.d" = "beim Bäcker nachfragen, deckt einen Teil";
 "food.iodtablet" = "Jod-Tablette";

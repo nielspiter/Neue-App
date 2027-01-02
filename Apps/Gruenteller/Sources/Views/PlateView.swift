@@ -57,6 +57,25 @@ struct PlateWedge: Shape {
     }
 }
 
+/// Äußere Kante eines Felds als Linie: bis hierhin reicht ein volles Feld.
+struct PlateGoal: Shape {
+    let index: Int
+    var gap: CGFloat = 5
+
+    func path(in rect: CGRect) -> Path {
+        let radius: CGFloat = min(rect.width, rect.height) / 2 - 1
+        var path = Path()
+        guard radius > 12 else { return path }
+        let middle: CGFloat = PlateWedge.angle(index)
+        let half: CGFloat = .pi / 6 - (gap / 2 + 8) / radius
+        guard half > 0 else { return path }
+        path.addArc(center: CGPoint(x: rect.midX, y: rect.midY), radius: radius,
+                    startAngle: .radians(Double(middle - half) - .pi / 2),
+                    endAngle: .radians(Double(middle + half) - .pi / 2), clockwise: false)
+        return path
+    }
+}
+
 /// Der Teller mit sechs Feldern. Nur die Füllhöhe zeigt die Menge. Woher eine Angabe kommt, steht im Blatt
 /// des Nährstoffs, nicht auf dem Teller.
 struct PlateView: View {
@@ -85,8 +104,14 @@ struct PlateView: View {
     /// Worte je Feld für VoiceOver, z. B. „noch Platz“.
     var words: [Nutrient: String] = [:]
     var onTap: ((Nutrient) -> Void)?
-    /// Essfläche als Anteil des Radius. Die neue Gestaltung (`SetPlate`) braucht einen breiteren Rand für die Namen.
+    /// Essfläche als Anteil des Radius. Die neue Gestaltung (`SetPlate`) braucht einen eigenen Rand.
     var wellShare: CGFloat = 0.84
+    /// Füllhöhe von „etwas“.
+    var partReach: CGFloat = 0.64
+    /// Gestrichelte Kante dort, wo ein volles Feld aufhört (neue Gestaltung): So ist zu sehen, wie viel noch fehlt.
+    var showsGoal = false
+    /// Grund der Felder ohne Foto.
+    var ownGround: Color = Gruen.tray
 
     private var well: CGFloat { radius * wellShare }
     /// Heller Spiegel: ragt etwas über die Felder hinaus.
@@ -180,7 +205,7 @@ struct PlateView: View {
     @ViewBuilder
     private func fieldShape(_ nutrient: Nutrient, index: Int) -> some View {
         let state = fields[nutrient] ?? .empty
-        let target: CGFloat = state.level == 2 ? 1 : state.level == 1 ? 0.64 : 0
+        let target: CGFloat = state.level == 2 ? 1 : state.level == 1 ? partReach : 0
         let isOwn = state.level > 0 && state.source == .own
         let shownGap = whole == nil ? gap : gap * cut
         if state.level < 2 {
@@ -201,7 +226,7 @@ struct PlateView: View {
         if state.level > 0 {
             if isOwn {
                 FieldMotifView(motif: motifs[nutrient], index: index, radius: well, reach: target, gap: gap,
-                               showsNames: radius >= 80 && !plus.contains(nutrient))
+                               showsNames: radius >= 80 && !plus.contains(nutrient), ground: ownGround)
                     .opacity(whole == nil ? 1 : cut)
             } else if whole == nil {
                 if let image = pictures[nutrient] {
@@ -211,6 +236,10 @@ struct PlateView: View {
                     PlateWedge(index: index, reach: target, gap: gap).fill(Gruen.quiet)
                 }
             }
+        }
+        if showsGoal, state.level < 2 {
+            PlateGoal(index: index, gap: gap)
+                .stroke(Gruen.mute, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, dash: [3.5, 5]))
         }
         // Zuletzt, über dem Inhalt: So ist der Rand um volle und leere Felder gleich stark.
         if marked == nutrient || outlined.contains(nutrient) {
@@ -369,6 +398,8 @@ struct MiniPlate: View {
     let nutrient: Nutrient
     let level: Int
     var size: CGFloat = 36
+    /// Füllhöhe von „etwas“.
+    var part: CGFloat = 0.66
 
     var body: some View {
         let index = Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0
@@ -377,7 +408,7 @@ struct MiniPlate: View {
             Circle().strokeBorder(Gruen.quiet, lineWidth: 1.3)
             Group {
                 if level > 0 {
-                    PlateWedge(index: index, reach: level == 2 ? 1 : 0.66, gap: 0.8, corner: 1).fill(Gruen.ink)
+                    PlateWedge(index: index, reach: level == 2 ? 1 : part, gap: 0.8, corner: 1).fill(Gruen.ink)
                 }
                 PlateWedge(index: index, gap: 0.8, corner: 1)
                     .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
@@ -454,6 +485,7 @@ struct NutrientList: View {
     let levels: [Nutrient: Int]
     let words: [Nutrient: String]
     let order: [Nutrient]
+    var part: CGFloat = 0.66
     var onTap: ((Nutrient) -> Void)?
 
     var body: some View {
@@ -472,7 +504,7 @@ struct NutrientList: View {
 
     private func row(_ nutrient: Nutrient) -> some View {
         HStack(spacing: 16) {
-            MiniPlate(nutrient: nutrient, level: levels[nutrient] ?? 0, size: typeSize.isAccessibilitySize ? 54 : 36)
+            MiniPlate(nutrient: nutrient, level: levels[nutrient] ?? 0, size: typeSize.isAccessibilitySize ? 54 : 36, part: part)
             VStack(alignment: .leading, spacing: 0) {
                 Text(nutrient.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
                 Text(words[nutrient] ?? "").font(typeSize.isAccessibilitySize ? .callout : .footnote).foregroundStyle(Gruen.mute)

@@ -56,7 +56,7 @@
 "food.sesame.d" = "tot 140 mg calcium per eetlepel";
 "food.iodsalt" = "Gejodeerd zout";
 "food.iodsalt.d" = "ca. 20 µg jodium per gram, gebruik toch weinig zout";
-"food.iodsalt.week" = "voor de lege plek, gebruik toch weinig zout";
+"food.iodsalt.week" = "gebruik weinig zout";
 "food.iodbread" = "Brood met gejodeerd zout";
 "food.iodbread.d" = "vraag het de bakker, dekt een deel";
 "food.iodtablet" = "Jodiumtablet";

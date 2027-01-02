@@ -56,7 +56,7 @@
 "food.sesame.d" = "até 140 mg de cálcio por colher de sopa";
 "food.iodsalt" = "Sal iodado";
 "food.iodsalt.d" = "cerca de 20 µg de iodo por grama; mesmo assim, usa pouco sal";
-"food.iodsalt.week" = "para o lugar livre; mesmo assim, usa pouco sal";
+"food.iodsalt.week" = "usa pouco sal";
 "food.iodbread" = "Pão com sal iodado";
 "food.iodbread.d" = "pergunta na padaria, cobre uma parte";
 "food.iodtablet" = "Comprimido de iodo";

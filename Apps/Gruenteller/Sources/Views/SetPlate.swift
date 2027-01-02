@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung der Woche (`LookVariant.bold`): großer Teller, die Namen laufen auf dem Tellerrand.
+// Neue Gestaltung der Woche (`LookVariant.bold`): großer Teller, die Namen stehen waagerecht daneben.
 
 /// Kurzer Hinweis, der immer im ersten Bild steht.
 struct EstimateNote: View {
@@ -19,38 +19,36 @@ struct SetPlate: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let plate: WeekPlate
     let plus: Set<Nutrient>
-    /// Vor der ersten Mahlzeit: Beispielfotos, auf dem Rand nur die Namen.
+    /// Vor der ersten Mahlzeit: Beispielfotos, daneben nur die Namen.
     let isExample: Bool
     let radius: CGFloat
+    /// Halbe Breite für Teller und Namen.
+    let half: CGFloat
     /// Satz unter dem Teller.
     let note: String?
     let onTap: (Nutrient) -> Void
 
     nonisolated static func measure(_ text: String, _ size: CGFloat, _ isBold: Bool) -> CGFloat {
-        advance(text, size, isBold).rounded(.up)
-    }
-
-    /// Genaue Breite: Auf dem Rand summierten sich gerundete Werte zu Lücken.
-    nonisolated static func advance(_ text: String, _ size: CGFloat, _ isBold: Bool) -> CGFloat {
         let font = UIFont.systemFont(ofSize: size, weight: isBold ? .semibold : .regular)
-        return (text as NSString).size(withAttributes: [.font: font]).width
+        return (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
     }
 
     private var needs: [PlateLabelNeed] {
         Nutrient.plateOrder.map { nutrient in
-            let field: PlateField = (isExample ? SamplePlate.fields : plate.fields)[nutrient] ?? .empty
-            return PlateLabelNeed(nutrient: nutrient, level: field.level, name: nutrient.title, word: isExample ? "" : field.word,
-                                  hasPlus: plus.contains(nutrient))
+            let field: PlateField = plate.fields[nutrient] ?? .empty
+            return PlateLabelNeed(nutrient: nutrient, name: nutrient.title, word: isExample ? "" : field.word)
         }
     }
 
     var body: some View {
-        // Ab sehr großer Schrift wächst nur die Liste mit; gebogene Schrift bliebe zu klein.
-        let labels: [Nutrient: PlateLabel]? = typeSize > .xLarge ? nil : PlateLabels.plan(needs, radius: radius, measure: Self.advance)
+        // Ab sehr großer Schrift wächst nur die Liste mit; neben dem Teller bliebe die Schrift zu klein.
+        let labels: [Nutrient: PlateLabel]? = typeSize > .xLarge ? nil
+            : PlateLabels.plan(needs, radius: radius, half: half, measure: Self.measure)
         VStack(spacing: 0) {
-            face(isLabelled: labels != nil)
+            face
+                .padding(.vertical, labels == nil ? 0 : PlateLabels.cap)
                 .overlay {
-                    if let labels { marks(labels) }
+                    if let labels { names(labels) }
                 }
             if let note {
                 Text(note)
@@ -59,10 +57,10 @@ struct SetPlate: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.8)
-                    .padding(.top, radius * 0.06 + 4)
+                    .padding(.top, labels == nil ? radius * 0.06 + 4 : 6)
             }
             if labels == nil {
-                NutrientList(levels: plate.levels, words: plate.words, order: plate.order, onTap: onTap)
+                NutrientList(levels: plate.levels, words: plate.words, order: plate.order, part: PlateLabels.partReach, onTap: onTap)
                     .padding(.top, 14)
                     .id("nutrients")
             }
@@ -70,66 +68,72 @@ struct SetPlate: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func face(isLabelled: Bool) -> PlateView {
-        // Das Pluszeichen im leeren Feld kommt mit seinem Wort aus `marks`. Über Essen steht es klein im freien Teil des Felds.
-        let own: Set<Nutrient> = isLabelled ? plus.filter { (plate.fields[$0]?.level ?? 0) > 0 } : plus
+    /// Für alle sechs Stücke dieselbe Regel: voll bis zur Kante = gut, halb gefüllt = etwas, leer = noch Platz. Solange etwas fehlt, zeigt
+    /// eine gestrichelte Linie, wie weit ein volles Stück reicht.
+    private var face: PlateView {
+        // Das Pluszeichen steht im freien Teil des Felds: im leeren in der Mitte, sonst über der Füllung.
+        let isPart: Bool = plus.contains { (plate.fields[$0]?.level ?? 0) > 0 }
+        let size: CGFloat = min(max(radius * 0.13, 14), 20)
         var view: PlateView = isExample
             ? SamplePlate.pale(radius: radius, words: plate.words, onTap: onTap)
-            : plate.view(radius: radius, gap: PlateLabels.gap, plus: own, plusRadius: isLabelled ? 14 : 17, plusAt: isLabelled ? 0.82 : 0.6,
-                         onTap: onTap)
+            : plate.view(radius: radius, gap: PlateLabels.gap, plus: plus, plusRadius: isPart ? 14 : size, plusAt: isPart ? 0.75 : 0.62, onTap: onTap)
         view.wellShare = PlateLabels.wellShare
+        view.partReach = PlateLabels.partReach
+        view.showsGoal = true
+        view.ownGround = Gruen.leaf
         return view
     }
 
-    private func marks(_ labels: [Nutrient: PlateLabel]) -> some View {
+    private func names(_ labels: [Nutrient: PlateLabel]) -> some View {
         ZStack {
-            rim(labels)
             ForEach(Nutrient.plateOrder) { nutrient in
-                if let note = labels[nutrient]?.note { inside(note) }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
-    /// Jedes Zeichen einzeln auf den Rand gedreht.
-    private func rim(_ labels: [Nutrient: PlateLabel]) -> some View {
-        let distance: CGFloat = radius * PlateLabels.rimShare
-        let middle: CGFloat = radius
-        return Canvas { context, _ in
-            for nutrient in Nutrient.plateOrder {
-                guard let label = labels[nutrient] else { continue }
-                for glyph in label.glyphs {
-                    let font: Font = glyph.isName ? .system(size: label.nameSize, weight: .semibold) : .system(size: label.wordSize)
-                    let text: Text = Text(verbatim: glyph.text).font(font).foregroundColor(Gruen.ink)
-                    var spot: GraphicsContext = context
-                    spot.translateBy(x: middle + sin(glyph.angle) * distance, y: middle - cos(glyph.angle) * distance)
-                    spot.rotate(by: .radians(Double(glyph.turn)))
-                    spot.draw(text, at: .zero, anchor: .center)
+                if let label = labels[nutrient] {
+                    PlateName(label: label)
+                        .contentShape(Rectangle())
+                        .onTapGesture { onTap(nutrient) }
+                        .offset(x: label.box.midX, y: label.box.midY)
                 }
             }
         }
-        .frame(width: radius * 2, height: radius * 2)
+        // Für VoiceOver tragen die Felder selbst Name und Stufe.
+        .accessibilityHidden(true)
+    }
+}
+
+/// Name und Stufe waagerecht neben einem Stück.
+private struct PlateName: View {
+    let label: PlateLabel
+
+    var body: some View {
+        Group {
+            if label.side == .middle {
+                HStack(alignment: .firstTextBaseline, spacing: PlateLabels.space) {
+                    name
+                    words
+                }
+            } else {
+                // Zum Teller hin bündig: So gehört die Schrift sichtbar zu ihrem Stück.
+                VStack(alignment: label.side == .left ? .trailing : .leading, spacing: 0) {
+                    name.frame(height: PlateLabels.lineHeight(label.nameSize))
+                    words
+                }
+            }
+        }
+        .foregroundStyle(Gruen.ink)
+        .lineLimit(1)
+        .fixedSize()
+        .frame(width: label.box.width, height: label.box.height)
     }
 
-    private func inside(_ note: FieldNote) -> some View {
-        ZStack {
-            if let plus = note.plus {
-                Image(systemName: "plus")
-                    .font(.system(size: plus.width * 0.46, weight: .semibold))
-                    .foregroundStyle(Gruen.onInk)
-                    .frame(width: plus.width, height: plus.height)
-                    .background(Gruen.ink, in: Circle())
-                    .offset(x: plus.midX, y: plus.midY)
-            }
-            ForEach(Array(note.lines.enumerated()), id: \.offset) { place, line in
-                Text(line)
-                    .font(.system(size: note.size))
-                    .foregroundStyle(Gruen.ink)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .offset(x: note.rows[place].midX, y: note.rows[place].midY)
-            }
+    private var name: some View {
+        Text(label.name).font(.system(size: label.nameSize, weight: .semibold))
+    }
+
+    private var words: some View {
+        ForEach(Array(label.lines.enumerated()), id: \.offset) { _, line in
+            Text(line)
+                .font(.system(size: label.wordSize))
+                .frame(height: PlateLabels.lineHeight(label.wordSize))
         }
     }
 }
@@ -171,7 +175,7 @@ struct PictureRow<Trailing: View>: View {
     }
 
     private var text: some View {
-        RowText(title: title, detail: detail)
+        RowText(title: title, detail: detail, isStrong: true)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(isDone ? .isSelected : [])
     }
@@ -191,7 +195,7 @@ struct PictureRow<Trailing: View>: View {
                 .accessibilityHidden(true)
         } else {
             // Kein Bild genau dieses Lebensmittels: der kleine Teller zeigt, für welches Feld es ist.
-            MiniPlate(nutrient: nutrient, level: level, size: side)
+            MiniPlate(nutrient: nutrient, level: level, size: side, part: PlateLabels.partReach)
         }
     }
 }
