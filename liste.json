@@ -1,9 +1,9 @@
 [
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
-  "fotos": false,
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
+  "fotos": true,
   "tests": "ja",
-  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,02-am-tisch-ein-gericht-neu,k2-am-tisch-klein-neu,k2-am-tisch-klein-neu-pl,08-am-tisch-neu-dunkel,07-am-tisch-neu-groesste-schrift"
+  "namen": "02-heute-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu,02-heute-konjunktion-neu-pl,02-heute-ohne-winkel-neu-pl,02-heute-konjunktion-neu-dunkel,02-heute-ohne-winkel-neu-dunkel,02-heute-konjunktion-neu-groesste-schrift"
  }
 ]
