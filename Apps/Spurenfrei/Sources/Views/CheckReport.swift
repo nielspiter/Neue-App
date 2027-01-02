@@ -1401,7 +1401,7 @@ private extension CheckReport {
         let words: BoldWords = CheckReport.boldWords(verdict, profile: profile, personName: personName, theme: theme)
         return VStack(alignment: .leading, spacing: 4) {
             VerdictHeader(verdict: verdict, personName: personName, date: date ?? Date(), readFor: readFor,
-                          includesReadNote: false)
+                          includesReadNote: false, showsSymbol: verdict.level != .nothingFound)
             if showsProduct { ProductLine(name: productName, isDemo: isDemo) }
             if CheckReport.showsReadNote(verdict, readFor: readFor) {
                 ReadNote(personName: personName, date: date ?? Date(), readFor: readFor,

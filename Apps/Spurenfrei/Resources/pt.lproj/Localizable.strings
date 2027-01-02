@@ -406,8 +406,6 @@
 "shelf.search.clear" = "Limpar pesquisa";
 "verdict.none.plain" = "Nada encontrado.";
 "verdict.none.short.for" = "Nenhuma correspondência para %@";
-"verdict.none.looked" = "Procurado";
-"verdict.none.item" = "sem resultado";
 "verdict.none.searched" = "Procurado e não encontrado: %@";
 "bon.searched" = "Palavras procuradas: %@";
 "shelf.row.contains" = "contém: %@";

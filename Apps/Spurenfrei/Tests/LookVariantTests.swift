@@ -142,9 +142,8 @@ final class LookVariantTests: XCTestCase {
     func testFoodsFitTheirField() {
         for plan in PlatePlan.all {
             XCTAssertLessThanOrEqual(plan.picture * 2 + 8 + 24, plan.room)
-            XCTAssertLessThanOrEqual(plan.searched * 2, plan.picture, "Gesuchtes ist höchstens halb so groß wie ein Fund")
-            XCTAssertLessThan(plan.searched, plan.searchedRow)
-            XCTAssertLessThanOrEqual(plan.searchedRow * 3 + 30 + plan.edge * 2, 240)
+            XCTAssertLessThanOrEqual(plan.searched * 3 + 8 + 16, plan.room)
+            XCTAssertLessThanOrEqual(plan.searchedMany * 3 + 12 + 16 + 30, plan.room, "Platz für „+n“")
             XCTAssertLessThanOrEqual(plan.single + 16 + 24 + 120, plan.room, "Platz für den Namen")
         }
         XCTAssertEqual(PlatePlan.all.map(\.room), PlatePlan.all.map(\.room).sorted(by: >), "das größte zuerst")
@@ -171,15 +170,10 @@ final class LookVariantTests: XCTestCase {
         let every: [FoodItem] = FoodItem.all(AllergyProfile(allergens: Allergen.allCases, custom: ["Kiwi"]))
         for item in mia { XCTAssertTrue(SearchedFoods.sentence(mia).contains(item.name)) }
         for item in every { XCTAssertTrue(SearchedFoods.sentence(every).contains(item.name)) }
-        XCTAssertTrue(SearchedFoods.showsRows(mia))
-        XCTAssertFalse(SearchedFoods.showsRows(every), "mehr als drei: der ganze Satz")
-        for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
-            let bundle = Bundle.main.path(forResource: code, ofType: "lproj").flatMap { Bundle(path: $0) }
-            for key in ["verdict.none.looked", "verdict.none.item"] {
-                let text: String = bundle?.localizedString(forKey: key, value: nil, table: nil) ?? ""
-                XCTAssertFalse(text.isEmpty || text == key, code + " " + key)
-            }
-        }
+        XCTAssertTrue(SearchedFoods.showsNames(mia))
+        XCTAssertFalse(SearchedFoods.showsNames(every), "mehr als drei: der ganze Satz")
+        XCTAssertFalse(SearchedFoods.caption.hasSuffix(":"))
+        XCTAssertTrue(SearchedFoods.sentence(mia).hasPrefix(SearchedFoods.caption))
     }
 
     /// Ein Hauptsatz, der Rest ruhig in der Leiste: Kein Schutzsatz fehlt, keiner ist gekürzt oder steht doppelt.
@@ -263,7 +257,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(CheckReport.showsHitGuarantee(hit))
         XCTAssertTrue(CheckReport.showsHitGuarantee(partial))
         XCTAssertFalse(CheckReport.showsHitGuarantee(none))
-        XCTAssertEqual(VerdictHeader.symbol(for: none), NoHitMark.symbol, "eigenes neutrales Zeichen, kein Haken")
+        XCTAssertEqual(VerdictHeader.symbol(for: none), NoHitMark.symbol, "nie ein Haken; die neue Gestaltung lässt das Zeichen ganz weg")
         XCTAssertEqual(VerdictHeader.title(none, personName: "Mia", theme: AppRecipe.theme), T("verdict.none.headline.for", "Mia"))
 
         XCTAssertTrue(BoldStart.showsGuarantee(hit))

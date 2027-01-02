@@ -125,10 +125,9 @@ struct FoodPlate: View {
     }
 }
 
-/// „Kein Treffer“: ein neutrales Feld, oben mit Lupe „Gesucht“, darunter je gesuchtem Lebensmittel eine Zeile mit kleinem, blassem
-/// Bild und dem Wort „nicht gefunden“. Groß und farbig liegt nur da, was im Produkt steckt. Kein Haken, kein Grün, kein Durchstreichen
-/// (das sähe aus wie ein „frei von“-Siegel); kein gestrichelter Ring, der bedeutet „Spur“. Das Feld steht erst nach der Warnung, damit
-/// sie ohne Rollen ganz zu lesen ist.
+/// „Kein Treffer“: ein neutrales Feld, oben mit Lupe „Gesucht und nicht gefunden“, darunter die gesuchten Lebensmittel groß, aber ohne
+/// Farbe: Farbig liegt nur da, was im Produkt steckt. Kein Haken, kein Grün, kein Durchstreichen (das sähe aus wie ein „frei von“-Siegel);
+/// kein gestrichelter Ring, der bedeutet „Spur“. Das Feld steht erst nach der Warnung, damit sie ohne Rollen ganz zu lesen ist.
 struct SearchedFoods: View {
     @Environment(\.theme) private var theme
     let items: [FoodItem]
@@ -139,8 +138,13 @@ struct SearchedFoods: View {
         T("verdict.none.searched", items.map(\.name).joined(separator: ", "))
     }
 
-    /// Je Lebensmittel eine Zeile? Sonst steht der ganze Satz da, und kein Name fehlt.
-    static func showsRows(_ items: [FoodItem]) -> Bool {
+    /// „Gesucht und nicht gefunden“, derselbe Satz ohne die Namen.
+    static var caption: String {
+        T("verdict.none.searched", "").trimmingCharacters(in: CharacterSet(charactersIn: ": \u{00A0}\u{202F}"))
+    }
+
+    /// Passen alle Namen unter ihre Bilder? Sonst steht der ganze Satz darunter, und kein Name fehlt.
+    static func showsNames(_ items: [FoodItem]) -> Bool {
         items.count <= most && items.allSatisfy { PlateZone.longestWord($0.name) <= 13 }
     }
 
@@ -155,36 +159,64 @@ struct SearchedFoods: View {
     }
 
     private func content(_ plan: PlatePlan) -> some View {
-        let hasRows: Bool = SearchedFoods.showsRows(items)
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: "magnifyingglass").fontWeight(.semibold)
-                Text(hasRows ? T("verdict.none.looked") : SearchedFoods.sentence(items))
-                    .fixedSize(horizontal: false, vertical: true)
+        let hasNames: Bool = SearchedFoods.showsNames(items)
+        let more: Int = items.count - SearchedFoods.most
+        return VStack(spacing: 10) {
+            if hasNames { captionLine }
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(items.prefix(SearchedFoods.most)) { item in
+                    food(item, size: more > 0 ? plan.searchedMany : plan.searched, hasName: hasNames)
+                }
+                if more > 0 {
+                    Text(verbatim: "+\(more)")
+                        .font(theme.font(.title3, weight: .bold))
+                        .foregroundStyle(BoldLook.ink)
+                        .fixedSize()
+                        .frame(height: plan.searchedMany)
+                }
             }
-            .font(theme.font(hasRows ? .subheadline : .body, weight: hasRows ? .semibold : .regular))
-            .foregroundStyle(BoldLook.ink)
-            if hasRows {
-                ForEach(items) { item in row(item, plan: plan) }
-            }
+            if !hasNames { longLine }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, plan.edge)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, plan.edge + 2)
+        .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: PlatePlan.corner, style: .continuous).fill(BoldLook.fill))
     }
 
-    private func row(_ item: FoodItem, plan: PlatePlan) -> some View {
-        HStack(spacing: 12) {
-            FoodPicture(image: item.image, size: plan.searched, hasBack: false)
-                .saturation(0)
-                .opacity(0.5)
-            Text(item.name).foregroundStyle(BoldLook.ink).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Text(T("verdict.none.item")).foregroundStyle(BoldLook.muted).lineLimit(1).fixedSize()
+    private var captionLine: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").fontWeight(.bold)
+            Text(SearchedFoods.caption).multilineTextAlignment(.center)
         }
-        .font(theme.font(.body))
-        .frame(minHeight: plan.searchedRow)
+        .font(theme.font(.headline, weight: .semibold))
+        .foregroundStyle(BoldLook.ink)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var longLine: some View {
+        Text(SearchedFoods.sentence(items))
+            .font(theme.font(.body))
+            .foregroundStyle(BoldLook.ink)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 8)
+    }
+
+    private func food(_ item: FoodItem, size: CGFloat, hasName: Bool) -> some View {
+        VStack(spacing: PlatePlan.nameGap) {
+            FoodPicture(image: item.image, size: size, hasBack: false)
+                .saturation(0)
+                .opacity(0.8)
+            if hasName {
+                Text(item.name)
+                    .font(theme.font(.headline, weight: .semibold))
+                    .foregroundStyle(BoldLook.ink)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(PlateZone.lines(item.name, most: 2))
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
