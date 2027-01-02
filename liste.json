@@ -1,51 +1,65 @@
 [
  {
-  "app": "Stilfaden",
-  "zweig": "claude/pruef-stilfaden-end",
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
   "fotos": true,
   "tests": "ja",
-  "namen": "80n-heute,80n-heute-drei,80n-heute-getragen,80n-heute-sechs,80n-fr-heute"
+  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis"
  },
  {
-  "app": "Wohnidee",
-  "zweig": "claude/pruef2-wohnidee",
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,48n-start-ueber-budget-neu,48n-start-ueber-budget-neu-dunkel"
+  "namen": "n01-pult-neu,n18-pult-neu-sechs,n03-pult-neu-alles-sauber"
  },
  {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
+  "app": "Pulsbuch",
+  "zweig": "claude/pruef2-pulsbuch",
   "fotos": true,
   "tests": "ja",
-  "namen": "3n-start-neu,3n-start-neu-voll,3n-start-neu-alles-haelt"
+  "namen": "05-verlauf-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-wenig-neu"
  },
  {
-  "app": "Wortlaut",
-  "zweig": "claude/pruef2-wortlaut",
+  "app": "Paketlotse",
+  "zweig": "claude/pruef2-paketlotse",
   "fotos": true,
   "tests": "ja",
-  "namen": "05-zusammenfassung-neu,05-zusammenfassung-neu-langes-zitat,05-zusammenfassung-neu-alles-erledigt,05-zusammenfassung-neu-pl"
+  "namen": "170n-start-stapel-normal,172n-start-stapel-abholung,173n-start-stapel-zwei-tage,175n-start-stapel-drei-heute"
  },
  {
-  "app": "Boerse",
-  "zweig": "claude/pruef2-boerse",
+  "app": "Monatsrest",
+  "zweig": "claude/pruef2-monatsrest",
   "fotos": true,
   "tests": "ja",
-  "namen": "3n-depot-neu,3n-depot-neu-dunkel,3n-depot-neu-viele-rest,5n-ertraege-neu,5n-ertraege-neu-dunkel"
+  "namen": "04n-monat-mitte-neu,05n-monat-anfang-neu,01n-dunkel-monat-neu"
  },
  {
-  "app": "Lichtung",
-  "zweig": "claude/pruef2-lichtung",
+  "app": "Wandklar",
+  "zweig": "claude/pruef2-wandklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-neu,02n-start-neu-dunkel,02n-start-neu-polnisch"
+  "namen": "02n-pruefen-neu,02n-pruefen-neu-gleich,02n-pruefen-neu-sonder"
  },
  {
-  "app": "Leichtraum",
-  "zweig": "claude/pruef2-leichtraum",
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
   "fotos": true,
   "tests": "ja",
-  "namen": "22-heute-voll-neu,22-heute-voll-neu-dunkel,22-heute-voll-neu-pl,22-heute-letzte-neu,22-heute-ohne-freisteller-neu"
+  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl"
+ },
+ {
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl"
+ },
+ {
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu"
  }
 ]
