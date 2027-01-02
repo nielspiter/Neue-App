@@ -253,6 +253,10 @@ struct BefundSeite: View {
                 let schalter: (() -> Void)? = schaltbar && b.reparierbar && !b.art.istFarbe ? { schalte(b.art) } : nil
                 BefundZeile(befund: b, allein: zeilen.count == 1, an: !aus.contains(b.art), schalte: schalter) { streifen = b.art }
             }
+            if perspektiveAlsZeile {
+                if !zeilen.isEmpty { Haarlinie() }
+                PerspektiveZeile(mitSchaltern: schaltbar) { entzerrt = true }
+            }
         }
         .padding(.top, 6)
         if let vorher = pruefung.verworfen, vorher != jetzige {
@@ -261,6 +265,9 @@ struct BefundSeite: View {
         // Gesichert wird immer eine Kopie (`Pruefung.sichern`). Nach dem Richten sagt es `hinweis`.
         if richtbar, neu { Beitext(T("befund.original")).padding(.top, 10) }
     }
+
+    /// Neue Gestaltung: eine Zeile in der Liste statt eines losen Links unter dem Knopf.
+    private var perspektiveAlsZeile: Bool { neu && pruefung.befunde.contains(where: \.reparierbar) }
 
     /// Hohe Fotos füllen die Seite, darunter passen die Prüfpunkte nur in Kurzform.
     private var hochformat: Bool { pruefung.vorschauBild.map { $0.size.height >= $0.size.width } ?? true }
@@ -286,13 +293,13 @@ struct BefundSeite: View {
             VStack(spacing: 6) {
                 HauptKnopf(titel: BefundText.knopf(BefundText.richtbar(gewaehlt).isEmpty ? pruefung.befunde : gewaehlt),
                            aktiv: !rechnet && etwas && (einzige == nil || stufe != 0)) { allesRichten() }
-                entzerrenVerweis
+                if !perspektiveAlsZeile { entzerrenVerweis }
             }
         } else if let farbe = pruefung.befunde.first(where: \.reparierbar) {
             // Nur ein Farbton: Geschmackssache, also nicht „richten“, sondern ansehen.
             VStack(spacing: 6) {
                 HauptKnopf(titel: T("befund.farbeAnsehen")) { streifen = farbe.art }
-                entzerrenVerweis
+                if !perspektiveAlsZeile { entzerrenVerweis }
             }
         } else {
             VStack(spacing: 6) {
@@ -387,7 +394,7 @@ struct BefundSeite: View {
 
     private var einstellen: some View { Verweis(titel: T("befund.selbst")) { streifen = BefundRegeln.zuerst(pruefung.befunde) } }
     private var zuschneiden: some View { Verweis(titel: T("zuschnitt.knopf")) { schneidet = true } }
-    private var entzerrenVerweis: some View { Verweis(titel: T(neu ? "entzerren.knopf.neu" : "entzerren.knopf")) { entzerrt = true } }
+    private var entzerrenVerweis: some View { Verweis(titel: T("entzerren.knopf")) { entzerrt = true } }
     /// Neben „Selbst einstellen“ und „Zuschneiden“ reicht ein Wort.
     private var perspektive: some View { Verweis(titel: T(neu ? "entzerren.knopf.kurz" : "entzerren.knopf")) { entzerrt = true } }
 
@@ -567,6 +574,42 @@ struct BefundZeile: View {
         case .unscharf: Image(systemName: "camera").font(.system(size: 18)).foregroundStyle(Farbe.akzent)
         case .kontrast, .saettigung: EmptyView() // nie ein Befund
         }
+    }
+}
+
+/// Letzte Zeile der neuen Liste: vier Ecken von Hand setzen. Ohne Haken, denn Gradino misst die Perspektive nicht und richtet sie nie
+/// ungefragt.
+struct PerspektiveZeile: View {
+    nonisolated static let symbol = "perspective"
+    /// Haben die Zeilen darüber Schalter? Dann steht das Zeichen in deren Spalte.
+    let mitSchaltern: Bool
+    let aktion: () -> Void
+    @Environment(\.dynamicTypeSize) private var schrift
+
+    var body: some View {
+        let gross: Bool = schrift.isAccessibilitySize
+        Button(action: aktion) {
+            HStack(spacing: mitSchaltern ? 4 : 14) {
+                if !gross || mitSchaltern {
+                    Image(systemName: Self.symbol)
+                        .font(.system(size: 20))
+                        .foregroundStyle(Farbe.akzent)
+                        .frame(width: mitSchaltern ? 44 : 28)
+                        .accessibilityHidden(true)
+                }
+                Text(T("entzerren.knopf.neu"))
+                    .schrift(.text)
+                    .foregroundStyle(Farbe.tinte)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Pfeil()
+            }
+            .padding(.vertical, gross ? 10 : 6)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 

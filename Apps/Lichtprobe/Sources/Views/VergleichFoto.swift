@@ -162,7 +162,9 @@ struct VergleichFoto: View {
     private func zeichnungen(_ r: CGRect, _ groesse: CGSize) -> some View {
         let x = kante * groesse.width
         return ZStack(alignment: .topLeading) {
-            if let horizont {
+            if let horizont, schieber {
+                schief(horizont, r, bis: x - 4)
+            } else if let horizont {
                 HorizontLinie(horizont: horizont, rahmen: r, von: unterUhr && Self.amKnopf(horizont, r) ? 72 : 0, bis: x - 4, gerade: false)
                     .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 HorizontLinie(horizont: horizont, rahmen: r, von: x + 4, bis: groesse.width, gerade: true)
@@ -180,6 +182,39 @@ struct VergleichFoto: View {
         .shadow(color: .black.opacity(0.5), radius: 1.5)
         .opacity(ruhig ? 0 : 1)
         .allowsHitTesting(false)
+    }
+}
+
+extension VergleichFoto {
+    /// Neue Gestaltung: nur links, mit weichen Enden und dem Wort „schief“ an der Linie. Zwei harte weiße Linien sahen aus wie Kratzer;
+    /// dass es rechts gerade ist, zeigt das Foto selbst.
+    private func schief(_ h: Horizont, _ r: CGRect, bis: CGFloat) -> some View {
+        let von: CGFloat = unterUhr && Self.amKnopf(h, r) ? 72 : 0
+        let breite: CGFloat = max(0, bis - von)
+        let linie = HorizontLinie(horizont: h, rahmen: r, von: von, bis: bis, gerade: false)
+        let mitte: CGFloat = von + breite / 2
+        let wort: String = T("marke.horizont")
+        return ZStack(alignment: .topLeading) {
+            linie
+                .stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                .mask(alignment: .topLeading) {
+                    LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.3),
+                                           .init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
+                                   startPoint: .leading, endPoint: .trailing)
+                        .frame(width: breite)
+                        .offset(x: von)
+                }
+            if !schrift.isAccessibilitySize, breite > Self.markenBreite(wort) + 40 {
+                FotoMarke(text: wort)
+                    .fixedSize()
+                    .position(x: mitte, y: Self.wortHoehe(linie: linie.hoehe(mitte), oben: unterUhr ? 62 : 8))
+            }
+        }
+    }
+
+    /// Mitte des Worts: über der Linie, liegt sie zu weit oben, darunter.
+    nonisolated static func wortHoehe(linie: CGFloat, oben: CGFloat) -> CGFloat {
+        linie - 40 >= oben ? linie - 24 : linie + 24
     }
 }
 
@@ -201,7 +236,7 @@ struct HorizontLinie: Shape {
         }
     }
 
-    private func hoehe(_ x: CGFloat) -> CGFloat {
+    func hoehe(_ x: CGFloat) -> CGFloat {
         if gerade { return rahmen.minY + Self.geradeLage(horizont, seiten: rahmen.size) * rahmen.height }
         let steigung = CGFloat(tan(horizont.grad * Double.pi / 180))
         return rahmen.minY + CGFloat(horizont.lage) * rahmen.height - (x - rahmen.midX) * steigung

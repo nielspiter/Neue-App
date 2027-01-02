@@ -55,6 +55,29 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
+    /// Die Bildunterschrift sagt beides, auch beim eigenen Foto bleibt der Befund stehen.
+    func testUnterschriftSagtAlles() throws {
+        let anfang = VergleichStart.Stand.anfang, ergebnis = try XCTUnwrap(anfang.ergebnis)
+        let text = try XCTUnwrap(VergleichStart.unterschrift(fehler: anfang.fehler, ergebnis: ergebnis))
+        XCTAssertEqual(text, BefundText.satz(anfang.fehler) + ". " + ergebnis + ".")
+        XCTAssertFalse(text.contains(".."))
+        XCTAssertEqual(VergleichStart.unterschrift(fehler: [.horizont], ergebnis: nil), BefundText.satz([.horizont]) + ".")
+        XCTAssertNil(VergleichStart.unterschrift(fehler: [], ergebnis: nil))
+    }
+
+    /// Das Wort „schief“ liegt nie auf der Linie und nie unter der Uhr.
+    func testWortStehtNebenDerLinie() {
+        for linie in stride(from: CGFloat(0), through: 400, by: 10) {
+            let y = VergleichFoto.wortHoehe(linie: linie, oben: 62)
+            XCTAssertEqual(abs(y - linie), 24)
+            XCTAssertTrue(y > linie || y - 16 >= 62, "\(linie)")
+        }
+    }
+
+    func testPerspektiveHatEinZeichen() {
+        XCTAssertNotNil(UIImage(systemName: PerspektiveZeile.symbol))
+    }
+
     /// „Schräg richten“ klang wie das Gegenteil von „Gerade drehen“.
     func testPerspektiveHeisstNichtWieGeradeDrehen() {
         for key in ["entzerren.knopf.neu", "entzerren.knopf.kurz"] {
