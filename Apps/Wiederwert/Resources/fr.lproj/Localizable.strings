@@ -1810,7 +1810,8 @@
 "draft.share.go" = "Partager";
 "draft.gap.open" = "Encore à compléter : %d";
 "draft.share.part" = "Partager incomplet";
-"draft.share.partConfirm" = "Confirmer et partager incomplet";
+"draft.share.partConfirm" = "Confirmer, partager incomplet";
+"draft.gap.some" = "%@ et %d autres";
 "sample.name.aran" = "Pull irlandais";
 "sample.name.laceup" = "Chaussures à lacets";
 "sample.name.blackSneaker" = "Baskets noires";

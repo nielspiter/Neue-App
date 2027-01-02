@@ -313,12 +313,33 @@ final class LookVariantTests: XCTestCase {
         let row = BoldDraftRule.gapRow(fields, focus: .size(["M"]))
         XCTAssertEqual(row?.title, T("draft.gap.open", 2))
         XCTAssertEqual(row?.names, BoerseAssistant.fieldName(.shipping) + ", " + BoerseAssistant.fieldName(.location))
+        // Viele: die ersten zwei und die Zahl der übrigen; VoiceOver hört alle.
+        let many: [BoerseField] = [.size, .category, .brand, .shipping, .location]
+        let first: String = BoerseAssistant.fieldName(.category) + ", " + BoerseAssistant.fieldName(.brand)
+        XCTAssertEqual(BoldDraftRule.gapRow(many, focus: .size(["M"]))?.names, T("draft.gap.some", first, 2))
+        XCTAssertEqual(BoldDraftRule.gapRow(many, focus: .size(["M"]))?.title, T("draft.gap.open", 4))
+        XCTAssertTrue((BoldDraftRule.gapHint(many, focus: .size(["M"]))?.lead ?? "").contains(BoerseAssistant.fieldName(.location)))
         XCTAssertNil(BoldDraftRule.gapRow([.size], focus: .size(["M"])), "danach fragt schon die Überschrift")
         XCTAssertNil(BoldDraftRule.gapRow([], focus: .ready))
         XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: true, quiet: true, gaps: fields), T("draft.share.partConfirm"))
         XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: false, quiet: true, gaps: fields), T("draft.share.part"))
         XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: true, quiet: false, gaps: []), "A")
         XCTAssertEqual(BoldDraftRule.shareTitle("A", confirms: true, quiet: true, gaps: [.price]), "A", "„ohne Preis“ steht schon da")
+    }
+
+    /// Der leise Knopf passt in jeder Sprache in eine Zeile des kleinen iPhones und behält das Wort „bestätigen“.
+    func testQuietButtonIsShortAndStillConfirms() throws {
+        let font = UIFont.systemFont(ofSize: 17, weight: .medium)
+        for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            let title = bundle.localizedString(forKey: "draft.share.partConfirm", value: "", table: nil)
+            let confirm = bundle.localizedString(forKey: "facts.confirm", value: "", table: nil)
+            XCTAssertFalse(confirm.isEmpty, language)
+            XCTAssertTrue(title.hasPrefix(confirm), language + ": " + title)
+            let width: CGFloat = (title as NSString).size(withAttributes: [.font: font]).width
+            XCTAssertLessThan(width * 1.06, 335, language + ": " + title)
+        }
     }
 
     /// Ein langes Wort macht die Überschrift kleiner, statt zu brechen.

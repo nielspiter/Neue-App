@@ -649,11 +649,11 @@ struct StackView: View {
                 freeButton(step, item: item)
                     .padding(.horizontal, 20).padding(.top, PhoneSize.isShort ? 14 : 20)
                 if let row = rows.first {
-                    freeOthersTitle.padding(.top, PhoneSize.isShort ? 10 : 14)
-                    freeRow(row, of: rows).padding(.top, 4)
+                    freeOthersTitle.padding(.top, PhoneSize.isShort ? 20 : 24)
+                    freeRow(row, of: rows).padding(.top, PhoneSize.isShort ? 8 : 10)
                 }
             }
-            .padding(.bottom, PhoneSize.isShort ? 8 : 14)
+            .padding(.bottom, PhoneSize.isShort ? 10 : 14)
         }
         ForEach(Array(rows.dropFirst().enumerated()), id: \.offset) { _, row in
             freeRow(row, of: rows).padding(.top, 14)
@@ -733,20 +733,20 @@ struct StackView: View {
                     if earned {
                         SoldHeader(items: items, period: $soldPeriod)
                     } else {
-                        // Klein, aber in kräftiger Schrift: Die Überschrift der Seite ist das Teil darunter.
+                        // Kleiner als die Überschrift der Seite (das Teil darunter), aber gut lesbar: 17 und 16 pt, beides in Tinte.
                         VStack(alignment: .leading, spacing: 1) {
                             Text(items.isEmpty ? AppName.display
                                  : FreeWords.total(open: items.count - sold, sold: sold, money: showPrice ? confirmedTotal : nil,
                                                    pricesOpen: cache.current.openPriceCount > 0))
-                                .font((items.isEmpty ? Font.body : Font.subheadline).weight(.semibold))
+                                .font(.body.weight(.semibold))
                                 .foregroundStyle(style.primaryText.color)
                             // Sehr große Schrift: Das steht dann unter den Teilen, damit diese oben bleiben.
                             if !items.isEmpty, !large, !core.purchases.hasAccess {
-                                Text(T("stack.free", core.gate.freeScansLeft)).foregroundStyle(style.secondaryText.color)
+                                Text(T("stack.free", core.gate.freeScansLeft)).foregroundStyle(style.primaryText.color)
                                     .accessibilityIdentifier("freeLeft")
                             }
                         }
-                        .font(.subheadline)
+                        .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .frame(minHeight: 44, alignment: .leading)

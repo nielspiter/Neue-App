@@ -1809,8 +1809,9 @@
 "draft.text.show" = "Ansehen";
 "draft.share.go" = "Teilen";
 "draft.gap.open" = "Noch offen: %d";
-"draft.share.part" = "Unvollständig teilen";
-"draft.share.partConfirm" = "Bestätigen und unvollständig teilen";
+"draft.share.part" = "Mit Lücken teilen";
+"draft.share.partConfirm" = "Bestätigen, mit Lücken teilen";
+"draft.gap.some" = "%@ und %d weitere";
 "sample.name.aran" = "Aran-Pullover";
 "sample.name.laceup" = "Schnürschuhe";
 "sample.name.blackSneaker" = "Schwarze Sneaker";

@@ -1810,7 +1810,8 @@
 "draft.share.go" = "Delen";
 "draft.gap.open" = "Nog open: %d";
 "draft.share.part" = "Onvolledig delen";
-"draft.share.partConfirm" = "Bevestigen en onvolledig delen";
+"draft.share.partConfirm" = "Bevestigen, onvolledig delen";
+"draft.gap.some" = "%@ en nog %d";
 "sample.name.aran" = "Arantrui";
 "sample.name.laceup" = "Veterschoenen";
 "sample.name.blackSneaker" = "Zwarte sneakers";

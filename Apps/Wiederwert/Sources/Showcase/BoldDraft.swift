@@ -80,12 +80,20 @@ enum BoldDraftRule {
         return (lead, T(rest.isEmpty ? "draft.gap.go" : "draft.gap.below"))
     }
 
+    /// So viele Namen stehen höchstens in der Zeile über dem Knopf; sonst die ersten zwei und wie viele noch folgen.
+    static let namesShown = 3
+
     /// Die Zeile über dem Knopf: „Noch offen: 5“ und darunter die Namen, ohne die Angabe, nach der die Überschrift gerade fragt.
+    /// Alle Namen hört VoiceOver (`gapHint`), und was die Börsen noch fragen, steht weiter unten als eigene Zeile.
     static func gapRow(_ fields: [BoerseField], focus: DraftFocus) -> (title: String, names: String)? {
         let asked = askedField(focus)
         let rest: [BoerseField] = fields.filter { $0 != asked }
         guard !rest.isEmpty else { return nil }
-        return (T("draft.gap.open", rest.count), rest.map { BoerseAssistant.fieldName($0) }.joined(separator: ", "))
+        let names: [String] = rest.map { BoerseAssistant.fieldName($0) }
+        let title: String = T("draft.gap.open", rest.count)
+        guard names.count > namesShown else { return (title, names.joined(separator: ", ")) }
+        let first: String = names.prefix(2).joined(separator: ", ")
+        return (title, T("draft.gap.some", first, names.count - 2))
     }
 
     /// Fehlen Angaben, sagt der Knopf, dass so nur unvollständig geteilt wird, und weiterhin, dass der Tipp bestätigt.
@@ -298,8 +306,8 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
             VStack(alignment: .leading, spacing: 0) {
                 if !sold, let weakness { WeakPhotoLine(weakness: weakness, onRetake: onRetake).padding(.top, 10) }
                 // Die Zeile mit dem Offenen ist auf kleinen iPhones eine Zeile höher: Der Platz kommt aus den Abständen, nicht vom Bild.
-                question.padding(.top, PhoneSize.isShort ? (isQuiet ? 8 : 12) : 22)
-                mainRows.padding(.top, PhoneSize.isShort ? (isQuiet ? 3 : 6) : 14)
+                question.padding(.top, PhoneSize.isShort ? (isQuiet ? 10 : 12) : 22)
+                mainRows.padding(.top, PhoneSize.isShort ? 6 : 14)
                 Color.clear.frame(height: 4)
             }
             .padding(.horizontal, 20)
@@ -552,7 +560,9 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
             if let share {
                 if !large, let hint = BoldDraftRule.gapHint(share.gaps, focus: shownFocus) {
                     gapRow(hint, row: BoldDraftRule.gapRow(share.gaps, focus: shownFocus),
-                           target: BoldDraftRule.gapTarget(share.gaps, focus: shownFocus)).padding(.bottom, PhoneSize.isShort ? 3 : 8)
+                           target: BoldDraftRule.gapTarget(share.gaps, focus: shownFocus))
+                        .padding(.top, isQuiet ? 6 : 0)
+                        .padding(.bottom, isQuiet ? 4 : PhoneSize.isShort ? 3 : 8)
                 }
                 shareButton(share)
             } else {
@@ -580,7 +590,8 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
             .disabled(!share.enabled)
             .accessibilityIdentifier("shareDraft")
         if isQuiet {
-            button.buttonStyle(BoldOutlineButtonStyle())
+            // Die Frage oben führt: Hier nur Text in kräftiger Schrift, ohne Rand und Fläche.
+            button.buttonStyle(QuietTextButtonStyle())
         } else {
             button.buttonStyle(SurfacePrimaryButtonStyle())
         }
@@ -596,7 +607,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
                 Haptics.tick()
                 if target == .size { typesSize = true } else { onAsk(target) }
             } label: {
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 8) {
                         Text(row.title).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
                             .lineLimit(1).minimumScaleFactor(0.8)
@@ -605,7 +616,7 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
                             .lineLimit(1).layoutPriority(1)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
                     }
-                    GapWords(text: row.names, isDetail: true)
+                    GapWords(text: row.names)
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -653,8 +664,6 @@ struct BoldDraftPage<Menu: View, Head: View, Rest: View, Destination: View, Bott
 /// Hinweis über dem Knopf, Wort für Wort gesetzt: So trennt iOS kein Wort am Zeilenende („Paket-größe“).
 private struct GapWords: View {
     let text: String
-    /// Kleiner und grau unter einer Zeile, sonst ein ganzer Hinweis.
-    var isDetail = false
     @ScaledMetric(relativeTo: .subheadline) private var space: CGFloat = 4
 
     var body: some View {
@@ -664,34 +673,9 @@ private struct GapWords: View {
                 Text(verbatim: words[index]).lineLimit(1).minimumScaleFactor(0.7)
             }
         }
-        .font(isDetail ? .footnote : .subheadline)
-        .foregroundStyle(isDetail ? SurfaceStyle.current.secondaryText.color : SurfaceStyle.current.primaryText.color)
+        .font(.subheadline)
+        .foregroundStyle(SurfaceStyle.current.primaryText.color)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Zweiter Knopf mit kräftigem Rand: tritt hinter die Antwort zurück, sieht aber nie gesperrt aus.
-struct BoldOutlineButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { BoldOutlineButtonBody(configuration: configuration) }
-}
-
-private struct BoldOutlineButtonBody: View {
-    let configuration: ButtonStyleConfiguration
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let style = SurfaceStyle.current
-        let shape = RoundedRectangle(cornerRadius: 32, style: .continuous)
-        configuration.label
-            .font(ButtonLargeType.font(typeSize))
-            .foregroundStyle(style.primaryText.color)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: ButtonLargeType.height(typeSize, normal: style.effectiveButtonHeight))
-            .background(style.background.color, in: shape)
-            .overlay(shape.strokeBorder(style.primaryText.color, lineWidth: 1.5))
-            .contentShape(shape)
-            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 

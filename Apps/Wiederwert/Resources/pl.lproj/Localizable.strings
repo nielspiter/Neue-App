@@ -1809,8 +1809,9 @@
 "draft.text.show" = "Zobacz";
 "draft.share.go" = "Udostępnij";
 "draft.gap.open" = "Do uzupełnienia: %d";
-"draft.share.part" = "Udostępnij niepełne";
-"draft.share.partConfirm" = "Potwierdź i udostępnij niepełne";
+"draft.share.part" = "Udostępnij z brakami";
+"draft.share.partConfirm" = "Potwierdź, udostępnij z brakami";
+"draft.gap.some" = "%@ i jeszcze %d";
 "sample.name.aran" = "Sweter Aran";
 "sample.name.laceup" = "Buty sznurowane";
 "sample.name.blackSneaker" = "Czarne sneakersy";
