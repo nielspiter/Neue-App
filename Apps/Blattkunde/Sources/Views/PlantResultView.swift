@@ -198,34 +198,21 @@ struct PlantResultView: View {
             heroText(line)
                 .accessibilityLabel((botanical.isEmpty ? "" : botanical + ". ") + T("conf.a11y", label))
         } else if let others = UnsurePlant.others(analysis) {
-            otherRow(others, reader: reader).padding(.top, 4)
+            otherRow(others, reader: reader)
         } else if !botanical.isEmpty {
             heroText(Text(botanical).italic())
         }
     }
 
-    /// „Auch möglich: Baumfreund, Philodendron“: Ein Tipp führt zu den Doppelgängern mit dem Unterschied.
+    /// „Auch möglich: Baumfreund“ in einer schlichten Zeile. Ein Tipp führt zu den Doppelgängern mit botanischem Namen und Unterschied.
     private func otherRow(_ others: String, reader: ScrollViewProxy) -> some View {
-        let botanical: String = UnsurePlant.otherBotanical(analysis)
-        let name = Text(others).fontWeight(.semibold)
-        let line: Text = botanical.isEmpty ? name : name + Text(verbatim: " · ") + Text(botanical).italic()
-        return Button { jump(reader, to: Self.lookalikesID) } label: {
-            HStack(spacing: 8) {
-                ViewThatFits(in: .horizontal) {
-                    line.font(HerbFont.scaled(17)).lineLimit(1)
-                    line.font(HerbFont.scaled(15)).lineLimit(1)
-                    line.font(HerbFont.scaled(15)).lineLimit(3).minimumScaleFactor(0.7)
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.down").font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true)
+        Button { jump(reader, to: Self.lookalikesID) } label: {
+            HStack(spacing: 6) {
+                Text(others).font(HerbFont.scaled(17)).lineLimit(1).minimumScaleFactor(0.7)
+                Image(systemName: "chevron.down").font(HerbFont.scaled(12, weight: .semibold)).accessibilityHidden(true)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .frame(minHeight: 44)
-            .background(Herb.shade.opacity(0.55), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.45), lineWidth: 1))
-            .contentShape(Rectangle())
+            // Tippfläche höher als die Zeile, ohne Platz zu nehmen.
+            .contentShape(Rectangle().inset(by: -10))
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("result.lookalike"))
@@ -284,7 +271,7 @@ struct PlantResultView: View {
     }
 
     /// Ein Hauptknopf: sicher bestimmt der Garten, sonst das Foto, das fehlt. Ob es zählt, steht im Knopf selbst.
-    /// Darunter in einer Reihe zwei gleiche stille Knöpfe: Pflege ansehen und sichern.
+    /// Darunter eine ruhige Zeile mit zwei Wegen: Pflege ansehen und sichern.
     private func boldActions(_ reader: ScrollViewProxy) -> some View {
         VStack(spacing: 0) {
             if analysis.asksForMorePhotos {
@@ -300,13 +287,13 @@ struct PlantResultView: View {
             ViewThatFits(in: .horizontal) {
                 linkRow(reader, size: 17)
                 linkRow(reader, size: 15)
-                VStack(spacing: 8) {
+                VStack(spacing: 0) {
                     careJump(reader, size: 17)
                     saveLink(size: 17)
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 8)
+            .padding(.top, 6)
         }
     }
 
@@ -320,9 +307,9 @@ struct PlantResultView: View {
     }
 
     private func linkRow(_ reader: ScrollViewProxy, size: CGFloat) -> some View {
-        HStack(spacing: 8) {
-            careJump(reader, size: size).lineLimit(1)
-            saveLink(size: size).lineLimit(1)
+        HStack(spacing: 24) {
+            careJump(reader, size: size).fixedSize()
+            saveLink(size: size).fixedSize()
         }
     }
 
@@ -372,24 +359,27 @@ struct PlantResultView: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { reader.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.11)) }
     }
 
-    /// Stille Pille unter dem Hauptknopf; beide sind gleich breit und gleich leise.
+    /// Ruhiger Text-Knopf unter dem Hauptknopf. Unsicher sind beide Wege gleich leise; sicher bestimmt führt die Pflege.
     private func linkLabel(_ title: String, size: CGFloat, symbol: String? = nil) -> some View {
-        HStack(spacing: 6) {
+        let weight: Font.Weight = symbol == nil || analysis.asksForMorePhotos ? .regular : .semibold
+        return HStack(spacing: 6) {
             Text(title)
-                .font(HerbFont.scaled(size, weight: .medium))
+                .font(HerbFont.scaled(size, weight: weight))
                 .multilineTextAlignment(.center)
-            if let symbol { Image(systemName: symbol).font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true) }
+            if let symbol { Image(systemName: symbol).font(HerbFont.scaled(13, weight: weight)).accessibilityHidden(true) }
         }
-        .foregroundStyle(Herb.ink)
-        .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity, minHeight: 48)
-        .background(Herb.card, in: Capsule())
-        .contentShape(Capsule())
+        .foregroundStyle(Herb.jade)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     /// Was früher im ersten Bild stand und hier keinen Platz hat, beginnt den unteren Teil: Gießabstand und botanischer Name der Vermutung.
     private var boldDetails: some View {
         VStack(alignment: .leading, spacing: 12) {
+            // In sehr großer Schrift steht der Satz schon im Warnfeld.
+            if UnsurePlant.showsOneWarning(analysis), !isLarge {
+                Text(UnsureWarning.below).font(HerbFont.scaled(17, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
+            }
             if interval > 0 { SectionTitle(TN("result.water", interval, interval)) }
             if UnsurePlant.others(analysis) != nil, !analysis.botanicalName.isEmpty {
                 Text(analysis.commonName + ": ").font(HerbFont.scaled(17)) + Text(analysis.botanicalName).font(HerbFont.botanical(17))

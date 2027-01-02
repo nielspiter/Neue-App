@@ -391,8 +391,7 @@
 "unsure.photo.fruit" = "Frucht fotografieren";
 "unsure.photo.leaf_underside" = "Blattunterseite fotografieren";
 "unsure.photo.whole_plant" = "Ganze Pflanze fotografieren";
-"unsure.save" = "Unsicher sichern";
-"unsure.what" = "Im Zweifel: was tun?";
+"unsure.save" = "Als Vermutung sichern";
 "unsure.who" = "Könnte giftig sein für: %@";
 "water.a11y" = "%@, Gießen: %@";
 "water.check" = "Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken. Ist sie noch feucht, warten Sie.";

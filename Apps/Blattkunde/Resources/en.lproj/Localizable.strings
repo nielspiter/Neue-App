@@ -391,8 +391,7 @@
 "unsure.photo.fruit" = "Photograph the fruit";
 "unsure.photo.leaf_underside" = "Photograph a leaf underside";
 "unsure.photo.whole_plant" = "Photograph the whole plant";
-"unsure.save" = "Save as unsure";
-"unsure.what" = "In doubt: what to do?";
+"unsure.save" = "Save as a guess";
 "unsure.who" = "Could be toxic for: %@";
 "water.a11y" = "%@, watering: %@";
 "water.check" = "Only a rough guide: put a finger in the soil first. If it's still moist, wait.";

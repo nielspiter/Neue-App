@@ -41,13 +41,12 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(UnsurePlant.others(plant("high")))
     }
 
-    /// Zum anderen Kandidaten gehört sein botanischer Name, wenn die Antwort ihn nennt; sonst keine leere Stelle.
-    func testTheOtherCandidateBringsItsBotanicalName() {
-        XCTAssertEqual(UnsurePlant.otherBotanical(plant("low")), "")
+    /// Der andere Kandidat steht schlicht mit seinem deutschen Namen da; der botanische steht erst bei den Doppelgängern.
+    func testTheOtherCandidateIsOneShortLine() {
         let named = PlantID(isPlant: true, commonName: "Fensterblatt", botanicalName: "Monstera deliciosa", confidence: "low", needMore: "flower",
                             lookalikes: [Lookalike(commonName: "Baumfreund", botanicalName: "Philodendron", difference: ""),
                                          Lookalike(commonName: "Fensterblatt", botanicalName: "Monstera", difference: "")], toxicity: .unknown)
-        XCTAssertEqual(UnsurePlant.otherBotanical(named), "Philodendron", "nur der andere, nicht die Vermutung selbst")
+        XCTAssertEqual(UnsurePlant.others(named), T("result.candidates", "Baumfreund"), "nur der andere, nicht die Vermutung selbst")
         XCTAssertTrue(T("unsure.who", UnsurePlant.everyone(members: [])).contains(UnsurePlant.everyone(members: [])))
     }
 
@@ -77,19 +76,20 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(UnsurePlant.everyone(members: [], language: "en").contains(names[1].lowercased()))
         // Fernhalten, der Grund dafür, Hilfe holen und ob das Foto zählt: in jeder Sprache da.
         for key in ["unsure.away", "tox.unsure", "tox.band.help", "poison.open", "unsure.free", "unsure.counts", "save.difference",
-                    "save.garden.what", "save.herbar.what", "unsure.who", "unsure.what", "unsure.save", "a11y.open", "a11y.closed"] {
+                    "save.garden.what", "save.herbar.what", "unsure.who", "unsure.save", "a11y.open", "a11y.closed"] {
             XCTAssertNotEqual(T(key), key)
             XCTAssertFalse(T(key).isEmpty)
         }
     }
 
-    /// „Sofort Hilfe holen“ steht immer da, direkt über dem Anruf; zuklappen darf nur, wie man die Pflanze behandelt.
+    /// „Sofort Hilfe holen“ steht immer da, direkt über dem Anruf, und nur einmal. Nichts ist zugeklappt.
     @MainActor
     func testGettingHelpIsNeverFoldedAway() {
         XCTAssertEqual(UnsureWarning.alwaysShown.last, T("tox.band.help"))
         XCTAssertEqual(UnsureWarning.alwaysShown.first, T("unsure.who", UnsurePlant.everyone()))
-        XCTAssertEqual(UnsureWarning.folded, T("tox.unsure"))
-        XCTAssertFalse(UnsureWarning.folded.contains(T("tox.band.help")))
+        XCTAssertEqual(UnsureWarning.alwaysShown.filter { $0 == T("tox.band.help") }.count, 1)
+        XCTAssertEqual(UnsureWarning.below, T("tox.unsure"), "der strenge Satz folgt offen darunter")
+        XCTAssertFalse(UnsureWarning.below.contains(T("tox.band.help")))
     }
 
     /// Kein Wort bricht: Ein langes Wort macht den ganzen Namen kleiner, ein kurzes behält die volle Größe.
