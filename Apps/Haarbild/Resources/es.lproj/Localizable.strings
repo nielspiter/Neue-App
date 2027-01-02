@@ -537,3 +537,5 @@
 "advice.practice.d" = "Pronto si hay caída repentina o fuerte, rojez o dolor.";
 "advice.treat" = "No dejes un tratamiento por estas fotos";
 "advice.treat.d" = "Pregunta antes a tu médico.";
+"weak.tip" = "Próxima foto: luz natural, pelo seco y suelto, misma distancia.";
+"weak.care" = "Si te preocupa o hay caída repentina, rojez o dolor, no esperes a la app: dermatología.";

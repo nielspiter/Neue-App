@@ -228,6 +228,41 @@ private struct FoldText: View {
     }
 }
 
+/// Nach mehreren unsicheren Fotos: fett der Rat zum nächsten Foto, der Pfeil daran zeigt die Erklärung. Der Schutz darunter steht immer da.
+struct UnsureAdvice: View {
+    let words: UnsureWords
+    /// Kleines iPhone: weniger Luft.
+    var isSmall = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: isSmall ? 5 : 6) {
+            Button { isOpen.toggle() } label: {
+                FoldText(text: words.tip, isOpen: isOpen)
+                    .font(.body.weight(.semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T(isOpen ? "today.less" : "today.more"))
+            .accessibilityIdentifier("today.unsure")
+            if isOpen { sentences(words.more).padding(.bottom, 4) }
+            sentences(words.protection)
+        }
+        .dynamicTypeSize(...Montage.adviceLimit)
+    }
+
+    private func sentences(_ lines: [String]) -> some View {
+        ForEach(lines, id: \.self) { line in
+            Text(line).font(typeSize.isAccessibilitySize ? .body : .callout).foregroundStyle(Ink.text)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
 /// „Mehr“: was zum nicht gezählten Foto noch zu sagen ist. Der Schutzhinweis steht nie nur hier.
 struct MoreRow: View {
     let lines: [String]

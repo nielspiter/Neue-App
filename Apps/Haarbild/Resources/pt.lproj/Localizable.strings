@@ -537,3 +537,5 @@
 "advice.practice.d" = "Depressa em caso de queda súbita ou forte, vermelhidão ou dor.";
 "advice.treat" = "Não pares um tratamento por causa destas fotos";
 "advice.treat.d" = "Pergunta primeiro ao médico.";
+"weak.tip" = "Próxima foto: luz do dia, cabelo seco e solto, mesma distância.";
+"weak.care" = "Se te preocupa ou com queda repentina, vermelhidão ou dor, não esperes pela app: dermatologista.";

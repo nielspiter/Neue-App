@@ -236,6 +236,53 @@ final class MontageTests: XCTestCase {
         XCTAssertFalse(words.more.contains(T("today.out.d")))
     }
 
+    // MARK: Immer unsicher: ein Rat, der Schutz bleibt offen
+
+    private func unsure(_ offset: Int, _ hairline: Double = 7) -> HairCheck {
+        var analysis: HairAnalysis = rated(hairline)
+        analysis.capture = "partly"
+        return HairCheck(date: day(offset), photo: Data([1]), extraPhotos: [Data([1]), Data([1])], analysis: analysis)
+    }
+
+    func testUnsurePhotosKeepTheProtectionInSight() throws {
+        let all = [check(-86), check(-58), unsure(-30), unsure(-2)]
+        let second = try story(all)
+        XCTAssertEqual(second.unsureInRow, 2)
+        XCTAssertTrue(UnsureWords.applies(second))
+        let notes: [String] = StoryNotes.lines(second, weakReason: "Grund", showsTreatment: true)
+        let words = try XCTUnwrap(UnsureWords.make(second, notes: notes, others: ["Satz"]))
+        XCTAssertEqual(words.tip, T("weak.tip"))
+        XCTAssertEqual(words.protection, [T("weak.care"), T("advice.treat") + "."], "Praxis und Behandlung stehen offen da")
+        XCTAssertEqual(words.more, ["Satz"] + notes, "kein Satz geht verloren")
+        XCTAssertTrue(words.more.contains(T("weak.again")))
+        let plain = try XCTUnwrap(UnsureWords.make(second, notes: [], others: []))
+        XCTAssertEqual(plain.protection, [T("weak.care")], "der Rat zur Praxis fehlt nie")
+    }
+
+    func testOneUnsurePhotoIsNoPattern() throws {
+        let once = try story([check(-58), check(-30), unsure(-2)])
+        XCTAssertFalse(UnsureWords.applies(once))
+        XCTAssertNil(UnsureWords.make(once, notes: [], others: []))
+        XCTAssertFalse(UnsureWords.applies(try story([check(-58), check(-30), check(-2)])))
+    }
+
+    /// Ist weniger Haar schon bestätigt, bleibt der dringendere Rat ganz und offen stehen.
+    func testLessHairIsNeverShortenedByUnsurePhotos() throws {
+        let less = try story([check(-142, 9), check(-114, 9), check(-86, 5), check(-58, 5), unsure(-30, 5), unsure(-2, 5)])
+        guard StoryNotes.advice(less) != T("slow.note") else { return XCTFail("weniger Haar muss den Rat bestimmen") }
+        XCTAssertNil(UnsureWords.make(less, notes: [], others: []))
+    }
+
+    func testUnsureTextsExistInEveryLanguage() throws {
+        for code in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in ["weak.tip", "weak.care"] {
+                XCTAssertNotEqual(bundle.localizedString(forKey: key, value: nil, table: nil), key, code)
+            }
+        }
+    }
+
     // MARK: Knopf und Texte
 
     func testNoCompareButtonWithoutAComparison() throws {

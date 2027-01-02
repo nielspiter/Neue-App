@@ -381,6 +381,8 @@ struct TodayView: View {
         var showsSlowRow = false
         /// Steht hinter „Mehr“.
         var more: [String] = []
+        /// Nach mehreren unsicheren Fotos: ein Rat und der Schutz statt aller Sätze.
+        var unsure: UnsureWords?
     }
 
     private func reading(_ board: Board) -> Reading {
@@ -412,6 +414,11 @@ struct TodayView: View {
         if board.dateLine != nil, let start = story.startCheck {
             let repeated: String = T(start.startsNew ? "result.sinceNewStart" : "result.sinceStart", start.date.dayMonth)
             notes.removeAll { $0 == repeated }
+        }
+        if let unsure = UnsureWords.make(story, notes: notes, others: result.lines) {
+            result.lines = []
+            result.unsure = unsure
+            return result
         }
         result.showsSlowRow = StoryNotes.shortensSlow(story)
         let slow: String = T("slow.note")
@@ -447,7 +454,7 @@ struct TodayView: View {
         // Steht kein anderer Rat da, beginnt der erste Satz fett.
         let linesLead: Bool = !advice.isUrgent && !reading.showsSlowRow
         // Nennt kein Rat die Praxis, steht der Pflichthinweis ganz da, größer und in voller Schriftfarbe.
-        let needsWhole: Bool = doctor == nil && !reading.showsSlowRow && !namesPractice
+        let needsWhole: Bool = doctor == nil && !reading.showsSlowRow && !namesPractice && reading.unsure == nil
         VStack(alignment: .leading, spacing: 4) {
             Balanced { Text(heading(board)).headline(Montage.titleSize(width: size.width), limit: 38) }
             if board.isOut {
@@ -468,6 +475,9 @@ struct TodayView: View {
             if asksDoctorQuestion { doctorAnswers.padding(.horizontal, Ink.margin).padding(.top, 10) }
         }
         montageWords(story, advice.lines, leads: linesLead, isSmall: isSmall)
+        if let unsure = reading.unsure {
+            UnsureAdvice(words: unsure, isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 10 : 16)
+        }
         if !advice.isUrgent, let story { conflictNote(story) }
         if doctor == nil, reading.showsSlowRow {
             SlowNoteRow(lead: isSmall ? .body : lead, isSmall: isSmall).padding(.horizontal, Ink.margin).padding(.top, isSmall ? 12 : 18)
@@ -487,7 +497,7 @@ struct TodayView: View {
         if board.isOut, story != nil { nextPhotoRules }
         if !reading.more.isEmpty { MoreRow(lines: reading.more).padding(.horizontal, Ink.margin).padding(.top, 4) }
         if showsNext { nextCheckRow.padding(.top, 12) }
-        if !isDue, !board.isOut, offersProbe { probeRow }
+        if !isDue, !board.isOut, offersProbe, !wantsBetterPhoto(story) { probeRow }
         // Passt nicht wenigstens die zweite Zeile noch ins erste Bild, beginnt die Pflege erst darunter.
         routineList(room: careSteps.count > 1 ? 80 : 24)
     }
@@ -711,6 +721,13 @@ struct TodayView: View {
         return HairMath.needsNewPhoto(story, counts: latest.countsForTrend)
     }
 
+    /// Neue Gestaltung, schon mehrmals zu unsicher: Ein besseres Foto hilft mehr als „Fotos vergleichen“. Nur, wenn noch ein Check frei ist;
+    /// die Fotos öffnet weiter ein Tipp darauf oder „Vergleich“ in der Leiste.
+    private func wantsBetterPhoto(_ story: HairMath.Story?) -> Bool {
+        guard LookVariant.shown(lookRaw) == .bold, let story, latest?.countsForTrend == true, !isDue, !wantsOlderPhoto else { return false }
+        return core.gate.canScan && UnsureWords.applies(story)
+    }
+
     /// Ansehen kann man die Fotos trotzdem, sobald es zwei gibt.
     private func showsSide(_ story: HairMath.Story?) -> Bool {
         needsNewPhoto(story) && HairZone.allCases.contains { HairMath.comparePair(checks, zone: $0) != nil }
@@ -731,7 +748,7 @@ struct TodayView: View {
     }
 
     private func mainButton(_ story: HairMath.Story?) -> some View {
-        let isNew = needsNewPhoto(story)
+        let isNew: Bool = needsNewPhoto(story) || wantsBetterPhoto(story)
         return Button(isNew ? T("result.retake") : mainTitle) {
             if isNew { onCheck() } else { mainAction() }
         }

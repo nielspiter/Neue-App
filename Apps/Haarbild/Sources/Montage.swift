@@ -107,6 +107,32 @@ struct OutWords: Equatable {
     }
 }
 
+/// Texte, wenn die Aufnahme schon mehrmals zu unsicher war: EIN Rat zum nächsten Foto, darunter immer sichtbar der Schutz.
+struct UnsureWords: Equatable {
+    /// Was das nächste Foto besser macht.
+    let tip: String
+    /// Steht immer offen da: wann in eine Hautarztpraxis und, wenn es zutreffen kann, dass keine Behandlung wegen der Fotos endet.
+    let protection: [String]
+    /// Steht hinter dem Pfeil am Rat, jeder Satz im vollen Wortlaut.
+    let more: [String]
+
+    /// „Noch nicht sicher“, und schon mehrmals lag es an der Aufnahme: Dann hilft nur ein neues Foto.
+    static func applies(_ story: HairMath.Story) -> Bool {
+        story.verdict == .pending && story.unsureInRow >= 2 && !story.isInterrupted
+    }
+
+    /// - Parameters:
+    ///   - notes: Alle Sätze zum Urteil (`StoryNotes.lines`).
+    ///   - others: Was sonst dastünde.
+    /// - Returns: `nil` = es gilt mehr als der ruhige Satz zum langsamen Rückgang (weniger Haar, abweichendes Startbild): Dann bleibt alles offen.
+    @MainActor static func make(_ story: HairMath.Story, notes: [String], others: [String]) -> UnsureWords? {
+        guard applies(story), story.origin == nil, StoryNotes.advice(story) == T("slow.note") else { return nil }
+        var protection: [String] = [T("weak.care")]
+        if notes.contains(T("treat.keep")) { protection.append(T("advice.treat") + ".") }
+        return UnsureWords(tip: T("weak.tip"), protection: protection, more: others + notes)
+    }
+}
+
 /// Regeln für das nächste Foto, dieselben Worte wie vor der Kamera (`guide.rule.…`).
 enum PhotoRule: String, CaseIterable, Identifiable {
     case light, distance, dry, part

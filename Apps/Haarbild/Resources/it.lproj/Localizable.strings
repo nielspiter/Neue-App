@@ -537,3 +537,5 @@
 "advice.practice.d" = "Presto in caso di caduta improvvisa o forte, rossore o dolore.";
 "advice.treat" = "Non interrompere un trattamento per queste foto";
 "advice.treat.d" = "Chiedi prima al medico.";
+"weak.tip" = "Prossima foto: luce naturale, capelli asciutti e sciolti, stessa distanza.";
+"weak.care" = "Se ti preoccupa o con caduta improvvisa, rossore o dolore non aspettare l’app: dermatologo.";

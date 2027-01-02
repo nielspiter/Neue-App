@@ -537,3 +537,5 @@
 "advice.practice.d" = "Sans tarder en cas de chute soudaine ou forte, de rougeur ou de douleur.";
 "advice.treat" = "N’arrête pas un traitement à cause de ces photos";
 "advice.treat.d" = "Demande d’abord à ton médecin.";
+"weak.tip" = "Prochaine photo : lumière du jour, cheveux secs et détachés, même distance.";
+"weak.care" = "En cas d’inquiétude, de chute soudaine, de rougeur ou de douleur, n’attends pas l’app : dermatologue.";

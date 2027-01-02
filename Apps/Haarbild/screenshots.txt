@@ -54,6 +54,7 @@ heute-foto-zaehlt-nicht -shotStage 2 -seedDemo YES -startTab today -seedOut YES
 02n-heute-neu-deutlich-lichter -shotStage 2 -seedDemo YES -startTab today -seedThinner YES -lookVariant bold
 02n-heute-neu-arzthinweis -shotStage 2 -seedDemo YES -startTab today -seedSymptom YES -lookVariant bold
 02n-heute-neu-immer-unsicher -shotStage 2 -seedDemo YES -startTab today -seedWeak YES -lookVariant bold
+02n-heute-neu-immer-unsicher-pl -shotStage 2 -seedDemo YES -startTab today -seedWeak YES -lookVariant bold -app.language pl
 02n-heute-neu-ein-check -shotStage 2 -seedDemo YES -startTab today -seedStart YES -lookVariant bold
 02n-heute-neu-leer -shotStage 2 -seedEmpty YES -startTab today -lookVariant bold
 02n-heute-neu-pl -shotStage 2 -seedDemo YES -startTab today -lookVariant bold -app.language pl
