@@ -434,3 +434,5 @@
 "summary.check" = "Markeren als gedaan";
 "summary.place" = "%1$@ van %2$@";
 "summary.none" = "Nog geen samenvatting";
+"summary.more" = "alles lezen";
+"summary.less" = "minder";

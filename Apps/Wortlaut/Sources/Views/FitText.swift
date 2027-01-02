@@ -16,6 +16,8 @@ struct FitText: View {
     var inset: CGFloat = 0
     /// Gleichrangige Texte daneben: Alle bekommen die Größe, in der auch das längste Wort der anderen passt.
     var peers: [String] = []
+    /// Unterstrichen am Ende, z. B. „ganz lesen“.
+    var tail: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -24,16 +26,21 @@ struct FitText: View {
 
     @ViewBuilder private var sized: some View {
         if typeSize.isAccessibilitySize {
-            Text(text).font(.system(size: fitted, weight: weight))
+            words.font(.system(size: fitted, weight: weight))
         } else if isStyleSize {
-            Text(text).font(.system(style, weight: weight))
+            words.font(.system(style, weight: weight))
         } else {
-            Text(text).typo(size, weight, relativeTo: style)
+            words.typo(size, weight, relativeTo: style)
         }
     }
 
+    private var words: Text {
+        guard let tail else { return Text(text) }
+        return Text(text + " ") + Text(tail).underline()
+    }
+
     private var fitted: CGFloat {
-        WordFit.size(of: ([text] + peers).joined(separator: " "), size: size, weight: weight, style: style, isStyleSize: isStyleSize, typeSize: typeSize,
+        WordFit.size(of: ([text, tail ?? ""] + peers).joined(separator: " "), size: size, weight: weight, style: style, isStyleSize: isStyleSize, typeSize: typeSize,
                      width: UIScreen.main.bounds.width - AppRecipe.margin * 2 - inset)
     }
 }

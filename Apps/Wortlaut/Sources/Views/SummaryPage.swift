@@ -31,13 +31,25 @@ struct SummaryPlan: Equatable {
 /// Der Wortlaut der Abschrift zu einer Zeile der Zusammenfassung. Ohne eindeutige Stelle gibt es kein Zitat (`SummaryLine.source`).
 struct SummaryQuote: Equatable {
     let segment: Segment
-    /// Der ganze Absatz; aus einem sehr langen die passenden Sätze, Weggelassenes ist mit „…“ gezeigt. Nie umformuliert.
+    /// Der ganze Absatz; aus einem langen der passende Satz und was danach noch in etwa vier Zeilen passt. Er beginnt an einem Satzanfang,
+    /// fehlt dahinter etwas, steht „…“ da. Nie umformuliert.
     let text: String
-    static let limit = 180
+    /// Auf großen iPhones etwa vier Zeilen.
+    static let limit = 130
+    /// Auf schmalen: Darunter müssen „Besprochen“ und seine erste Zeile noch ins Bild.
+    static let narrowLimit = 80
+    /// Bis hierhin steht der Absatz ganz da.
+    static let wholeLimit = 120
+
+    /// Alles, was die Person an dieser Stelle gesagt hat.
+    var whole: String { segment.text.trimmingCharacters(in: .whitespacesAndNewlines) }
+    /// Es fehlt etwas: davor, dahinter oder beides.
+    var isExcerpt: Bool { text != whole }
 
     static func find(_ line: String, in segments: [Segment], limit: Int = SummaryQuote.limit) -> SummaryQuote? {
         guard let segment = SummaryLine.source(of: line, in: segments) else { return nil }
-        return SummaryQuote(segment: segment, text: excerpt(segment.text, about: line, limit: limit))
+        let whole: String = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return SummaryQuote(segment: segment, text: whole.count <= max(limit, wholeLimit) ? whole : excerpt(whole, about: line, limit: limit))
     }
 
     static func excerpt(_ whole: String, about line: String, limit: Int) -> String {
@@ -53,7 +65,8 @@ struct SummaryQuote: Equatable {
         guard parts.indices.contains(best) else { return text }
         var from: String.Index = parts[best].lowerBound
         var to: String.Index = parts[best].upperBound
-        if text.distance(from: from, to: to) > limit * 3 / 2 {
+        let isEndless: Bool = text.distance(from: from, to: to) > limit * 5 / 4
+        if isEndless {
             // Die Erkennung hat kein Satzende gesetzt: ein Stück um das erste passende Wort, an Wortgrenzen.
             (from, to) = piece(of: text, in: parts[best], around: wanted, limit: limit)
         } else {
@@ -61,12 +74,9 @@ struct SummaryQuote: Equatable {
                 guard text.distance(from: from, to: part.upperBound) <= limit else { break }
                 to = part.upperBound
             }
-            for part in parts.prefix(best).reversed() {
-                guard text.distance(from: part.lowerBound, to: to) <= limit else { break }
-                from = part.lowerBound
-            }
         }
-        let before: String = from > text.startIndex ? "… " : ""
+        // Nur wer mitten im Satz beginnt, zeigt das mit „…“.
+        let before: String = from > parts[best].lowerBound ? "… " : ""
         let after: String = to < text.endIndex ? " …" : ""
         return before + String(text[from..<to]) + after
     }
@@ -96,7 +106,8 @@ struct SummaryQuote: Equatable {
     private static func piece(of text: String, in part: Range<String.Index>, around wanted: Set<String>, limit: Int) -> (String.Index, String.Index) {
         let hits: [String.Index] = wanted.compactMap { text.range(of: $0, options: .caseInsensitive, range: part)?.lowerBound }
         let hit: String.Index = hits.min() ?? part.lowerBound
-        var from: String.Index = text.index(hit, offsetBy: -(limit / 3), limitedBy: part.lowerBound) ?? part.lowerBound
+        // Passt der Anfang des Satzes mit hinein, beginnt das Stück dort.
+        var from: String.Index = text.index(hit, offsetBy: -(limit / 2), limitedBy: part.lowerBound) ?? part.lowerBound
         if from > part.lowerBound, let space = text[from..<hit].firstIndex(where: \.isWhitespace) { from = text.index(after: space) }
         var to: String.Index = text.index(from, offsetBy: limit, limitedBy: part.upperBound) ?? part.upperBound
         if to < part.upperBound, let space = text[from..<to].lastIndex(where: \.isWhitespace), space > from { to = space }
@@ -131,12 +142,14 @@ struct SummaryPage: View {
             }
             if !plan.done.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
+                    // „Alles erledigt“ steht schon groß oben.
+                    if plan.lead != nil { kicker(T("summary.done")).accessibilityAddTraits(.isHeader) }
                     ForEach(Array(plan.done.enumerated()), id: \.offset) { _, task in doneRow(task) }
                 }
-                .padding(.top, plan.moreOpen.isEmpty ? 10 : 0)
+                .padding(.top, plan.lead == nil ? 10 : isNarrow ? 14 : 22)
             }
-            if showsNote && noteFollowsTasks { CheckNote().padding(.top, 12) }
-            if !plan.points.isEmpty { points.padding(.top, 32) }
+            if showsNote && noteFollowsTasks { CheckNote().padding(.top, isNarrow ? 6 : 12) }
+            if !plan.points.isEmpty { points.padding(.top, isNarrow ? 20 : 30) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -146,7 +159,15 @@ struct SummaryPage: View {
     /// Der Rat trennt keine Aufgabenliste; er folgt auf sie, solange er sicher im ersten Bild bleibt.
     private var noteFollowsTasks: Bool {
         guard !typeSize.isAccessibilitySize, plan.moreOpen.isEmpty else { return false }
-        return plan.done.count <= (plan.lead == nil ? 4 : 1)
+        return plan.done.count <= (plan.lead == nil ? 4 : isNarrow ? 1 : 2)
+    }
+
+    /// Kleine Zeile über dem, was sie benennt: „Noch zu erledigen“, „Erledigt“.
+    private func kicker(_ text: String) -> some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold)).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .quietText()
     }
 
     // MARK: Oben
@@ -154,19 +175,16 @@ struct SummaryPage: View {
     @ViewBuilder private var lead: some View {
         if let text = plan.lead {
             VStack(alignment: .leading, spacing: 0) {
-                Text(plan.leadIsTask ? T("summary.open") : T("summary.talked"))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .quietText()
+                kicker(plan.leadIsTask ? T("summary.open") : T("summary.talked"))
                     .padding(.bottom, 4)
                 SummaryTitle(text: text, size: SummaryTitle.size(text.count, isNarrow: isNarrow))
                 // Bei sehr großer Schrift füllt der Satz den Bildschirm: Dann steht der Rat davor, sonst unter dem Knopf.
                 if typeSize.isAccessibilitySize { CheckNote().padding(.top, 12) }
-                if let quote = SummaryQuote.find(text, in: segments) {
+                if let quote = SummaryQuote.find(text, in: segments, limit: isNarrow ? SummaryQuote.narrowLimit : SummaryQuote.limit) {
                     SpokenQuote(quote: quote, duration: duration, people: people, player: player, isNarrow: isNarrow) { onJump(quote.segment.start) }
-                        .padding(.top, 16)
+                        .padding(.top, isNarrow ? 12 : 16)
                 }
-                if plan.leadIsTask { checkKey(text).padding(.top, 18) }
+                if plan.leadIsTask { checkKey(text).padding(.top, isNarrow ? 12 : 18) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         } else {
@@ -242,7 +260,7 @@ struct SummaryPage: View {
         .buttonStyle(.plain)
         .accessibilityValue(T("summary.done"))
         .accessibilityAddTraits(.isSelected)
-        .padding(.top, 8)
+        .padding(.top, plan.lead == nil ? 8 : 2)
     }
 
     private var points: some View {
@@ -343,6 +361,8 @@ struct SpokenQuote: View {
     let isNarrow: Bool
     let onJump: () -> Void
 
+    /// Ein Auszug ist auf Tipp ganz zu lesen.
+    @State private var showsWhole = false
     private typealias P = AppRecipe.Palette
     /// Wie weit die Spitze unter die Blase reicht.
     nonisolated static let tail: CGFloat = 12
@@ -357,22 +377,30 @@ struct SpokenQuote: View {
     var body: some View { bubble.padding(.bottom, Self.tail) }
 
     private var size: CGFloat {
-        let base: CGFloat = quote.text.count <= 110 ? 22.5 : 19
-        return isNarrow ? base - 2 : base
+        if isNarrow { return 17.5 }
+        return quote.text.count <= 90 && !showsWhole ? 22 : 19
+    }
+
+    private var shown: String { showsWhole ? quote.whole : quote.text }
+    private var tail: String? {
+        guard quote.isExcerpt else { return nil }
+        return showsWhole ? T("summary.less") : T("summary.more")
     }
 
     private var bubble: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button(action: onJump) {
-                FitText(text: quote.text, size: size, weight: .medium, style: .title3, inset: SpeechBubble.inset * 2)
+        VStack(alignment: .leading, spacing: isNarrow ? 8 : 12) {
+            Button {
+                if quote.isExcerpt { showsWhole.toggle() } else { onJump() }
+            } label: {
+                FitText(text: shown, size: size, weight: .medium, style: .title3, inset: SpeechBubble.inset * 2, tail: tail)
                     .lineSpacing(2)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(name.map { $0 + ": " + quote.text } ?? quote.text)
-            .accessibilityHint(T("summary.jump", clock))
+            .accessibilityLabel(name.map { $0 + ": " + shown } ?? shown)
+            .accessibilityHint(tail ?? T("summary.jump", clock))
             HStack(spacing: 12) {
                 if player.hasAudio { playKey }
                 placeKey
@@ -381,7 +409,7 @@ struct SpokenQuote: View {
         }
         .foregroundStyle(Color.white)
         .padding(.horizontal, SpeechBubble.inset)
-        .padding(.top, 15).padding(.bottom, 14)
+        .padding(.top, isNarrow ? 12 : 15).padding(.bottom, isNarrow ? 10 : 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             GeometryReader { geo in

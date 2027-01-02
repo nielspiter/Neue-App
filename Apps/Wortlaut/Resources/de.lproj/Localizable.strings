@@ -434,3 +434,5 @@
 "summary.check" = "Als erledigt abhaken";
 "summary.place" = "%1$@ von %2$@";
 "summary.none" = "Noch keine Zusammenfassung";
+"summary.more" = "ganz lesen";
+"summary.less" = "weniger";

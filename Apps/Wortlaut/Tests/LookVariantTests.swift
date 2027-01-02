@@ -265,20 +265,43 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(SummaryQuote.find("Eisenwert im Januar kontrollieren", in: []))
     }
 
-    /// Aus einem langen Absatz stehen die passenden Sätze da, wörtlich; was fehlt, ist gezeigt.
+    /// Aus einem langen Absatz stehen die passenden Sätze da, wörtlich und ab einem Satzanfang; fehlt dahinter etwas, ist es gezeigt.
     func testLongQuoteKeepsTheMatchingSentence() {
         let filler: String = Array(repeating: "Das Blut braucht seine Zeit und ein wenig Geduld.", count: 8).joined(separator: " ")
         let wanted = "Machen Sie vorn bitte einen Termin in drei Monaten."
         let task = "Termin in drei Monaten vereinbaren"
         let middle: String = SummaryQuote.excerpt(filler + " " + wanted + " " + filler, about: task, limit: 180)
         XCTAssertTrue(middle.contains(wanted), middle)
-        XCTAssertTrue(middle.hasPrefix("… ") && middle.hasSuffix(" …"), middle)
+        XCTAssertTrue(middle.hasPrefix(wanted) && middle.hasSuffix(" …"), middle)
         XCTAssertLessThanOrEqual(middle.count, 184)
-        XCTAssertTrue((filler + " " + wanted + " " + filler).contains(String(middle.dropFirst(2).dropLast(2))), "nichts umformuliert")
+        XCTAssertTrue((filler + " " + wanted + " " + filler).contains(String(middle.dropLast(2))), "nichts umformuliert")
         let start: String = SummaryQuote.excerpt(wanted + " " + filler, about: task, limit: 180)
         XCTAssertTrue(start.hasPrefix(wanted) && start.hasSuffix(" …"), start)
         let end: String = SummaryQuote.excerpt(filler + " " + wanted, about: task, limit: 180)
-        XCTAssertTrue(end.hasPrefix("… ") && end.hasSuffix(wanted), end)
+        XCTAssertEqual(end, wanted)
+        // Auch wenn nur davor etwas fehlt, ist der Rest auf Tipp zu lesen.
+        let place = Segment(start: 9, end: 60, text: filler + " " + wanted, speaker: "Dr. Brandt")
+        let quote = SummaryQuote.find(task, in: [place])
+        XCTAssertEqual(quote?.isExcerpt, true)
+        XCTAssertEqual(quote?.whole, place.text)
+    }
+
+    /// Das lange Beispiel: höchstens etwa vier Zeilen, auf schmalen iPhones zwei bis drei; nur Sätze dieser Person, am Satzanfang beginnend.
+    func testLongQuoteIsShortAndStartsWithASentence() throws {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            var segments: [Segment] = DemoData.appointment()
+            let wanted: String = segments[26].text
+            segments[26].text = [20, 22, 26, 32].map { segments[$0].text }.joined(separator: " ")
+            let task: String = try XCTUnwrap(SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text, code)
+            for limit in [SummaryQuote.limit, SummaryQuote.narrowLimit] {
+                let quote: SummaryQuote = try XCTUnwrap(SummaryQuote.find(task, in: segments, limit: limit), code)
+                XCTAssertTrue(quote.isExcerpt, code)
+                XCTAssertLessThanOrEqual(quote.text.count, limit * 5 / 4 + 4, "\(code): \(quote.text)")
+                XCTAssertTrue(wanted.hasPrefix(String(quote.text.prefix(20))), "\(code): \(quote.text)")
+                XCTAssertEqual(quote.whole, segments[26].text, code)
+            }
+        }
     }
 
     /// Ohne jedes Satzende bleibt ein Stück um die Stelle, an Wortgrenzen.

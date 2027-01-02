@@ -434,3 +434,5 @@
 "summary.check" = "Marcar como hecho";
 "summary.place" = "%1$@ de %2$@";
 "summary.none" = "Aún no hay resumen";
+"summary.more" = "leer todo";
+"summary.less" = "menos";
