@@ -272,7 +272,7 @@ enum CompactBox {
     static func height(header: CGFloat) -> CGFloat { min(max(271 - header, 168), 208) }
 
     /// Größe der freien Zahl in der niedrigen Dose: Über und unter den vier Zeilen bleiben mindestens 10 Punkte bis zum Rand.
-    static func number(inner: CGFloat) -> CGFloat { min(104, max(inner * 0.62 - 38, 40)) }
+    static func number(inner: CGFloat) -> CGFloat { min(104, max(inner * 0.62 - 39, 40)) }
 }
 
 /// Die Dose eines Tages mit der freien Menge in der Leere. Was in der Dose keinen Platz hat, steht darunter.
