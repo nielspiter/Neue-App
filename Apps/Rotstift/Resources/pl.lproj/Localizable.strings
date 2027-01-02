@@ -479,6 +479,11 @@
 "sign.again" = "Tu czeka pytanie";
 "parents.only" = "Tylko dla rodziców";
 "open.what" = "Co tu jest napisane?";
+"open.is" = "Czy tu jest „%@”?";
+"open.is.yes" = "Tak";
+"open.is.no" = "Nie, coś innego";
+"open.is.type" = "Wpisz dokładnie tak, jak jest na kartce.";
+"home.rest" = "Pozostałe zadania";
 "task.points.one" = "%@ z %@ punktu";
 "task.reading.title" = "Trudne do odczytania";
 "think.sheet.a11y" = "%@: %@ Zapisana odpowiedź: %@";

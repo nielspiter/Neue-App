@@ -47,7 +47,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - App-Store-Einstufung: 4+; Kategorie Bildung. Nicht für die Kinder-Kategorie gedacht (Nutzer sind Erwachsene).
 
 ## Neue Gestaltung zum Testen
-„Heute“ gibt es zusätzlich mit dem Stand zuerst und den Zeilen aus dem Foto (`Sources/Views/RowToday.swift`): die Zeile der wartenden Frage groß, darunter die Denkfrage und „7 · 8 =“ mit leerem Feld, dann die übrigen Zeilen mit ihren Zeichen.
+„Heute“ gibt es zusätzlich mit dem Stand zuerst und den Zeilen aus dem Foto (`Sources/Views/RowToday.swift`): die Zeile der wartenden Frage groß, darunter die Denkfrage und „7 · 8 =“ mit leerem Feld, dann „Die übrigen Aufgaben“ mit ihren Zeichen direkt vor der Zeile; der Hinweis zur KI steht fest über dem Hauptknopf. Eine unsichere Stelle wird neutral gefragt („Steht da „124“?“, bei Nein eintippen, was dasteht): Die zweite Lesart erscheint nie, weil sie oft die Lösung ist.
 Unsichere Stelle: Nahaufnahme, Hinweis und beide Lesarten als Knöpfe; die Wahl ist dieselbe Entscheidung wie in `ReadingFlow`. Kennt die App keine zwei Lesarten, führt nur „Aufgabe e prüfen“ weiter. Die Lösung steht nirgends.
 Ausgeschnitten wird nur, wenn jede Aufgabe eine sichere Stelle auf der einen Seite hat (`RowPlan`). Sonst, bei mehreren Seiten, freiem Text, ohne offene Frage und bei großer Schrift gilt der bisherige Aufbau. Ab acht Aufgaben sechs Zeilen und „Rest der Arbeit ansehen“.
 Der Hinweis zu KI und Lehrkraft steht am Ende der Seite, auf kleinen iPhones durch Rollen. Umschalten: Profil, unter „Sprache“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

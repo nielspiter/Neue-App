@@ -479,6 +479,11 @@
 "sign.again" = "Une question attend ici";
 "parents.only" = "Réservé aux parents";
 "open.what" = "Qu’est-ce qui est écrit ?";
+"open.is" = "Est-il écrit « %@ » ?";
+"open.is.yes" = "Oui";
+"open.is.no" = "Non, autre chose";
+"open.is.type" = "À saisir exactement comme sur la feuille.";
+"home.rest" = "Les autres exercices";
 "task.points.one" = "%@ sur %@ point";
 "task.reading.title" = "Difficile à lire";
 "think.sheet.a11y" = "%@ : %@ Réponse écrite : %@";

@@ -479,6 +479,11 @@
 "sign.again" = "Qui c’è una domanda";
 "parents.only" = "Solo per i genitori";
 "open.what" = "Che cosa c’è scritto?";
+"open.is" = "C’è scritto «%@»?";
+"open.is.yes" = "Sì";
+"open.is.no" = "No, altro";
+"open.is.type" = "Da scrivere esattamente come sul foglio.";
+"home.rest" = "Gli altri esercizi";
 "task.points.one" = "%@ su %@ punto";
 "task.reading.title" = "Difficile da leggere";
 "think.sheet.a11y" = "%@: %@ Risposta scritta: %@";

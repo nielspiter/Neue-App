@@ -25,7 +25,7 @@ struct HomeView: View {
             MarginPage(showsFoot: !(typeSize.isLarge && corrections.first != nil)) {
                 if let latest = corrections.first {
                     // Bei großer Schrift zuerst Blatt, Stand und Knopf; Thema und Datum stehen darunter.
-                    if !typeSize.isLarge { workTitle(latest) }
+                    if !typeSize.isLarge { if isBold { boldTitle(latest) } else { workTitle(latest) } }
                 } else {
                     PageTitle(T("tab.home")) { freeLeft }
                 }
@@ -110,6 +110,24 @@ struct HomeView: View {
         .padding(.bottom, 10)
     }
 
+    /// Neue Gestaltung: das Thema hat die ganze Breite, was noch gratis ist, steht in der Zeile darunter.
+    private func boldTitle(_ work: Correction) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(work.displayTitle.keepingSlashTogether).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(HomeView.dayLine(work)).sized(15).foregroundStyle(Color.subtleText).wraps()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                freeLeft
+            }
+        }
+        .padding(.horizontal, Raster.side)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+    }
+
+    private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+
     /// „Mathe, heute“; ohne Thema steht das Fach schon darüber.
     static func dayLine(_ work: Correction, now: Date = .now) -> String {
         let day = work.createdAt.dayWord(now: now)
@@ -158,7 +176,7 @@ struct HomeView: View {
     /// Die Zeilen des Blatts für die neue Gestaltung; `nil` = bisheriger Aufbau (Schalter aus, große Schrift, nichts offen, freier
     /// Text oder Zeilen, die sich nicht sicher ausschneiden lassen).
     private func rowPlan(_ work: Correction, _ analysis: CorrectionAnalysis) -> RowPlan? {
-        guard LookVariant.shown(lookRaw) == .bold, !typeSize.isLarge, let job else { return nil }
+        guard isBold, !typeSize.isLarge, let job else { return nil }
         let source: SheetSource = HomeView.source(of: work, analysis)
         return RowPlan.make(analysis, source: source, focus: HomeView.index(of: job))
     }
@@ -169,7 +187,7 @@ struct HomeView: View {
         }
     }
 
-    /// „124“ oder „144“ gleich auf „Heute“ gewählt: dieselbe Entscheidung wie in `ReadingFlow`. Lässt sie sich nicht einsetzen,
+    /// „Ja“ oder die eingetippte Antwort gleich auf „Heute“: dieselbe Entscheidung wie in `ReadingFlow`. Lässt sie sich nicht einsetzen,
     /// geht es dort mit „richtig“ oder „falsch“ weiter.
     private func choose(_ option: String, for index: Int, in work: Correction) {
         guard var changed = work.analysis, changed.tasks.indices.contains(index), changed.tasks[index].needsCheck else { return }
@@ -240,7 +258,7 @@ struct HomeView: View {
         case .decide(let index)?:
             Button { Haptics.tick(); reading = work } label: {
                 MarginRow(.open, vertical: 14) {
-                    Text(HomeView.openTitle(analysis, index)).sized(20, .semibold).foregroundStyle(Color.ink)
+                    Text(HomeView.openTitle(analysis, index, neutral: isBold)).sized(20, .semibold).foregroundStyle(Color.ink)
                         .multilineTextAlignment(.leading).wraps()
                 }
                 .contentShape(Rectangle())
@@ -297,7 +315,13 @@ struct HomeView: View {
                 VStack(spacing: 12) { jobButton(job, latest, analysis); ScanSideButton(action: onScan) }
             } else {
                 // Genau ein nächster Schritt: Er allein ist ein schwarzer Knopf.
-                HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(round: true, action: onScan) }
+                VStack(alignment: .leading, spacing: 10) {
+                    // Neue Gestaltung: Der Hinweis steht fest über dem Knopf und ist nie weggerollt.
+                    if rowPlan(latest, analysis) != nil {
+                        Text(T("result.disclaimer")).sized(13).foregroundStyle(Color.subtleText).wraps()
+                    }
+                    HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(round: true, action: onScan) }
+                }
             }
         } else {
             ScanButton(action: onScan)
@@ -311,7 +335,7 @@ struct HomeView: View {
         } label: {
             switch job {
             case .clarify(let index):
-                Text(typeSize.isLarge ? HomeView.clarifyTitle(analysis, index) : HomeView.togetherTitle(analysis, index))
+                Text(typeSize.isLarge || isBold ? HomeView.clarifyTitle(analysis, index) : HomeView.togetherTitle(analysis, index))
             case .decide(let index): Text(HomeView.decideTitle(analysis, index))
             }
         }
@@ -334,8 +358,11 @@ struct HomeView: View {
     }
 
     /// „Aufgabe e: 124 oder 144?“
-    static func openTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
-        T("home.open.task", number(analysis, index), OpenCheckCard.reading(analysis.tasks[index]).title)
+    /// `neutral`: nur die gelesene Zahl, damit die Auswahl nicht die Lösung verrät.
+    static func openTitle(_ analysis: CorrectionAnalysis, _ index: Int, neutral: Bool = false) -> String {
+        let task: TaskResult = analysis.tasks[index]
+        let title: String = neutral ? OpenCheckCard.neutral(task).title : OpenCheckCard.reading(task).title
+        return T("home.open.task", number(analysis, index), title)
     }
 
     private static func number(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
@@ -350,7 +377,7 @@ struct HomeView: View {
         if job == nil, let open, let openAnalysis = open.analysis, let index = openAnalysis.tasksToCheck.first {
             MarginRow(.open, vertical: 10, signOffset: 4) {
                 NavigationLink(value: open) {
-                    MarginLinkLabel(title: HomeView.openTitle(openAnalysis, index), detail: open.displayTitle)
+                    MarginLinkLabel(title: HomeView.openTitle(openAnalysis, index, neutral: isBold), detail: open.displayTitle)
                 }
                 .buttonStyle(.plain)
             }

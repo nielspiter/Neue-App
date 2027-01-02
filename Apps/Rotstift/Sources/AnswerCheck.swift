@@ -281,6 +281,11 @@ enum ReadingChoice {
         return [pair.read, pair.other].sorted()
     }
 
+    /// Nur die gelesene Lesart, ohne die andere: Steht die Lösung daneben, verrät schon die Auswahl, was richtig ist.
+    static func read(for task: TaskResult) -> String? {
+        task.unreadable ? nil : pair(for: task)?.read
+    }
+
     private static func pair(for task: TaskResult) -> Pair? {
         let read = task.studentAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
         let right = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)

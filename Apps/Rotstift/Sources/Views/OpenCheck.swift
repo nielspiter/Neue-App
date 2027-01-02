@@ -19,6 +19,11 @@ struct OpenCheckCard: View {
     /// Name der Aufgabe über der Frage; aus, wenn er schon in der Kopfzeile steht.
     var showsLabel = true
     @State private var showSource = false
+    /// Neue Gestaltung: „Nein“ gewählt, jetzt wird eingetippt, was dasteht.
+    @State private var isTyping = false
+    @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
+
+    private var isNeutral: Bool { LookVariant.shown(lookRaw) == .bold }
 
     /// Was unsicher ist, genau einmal („124 oder 144?“), der Rest des Hinweises klein darunter;
     /// ohne Hinweis die gelesene Antwort.
@@ -31,6 +36,17 @@ struct OpenCheckCard: View {
         let title = String(note[...mark])
         let rest = note[note.index(after: mark)...].trimmingCharacters(in: .whitespacesAndNewlines)
         return (title, rest)
+    }
+
+    /// Neue Gestaltung: fragt nur, ob das Gelesene dasteht („Steht da „124“?“). Die andere Lesart aus dem Hinweis erscheint nirgends,
+    /// denn oft ist sie die Lösung.
+    static func neutral(_ task: TaskResult) -> (title: String, detail: String) {
+        if let read = ReadingChoice.read(for: task) { return (T("open.is", read), "") }
+        let hint: String = task.readingNote
+        let solution: String = task.correctAnswer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let tells: Bool = !task.chosenReading.isEmpty || (!solution.isEmpty && hint.contains(solution))
+        guard !hint.isEmpty, tells else { return reading(task) }
+        return (T("open.read", task.studentAnswer.isEmpty ? "–" : task.studentAnswer), "")
     }
 
     /// „Vergleicht mit den anderen Ziffern“ hilft nur, wenn beide Lesarten Zahlen sind.
@@ -72,14 +88,14 @@ struct OpenCheckCard: View {
     }
 
     private var decide: some View {
-        let reading = OpenCheckCard.reading(task)
+        let reading = isNeutral ? OpenCheckCard.neutral(task) : OpenCheckCard.reading(task)
         let options = task.unreadable ? nil : ReadingChoice.options(for: task)
         return VStack(alignment: .leading, spacing: 0) {
             if remaining > 1 || showsLabel {
                 Text(remaining > 1 ? T("open.title.many", remaining) : task.label)
                     .sized(15).foregroundStyle(Color.subtleText).wraps().padding(.bottom, 4)
             }
-            Text(options == nil ? reading.title : T("open.what"))
+            Text(options == nil || isNeutral ? reading.title : T("open.what"))
                 .sized(32, .bold).foregroundStyle(Color.ink).wraps()
                 .accessibilityAddTraits(.isHeader)
             if OpenCheckCard.comparesDigits(options) {
@@ -102,7 +118,15 @@ struct OpenCheckCard: View {
 
     @ViewBuilder private func choices(_ options: [String]?) -> some View {
         let layout = typeSize.isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
-        if let options {
+        if isNeutral, let read = ReadingChoice.read(for: task) {
+            layout {
+                Button(T("open.is.yes")) { apply { $0.decide(reading: read) } }.buttonStyle(ChoiceButtonStyle(small: true))
+                Button(T("open.is.no")) { isTyping = true }.buttonStyle(ChoiceButtonStyle(small: true))
+            }
+            .modifier(WrittenEntry(isShown: $isTyping, isNumber: OpenCheckCard.comparesDigits(options)) { text in
+                apply { $0.decide(reading: text) }
+            })
+        } else if let options {
             layout {
                 ForEach(options, id: \.self) { option in
                     Button(option) { apply { $0.decide(reading: option) } }
@@ -134,6 +158,37 @@ struct OpenCheckCard: View {
         change(&copy)
         withAnimation(.easeOut(duration: 0.25)) { task = copy }
         onChange()
+    }
+}
+
+/// Nach „Nein“: eintippen, was wirklich dasteht. Eine Auswahl gäbe die Lösung preis.
+struct WrittenEntry: ViewModifier {
+    @Binding var isShown: Bool
+    let isNumber: Bool
+    let onDone: (String) -> Void
+    @State private var text = ""
+
+    /// Ohne Leerzeichen am Rand; leer = nichts eingetippt.
+    static func cleaned(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    func body(content: Content) -> some View {
+        content.alert(T("open.what"), isPresented: $isShown) {
+            TextField(T("open.what"), text: $text)
+                .keyboardType(isNumber ? .numbersAndPunctuation : .default)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+            Button(T("common.cancel"), role: .cancel) { text = "" }
+            Button(T("think.done")) {
+                let written = WrittenEntry.cleaned(text)
+                text = ""
+                if let written { onDone(written) }
+            }
+        } message: {
+            Text(T("open.is.type"))
+        }
     }
 }
 

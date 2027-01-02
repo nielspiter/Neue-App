@@ -58,9 +58,26 @@ struct RowPlan: Equatable {
         return start..<(start + shortened)
     }
 
+    /// Zum Vergleichen der Ziffern genügen die Zeilen rund um die fragliche; so viele, dass keine vom Knopf angeschnitten wird.
+    static func near(_ rows: [PhotoMark], focus: PhotoMark, most: Int) -> [PhotoMark] {
+        guard rows.count > most, most > 0, let place = rows.firstIndex(where: { $0.task == focus.task }) else { return rows }
+        let start: Int = max(0, min(place - most / 2, rows.count - most))
+        return Array(rows[start..<(start + most)])
+    }
+
+    static func rowsToCompare(screenHeight: CGFloat) -> Int {
+        if screenHeight < 700 { return 4 }
+        return screenHeight < 880 ? 5 : most
+    }
+
     /// Ausschnitt eines Blocks: die Breite gilt für alle Zeilen der Seite, damit jede gleich groß geschrieben ist.
-    static func area(of rows: [PhotoMark], among all: [PhotoMark], left: Double) -> CGRect {
-        let page: CGRect = SheetCrop.area(of: all, left: left)
+    /// `start`: hier beginnt die Handschrift; dann stehen die Zeichen direkt vor ihrer Zeile, gleich groß geschrieben.
+    static func area(of rows: [PhotoMark], among all: [PhotoMark], left: Double, start: Double? = nil) -> CGRect {
+        var page: CGRect = SheetCrop.area(of: all, left: left)
+        if let start, start > Double(page.minX) {
+            page.origin.x = CGFloat(min(start, 0.4))
+            page.size.width = min(page.width, 1 - page.minX)
+        }
         guard let first = rows.first, let last = rows.last else { return page }
         let top: CGFloat = SheetCrop.line(of: first, among: all).minY
         let bottom: CGFloat = SheetCrop.line(of: last, among: all).maxY
@@ -90,7 +107,11 @@ struct RowToday: View {
     let onOpen: () -> Void
     let onChoose: (String) -> Void
 
-    private var isSmall: Bool { UIScreen.main.bounds.height < 700 }
+    private var screenHeight: CGFloat { UIScreen.main.bounds.height }
+    private var isSmall: Bool { screenHeight < 700 }
+    /// Kleinere iPhones: das Blatt etwas schmaler, damit alle Zeilen über dem Knopf stehen.
+    private var sheetInset: CGFloat { screenHeight < 880 ? 50 : 30 }
+    @State private var isTyping = false
     private var task: TaskResult { analysis.tasks[plan.focus.task] }
     private var isReading: Bool { task.needsCheck }
 
@@ -102,9 +123,6 @@ struct RowToday: View {
                     .buttonStyle(.plain)
                     .padding(.horizontal, Raster.side)
             }
-            Spacer(minLength: isSmall ? 8 : 14)
-            Text(T("result.disclaimer")).sized(13).foregroundStyle(Color.subtleText).wraps()
-                .padding(.horizontal, Raster.side)
         }
     }
 
@@ -131,10 +149,11 @@ struct RowToday: View {
                     .multilineTextAlignment(.leading).wraps()
                     .padding(.horizontal, Raster.side)
                     .padding(.top, isSmall ? 4 : 8)
-                if AnswerCheck.expected(for: task) != nil {
-                    EmptyAnswer(sum: task.question, isSmall: isSmall)
+                // Auf dem kleinen iPhone steht die Rechnung nur in der Zeile darüber, sonst passte das Blatt nicht darunter.
+                if !isSmall, AnswerCheck.expected(for: task) != nil {
+                    EmptyAnswer(sum: task.question)
                         .padding(.horizontal, Raster.side)
-                        .padding(.top, isSmall ? 6 : 10)
+                        .padding(.top, 10)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -142,40 +161,47 @@ struct RowToday: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(task.label + ". " + question)
+        Text(T("home.rest")).sized(15, .semibold).foregroundStyle(Color.ink).wraps()
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, Raster.side)
+            .padding(.top, isSmall ? 10 : 14)
         VStack(spacing: 0) {
             ForEach(plan.rest, id: \.first?.task) { block in sheet(block, marks: block) }
         }
-        .padding(.top, isSmall ? 8 : 18)
+        .padding(.top, 2)
     }
 
     // MARK: Eine Stelle ist nicht sicher gelesen
 
     @ViewBuilder private var readingPart: some View {
-        let options: [String]? = task.unreadable ? nil : ReadingChoice.options(for: task)
-        heading(HomeView.openTitle(analysis, plan.focus.task).keepingSums, detail: HomeView.headline(analysis, understood: understood))
+        let read: String? = ReadingChoice.read(for: task)
+        let state: String = HomeView.headline(analysis, understood: understood)
+        heading(OpenCheckCard.neutral(task).title.keepingSums, detail: task.label + " · " + state)
         Button { Haptics.tick(); onRead() } label: { unclear }
             .buttonStyle(.plain)
-            .accessibilityLabel([task.label, OpenCheckCard.reading(task).detail].filter { !$0.isEmpty }.joined(separator: ". "))
-        if let options {
+            .accessibilityLabel([task.label, hint].filter { !$0.isEmpty }.joined(separator: ". "))
+        if let read {
             HStack(spacing: 12) {
-                ForEach(options, id: \.self) { option in
-                    Button(option) { onChoose(option) }.buttonStyle(AnswerButtonStyle())
-                }
+                Button(T("open.is.yes")) { onChoose(read) }.buttonStyle(AnswerButtonStyle())
+                Button(T("open.is.no")) { isTyping = true }.buttonStyle(AnswerButtonStyle())
             }
+            .modifier(WrittenEntry(isShown: $isTyping, isNumber: comparesDigits, onDone: onChoose))
             .padding(.horizontal, Raster.side)
             .padding(.top, isSmall ? 10 : 14)
         }
-        if OpenCheckCard.comparesDigits(options) {
-            Text(T("open.compare.sheet")).sized(15).foregroundStyle(Color.subtleText).wraps()
-                .padding(.horizontal, Raster.side)
-                .padding(.top, isSmall ? 10 : 16)
-        }
         // Nur die fragliche Stelle ist umrahmt, wie in `ReadingFlow`: Alle anderen Zeichen würden ablenken.
-        sheet(plan.rows, marks: [plan.focus]).padding(.top, 6)
+        sheet(RowPlan.near(plan.rows, focus: plan.focus, most: RowPlan.rowsToCompare(screenHeight: screenHeight)), marks: [plan.focus],
+              showsSigns: false)
+            .padding(.top, isSmall ? 6 : 12)
     }
 
+    private var comparesDigits: Bool { OpenCheckCard.comparesDigits(ReadingChoice.options(for: task)) }
+
+    /// Neben der Nahaufnahme: was beim Entscheiden hilft, nie die andere Lesart.
+    private var hint: String { comparesDigits ? T("open.compare.sheet") : OpenCheckCard.neutral(task).detail }
+
     @ViewBuilder private var unclear: some View {
-        let detail: String = OpenCheckCard.reading(task).detail
+        let detail: String = hint
         if let area = RowPlan.closeUp(plan.focus, among: plan.all) {
             HStack(spacing: 18) {
                 AnswerPhoto(image: source.images[plan.focus.page], area: area)
@@ -201,12 +227,13 @@ struct RowToday: View {
 
     // MARK: Zeilen aus dem Foto
 
-    private func sheet(_ rows: [PhotoMark], marks: [PhotoMark]) -> some View {
+    private func sheet(_ rows: [PhotoMark], marks: [PhotoMark], showsSigns: Bool = true) -> some View {
         let image: UIImage = source.images[plan.focus.page]
         let left: Double = SheetImages.sheetLeft(image, marks: plan.all)
-        return SheetPage(image: image, marks: marks, area: RowPlan.area(of: rows, among: plan.all, left: left))
-            // Auf kleinen iPhones etwas schmaler, damit mehr Zeilen ins erste Bild passen.
-            .padding(.trailing, isSmall ? 38 : 0)
+        let start: Double = SheetImages.leftEdge(image, marks: plan.all)
+        return SheetPage(image: image, marks: marks, area: RowPlan.area(of: rows, among: plan.all, left: left, start: start),
+                         showsSigns: showsSigns)
+            .padding(.trailing, sheetInset)
             .contentShape(Rectangle())
             .onTapGesture(perform: onOpen)
             .accessibilityElement(children: .ignore)
@@ -219,14 +246,13 @@ struct RowToday: View {
 /// „7 · 8 =“ und das leere Feld dahinter. Antippen öffnet die Denkfrage; eine Lösung steht hier nie.
 private struct EmptyAnswer: View {
     let sum: String
-    let isSmall: Bool
 
     var body: some View {
         HStack(spacing: 12) {
             Text(sum.keepingSums).sized(28, .light).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.5)
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Color.ink, lineWidth: 2)
-                .frame(width: 88, height: isSmall ? 44 : 50)
+                .frame(width: 88, height: 50)
         }
     }
 }
@@ -248,12 +274,11 @@ private struct AnswerPhoto: View {
     }
 }
 
-/// Eine der beiden Lesarten als Antwort: umrandet wie das leere Feld, damit klar ist, dass man sie antippen kann.
+/// „Ja“ oder „Nein, anders“: umrandet wie das leere Feld, damit klar ist, dass man sie antippen kann.
 private struct AnswerButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .sized(26, .semibold)
-            .monospacedDigit()
+            .sized(20, .semibold)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .foregroundStyle(Color.ink)

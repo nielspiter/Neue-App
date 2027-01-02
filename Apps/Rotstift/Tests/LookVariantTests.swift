@@ -147,4 +147,57 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(HomeView.index(of: .clarify(3)), 3)
         XCTAssertEqual(HomeView.index(of: .decide(4)), 4)
     }
+
+    /// Die Rückfrage nennt nur, was gelesen wurde; die Lösung und die andere Lesart stehen nirgends, auch nicht nach der Wahl.
+    func testReadingQuestionNeverTellsTheSolution() throws {
+        let analysis = try load("DemoRechnen")
+        let task = analysis.tasks[4]
+        XCTAssertEqual(ReadingChoice.read(for: task), "124")
+        for text in [OpenCheckCard.neutral(task).title, OpenCheckCard.neutral(task).detail, HomeView.openTitle(analysis, 4, neutral: true)] {
+            XCTAssertFalse(text.contains("144"), text)
+            XCTAssertFalse(text.contains("4 sein"), text)
+        }
+        XCTAssertTrue(OpenCheckCard.neutral(task).title.contains("124"))
+        var chosen = task
+        chosen.chosenReading = "124"
+        XCTAssertNil(ReadingChoice.read(for: chosen))
+        XCTAssertFalse(OpenCheckCard.neutral(chosen).title.contains("144"))
+    }
+
+    /// „Nein“: Es zählt, was eingetippt wird, auch eine dritte Zahl.
+    func testTypedAnswerDecidesTheTask() throws {
+        let task = try load("DemoRechnen").tasks[4]
+        XCTAssertEqual(WrittenEntry.cleaned(" 144 "), "144")
+        XCTAssertNil(WrittenEntry.cleaned("  "))
+        for (written, verdict) in [("144", Verdict.correct), ("184", Verdict.wrong)] {
+            var typed = task
+            typed.decide(reading: written)
+            XCTAssertFalse(typed.needsCheck)
+            XCTAssertEqual(typed.studentAnswer, written)
+            XCTAssertEqual(typed.verdict, verdict)
+        }
+    }
+
+    func testRowsToCompareAlwaysShowTheUnclearOne() {
+        let all = marks(6)
+        for most in [4, 5, 7] {
+            for focus in 0..<6 {
+                let near = RowPlan.near(all, focus: all[focus], most: most)
+                XCTAssertEqual(near.count, min(most, 6))
+                XCTAssertTrue(near.contains(all[focus]))
+            }
+        }
+        XCTAssertEqual(RowPlan.near(all, focus: all[4], most: 4).map(\.task), [2, 3, 4, 5])
+        XCTAssertLessThan(RowPlan.rowsToCompare(screenHeight: 667), RowPlan.rowsToCompare(screenHeight: 912))
+    }
+
+    /// Ohne den leeren Heftrand stehen die Zeichen vor der Schrift, die Schrift bleibt gleich groß.
+    func testRowsStartAtTheHandwriting() {
+        let all = marks(3)
+        let usual = RowPlan.area(of: all, among: all, left: 0.1)
+        let close = RowPlan.area(of: all, among: all, left: 0.1, start: 0.16)
+        XCTAssertEqual(Double(close.minX), 0.16, accuracy: 0.0001)
+        XCTAssertEqual(close.width, usual.width, accuracy: 0.0001)
+        XCTAssertLessThanOrEqual(close.maxX, 1.0001)
+    }
 }

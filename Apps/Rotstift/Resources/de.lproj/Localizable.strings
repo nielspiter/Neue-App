@@ -479,6 +479,11 @@
 "sign.again" = "Hier wartet eine Frage";
 "parents.only" = "Nur für Eltern";
 "open.what" = "Was steht da?";
+"open.is" = "Steht da „%@“?";
+"open.is.yes" = "Ja";
+"open.is.no" = "Nein, anders";
+"open.is.type" = "Genau so eintippen, wie es auf dem Blatt steht.";
+"home.rest" = "Die übrigen Aufgaben";
 "task.points.one" = "%@ von %@ Punkt";
 "task.reading.title" = "Schwer zu lesen";
 "think.sheet.a11y" = "%@: %@ Geschrieben steht %@";
