@@ -318,6 +318,10 @@ struct FlightsView: View {
         let alarm = transfers.first { $0.link.buffer.isAlarm }
         let inAir = TravelDay(f).inAir(now)
         DayHead.of(f, flights: flights, now: now)
+        // Vor den Zeiten, damit niemand sie für Live-Daten hält.
+        if !f.isSample {
+            Text(T("day.source")).schrift(.t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+        }
         hurry(f)
         // Bei größter Schrift steht vor der langen Bahn, was los und was zu tun ist.
         if big, let alarm {
@@ -329,10 +333,10 @@ struct FlightsView: View {
                   share: RouteTrace.enRoute(departure: f.departure, arrival: f.arrival, now: now)) { guide = $0 }
             .padding(.top, Screen.isSmall ? 6 : 20)
         if !big, let alarm { stepsButton(alarm).padding(.top, Screen.isSmall ? 8 : 16) }
-        source(f, delay: delayTitle(f, inAir: inAir), completes: f.seat.isEmpty && f.leaveAt == nil && f.boardingAt == nil && !f.isSample && !inAir)
+        changes(f, delay: delayTitle(f, inAir: inAir), completes: f.seat.isEmpty && f.leaveAt == nil && f.boardingAt == nil && !f.isSample && !inAir)
             .padding(.top, alarm == nil || big ? 8 : Screen.isSmall ? 12 : 20)
         dayList(f, transfers: transfers, inAir: inAir)
-        // Woher die Zeiten kommen, steht schon über der Liste.
+        // Woher die Zeiten kommen, steht schon oben.
         if flights.contains(where: \.isSample) || nav.remindersDenied { foot }
     }
 
@@ -340,23 +344,28 @@ struct FlightsView: View {
         Button(T(big ? "conn.stepsShort" : "conn.steps")) {
             steps = Steps(reason: t.link.buffer == .gone ? .gone : .short, first: t.first, next: t.next)
         }
-        .buttonStyle(BlockButtonStyle(low: true)).accessibilityIdentifier("nextSteps")
+        .buttonStyle(BlockButtonStyle(low: true, dark: true)).accessibilityIdentifier("nextSteps")
     }
 
-    /// Schluss der Bahn, unter einer Linie: „Von Ihnen eingetragen, keine Live-Daten“ und gleich daneben, womit man die Zeiten ändert.
-    @ViewBuilder private func source(_ f: Flight, delay: String?, completes: Bool) -> some View {
-        if !f.isSample {
+    /// Schluss der Bahn, unter einer Linie: womit man die Zeiten ändert oder ergänzt.
+    @ViewBuilder private func changes(_ f: Flight, delay: String?, completes: Bool) -> some View {
+        if !f.isSample, delay != nil || completes {
             VStack(alignment: .leading, spacing: 0) {
-                Row(stacks: true, tight: true) {
-                    Text(T("day.source")).schrift(.t15).foregroundStyle(Palette.side).fixedSize(horizontal: false, vertical: true)
-                } value: {
-                    delayLink(f, delay)
+                Line()
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 24) { changeLinks(f, delay: delay, completes: completes) }
+                    VStack(alignment: .leading, spacing: 0) { changeLinks(f, delay: delay, completes: completes) }
                 }
-                if completes {
-                    Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }
-                        .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("completeFlight")
-                }
+                .padding(.vertical, 4)
             }
+        }
+    }
+
+    @ViewBuilder private func changeLinks(_ f: Flight, delay: String?, completes: Bool) -> some View {
+        delayLink(f, delay)
+        if completes {
+            Button(T("flights.complete")) { editing = Edit(flight: f, start: .top) }
+                .buttonStyle(LinkStyle(schrift: .t15b)).accessibilityIdentifier("completeFlight")
         }
     }
 

@@ -45,7 +45,7 @@ struct DayStop: Identifiable, Equatable {
     var struck = false
     var spoken = ""
 
-    /// Grün heißt „gilt, in Ordnung“: nur die hervorgehobene Zeit, wenn sie dem Plan entspricht. Eine verschobene bleibt dunkel.
+    /// Die hervorgehobene Zeit entspricht dem Plan. Gefärbt wird sie nicht: Grün steht auf der Bahn nur an einem Umstieg, der reicht.
     var isOnPlan: Bool { strong && !struck && planned.isEmpty }
     /// „+1“, über die Datumsgrenze „−1“; am selben Tag leer.
     var shiftText: String { shift == 0 ? "" : shift > 0 ? "+\(shift)" : "\u{2212}\(-shift)" }
@@ -221,8 +221,8 @@ enum DayPlan {
         let hurry = t.next.gate.isEmpty ? T("conn.hurryNoGate") : T("conn.hurry", t.next.gate.unbroken)
         switch c.buffer {
         case .good:
-            let said = ConnectionStrip.words(c), rest = ConnectionStrip.guideParts(said.rest, need: c.needMinutes)
-            return Words(title: T("conn.title", gap), strong: said.strong, before: rest.before, guide: rest.guide, after: rest.after)
+            // Gebaut wie die anderen Fälle: „45 min Reserve, Richtwert 65 min“. Grün wie die Linie daneben, sonst ist auf der Bahn nichts grün.
+            return Words(title: T("conn.title", gap), strong: T("conn.reserve", c.spareMinutes.hoursMinutes), before: ", ", guide: guide)
         case .tight:
             let title = T("state.tight")
             return Words(title: title.prefix(1).localizedUppercase + title.dropFirst(), before: gap + ", ", guide: guide, more: [hurry])
@@ -242,7 +242,8 @@ enum DayPlan {
         guard t.link.buffer != .gone else { return words.title + ". " + words.before }
         let place = T("conn.title", t.next.originAirport?.city ?? t.next.origin)
         let said = ConnectionStrip.spoken(t.link, title: place, arrival: ConnectionStrip.arrivalLabel(t.first, next: t.next.departure, in: zone) + " " + t.first.arrival.clock(in: zone),
-                                          departure: T("detail.departure") + " " + t.next.departure.clock(in: zone), assumption: ConnectionStrip.assume(t.link))
+                                          departure: T("detail.departure") + " " + t.next.departure.clock(in: zone), assumption: ConnectionStrip.assume(t.link),
+                                          verdict: t.link.buffer == .good ? words.strong + words.before + words.guide : nil)
         return ([said] + words.more).joined(separator: ", ")
     }
 }
@@ -516,7 +517,7 @@ struct DayRunway: View {
 
     private func digits(_ stop: DayStop) -> some View {
         let face = stop.strong ? Schrift(face: .head, size: sizes.strong, line: 36, style: .title2) : Schrift.light(sizes.clock, 36)
-        let color: Color = stop.struck ? Palette.muted : stop.isOnPlan ? Palette.accent : Palette.ink
+        let color: Color = stop.struck ? Palette.muted : Palette.ink
         return Text(stop.clock).schrift(face).foregroundStyle(color).lineLimit(1).fixedSize()
             .contentTransition(.numericText())
             .animation(Moving.animation(.easeInOut(duration: 0.3), reduced: reduceMotion), value: stop.clock)
@@ -560,7 +561,7 @@ struct DayRunway: View {
         .anchorPreference(key: DayBounds.self, value: .bounds) { [p.id: $0] }
     }
 
-    /// Wie die anderen Nebenzeilen, damit „45 min Reserve über Richtwert 65 min“ mit dem „i“ auch auf schmalen iPhones in eine Zeile passt.
+    /// Wie die anderen Nebenzeilen, damit „45 min Reserve, Richtwert 65 min“ mit dem „i“ auch auf schmalen iPhones in eine Zeile passt.
     private var noteFace: (plain: Schrift, strong: Schrift) { big ? (.t17, .t17b) : (.t15, .t15b) }
 
     /// Die ganze Zeile öffnet die Erklärung; Unterstreichung und „i“ in der Farbe aller Knöpfe zeigen, dass man tippen kann.

@@ -317,9 +317,9 @@ struct ConnectionStrip: View {
     }
 
     /// „Umstieg Frankfurt, 50 min, 15 min zu wenig für Richtwert 65 min, Ankunft geschätzt 09:15, Abflug 10:05, Richtwert …“.
-    static func spoken(_ c: Plan.Connection, title: String, arrival: String, departure: String, assumption: String) -> String {
+    static func spoken(_ c: Plan.Connection, title: String, arrival: String, departure: String, assumption: String, verdict: String? = nil) -> String {
         let said = Self.words(c)
-        return [title, c.gapMinutes.hoursMinutes, said.strong + said.rest, arrival, departure, assumption].joined(separator: ", ")
+        return [title, c.gapMinutes.hoursMinutes, verdict ?? said.strong + said.rest, arrival, departure, assumption].joined(separator: ", ")
     }
 }
 

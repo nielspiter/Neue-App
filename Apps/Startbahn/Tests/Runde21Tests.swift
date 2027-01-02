@@ -110,6 +110,7 @@ final class Runde21Tests: XCTestCase {
             return DayPlan.chain(from: f, upcoming: [f, next]).first.map { DayPlan.words($0, now: now) }
         }
         XCTAssertEqual(glatt(words(0)?.title), "Umstieg 1 h 50 min")
+        XCTAssertEqual(words(0).map { glatt($0.strong + $0.before + $0.guide + $0.after) }, "45 min Reserve, Richtwert 65 min")
         XCTAssertEqual(words(35)?.title, "Umstieg knapp")
         let short = words(60)
         XCTAssertEqual(glatt(short?.title), "Umstieg 15 min zu kurz")

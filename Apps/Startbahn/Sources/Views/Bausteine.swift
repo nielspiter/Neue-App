@@ -655,8 +655,10 @@ struct BlockButtonStyle: ButtonStyle {
     var low = false
     /// Textknopf gleich unter einem vollen Knopf: Bei größter Schrift 16 Abstand, sonst stoßen beide aneinander.
     var follows = false
+    /// Neutral dunkel statt grün: wo etwas nicht klappt, denn Grün heißt auf der Bahn „reicht“.
+    var dark = false
 
-    func makeBody(configuration: Configuration) -> some View { BlockButton(configuration: configuration, outlined: outlined, low: low, follows: follows) }
+    func makeBody(configuration: Configuration) -> some View { BlockButton(configuration: configuration, outlined: outlined, low: low, follows: follows, dark: dark) }
 }
 
 private struct BlockButton: View {
@@ -664,6 +666,7 @@ private struct BlockButton: View {
     let outlined: Bool
     let low: Bool
     let follows: Bool
+    let dark: Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -674,10 +677,10 @@ private struct BlockButton: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .multilineTextAlignment(.center).padding(.horizontal, outlined ? 0 : 16).padding(.vertical, outlined ? 0 : 8)
             .frame(maxWidth: .infinity, minHeight: outlined ? 44 : !typeSize.isAccessibilitySize ? 56 : low ? 64 : 84)
-            .foregroundStyle(outlined ? Palette.accent : isEnabled ? Palette.onAccent : Palette.disabledInk)
+            .foregroundStyle(outlined ? Palette.accent : isEnabled ? (dark ? Palette.paper : Palette.onAccent) : Palette.disabledInk)
             // Gesperrt bleibt lesbar: eigene Farben statt Durchsichtigkeit.
             .background {
-                if !outlined { Capsule().fill(isEnabled ? Palette.accent : Palette.disabled) }
+                if !outlined { Capsule().fill(isEnabled ? (dark ? Palette.ink : Palette.accent) : Palette.disabled) }
             }
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.75 : 1)
