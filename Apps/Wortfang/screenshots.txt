@@ -8,6 +8,8 @@ light
 00-erster-tag-fotos -shotStage 2 -learn.language es -startTab scenes
 00-erster-tag-fotos -shotStage 2 -learn.language es -startTab scenes
 00-erster-tag-woerter -shotStage 2 -learn.language es -startTab words
+# „Heute“ am ersten Tag in neuer Gestaltung, mit einem quer aufgenommenen Startbild.
+00-erster-tag-neu -shotStage 2 -learn.language es -lookVariant bold
 # Neue Gestaltung des leeren Zustands (heute: 00-erster-tag-woerter), auch hier vor den Beispieldaten.
 00-erster-tag-woerter-neu -shotStage 2 -learn.language es -startTab words -lookVariant bold
 00-erster-tag-woerter-neu-gross -shotStage 2 -learn.language es -startTab words -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -32,6 +34,9 @@ light
 02-heute-neu-rand -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute rand
 02-heute-neu-nichts -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute nichts
 02-heute-neu-leer -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute leer
+02-heute-neu-fertig -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute fertig
+02-heute-neu-fertig-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute fertig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute-neu-fertig-pl -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute fertig -app.language pl -AppleLanguages (pl)
 02-heute-neu-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-neu-ein-wort-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute eins -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 02-heute-neu-wenig-groesste-schrift -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute wenig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -57,6 +62,7 @@ dark
 02-heute-neu-rand-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute rand
 02-heute-neu-nichts-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute nichts
 02-heute-neu-leer-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute leer
+02-heute-neu-fertig-dunkel -shotStage 2 -seedDemo YES -learn.language it -lookVariant bold -shotHeute fertig
 light
 03-runde -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2
 03b-runde-richtig -shotStage 2 -seedDemo YES -learn.language it -shotOpen round -shotIndex 2 -shotAntwort richtig

@@ -12,6 +12,9 @@ enum Gesichter {
 
     private static let gemerkt = NSMapTable<UIImage, Fund>(keyOptions: [.weakMemory, .objectPointerPersonality], valueOptions: .strongMemory)
 
+    /// Was in diesem Foto schon gefunden ist; `nil`, wenn noch nicht gesucht wurde.
+    static func bekannt(_ bild: UIImage) -> [CGRect]? { gemerkt.object(forKey: bild)?.felder }
+
     /// Höchstens drei Flächen (Anteile 0…1, von oben links), die größte zuerst.
     static func finde(_ bild: UIImage) async -> [CGRect] {
         if let fund = gemerkt.object(forKey: bild) { return fund.felder }

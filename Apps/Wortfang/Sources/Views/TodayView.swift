@@ -24,7 +24,7 @@ struct TodayView: View {
         if istNeu { neu } else { bisher }
     }
 
-    /// Neue Gestaltung: ein Foto, eine Frage am Ding, darunter die Orte der Runde (`HeuteFragen`).
+    /// Neue Gestaltung: ein Foto bis unter die Uhr, eine Frage am Ding, darunter die weiße Fläche mit Satz, Orten und Knopf (`HeuteFragen`).
     private var neu: some View {
         let probe = HeuteProbe.lies(store.sceneList(language: target), store.stand(language: target, minuten: minuten))
         let stand: Tagesstand = probe.stand
@@ -32,20 +32,16 @@ struct TodayView: View {
         // Die Runde übt alle Orte zusammen, nicht nur das gezeigte Foto: Bei mehreren Orten sagt das der Knopf.
         let mehrere: Bool = HeuteAuswahl.orte(stand.runde, in: probe.szenen).count > 1
         return GeometryReader { geo in
-            if !geschafft.isEmpty {
-                fertigeSeite(geschafft, stand: stand, platz: geo.size)
-            } else {
-                HeuteFragen(titel: neuerSatz(stand), neben: nebensatz(stand), szenen: probe.szenen, runde: stand.runde, vorgabe: probe.vorgabe,
-                            platz: geo.size, onRound: { onRound(false) }, onCatch: onCatch, onOpenScene: onOpenScene) {
-                    knopf(stand, alle: mehrere)
-                }
+            HeuteFragen(titel: neuerSatz(stand), neben: nebensatz(stand), szenen: probe.szenen, runde: stand.runde, geschafft: geschafft,
+                        vorgabe: probe.vorgabe, platz: geo.size, uhr: geo.safeAreaInsets.top, onRound: { onRound(false) }, onCatch: onCatch,
+                        onOpenScene: onOpenScene) {
+                knopf(stand, alle: mehrere)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if gross { knopf(stand, alle: mehrere).festerFuss() }
         }
         .wortGrund()
-        .unterUhr()
     }
 
     /// Sagt, was zu tun ist. „Üben“ statt „wiederholen“: Eine Runde bringt auch ganz neue Wörter.
@@ -405,7 +401,12 @@ struct TodayView: View {
         if !stand.genug {
             Button(T("today.catch.title"), action: onCatch).buttonStyle(WortTaste())
         } else if stand.fertig {
-            Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortRandTaste())
+            // Neu ist er der einzige Knopf der Seite und steht darum voll da.
+            if istNeu {
+                Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortTaste())
+            } else {
+                Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortRandTaste())
+            }
         } else {
             Button(T(alle ? "today.round.all" : "today.round.start")) { onRound(false) }.buttonStyle(WortTaste())
         }

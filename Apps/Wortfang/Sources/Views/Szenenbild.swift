@@ -742,6 +742,8 @@ struct SzenenFoto: View {
     let bild: UIImage?
     var schilder: [Schild] = []
     var ausschnitt: Ausschnitt = .ganz
+    /// Steht das Foto schon dahinter (`HeuteFoto`): seine Lage im Rahmen. Dann liegen hier nur die Schilder.
+    var liegtUnten: CGRect?
     /// Schriftgröße der Schilder; ab 21 sind sie höher.
     var schrift: CGFloat = 16
     var punkt: CGFloat = 9
@@ -772,12 +774,14 @@ struct SzenenFoto: View {
     var body: some View {
         GeometryReader { geo in
             let sicht = nahsicht(geo.size)
-            let feld = sicht?.feld ?? ausschnitt.feld(bild: bild?.size ?? .zero, rahmen: geo.size, schilder: schilder)
+            let feld = liegtUnten ?? sicht?.feld ?? ausschnitt.feld(bild: bild?.size ?? .zero, rahmen: geo.size, schilder: schilder)
             let schriftmass = sicht?.schrift ?? schrift
             let rest = restText(feld, rahmen: geo.size)
             let ecke = rest.map { restEcke($0, feld, rahmen: geo.size) }
             ZStack(alignment: .topLeading) {
-                if let bild {
+                if liegtUnten != nil {
+                    Color.clear
+                } else if let bild {
                     Image(uiImage: bild)
                         .resizable()
                         .frame(width: max(feld.width, 1), height: max(feld.height, 1))

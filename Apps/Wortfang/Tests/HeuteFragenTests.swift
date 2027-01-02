@@ -107,6 +107,86 @@ final class HeuteFragenTests: XCTestCase {
         XCTAssertGreaterThan(lang.height, kurz.height)
     }
 
+    // MARK: Foto unter der Uhr
+
+    private struct Geraet {
+        let rahmen: CGSize
+        let uhr: CGFloat
+    }
+
+    /// iPhone SE, 15, Air, 16 Pro Max.
+    private let geraete: [Geraet] = [
+        Geraet(rahmen: CGSize(width: 375, height: 417), uhr: 20), Geraet(rahmen: CGSize(width: 375, height: 451), uhr: 20),
+        Geraet(rahmen: CGSize(width: 393, height: 550), uhr: 59), Geraet(rahmen: CGSize(width: 420, height: 620), uhr: 68),
+        Geraet(rahmen: CGSize(width: 440, height: 660), uhr: 62)
+    ]
+    private let bedeckt: CGFloat = 26
+
+    /// Das Foto reicht immer bis an beide Seiten und unter die weiße Fläche; oben fehlt höchstens der Streifen hinter der Uhr.
+    func testPhotoCoversThePage() {
+        let bilder: [CGSize] = [CGSize(width: 716, height: 884), CGSize(width: 1200, height: 1600), CGSize(width: 1365, height: 1024),
+                                CGSize(width: 900, height: 2000), CGSize(width: 800, height: 800)]
+        let punkte: [CGPoint?] = [nil, CGPoint(x: 0.02, y: 0.03), CGPoint(x: 0.5, y: 0.5), CGPoint(x: 0.97, y: 0.98)]
+        for geraet in geraete {
+            for bild in bilder {
+                for oben in [CGFloat(0), 0.01, 0.1, 0.4, 1] {
+                    for punkt in punkte {
+                        let feld = HeuteFeld.feld(bild: bild, rahmen: geraet.rahmen, uhr: geraet.uhr, bedeckt: bedeckt, oben: oben, unten: 0.95, gefragt: punkt)
+                        let wo = "\(geraet.rahmen) \(bild) \(oben)"
+                        XCTAssertLessThanOrEqual(feld.minX, 0.01, wo)
+                        XCTAssertGreaterThanOrEqual(feld.maxX, geraet.rahmen.width - 0.01, wo)
+                        XCTAssertGreaterThanOrEqual(feld.maxY, geraet.rahmen.height - 0.01, wo)
+                        XCTAssertLessThanOrEqual(feld.minY, geraet.uhr + 40.01, wo)
+                        XCTAssertEqual(feld.width / feld.height, bild.width / bild.height, accuracy: 0.001, wo)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Der Hund hat oben kaum Luft: Sein Kopf steht trotzdem ganz unter Uhr und Insel, das gefragte Halsband im freien Teil.
+    func testDogStaysBelowTheClock() throws {
+        let hund = try XCTUnwrap(BeispielSzenen.szene("hund"))
+        let kopf = try XCTUnwrap(hund.freieStellen.first)
+        let dinge: [CGRect] = hund.woerter.map { CGRect(x: $0.x - $0.w / 2, y: $0.y - $0.h / 2, width: $0.w, height: $0.h) }
+        let oben = HeuteFeld.oben(frei: hund.freieStellen, dinge: dinge)
+        let unten = HeuteFeld.unten(frei: hund.freieStellen, dinge: dinge)
+        let halsband = CGPoint(x: 0.56, y: 0.349)
+        for geraet in geraete {
+            for gefragt in [halsband, nil] {
+                let feld = HeuteFeld.feld(bild: CGSize(width: 716, height: 884), rahmen: geraet.rahmen, uhr: geraet.uhr, bedeckt: bedeckt, oben: oben,
+                                          unten: unten, gefragt: gefragt)
+                XCTAssertGreaterThanOrEqual(Bildfeld.flaeche(kopf, in: feld).minY, geraet.uhr + HeuteFeld.luft - 0.5)
+                let punkt = Bildfeld.punkt(halsband, in: feld)
+                XCTAssertLessThan(punkt.y, geraet.rahmen.height - bedeckt - 60)
+            }
+        }
+    }
+
+    /// Genug Luft über dem Motiv: kein Streifen. Himmel und Decke ragen aus dem Foto und erzwingen keinen.
+    func testStripOnlyWhenNeeded() {
+        XCTAssertEqual(HeuteFeld.streifen(ganz: 295, hoehe: 569, uhr: 59, oben: 0.3), 0)
+        XCTAssertGreaterThan(HeuteFeld.streifen(ganz: 485, hoehe: 569, uhr: 59, oben: 0.01), 59)
+        let himmel = CGRect(x: 0, y: 0, width: 1, height: 0.3)
+        XCTAssertEqual(HeuteFeld.oben(frei: [], dinge: [himmel]), 0.18, accuracy: 0.001)
+        XCTAssertEqual(HeuteFeld.oben(frei: [CGRect(x: 0.3, y: 0.01, width: 0.3, height: 0.2)], dinge: [himmel]), 0.01, accuracy: 0.001)
+    }
+
+    /// Auf kleinen Dingen ist der rote Punkt kleiner, aber immer zu sehen.
+    func testDotLeavesSmallThingsVisible() {
+        XCTAssertEqual(FragePlatz.kreis(CGRect(x: 0, y: 0, width: 31, height: 26)), 13, accuracy: 0.01)
+        XCTAssertEqual(FragePlatz.kreis(CGRect(x: 0, y: 0, width: 200, height: 300)), 20, accuracy: 0.01)
+    }
+
+    /// Für heute geschafft: je Foto ein Ort mit der Zahl seiner geübten Wörter.
+    func testFinishedPhotosBecomePlaces() {
+        let park = ort("Park", [wort("naso", x: 0.5, y: 0.5), wort("erba", x: 0.2, y: 0.8)])
+        let markt = ort("Markt", [wort("mela", x: 0.5, y: 0.5)])
+        let orte = HeuteAuswahl.orte([GeuebtesFoto(szene: park, geuebt: [park.words[1].id]), GeuebtesFoto(szene: markt, geuebt: [markt.words[0].id])])
+        XCTAssertEqual(orte.map(\.titel), ["Park", "Markt"])
+        XCTAssertEqual(orte.map { $0.woerter.map(\.lemma) }, [["erba"], ["mela"]])
+    }
+
     func testTextsExist() {
         XCTAssertNotEqual(T("today.question"), "today.question")
         XCTAssertNotEqual(T("today.places.more"), "today.places.more")
