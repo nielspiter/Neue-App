@@ -697,7 +697,7 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Ohne Fehler getestet und übernommen: Wandklar 170, Notenpult 261, GainPlate 3.054, Pulsbuch 190, Formwerk 205. Damit 117 Stände seit dem 1.1.
 - GitHub verwarf die Testversion von Menuewahl nach drei Stunden Warten; neu erst mit der neuen Hauptseite.
 
-### Nachtrag 2.1.2027, 14:50 Uhr Wien
+### Nachtrag 2.1.2027, 14:30 Uhr Wien
 - **Am Gerät bestätigt (je 3:0):** Menüwahl 7,4:7,0, Aspekta 7,6:6,8 (beide Zustände), Rondaro 7,5:6,3 (ein und mehrere Schäden), Leichtraum 7,4:6,1. Alle übernommen außer Aspekta (Runde 160 läuft).
 - **Neue Entwürfe r96 und r98, je 3:0:** Rasenrat, Trinota, Pfotencheck (Runde 162), Pictolex und Gradino (im Bau). **r95 verloren:** ManuLinea (Wort unter Wort bleibt), Etikami (freigestelltes Teil bleibt). Lehre: Der Umbau „ein Foto randlos“ gewinnt nur, wo heute ein Foto zwischen weißen Bändern sitzt, nicht wo die Seite schon ein eigenes Bild hat.
 - **Fehlerquelle helle Uhr mit `NavigationStack`:** Ab iOS 26 hellt das System den oberen Rand auf, auf dunklem Bild ein heller Streifen unter der Uhr. Abhilfe `scrollEdgeEffectHidden(true, for: .top)` (Aspekta, TodayView).
