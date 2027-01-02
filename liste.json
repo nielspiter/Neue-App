@@ -1,16 +1,1 @@
-[
- {
-  "app": "Zutatenklar",
-  "zweig": "claude/pruef2-zutatenklar",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "n-04-ergebnis-foto,n-04-aufgeklappt-foto,n-04-ein-treffer,n-04-nichts-fragliches,n-d-ergebnis-foto,n-04-ergebnis-pl,n-04-ohne-foto"
- },
- {
-  "app": "Handfest",
-  "zweig": "claude/pruef2-handfest",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-wenig-neu,35-angebote-nur-wartend-neu,35-angebote-leer-neu,35-angebote-dunkel-neu,35-angebote-pl-neu"
- }
-]
+[{"app":"Laechelcheck","zweig":"claude/pruef2-laechelcheck","fotos":true,"tests":"ja","namen":"02n-heute-neu-nach-foto,02n-heute-neu-nach-foto-gross,08n-heute-dunkel-neu-nach-foto,02n-heute-neu-licht-taeuscht,02n-heute-neu,11n-erster-tag-neu"}]
