@@ -85,10 +85,10 @@ enum PlanetBall {
         context.fill(circle(c, radius), with: .radialGradient(fade, center: c, startRadius: 0, endRadius: radius))
     }
 
-    static func draw(_ body: Planet, in context: GraphicsContext, at c: CGPoint, isNaked: Bool) {
+    static func draw(_ body: Planet, in context: GraphicsContext, at c: CGPoint, isNaked: Bool, hasGlow: Bool = true) {
         let r: CGFloat = isNaked ? 8 : 5
         if isNaked {
-            glow(context, at: c, radius: 22, color: Color(hex: 0xDDE5FF), strength: 0.45)
+            if hasGlow { glow(context, at: c, radius: 22, color: Color(hex: 0xDDE5FF), strength: 0.45) }
         } else {
             context.stroke(circle(c, 9), with: .color(Ink.skyMute.opacity(0.8)), lineWidth: 1.2)
         }

@@ -291,13 +291,13 @@ struct AngleStage: View {
         return full
     }
 
-    fileprivate static func drawBody(_ context: GraphicsContext, _ body: Planet, _ disc: StageDisc, look: MoonLook) {
+    fileprivate static func drawBody(_ context: GraphicsContext, _ body: Planet, _ disc: StageDisc, look: MoonLook, hasGlow: Bool = true) {
         let c = disc.center, r = disc.radius
         switch body {
         case .moon:
             MoonDisc.draw(in: context, center: c, radius: r, look: look)
         case .sun:
-            PlanetBall.glow(context, at: c, radius: r * 1.5, color: Color(hex: 0xFFE9A8), strength: 0.6)
+            if hasGlow { PlanetBall.glow(context, at: c, radius: r * 1.5, color: Color(hex: 0xFFE9A8), strength: 0.6) }
             let shade = Gradient(colors: [Color(hex: 0xFFF6D6), Color(hex: 0xF6C643)])
             context.fill(circle(disc), with: .radialGradient(shade, center: c, startRadius: 0, endRadius: r))
         default:
@@ -305,7 +305,7 @@ struct AngleStage: View {
             var layer = context
             layer.translateBy(x: c.x, y: c.y)
             layer.scaleBy(x: r / 8, y: r / 8)
-            PlanetBall.draw(body, in: layer, at: .zero, isNaked: true)
+            PlanetBall.draw(body, in: layer, at: .zero, isNaked: true, hasGlow: hasGlow)
         }
     }
 
@@ -431,7 +431,7 @@ struct MoonBlock: View {
             AngleStage.drawBody(layer, transiting, place.sky, look: look)
             let gap = StageDisc(center: place.birth.center, radius: place.birth.radius + 4)
             layer.fill(Path(ellipseIn: gap.box), with: .color(Ink.sky))
-            AngleStage.drawBody(layer, planet, place.birth, look: AngleStage.full(look))
+            AngleStage.drawBody(layer, planet, place.birth, look: AngleStage.full(look), hasGlow: false)
         }
         .frame(width: side * 1.5, height: side * 1.5)
         .frame(width: side, height: side)
@@ -442,7 +442,7 @@ struct MoonBlock: View {
         Canvas { context, size in
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             if isBirth, let planet {
-                AngleStage.drawBody(context, planet, StageDisc(center: center, radius: planet == .saturn ? 4.5 : 6), look: AngleStage.full(look))
+                AngleStage.drawBody(context, planet, StageDisc(center: center, radius: planet == .saturn ? 4.5 : 6), look: AngleStage.full(look), hasGlow: false)
             } else {
                 context.fill(Path(ellipseIn: StageDisc(center: center, radius: 5).box), with: .color(Ink.onSky))
             }
