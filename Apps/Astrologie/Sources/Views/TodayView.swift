@@ -98,6 +98,7 @@ struct TodayView: View {
                     }
                     .defaultScrollAnchor(ShotArgs.anchor)
                     .clearsTabBar()
+                    .hidesTopEdgeGlow()
                     .fadesIntoTabBar()
                     // Beim Rollen läuft nichts unter der Uhr durch.
                     TodaySky.top.frame(height: room.top).allowsHitTesting(false).accessibilityHidden(true)
@@ -154,7 +155,7 @@ struct TodayView: View {
         }
         VStack(alignment: .leading, spacing: 0) {
             if big { tipsBlock(reading, natal: natal, isCompact: false).padding(.top, 20) }
-            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
+            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 48)
             outlook(natal: natal, now: now).padding(.top, 16)
             transits(reading, natal: natal)
             share(reading, now: now, place: place).padding(.top, 8)
@@ -275,7 +276,7 @@ struct TodayView: View {
             DayTips(reading: reading, limit: showAllHints ? 3 : 1).padding(.top, big ? 8 : 0)
             if big, reading.lead == nil { moreTips }
             if !big { entryButtons.padding(.top, 6) }
-            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
+            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 48)
             outlook(natal: natal, now: now).padding(.top, 16)
             transits(reading, natal: natal)
             share(reading, now: now, place: place).padding(.top, 8)
@@ -710,5 +711,20 @@ struct StageSample {
             if let lead = DailyReading(natal: natal, date: date).lead, "\(lead.kind)" == kind { return date }
         }
         return nil
+    }
+}
+
+private extension View {
+    /// Ab iOS 26 hellt das System den Rand unter der Uhr auf. Auf dem dunklen Himmel sieht das wie ein Streifen aus.
+    @ViewBuilder func hidesTopEdgeGlow() -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }
