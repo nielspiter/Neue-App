@@ -307,6 +307,9 @@
 "advice.rake" = "Rastrellare il muschio";
 "advice.loosen" = "Allentare il terreno compatto";
 "advice.overseed.shade" = "Seminare prato da ombra";
+"advice.rake.now" = "Rastrellare il muschio ora";
+"advice.loosen.now" = "Allentare il terreno ora";
+"advice.overseed.shade.now" = "Seminare prato da ombra ora";
 "advice.sun" = "Prima conta le ore di sole: con meno di quattro al giorno non vale la pena riseminare.";
 "advice.cause" = "Se la causa resta, il muschio torna. Verifica prima le possibili cause.";
 "finding.likely" = "Probabile: %@";

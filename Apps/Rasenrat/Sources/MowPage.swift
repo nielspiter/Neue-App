@@ -4,7 +4,7 @@ import PhotoCore
 
 // Neue Startseite (`LookVariant.bold`): was wo steht und wo die Schilder im Foto liegen. Ohne Oberfläche, in den Tests geprüft.
 
-/// Ein Bild der Startseite: oben eine Arbeit, darunter eine danach; alle übrigen und das Gemachte stehen auf der Seite des Monats.
+/// Ein Bild der Startseite: eine Arbeit, dahinter eine danach; alle übrigen und das Gemachte stehen auf der Seite des Monats.
 struct MowPage: Equatable {
     /// Warum es gerade kein „Erledigt“ gibt.
     enum Hold: Equatable {
@@ -58,11 +58,22 @@ struct MowPage: Equatable {
     /// Nichts zu tun: alles gemacht, Pause oder Winterruhe.
     var isQuiet: Bool { step == nil }
 
-    /// Die eine Arbeit, die unter dem Foto steht; alle übrigen stehen auf der Seite des Monats.
+    /// Die eine Arbeit, die nach der jetzigen genannt wird; alle übrigen stehen auf der Seite des Monats.
     /// Die Warnung vor einer giftigen Pflanze geht vor, damit sie nie erst auf der nächsten Seite steht.
     var follow: Row? { open.first(where: \.isAlarm) ?? open.first }
 
-    /// Der Befund in der Zeile unter der Überschrift, „Moos, kahle Stellen“. Ausgerechtes Moos steht dort nicht mehr, sonst sähe die Arbeit ungetan aus.
+    /// Die Arbeit danach steht im selben Absatz wie der Ort. Bei einem Schutzhinweis oder einer Frage zur jetzigen Arbeit steht sie erst dahinter.
+    var joinsFollow: Bool {
+        guard let current, hold == nil else { return false }
+        return current.notes.isEmpty
+    }
+
+    /// Der kurze Text unter der Überschrift: „Am Zaun. Danach Schattenrasen nachsäen, 200 g auf 10 m². Nur ab vier Sonnenstunden am Tag.“
+    func lead(place: String?) -> String {
+        MowText.sentences([place, current?.hint, joinsFollow ? follow.map { MowText.follow($0) } : nil])
+    }
+
+    /// Der Befund, wenn er nicht auf dem Foto steht, „Moos, kahle Stellen“. Ausgerechtes Moos steht dort nicht mehr, sonst sähe die Arbeit ungetan aus.
     func verdict(_ analysis: LawnAnalysis) -> String? {
         let isRaked = done.contains { $0.id.hasSuffix("advice.rake") }
         let left = analysis.problems.filter { !(isRaked && $0.kind == "moss") }
@@ -163,7 +174,9 @@ struct MowPage: Equatable {
         let isPlain = step.prep == nil && step.titleKey == step.task.titleKey
         var isBlocked = false
         if case .blocked? = hold { isBlocked = true }
-        let key = isCurrent && isPlain && !isBlocked ? step.task.nowKey : step.titleKey
+        var key = step.titleKey
+        // „Jetzt Moos ausrechen“: Auch Vorarbeiten und der Schattenrasen haben ihren eigenen Satz.
+        if isCurrent, !isBlocked { key = isPlain ? step.task.nowKey : step.titleKey + ".now" }
         var row = Row(id: step.id, taskID: step.task.id, title: T(key))
         guard step.prep == nil, !isBlocked else { return row }
         let facts = book.line(step, wholeLawn: wholeLawn)
@@ -203,7 +216,32 @@ struct MowPage: Equatable {
     static func amount(_ plan: StepPlan) -> String {
         let area = Int(plan.area)
         let text = plan.material.isWater ? T("amount.week", plan.text, area) : "\(plan.text) \(T("home.onArea", area))"
-        return text.replacingOccurrences(of: " g ", with: "\u{00A0}g ").replacingOccurrences(of: " m²", with: "\u{00A0}m²")
+        return MowText.glued(text)
+    }
+}
+
+/// Der kurze Text der neuen Startseite aus einzelnen Angaben.
+enum MowText {
+    /// Hängt Angaben als Sätze aneinander; ein Punkt kommt nur dazu, wo keiner steht.
+    static func sentences(_ parts: [String?]) -> String {
+        parts.compactMap { $0 }.filter { !$0.isEmpty }.map { isSentence($0) ? $0 : $0 + "." }.joined(separator: " ")
+    }
+
+    /// „Danach Schattenrasen nachsäen, 200 g auf 10 m². Nur ab vier Sonnenstunden am Tag.“ Eine Sperre bleibt ein eigener Satz.
+    static func follow(_ row: MowPage.Row) -> String {
+        guard let line = row.line else { return sentences([row.title, row.hint]) }
+        if isSentence(line) { return sentences([row.title, line, row.hint]) }
+        return sentences(["\(row.title), \(glued(line))", row.hint])
+    }
+
+    /// Zahl und Einheit bleiben in einer Zeile.
+    static func glued(_ text: String) -> String {
+        text.replacingOccurrences(of: " g ", with: "\u{00A0}g ").replacingOccurrences(of: " m²", with: "\u{00A0}m²")
+    }
+
+    private static func isSentence(_ text: String) -> Bool {
+        guard let last = text.last else { return false }
+        return ".!?…".contains(last)
     }
 }
 
@@ -267,7 +305,7 @@ enum MowPhotoDay {
     }
 }
 
-/// Die Schilder im Foto: ein Ring genau um die Fundstelle, das Wort daneben, verbunden mit einer feinen Linie. Nichts verdeckt die Stelle.
+/// Die Schilder im Foto: ein Ring genau um die Fundstelle, das Wort daneben. Nichts verdeckt die Stelle.
 enum MowMarks {
     struct Placed: Equatable {
         let mark: PhotoMark
@@ -275,19 +313,18 @@ enum MowMarks {
         let frame: CGRect
         /// Die Fundstelle: Mitte des Rings.
         let spot: CGPoint
-        /// Die Linie vom Rand des Rings bis zum Schild.
-        let lineStart: CGPoint
-        let lineEnd: CGPoint
     }
 
-    /// Länge der Linie zwischen Ring und Schild.
-    static let lead: CGFloat = 14
+    /// Abstand zwischen Ring und Schild.
+    static let lead: CGFloat = 8
     /// Abstand der Schilder zum Rand des Fotos.
     static let inset: CGFloat = 8
     /// Ring um die Fundstelle.
     static func ring(pill: CGFloat) -> CGFloat { pill * 2.1 }
     /// Abstand von „Beispiel“ und Mäher zum Rand.
-    static let edge: CGFloat = 12
+    static let edge: CGFloat = 16
+    /// „Beispiel“ steht so weit unter der Uhr.
+    static let tagTop: CGFloat = 4
 
     /// Nur Stellen aus dem Befund. „Schatten“ ist hier nur dann eine Fundstelle, wenn er selbst das Problem ist.
     static func shown(_ analysis: LawnAnalysis) -> [PhotoMark] {
@@ -299,7 +336,8 @@ enum MowMarks {
     }
 
     /// Lage des ganzen Fotos, wenn es den Rahmen füllt. Der Ausschnitt rückt so, dass die Fundstellen in der Mitte liegen.
-    static func imageRect(_ image: CGSize, in frame: CGSize, marks: [PhotoMark], pill: CGFloat) -> CGRect {
+    /// `top`, `bottom`: dort liegen die Uhr und die weiße Fläche über dem Foto.
+    static func imageRect(_ image: CGSize, in frame: CGSize, marks: [PhotoMark], pill: CGFloat, top: CGFloat = 0, bottom: CGFloat = 0) -> CGRect {
         guard image.width > 0, image.height > 0 else { return CGRect(origin: .zero, size: frame) }
         let scale: CGFloat = max(frame.width / image.width, frame.height / image.height)
         let width: CGFloat = image.width * scale
@@ -307,18 +345,18 @@ enum MowMarks {
         let xs = marks.map { CGFloat($0.x) * width }
         let ys = marks.map { CGFloat($0.y) * height }
         let edge: CGFloat = inset + pill / 2
-        let x = offset(xs, length: width, room: frame.width, middle: frame.width / 2, edge: edge)
-        let y = offset(ys, length: height, room: frame.height, middle: frame.height / 2, edge: edge)
+        let x = offset(xs, length: width, room: frame.width, lower: edge, upper: frame.width - edge)
+        let y = offset(ys, length: height, room: frame.height, lower: top + edge, upper: frame.height - bottom - edge)
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
     /// Verschiebung auf einer Achse: Fundstellen in die Mitte, keine am Rand abgeschnitten, das Foto füllt den Rahmen immer ganz.
-    private static func offset(_ points: [CGFloat], length: CGFloat, room: CGFloat, middle: CGFloat, edge: CGFloat) -> CGFloat {
+    private static func offset(_ points: [CGFloat], length: CGFloat, room: CGFloat, lower: CGFloat, upper: CGFloat) -> CGFloat {
         var result: CGFloat = (room - length) / 2
         if let first = points.min(), let last = points.max() {
-            result = middle - (first + last) / 2
-            result = max(result, edge - first)
-            result = min(result, room - edge - last)
+            result = (lower + upper) / 2 - (first + last) / 2
+            result = max(result, lower - first)
+            result = min(result, upper - last)
         }
         return min(0, max(room - length, result))
     }
@@ -326,8 +364,8 @@ enum MowMarks {
     /// Schild rechts vom Ring, sonst links, darunter oder darüber; nie auf einem Ring, einem anderen Schild oder „Beispiel“. Was außerhalb liegt
     /// oder keinen Platz hat, fehlt; auf der Seite zum Befund steht es weiter.
     static func place(_ marks: [PhotoMark], image: CGRect, in frame: CGSize, pill: CGFloat, blocked: [CGRect],
-                      width: (PhotoMark) -> CGFloat) -> [Placed] {
-        let whole = CGRect(origin: .zero, size: frame)
+                      top: CGFloat = 0, bottom: CGFloat = 0, width: (PhotoMark) -> CGFloat) -> [Placed] {
+        let whole = CGRect(x: 0, y: top, width: frame.width, height: max(frame.height - top - bottom, 0))
         let free: CGRect = whole.insetBy(dx: inset - 0.5, dy: inset - 0.5)
         let radius: CGFloat = ring(pill: pill) / 2
         let spots: [CGPoint] = marks.map { CGPoint(x: image.minX + CGFloat($0.x) * image.width, y: image.minY + CGFloat($0.y) * image.height) }
@@ -350,15 +388,13 @@ enum MowMarks {
     private static func options(_ spot: CGPoint, size: CGSize, radius: CGFloat, free: CGRect, mark: PhotoMark) -> [Placed] {
         let away: CGFloat = radius + lead
         let top: CGFloat = spot.y - size.height / 2
-        // Über und unter dem Ring rückt das Schild zur Seite, bis es ganz im Bild liegt; die Linie trifft es trotzdem.
+        // Über und unter dem Ring rückt das Schild zur Seite, bis es ganz im Bild liegt.
         let middle: CGFloat = min(max(spot.x - size.width / 2, free.minX + 0.5), max(free.maxX - size.width - 0.5, free.minX + 0.5))
-        func placed(_ x: CGFloat, _ y: CGFloat, dx: CGFloat, dy: CGFloat) -> Placed {
-            Placed(mark: mark, frame: CGRect(origin: CGPoint(x: x, y: y), size: size), spot: spot,
-                   lineStart: CGPoint(x: spot.x + dx * radius, y: spot.y + dy * radius),
-                   lineEnd: CGPoint(x: spot.x + dx * away, y: spot.y + dy * away))
+        func placed(_ x: CGFloat, _ y: CGFloat) -> Placed {
+            Placed(mark: mark, frame: CGRect(origin: CGPoint(x: x, y: y), size: size), spot: spot)
         }
-        return [placed(spot.x + away, top, dx: 1, dy: 0), placed(spot.x - away - size.width, top, dx: -1, dy: 0),
-                placed(middle, spot.y + away, dx: 0, dy: 1), placed(middle, spot.y - away - size.height, dx: 0, dy: -1)]
+        return [placed(spot.x + away, top), placed(spot.x - away - size.width, top),
+                placed(middle, spot.y + away), placed(middle, spot.y - away - size.height)]
     }
 }
 
@@ -377,7 +413,7 @@ enum MowFinish {
         return PrepWork.markKey(prep, for: step.task, year: year, month: month)
     }
 
-    /// „Moos ausrechen: erledigt“, auf dem Knopf und in der Zeile „Rückgängig machen“.
+    /// „Moos ausrechen: erledigt“, für VoiceOver auf dem Knopf und in der Zeile „Rückgängig machen“.
     static func message(_ step: WorkStep) -> String { T("home.finish", T(step.titleKey)) }
 
     @discardableResult

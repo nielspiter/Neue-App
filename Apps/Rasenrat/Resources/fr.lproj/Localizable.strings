@@ -307,6 +307,9 @@
 "advice.rake" = "Ratisser la mousse";
 "advice.loosen" = "Décompacter le sol";
 "advice.overseed.shade" = "Semer du gazon d’ombre";
+"advice.rake.now" = "Ratisser la mousse maintenant";
+"advice.loosen.now" = "Décompacter le sol maintenant";
+"advice.overseed.shade.now" = "Semer du gazon d’ombre maintenant";
 "advice.sun" = "Compte d’abord les heures de soleil : à moins de quatre par jour, regarnir n’en vaut pas la peine.";
 "advice.cause" = "Si la cause reste, la mousse revient. Vérifie d’abord les causes possibles.";
 "finding.likely" = "Probable : %@";

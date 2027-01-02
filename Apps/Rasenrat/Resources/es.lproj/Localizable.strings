@@ -307,6 +307,9 @@
 "advice.rake" = "Rastrillar el musgo";
 "advice.loosen" = "Aflojar el suelo compactado";
 "advice.overseed.shade" = "Sembrar césped de sombra";
+"advice.rake.now" = "Rastrillar el musgo ahora";
+"advice.loosen.now" = "Aflojar el suelo ahora";
+"advice.overseed.shade.now" = "Sembrar césped de sombra ahora";
 "advice.sun" = "Cuenta antes las horas de sol: con menos de cuatro al día no merece la pena resembrar.";
 "advice.cause" = "Si la causa sigue, el musgo vuelve. Comprueba antes las posibles causas.";
 "finding.likely" = "Probable: %@";

@@ -307,6 +307,9 @@
 "advice.rake" = "Mos uitharken";
 "advice.loosen" = "Verdichte grond losmaken";
 "advice.overseed.shade" = "Schaduwgras zaaien";
+"advice.rake.now" = "Nu mos uitharken";
+"advice.loosen.now" = "Nu de grond losmaken";
+"advice.overseed.shade.now" = "Nu schaduwgras zaaien";
 "advice.sun" = "Tel eerst de zonuren: bij minder dan vier per dag loont doorzaaien niet.";
 "advice.cause" = "Blijft de oorzaak, dan komt het mos terug. Controleer eerst de mogelijke oorzaken.";
 "finding.likely" = "Waarschijnlijk: %@";

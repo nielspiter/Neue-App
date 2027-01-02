@@ -307,6 +307,9 @@
 "advice.rake" = "Moos ausrechen";
 "advice.loosen" = "Verdichteten Boden lockern";
 "advice.overseed.shade" = "Schattenrasen nachsäen";
+"advice.rake.now" = "Jetzt Moos ausrechen";
+"advice.loosen.now" = "Jetzt Boden lockern";
+"advice.overseed.shade.now" = "Jetzt Schattenrasen nachsäen";
 "advice.sun" = "Zähl vorher die Sonnenstunden: Bei weniger als vier am Tag lohnt sich Nachsäen nicht.";
 "advice.cause" = "Bleibt die Ursache, kommt das Moos wieder. Prüf vorher die möglichen Ursachen.";
 "finding.likely" = "Wahrscheinlich: %@";

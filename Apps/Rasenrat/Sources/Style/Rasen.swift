@@ -75,10 +75,21 @@ struct BigNumber: View {
 
 /// Pillenknopf: schwarz für die eine Hauptsache, hellgrau für alles andere.
 struct PillStyle: ButtonStyle {
-    enum Kind { case ink, soft }
+    /// `firm`: kräftigeres Grau für Zweitknöpfe auf Weiß, draußen in der Sonne gut als Knopf zu erkennen.
+    enum Kind { case ink, soft, firm }
     var kind: Kind = .ink
     var height: CGFloat = 54
     @Environment(\.isEnabled) private var isEnabled
+
+    private var ground: Color {
+        switch kind {
+        case .ink: return Rasen.ink
+        case .soft: return Rasen.soft
+        case .firm: return Self.firmGround
+        }
+    }
+
+    private static let firmGround = Rasen.dynamic(0xE8EAEE, 0x2A2E35)
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -91,7 +102,7 @@ struct PillStyle: ButtonStyle {
             .padding(.horizontal, 18)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(kind == .ink ? Rasen.ink : Rasen.soft, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .background(ground, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
             .contentShape(Rectangle())
             // Größte Schrift: Der Knopf wächst mit, wird aber nie lauter als die Überschrift.

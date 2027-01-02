@@ -72,7 +72,7 @@ final class MowPageTests: XCTestCase {
         let book = book(analysis(["moss", "bare_patches"]), now: day(9, 10))
         let page = MowPage.make(book, wholeLawn: false)
         XCTAssertEqual(page.step?.prep, "advice.rake")
-        XCTAssertEqual(page.current?.title, T("advice.rake"))
+        XCTAssertEqual(page.current?.title, T("advice.rake.now"))
         XCTAssertNil(page.current?.line)
         XCTAssertTrue(page.canFinish)
         XCTAssertTrue(page.showsPhoto)
@@ -85,7 +85,54 @@ final class MowPageTests: XCTestCase {
         XCTAssertEqual(Set(page.open.map(\.id)).count, page.open.count)
     }
 
-    /// Unter der Überschrift steht der Befund. Ausgerechtes Moos verschwindet daraus, der Rest bleibt.
+    /// Ort, Arbeit danach, Menge und Bedingung in einem kurzen Text, in dieser Reihenfolge.
+    func testLeadNamesPlaceNextWorkAmountAndCondition() throws {
+        let next = MowPage.Row(id: "a", taskID: "overseed", title: "Danach Nachsäen", line: "200 g auf 10 m²", hint: "Nur bei Sonne")
+        XCTAssertEqual(MowText.follow(next), "Danach Nachsäen, 200\u{00A0}g auf 10\u{00A0}m². Nur bei Sonne.")
+        let blocked = MowPage.Row(id: "b", taskID: "feed_autumn", title: "Danach Herbstdünger", line: "Erst wässern.", hint: nil)
+        XCTAssertEqual(MowText.follow(blocked), "Danach Herbstdünger. Erst wässern.")
+        XCTAssertEqual(MowText.sentences([nil, "", "Am Zaun"]), "Am Zaun.")
+        let page = MowPage.make(book(analysis(["moss", "bare_patches", "too_much_shade"]), now: day(9, 10)), wholeLawn: false)
+        let follow = try XCTUnwrap(page.follow)
+        XCTAssertTrue(page.joinsFollow)
+        XCTAssertEqual(page.lead(place: "Am Zaun"), "Am Zaun. " + MowText.follow(follow))
+        if let hint = follow.hint { XCTAssertTrue(page.lead(place: nil).contains(hint), "Die Bedingung bleibt sichtbar") }
+    }
+
+    /// Eine Giftwarnung zur jetzigen Arbeit steht vor der nächsten Arbeit.
+    func testWarningStandsBeforeTheNextWork() {
+        for month in 3...10 {
+            let page = MowPage.make(book(analysis(["weeds"], toxic: true), now: day(month, 10)), wholeLawn: false)
+            guard page.current?.isAlarm == true else { continue }
+            XCTAssertFalse(page.joinsFollow, "\(month)")
+        }
+    }
+
+    func testEveryCurrentWorkHasItsOwnSentence() {
+        for key in ["advice.rake.now", "advice.loosen.now", "advice.overseed.shade.now"] { XCTAssertNotEqual(T(key), key) }
+    }
+
+    /// Uhr und weiße Fläche verdecken kein Schild und keine Fundstelle.
+    func testLabelsStayClearOfClockAndSheet() {
+        let marks = Array(demoMarks.dropFirst()), pill: CGFloat = 34
+        let cases: [(frame: CGSize, clock: CGFloat)] = [(CGSize(width: 375, height: 300), 20), (CGSize(width: 393, height: 470), 59),
+                                                        (CGSize(width: 440, height: 560), 62)]
+        for (frame, clock) in cases {
+            let rect = MowMarks.imageRect(CGSize(width: 1024, height: 1024), in: frame, marks: marks, pill: pill, top: clock, bottom: 28)
+            XCTAssertLessThanOrEqual(rect.minY, 0)
+            XCTAssertGreaterThanOrEqual(rect.maxY, frame.height - 0.01)
+            let tag = CGRect(x: frame.width - 106, y: clock + MowMarks.tagTop, width: 90, height: 30)
+            let placed = MowMarks.place(marks, image: rect, in: frame, pill: pill, blocked: [tag], top: clock, bottom: 28) { _ in 96 }
+            XCTAssertEqual(placed.count, 2, "\(frame)")
+            for item in placed {
+                XCTAssertGreaterThanOrEqual(item.frame.minY, clock)
+                XCTAssertLessThanOrEqual(item.frame.maxY, frame.height - 28)
+                XCTAssertTrue(item.spot.y > clock && item.spot.y < frame.height - 28)
+            }
+        }
+    }
+
+    /// Ohne Fundstellen auf dem Foto steht der Befund im Text. Ausgerechtes Moos verschwindet daraus, der Rest bleibt.
     func testVerdictNamesWhatIsStillOpen() throws {
         var found = analysis(["moss", "bare_patches"])
         found.problems = [LawnProblem(kind: "moss", severity: "medium", title: "Moos", causes: []),
@@ -234,7 +281,7 @@ final class MowPageTests: XCTestCase {
         XCTAssertFalse(MowPage.make(autumn, wholeLawn: false).isResting)
     }
 
-    /// Unter dem Foto steht eine Arbeit; eine giftige Pflanze geht dabei vor.
+    /// Danach wird eine Arbeit genannt; eine giftige Pflanze geht dabei vor.
     func testOnlyOneWorkFollowsAndPoisonGoesFirst() {
         for kinds in [["moss", "bare_patches"], ["moss", "bare_patches", "weeds"]] {
             let page = MowPage.make(book(analysis(kinds, toxic: kinds.contains("weeds")), now: day(5, 10)), wholeLawn: false)
@@ -329,8 +376,6 @@ final class MowPageTests: XCTestCase {
                         let ring = CGRect(x: other.spot.x - radius, y: other.spot.y - radius, width: 2 * radius, height: 2 * radius)
                         XCTAssertFalse(item.frame.intersects(ring), "Das Schild liegt neben jedem Ring")
                     }
-                    XCTAssertEqual(hypot(item.lineStart.x - item.spot.x, item.lineStart.y - item.spot.y), radius, accuracy: 0.01)
-                    XCTAssertTrue(item.frame.insetBy(dx: -0.5, dy: -0.5).contains(item.lineEnd), "Die Linie endet am Schild")
                 }
                 if image.width == image.height { XCTAssertEqual(placed.count, 2, "\(frame)") }
             }

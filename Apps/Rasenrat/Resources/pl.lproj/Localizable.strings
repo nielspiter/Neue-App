@@ -307,6 +307,9 @@
 "advice.rake" = "Wygrabić mech";
 "advice.loosen" = "Spulchnić ubitą glebę";
 "advice.overseed.shade" = "Dosiać trawę do cienia";
+"advice.rake.now" = "Wygrab mech teraz";
+"advice.loosen.now" = "Spulchnij glebę teraz";
+"advice.overseed.shade.now" = "Dosiej teraz trawę do cienia";
 "advice.sun" = "Najpierw policz godziny słońca: przy mniej niż czterech dziennie dosiewanie się nie opłaca.";
 "advice.cause" = "Jeśli przyczyna zostanie, mech wróci. Najpierw sprawdź możliwe przyczyny.";
 "finding.likely" = "Prawdopodobne: %@";

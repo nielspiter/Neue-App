@@ -307,6 +307,9 @@
 "advice.rake" = "Rake out the moss";
 "advice.loosen" = "Loosen the compacted soil";
 "advice.overseed.shade" = "Sow shade grass";
+"advice.rake.now" = "Rake out the moss now";
+"advice.loosen.now" = "Loosen the soil now";
+"advice.overseed.shade.now" = "Sow shade grass now";
 "advice.sun" = "Count the hours of sun first: with fewer than four a day, overseeding isn't worth it.";
 "advice.cause" = "If the cause stays, the moss comes back. Check the possible causes first.";
 "finding.likely" = "Likely: %@";
