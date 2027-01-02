@@ -349,7 +349,7 @@ struct FacilityPin: View {
     /// Halber Durchmesser der Scheibe ohne Ring und Rand.
     static func disc(isChosen: Bool, isQuiet: Bool, hasFit: Bool, isTight: Bool = false, isFaint: Bool = false, isMild: Bool = false,
                      isRaised: Bool = false, isDot: Bool = false, large: Bool) -> CGFloat {
-        if isDot, !large { return isTight ? 4 : 5 }
+        if isDot, !large { return isMild ? (isTight ? 6 : 7) : isTight ? 4 : 5 }
         if isFaint { return large ? 11 : isTight ? 6 : 7 }
         if isMild { return large ? 14 : isTight ? 9 : 10 }
         if isRaised, !large { return isTight ? 11 : 13 }
@@ -377,11 +377,11 @@ struct FacilityPin: View {
         var isRaised = false
         var isDot = false
 
-        /// Viele Sitze im Bild, und dieser gehört nicht zu den benannten (`SeatNames.leading`): ohne Namen und eine Stufe kleiner. Das Zeichen bleibt
+        /// Viele Sitze im Bild, und dieser gehört nicht zu den benannten (`SeatNames.leading`): ohne Namen und deutlich kleiner. Das Zeichen bleibt
         /// Haken, halber Kreis oder Kreuz. Ohne Urteil (`hasFit`) bleibt der Hochsitz, wie er ist.
         func silent(hasFit: Bool) -> Role {
             guard hasFit else { return self }
-            return isFaint ? Role(isFaint: true, isDot: true) : Role(isMild: true)
+            return isFaint ? Role(isFaint: true, isDot: true) : Role(isMild: true, isDot: true)
         }
     }
 
@@ -433,10 +433,12 @@ struct FacilityPin: View {
         // Kirrung, Suhle und Kamera heißen immer beim Namen, etwas kleiner als die Sitze, aber ebenso dunkel.
         guard f.kind.isSeat else { return [Line(text: f.name, size: large ? 18 : otherName)] }
         if isFaint { return [Line(text: f.name, size: large ? 18 : otherName, isNote: true)] }
-        if isTight, !large { return [Line(text: f.name, size: isQuiet ? 13 : 14, isNote: isQuiet, isLight: isMild)] }
-        let crowded: CGFloat = isQuiet ? 14 : isMild ? 15 : 16
+        // Zwischen vielen Sitzen sticht nur der empfohlene hervor; die übrigen Namen sind kleiner, leichter und grau.
+        let isBack: Bool = isQuiet || (isBare && !isChosen && !isMild)
+        if isTight, !large { return [Line(text: f.name, size: isChosen ? 15 : isQuiet ? 13 : 14, isNote: isBack, isLight: isMild)] }
+        let crowded: CGFloat = isChosen ? 19 : isQuiet || isMild ? 14 : 15
         let usual: CGFloat = isBare ? crowded : isChosen ? 19 : isQuiet ? 14 : isRaised ? 16 : 15
-        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : usual, isNote: isQuiet, isLight: isMild)]
+        var result = [Line(text: f.name, size: large ? (isQuiet ? 20 : 22) : usual, isNote: isBack, isLight: isMild)]
         // Zwischen vielen Zeichen (`isBrief`) steht der Grund nur, wo der Wind jetzt nicht ganz passt.
         let isGood: Bool = outlook.fit == .good
         let hidesNote: Bool = isBare || (isBrief && isGood)
@@ -516,7 +518,7 @@ struct FacilityPin: View {
             ForEach(Array(lines.enumerated()), id: \.offset) { item in
                 Text(item.element.text)
                     .font(.system(size: item.element.size, weight: item.element.face))
-                    .foregroundStyle(item.element.isNote ? AppRecipe.caption : AppRecipe.ink)
+                    .foregroundStyle(item.element.isNote || (item.element.isLight && isBare) ? AppRecipe.caption : AppRecipe.ink)
             }
         }
         .lineLimit(1)
@@ -535,7 +537,7 @@ struct FacilityPin: View {
     }
 }
 
-/// Sitz, der jetzt nicht passt, neben einer Empfehlung (neue Gestaltung): ein kleiner heller Kreis mit grauem Rand und Kreuz, ruhig neben Grün und Braun. Ein Kartenzeichen wie
+/// Sitz, der jetzt nicht passt, neben einer Empfehlung (neue Gestaltung): ein kleiner heller Kreis mit Rand und Kreuz in der Farbe, die „passt nicht“ überall hat. Ein Kartenzeichen wie
 /// die anderen, nur kleiner; ein nacktes Kreuz sähe aus wie ein Knopf zum Schließen.
 struct FaintCross: View {
     /// Halber Durchmesser samt Rand.
@@ -553,7 +555,7 @@ struct FaintCross: View {
     }
 
     var body: some View {
-        let tone: Color = AppRecipe.caption
+        let tone: Color = AppRecipe.flagColor(.bad)
         let arm: CGFloat = radius * 0.7
         Circle().fill(AppRecipe.page)
             .overlay(Circle().strokeBorder(tone, lineWidth: 1.25))
@@ -674,6 +676,64 @@ enum PlumeRoom {
         guard whole > 0.1 else { return reach }
         let length: CGFloat = max(free(reach, from: seat, others: others), 0)
         return CGVector(dx: reach.dx / whole * length, dy: reach.dy / whole * length)
+    }
+
+    /// So viel Luft bleibt zwischen Fahne und Grenze oder Kartenrand.
+    static let air: CGFloat = 8
+
+    /// Neue Gestaltung, Übersicht: Die Fahne wird kürzer, bis sie mit ihrer ganzen Breite in den Grenzen liegt, in denen der Sitz steht, und im freien
+    /// Kartenfeld (`field`). Für einen Sitz dicht an der Grenze bleibt so mitunter nichts übrig, höchstens bis `least` läuft sie darüber hinaus.
+    static func inside(_ reach: CGVector, from seat: CGPoint, borders: [[CGPoint]], field: CGRect, least: CGFloat = 0) -> CGVector {
+        let whole: CGFloat = hypot(reach.dx, reach.dy)
+        guard whole > 0.1 else { return reach }
+        guard field.contains(seat) else { return .zero }
+        let frame: [CGPoint] = [CGPoint(x: field.minX, y: field.minY), CGPoint(x: field.maxX, y: field.minY),
+                                CGPoint(x: field.maxX, y: field.maxY), CGPoint(x: field.minX, y: field.maxY)]
+        let walls: [[CGPoint]] = borders.filter { holds($0, seat) } + [frame]
+        var share: CGFloat = 1
+        for i in stride(from: 0, to: ScentPlume.outline.count, by: 4) {
+            let rim: CGPoint = ScentPlume.outline[i]
+            let dx: CGFloat = rim.x * reach.dx - rim.y * reach.dy
+            let dy: CGFloat = rim.x * reach.dy + rim.y * reach.dx
+            let far: CGFloat = hypot(dx, dy)
+            guard far > 0.1 else { continue }
+            let way = CGVector(dx: dx / far, dy: dy / far)
+            for wall in walls { share = min(share, (distance(to: wall, from: seat, way) - air) / far) }
+        }
+        let kept: CGFloat = max(share, min(least / whole, 1), 0)
+        return CGVector(dx: reach.dx * kept, dy: reach.dy * kept)
+    }
+
+    /// Liegt der Punkt in der Fläche?
+    private static func holds(_ area: [CGPoint], _ p: CGPoint) -> Bool {
+        guard area.count >= 3 else { return false }
+        var isIn = false, last: CGPoint = area[area.count - 1]
+        for corner in area {
+            if (corner.y > p.y) != (last.y > p.y) {
+                let part: CGFloat = (p.y - corner.y) / (last.y - corner.y)
+                if p.x < corner.x + part * (last.x - corner.x) { isIn.toggle() }
+            }
+            last = corner
+        }
+        return isIn
+    }
+
+    /// Wie weit es von `p` in Richtung `way` (Länge 1) bis zum ersten Rand der Fläche ist.
+    private static func distance(to area: [CGPoint], from p: CGPoint, _ way: CGVector) -> CGFloat {
+        guard var last = area.last else { return .infinity }
+        var nearest: CGFloat = .infinity
+        for corner in area {
+            let ex: CGFloat = corner.x - last.x, ey: CGFloat = corner.y - last.y
+            let dx: CGFloat = last.x - p.x, dy: CGFloat = last.y - p.y
+            let turn: CGFloat = way.dx * ey - way.dy * ex
+            if abs(turn) > 0.000_001 {
+                let along: CGFloat = (dx * ey - dy * ex) / turn
+                let side: CGFloat = (dx * way.dy - dy * way.dx) / turn
+                if along >= 0, side >= 0, side <= 1 { nearest = min(nearest, along) }
+            }
+            last = corner
+        }
+        return nearest
     }
 
     /// Länge bis vor das erste Zeichen im Weg, höchstens die ganze.

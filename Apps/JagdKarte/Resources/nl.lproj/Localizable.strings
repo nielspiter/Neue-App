@@ -357,6 +357,7 @@
 "seat.tightFrom" = "Vanaf %@ krap";
 "seat.badFrom" = "Vanaf %@ past niet";
 "seat.goodWith" = "Goed bij %@";
+"seat.needsWind" = "Vraagt wind uit %@";
 "seat.nearMiss" = "Net ernaast: hier is wind uit %@ goed";
 "seat.showBetter" = "Passende zitplaats tonen";
 "seat.checkedOn" = "Laatst gecontroleerd op %@";
@@ -572,4 +573,5 @@
 "fit.windDarkUntil" = "donker, wind past tot %@";
 "fit.windNow" = "wind past nu";
 "map.dark" = "donker";
+"map.dark.from" = "vanaf %@";
 "map.nearest.when" = "Wanneer past er een? Verwachting ophalen";

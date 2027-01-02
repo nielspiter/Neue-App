@@ -98,13 +98,13 @@ struct MapHeadline: View {
 /// nicht, denn jeder Sitz nennt sein Urteil selbst.
 struct MapSigns: View {
     var isSmall = false
-    /// Neben einer Empfehlung ist das Kreuz ein heller Kreis mit grauem Rand (`FaintCross`), sonst ein gefüllter.
+    /// Neben einer Empfehlung ist das Kreuz ein heller Kreis mit Rand (`FaintCross`), sonst ein gefüllter, wie auf der Karte. Die Farbe ist immer dieselbe.
     var hasChoice = true
 
     static let fits: [WindFit] = [.good, .borderline, .bad]
     static let gap: CGFloat = 14
     static let inner: CGFloat = 5
-    static func size(isSmall: Bool) -> CGFloat { isSmall ? 13 : 14 }
+    static func size(isSmall: Bool) -> CGFloat { isSmall ? 14 : 15 }
     /// Die Zeile wächst nicht mit, sonst liefe sie in die Grenze. Bei sehr großer Schrift gilt ein anderer Aufbau ohne sie.
     static func height(isSmall: Bool) -> CGFloat { ceil(UIFont.systemFont(ofSize: size(isSmall: isSmall)).lineHeight) }
 
@@ -128,7 +128,7 @@ struct MapSigns: View {
         if fit == .bad, hasChoice {
             FaintCross(radius: size / 2)
         } else if let symbol = fit.symbol {
-            Image(systemName: symbol).resizable().scaledToFit().foregroundStyle(AppRecipe.color(fit)).frame(width: size, height: size)
+            Image(systemName: symbol).resizable().scaledToFit().foregroundStyle(AppRecipe.flagColor(fit)).frame(width: size, height: size)
         }
     }
 }

@@ -276,7 +276,7 @@ S = {
  "seat.fitsFrom": ("Passt ab %@", "Good from %@"),
  "seat.tightFrom": ("Ab %@ knapp", "Borderline from %@"),
  "seat.badFrom": ("Ab %@ passt nicht", "No fit from %@"),
- "seat.goodWith": ("Gut bei %@", "Good with %@"),
+ "seat.goodWith": ("Gut bei %@", "Good with %@"), "seat.needsWind": ("Braucht Wind aus %@", "Needs wind from %@"),
  "seat.nearMiss": ("Knapp daneben: Gut ist hier Wind aus %@", "Just off: this stand needs wind from %@"),
 
  "seat.showBetter": ("Passenden Sitz zeigen", "Show a stand that fits"),
@@ -497,7 +497,7 @@ S = {
  "fit.windOnly": ("Wind passt", "Wind is good"),
  "fit.windDark": ("dunkel, nur der Wind passt", "dark, only the wind is good"),
  "fit.windDarkUntil": ("dunkel, Wind passt bis\u00a0%@", "dark, wind good until\u00a0%@"),
- "fit.windNow": ("Wind passt jetzt", "wind is good now"), "map.dark": ("dunkel", "dark"),
+ "fit.windNow": ("Wind passt jetzt", "wind is good now"), "map.dark": ("dunkel", "dark"), "map.dark.from": ("ab %@", "from %@"),
  "map.nearest.when": ("Wann passt einer? Vorhersage holen", "When will one fit? Get the forecast"),
 }
 

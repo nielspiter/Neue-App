@@ -665,7 +665,11 @@ struct MapScreen: View {
             let radius: CGFloat = FacilityPin.disc(isChosen: true, isQuiet: false, hasFit: true, isTight: isTight, large: big)
             items[i].mark = SeatPin.markBox(at: items[i].point, radius: radius, markLeads: SeatPin.markLeads(slot?.direction))
         }
-        var flags: [[CGPoint]] = [], leadReach: CGVector?
+        let borders: [[CGPoint]] = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in
+            points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
+        }
+        // `flags`: wie gezeichnet. `reserved`: vor dem Kürzen an der Grenze, danach richten sich die Namen; sie bleiben so, wo sie waren.
+        var flags: [[CGPoint]] = [], reserved: [[CGPoint]] = [], leadReach: CGVector?
         for item in items {
             guard var reach = reaches[item.id] else { continue }
             let others = items.filter { $0.id != item.id }.map { (point: $0.point, radius: $0.radius) }
@@ -679,19 +683,22 @@ struct MapScreen: View {
             }
             // Nah herangezoomt zeigt die Fahne ihre echte Länge: Dort zählt, wen sie erreicht.
             if isBold, !near { reach = PlumeRoom.clear(reach, from: item.point, others: others) }
+            reserved.append(ScentPlumeView.outline(at: item.point, reach: reach))
+            // In der Übersicht endet jede Fahne vor der Grenze ihres Reviers und im freien Kartenfeld. Nur die des gewählten Sitzes behält einen Rest.
+            if isNew, !near {
+                let least: CGFloat = item.id == chosen ? item.radius + PlumeRoom.stubLength : 0
+                reach = PlumeRoom.inside(reach, from: item.point, borders: borders, field: open, least: least)
+            }
             if item.id == chosen, hypot(reach.dx, reach.dy) > item.radius + PlumeRoom.stubLength { leadReach = reach }
             // Beim Wechsel des Windes wächst die Fahne; die Namen richten sich gleich nach ihrer vollen Länge und springen nicht.
             flags.append(ScentPlumeView.outline(at: item.point, reach: reach))
             let grown = max(growth, 0.05)
             result.plumes[item.id] = ScentPlumeView.capped(CGVector(dx: reach.dx * grown, dy: reach.dy * grown))
         }
-        let borders = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in
-            points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
-        }
         // Neu und bei sehr großer Schrift steht nie ein Name auf der Grenze: Erst wird er kleiner, dann entfällt er; das Zeichen bleibt antippbar.
         let always: Set<UUID> = Set([chosen, opened].compactMap { $0 })
-        result.names = isBold ? SeatNames.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big, always: always)
-            : NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: flags, strict: big)
+        result.names = isBold ? SeatNames.spots(items, short: short, in: open, avoiding: borders, plumes: reserved, strict: big, always: always)
+            : NameLayout.spots(items, short: short, in: open, avoiding: borders, plumes: reserved, strict: big)
         var boxes: [CGRect] = items.flatMap { item -> [CGRect] in
             let sign = CGRect(x: item.point.x - item.radius, y: item.point.y - item.radius, width: 2 * item.radius, height: 2 * item.radius)
             guard let spot = result.names[item.id] else { return [sign] }
@@ -1249,12 +1256,9 @@ struct MapScreen: View {
     private func nearestPart(_ seat: Facility, day: WindTimeline, chosen: WindTimeline) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if !day.hasForecast, let light { LightWords(light: light, showsMark: true) }
-            HStack(spacing: 14) {
-                NearestRing(good: seat.goodWinds, wind: chosen.now?.direction)
-                NearestWords(seat: seat, outlook: chosen.outlook(good: seat.goodWinds))
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, isShortScreen ? 8 : 12)
+            NearestWords(seat: seat, outlook: chosen.outlook(good: seat.goodWinds), wind: chosen.now, isSmall: isShortScreen)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, isShortScreen ? 8 : 12)
             Button(T("map.nearest.open", seat.name)) { focus.seatID = seat.id }.buttonStyle(.jkPrimary)
             if day.hasForecast {
                 lightWithBand(day).padding(.top, 12)

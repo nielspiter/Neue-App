@@ -304,6 +304,11 @@ enum SeatText {
         (capital(outlook.fit.title) + ".", note(outlook, good: good))
     }
 
+    /// Welchen Wind ein Sitz braucht, der jetzt nicht passt: „Braucht Wind aus N oder NO“. Ohne eingetragene Winde `nil`.
+    static func needsWind(_ good: [WindDir]) -> String? {
+        good.isEmpty ? nil : T("seat.needsWind", orList(good.map(\.title)))
+    }
+
     /// Passt er jetzt nicht, aber später: „Passt ab 16 Uhr“. Das ist die Antwort und steht auf der Sitzseite groß über dem Urteil für jetzt.
     static func later(_ outlook: SeatOutlook) -> String? {
         guard outlook.fit == .borderline || outlook.fit == .bad else { return nil }
@@ -381,7 +386,13 @@ enum SeatText {
 }
 
 /// „W, NW oder SW“ in der App-Sprache.
-func orList(_ items: [String]) -> String { wordList(items, last: T("list.or")) }
+func orList(_ items: [String]) -> String {
+    let word: String = T("list.or")
+    // Spanisch: vor einem „o“ heißt es „u“ („S u O“).
+    let clashes: Bool = word == "o" && LanguageChoice.locale.language.languageCode?.identifier == "es" && items.count > 1
+        && (items.last?.lowercased().hasPrefix("o") ?? false)
+    return wordList(items, last: clashes ? "u" : word)
+}
 
 /// „N und NO“.
 func andList(_ items: [String]) -> String { wordList(items, last: T("list.and")) }
@@ -411,8 +422,8 @@ struct LightScale: Equatable {
         return Self.knob + CGFloat(part) * (dusk - Self.knob)
     }
 
-    /// Mitte einer Uhrzeit, die genau dort beginnt, wo das dunkle Stück anfängt: „16:59“ gehört an diese Kante, nicht unter die Mitte des Dunkels.
-    func endLabel(_ label: CGFloat) -> CGFloat { min(dusk + label / 2, width - label / 2) }
+    /// Mitte von „ab 16:59“: genau unter dem Wort im dunklen Stück, zusammen gelesen „dunkel ab 16:59“. Nie aus dem Bild.
+    func endLabel(_ label: CGFloat) -> CGFloat { min((dusk + width) / 2, width - label / 2) }
 
     /// Die Stunde, die dem Finger am nächsten liegt.
     func nearest(_ x: CGFloat, in slots: [WindSlot]) -> WindSlot? {

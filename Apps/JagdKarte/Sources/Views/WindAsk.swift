@@ -152,37 +152,39 @@ struct LightWords: View {
     }
 }
 
-/// Kleine Windrose: grün die guten Winde, das Dreieck zeigt, woher der Wind kommt. In der Mitte steht er als Buchstabe.
-struct NearestRing: View {
-    let good: [WindDir]
-    let wind: WindDir?
-
-    var body: some View {
-        ZStack {
-            WindRing(good: good, wind: wind, radius: 33, width: 9, labels: .none)
-            if let wind { Text(wind.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppRecipe.ink) }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// „Am nächsten dran / Wiesenleiter / Knapp. Gut bei N und NO“.
+/// „Am nächsten dran / Wiesenleiter / Knapp. Gut bei N und NO“. Mit `wind` sagt es in Worten, woher der Wind kommt und welchen der Sitz braucht:
+/// „Wind aus Osten, Stärke 3 / Passt nicht. Braucht Wind aus N oder NO“.
 struct NearestWords: View {
     let seat: Facility
     let outlook: SeatOutlook
+    /// Der Wind, um den es geht; `nil` = ohne diese Zeile.
+    var wind: WindSlot?
+    /// Kleines iPhone: Passt der Sitz heute noch, steht nur ab wann, damit die Karte groß bleibt.
+    var isSmall = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
-        let words = SeatText.nearest(outlook, good: seat.goodWinds)
+        let need: String? = wind == nil ? nil : SeatText.needsWind(seat.goodWinds)
+        let isLater: Bool = outlook.nextGood != nil
+        let plain = SeatText.nearest(outlook, good: seat.goodWinds)
+        let words = (verdict: plain.verdict, note: isLater ? plain.note : need ?? plain.note)
         VStack(alignment: .leading, spacing: 1) {
-            Text(T("map.nearest")).jk(15).foregroundStyle(AppRecipe.muted)
+            Text(T("map.nearest")).jk(15).foregroundStyle(wind == nil ? AppRecipe.muted : AppRecipe.caption)
             Text(seat.name).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
+            if let wind {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "wind").accessibilityHidden(true)
+                    Text(WindText.spoken(wind.direction, wind.strength))
+                }
+                .jk(16).foregroundStyle(AppRecipe.ink)
+            }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if let symbol = outlook.fit.symbol { Image(systemName: symbol).foregroundStyle(AppRecipe.color(outlook.fit)).accessibilityHidden(true) }
                 verdict(words)
             }
             .jk(big ? 17 : 16)
+            if isLater, !isSmall, let need { Text(need).jk(16).foregroundStyle(AppRecipe.ink) }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)

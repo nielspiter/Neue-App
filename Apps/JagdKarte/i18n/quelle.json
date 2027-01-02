@@ -1431,6 +1431,10 @@
   "de": "Gut bei %@",
   "en": "Good with %@"
  },
+ "seat.needsWind": {
+  "de": "Braucht Wind aus %@",
+  "en": "Needs wind from %@"
+ },
  "seat.nearMiss": {
   "de": "Knapp daneben: Gut ist hier Wind aus %@",
   "en": "Just off: this stand needs wind from %@"
@@ -2286,6 +2290,10 @@
  "map.dark": {
   "de": "dunkel",
   "en": "dark"
+ },
+ "map.dark.from": {
+  "de": "ab %@",
+  "en": "from %@"
  },
  "map.nearest.when": {
   "de": "Wann passt einer? Vorhersage holen",

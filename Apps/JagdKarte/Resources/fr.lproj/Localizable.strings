@@ -357,6 +357,7 @@
 "seat.tightFrom" = "Limite à partir de %@";
 "seat.badFrom" = "Mauvais à partir de %@";
 "seat.goodWith" = "Bon avec %@";
+"seat.needsWind" = "Demande un vent de secteur %@";
 "seat.nearMiss" = "À peine à côté : ici, il faut un vent %@";
 "seat.showBetter" = "Voir un bon poste";
 "seat.checkedOn" = "Dernier contrôle le %@";
@@ -572,4 +573,5 @@
 "fit.windDarkUntil" = "nuit, vent bon jusqu’à %@";
 "fit.windNow" = "vent favorable maintenant";
 "map.dark" = "sombre";
+"map.dark.from" = "dès %@";
 "map.nearest.when" = "Quand un poste conviendra-t-il ? Obtenir la prévision";

@@ -348,6 +348,7 @@
  "seat.tightFrom": "Od %@ na granicy",
  "seat.badFrom": "Od %@ nie pasuje",
  "seat.goodWith": "Pasuje przy %@",
+ "seat.needsWind": "Potrzebuje wiatru z kierunku %@",
  "seat.nearMiss": "Tuż obok: tu dobry jest wiatr z %@",
  "seat.showBetter": "Pokaż pasującą ambonę",
  "seat.checkedOn": "Ostatnia kontrola: %@",
@@ -573,6 +574,7 @@
  "fit.windDark": "ciemno, pasuje tylko wiatr",
  "fit.windDarkUntil": "ciemno, wiatr pasuje do %@",
  "map.dark": "ciemno",
+ "map.dark.from": "od %@",
  "map.nearest.when": "Kiedy któraś będzie pasować? Pobierz prognozę",
  "look.test": "Wygląd do testów"
 }

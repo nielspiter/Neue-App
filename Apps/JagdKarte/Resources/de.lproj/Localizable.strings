@@ -357,6 +357,7 @@
 "seat.tightFrom" = "Ab %@ knapp";
 "seat.badFrom" = "Ab %@ passt nicht";
 "seat.goodWith" = "Gut bei %@";
+"seat.needsWind" = "Braucht Wind aus %@";
 "seat.nearMiss" = "Knapp daneben: Gut ist hier Wind aus %@";
 "seat.showBetter" = "Passenden Sitz zeigen";
 "seat.checkedOn" = "Zuletzt kontrolliert am %@";
@@ -572,4 +573,5 @@
 "fit.windDarkUntil" = "dunkel, Wind passt bis %@";
 "fit.windNow" = "Wind passt jetzt";
 "map.dark" = "dunkel";
+"map.dark.from" = "ab %@";
 "map.nearest.when" = "Wann passt einer? Vorhersage holen";

@@ -475,6 +475,43 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(length(110), 0, accuracy: 0.001, "direkt davor: keine")
     }
 
+    /// Übersicht: Keine Fahne läuft über die Grenze oder aus dem freien Kartenfeld, in keiner Windrichtung. Die des empfohlenen Sitzes behält einen Rest.
+    @MainActor
+    func testPlumesStayInsideTheGround() {
+        for scene in [NameScene.air(), NameScene.small()] {
+            for step in 0..<8 {
+                let angle: CGFloat = CGFloat(step) * .pi / 4
+                let full = CGVector(dx: 130 * cos(angle), dy: 130 * sin(angle))
+                for item in scene.items {
+                    let reach = PlumeRoom.inside(full, from: item.point, borders: [scene.border], field: scene.field)
+                    let size: CGFloat = hypot(reach.dx, reach.dy)
+                    XCTAssertLessThanOrEqual(size, 130.01)
+                    guard size >= ScentPlumeView.shortest else { continue }
+                    XCTAssertEqual(reach.dx * full.dy, reach.dy * full.dx, accuracy: 0.5, "Richtung bleibt")
+                    for spot in ScentPlume.outline {
+                        let edge = CGPoint(x: item.point.x + spot.x * reach.dx - spot.y * reach.dy, y: item.point.y + spot.x * reach.dy + spot.y * reach.dx)
+                        let dot = CGRect(x: edge.x - 0.5, y: edge.y - 0.5, width: 1, height: 1)
+                        XCTAssertTrue(NameLayout.covers(scene.border, dot) && !NameLayout.crosses(scene.border, dot), "\(scene.names[item.id] ?? "") \(step)")
+                        XCTAssertTrue(scene.field.contains(edge), "\(scene.names[item.id] ?? "") \(step)")
+                    }
+                }
+            }
+        }
+        let field = CGRect(x: 0, y: 0, width: 200, height: 200), east = CGVector(dx: 100, dy: 0)
+        let middle = CGPoint(x: 100, y: 100), edge = CGPoint(x: 195, y: 100)
+        XCTAssertEqual(PlumeRoom.inside(east, from: middle, borders: [], field: field).dx, 92, accuracy: 0.5)
+        XCTAssertEqual(PlumeRoom.inside(CGVector(dx: 40, dy: 0), from: middle, borders: [], field: field).dx, 40, accuracy: 0.001, "passt schon")
+        XCTAssertEqual(PlumeRoom.inside(east, from: edge, borders: [], field: field).dx, 0, accuracy: 0.001)
+        XCTAssertEqual(PlumeRoom.inside(east, from: edge, borders: [], field: field, least: 38).dx, 38, accuracy: 0.001)
+        XCTAssertEqual(PlumeRoom.inside(east, from: CGPoint(x: 300, y: 100), borders: [], field: field).dx, 0, accuracy: 0.001, "außerhalb des Bildes")
+    }
+
+    /// Passt keiner, steht in Worten da, welchen Wind der Sitz braucht.
+    func testNearestSeatSaysWhatItNeeds() {
+        XCTAssertNil(SeatText.needsWind([]))
+        XCTAssertEqual(SeatText.needsWind([.n, .ne]), T("seat.needsWind", orList([WindDir.n.title, WindDir.ne.title])))
+    }
+
     /// Nachts in der neuen Gestaltung bleibt das Gelände zu sehen, und die Farben der Sitze lassen sich weiter zurückrechnen.
     func testDarkGroundKeepsItsRelief() {
         let bold = MapTone.look(.standard, dark: true, isBold: true)
@@ -561,7 +598,7 @@ final class LookVariantTests: XCTestCase {
             let mild = try name(isMild: true, isTight: isTight), good = try name(isMild: false, isTight: isTight)
             XCTAssertEqual(mild.text, "Bachsitz")
             XCTAssertEqual(mild.weight, .regular)
-            XCTAssertEqual(good.weight, .semibold)
+            XCTAssertEqual(good.weight, .medium, "halbfett ist zwischen vielen Sitzen nur der empfohlene")
             XCTAssertLessThan(mild.box.width, good.box.width)
             XCTAssertGreaterThanOrEqual(mild.size, 14)
         }
@@ -635,24 +672,33 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Alle Namen sind dann gleich groß, und ohne Namen wird das Zeichen kleiner, aber nie ein anderes.
+    /// Der Name des empfohlenen ist dann als einziger groß und halbfett, und ohne Namen wird das Zeichen deutlich kleiner, aber nie ein anderes.
     @MainActor
-    func testManySeatsHaveEqualNamesAndSmallSigns() throws {
+    func testManySeatsLetTheBestOneLead() throws {
         let seat = Facility(name: "Bachsitz", kind: .highSeat, at: Coord(lat: 50.5, lon: 9.2), goodWinds: [.w])
         for isTight in [false, true] {
-            func size(isChosen: Bool) throws -> CGFloat {
+            func line(isChosen: Bool) throws -> FacilityPin.Line {
                 try XCTUnwrap(FacilityPin.lines(seat, outlook: SeatOutlook(fit: .good), wind: .w, isChosen: isChosen, isBare: true, isTight: isTight,
-                                                isRaised: !isChosen, large: false).first).size
+                                                isRaised: !isChosen, large: false).first)
             }
-            let lead = try size(isChosen: true), other = try size(isChosen: false)
-            XCTAssertEqual(lead, other)
+            let lead = try line(isChosen: true), other = try line(isChosen: false)
+            XCTAssertGreaterThan(lead.size, other.size)
+            XCTAssertEqual(lead.weight, .semibold)
+            XCTAssertEqual(other.weight, .medium)
+            XCTAssertTrue(other.isNote, "grau")
+            XCTAssertGreaterThanOrEqual(other.size, 14)
             let dot: CGFloat = FacilityPin.disc(isChosen: false, isQuiet: false, hasFit: true, isTight: isTight, isFaint: true, isDot: true, large: false)
             let cross: CGFloat = FacilityPin.disc(isChosen: false, isQuiet: false, hasFit: true, isTight: isTight, isFaint: true, large: false)
             XCTAssertLessThan(dot, cross)
+            func mild(isDot: Bool) -> CGFloat {
+                FacilityPin.disc(isChosen: false, isQuiet: false, hasFit: true, isTight: isTight, isMild: true, isDot: isDot, large: false)
+            }
+            XCTAssertLessThan(mild(isDot: true), 0.8 * mild(isDot: false))
+            XCTAssertGreaterThan(mild(isDot: true), dot, "passend bleibt größer als unpassend")
         }
         XCTAssertEqual(FacilityPin.Role(isFaint: true).silent(hasFit: true), FacilityPin.Role(isFaint: true, isDot: true))
-        XCTAssertEqual(FacilityPin.Role(isRaised: true).silent(hasFit: true), FacilityPin.Role(isMild: true))
-        XCTAssertEqual(FacilityPin.Role(isMild: true).silent(hasFit: true), FacilityPin.Role(isMild: true))
+        XCTAssertEqual(FacilityPin.Role(isRaised: true).silent(hasFit: true), FacilityPin.Role(isMild: true, isDot: true))
+        XCTAssertEqual(FacilityPin.Role(isMild: true).silent(hasFit: true), FacilityPin.Role(isMild: true, isDot: true))
         XCTAssertEqual(FacilityPin.Role().silent(hasFit: false), FacilityPin.Role())
     }
 
@@ -768,8 +814,8 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(scale.dusk, 264)
         XCTAssertEqual(scale.x(end), 264)
         XCTAssertEqual(scale.x(start.addingTimeInterval(3600)), (LightScale.knob + 264) / 2, accuracy: 0.01)
-        // Die Uhrzeit des Lichtendes beginnt an der Kante zum Dunkel und läuft nie aus dem Bild.
-        XCTAssertEqual(scale.endLabel(42) - 21, scale.dusk, accuracy: 0.01)
+        // „ab 16:59“ steht unter dem Wort „dunkel“ und läuft nie aus dem Bild.
+        XCTAssertEqual(scale.endLabel(64), (scale.dusk + 335) / 2, accuracy: 0.01)
         XCTAssertEqual(scale.endLabel(90), 335 - 45, accuracy: 0.01)
     }
 

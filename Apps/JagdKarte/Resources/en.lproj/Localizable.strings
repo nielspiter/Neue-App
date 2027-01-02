@@ -357,6 +357,7 @@
 "seat.tightFrom" = "Borderline from %@";
 "seat.badFrom" = "No fit from %@";
 "seat.goodWith" = "Good with %@";
+"seat.needsWind" = "Needs wind from %@";
 "seat.nearMiss" = "Just off: this stand needs wind from %@";
 "seat.showBetter" = "Show a stand that fits";
 "seat.checkedOn" = "Last checked on %@";
@@ -572,4 +573,5 @@
 "fit.windDarkUntil" = "dark, wind good until %@";
 "fit.windNow" = "wind is good now";
 "map.dark" = "dark";
+"map.dark.from" = "from %@";
 "map.nearest.when" = "When will one fit? Get the forecast";

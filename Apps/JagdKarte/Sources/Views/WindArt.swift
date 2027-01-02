@@ -974,11 +974,14 @@ struct LightBand: View {
         hour = slot.isNow ? nil : slot.date
     }
 
-    /// Platz für „dunkel“ neben dem Griff und für die Uhrzeit darunter.
+    /// „ab 16:59“, steht unter „dunkel“.
+    private static func darkFrom(_ end: Date?) -> String? { end.map { T("map.dark.from", $0.clock) } }
+
+    /// Platz für „dunkel“ neben dem Griff und für „ab 16:59“ darunter.
     private var tail: CGFloat {
         guard isLabeled else { return LightScale.night }
         let word = Self.width(T("map.dark"), 14, .medium) + 38
-        let time = Self.width(timeline.lightEnd?.clock ?? "", 16, .regular) + 4
+        let time = Self.width(Self.darkFrom(timeline.lightEnd) ?? "", 16, .semibold) + 2
         return max(word, time).rounded(.up)
     }
 
@@ -1053,7 +1056,7 @@ struct LightBand: View {
         if isLabeled { labels(scale) } else { plainCaptions(scale) }
     }
 
-    /// Neue Gestaltung: Stunden mit ihrem Wind, am Anfang des dunklen Stücks die Uhrzeit, ab der es gilt. Der Wind steht unter „Jetzt“, der gewählten Stunde
+    /// Neue Gestaltung: Stunden mit ihrem Wind, unter dem dunklen Stück, ab wann es gilt. Der Wind steht unter „Jetzt“, der gewählten Stunde
     /// und dort, wo er dreht.
     private func labels(_ scale: LightScale) -> some View {
         let winds: Set<Date> = SeatText.windChanges(captioned).union([chosen?.date, timeline.now?.date].compactMap { $0 })
@@ -1061,8 +1064,9 @@ struct LightBand: View {
             Caption(id: slot.date, top: Self.title(slot), bottom: winds.contains(slot.date) ? SeatText.wind(slot.direction, slot.strength) : nil)
         }
         let end: Date? = timeline.lightEnd
-        if let end { texts.append(Caption(id: end, top: end.clock, bottom: nil)) }
-        let endWidth: CGFloat = end.map { Self.width($0.clock, 16, .semibold) } ?? 0
+        let dark: String = Self.darkFrom(end) ?? ""
+        if let end { texts.append(Caption(id: end, top: dark, bottom: nil)) }
+        let endWidth: CGFloat = Self.width(dark, 16, .semibold)
         func middle(_ id: Date) -> CGFloat { id == end ? scale.endLabel(endWidth) : scale.x(id) }
         // Vorrang: gewählte Stunde, die Stunde, in der der Wind dreht, jetzt, das Ende des Lichts, die übrigen.
         let first: [Date] = [chosen?.date, timeline.turn?.date, timeline.now?.date, end].compactMap { $0 }
