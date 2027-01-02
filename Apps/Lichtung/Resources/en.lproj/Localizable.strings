@@ -377,6 +377,7 @@
 "pass.month.open" = "%d left";
 "pass.month.done" = "done";
 "start.stays" = "stays";
+"start.goes" = "can go";
 "look.title" = "Design for testing";
 "look.classic" = "Current";
 "look.bold" = "New";

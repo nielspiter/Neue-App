@@ -377,6 +377,7 @@
 "pass.month.open" = "do przejrzenia: %d";
 "pass.month.done" = "gotowe";
 "start.stays" = "zostaje";
+"start.goes" = "może zniknąć";
 "look.title" = "Wygląd do testów";
 "look.classic" = "Obecny";
 "look.bold" = "Nowy";

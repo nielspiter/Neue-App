@@ -34,27 +34,27 @@ final class BoldStartTests: XCTestCase {
 
     // MARK: Start nach der Durchsicht
 
-    /// Vier Stufen von tief nach hell, in Hell und Dunkel gleich gereiht; jede gut vom Grund und von der nächsten zu trennen.
-    func testClearTonesAreOneLadder() {
+    /// Zwei Töne: der gewählte Bereich und der Rest. Beide heben sich in Hell und Dunkel vom Grund ab und deutlich voneinander.
+    func testTwoClearTones() {
         for style in [UIUserInterfaceStyle.light, .dark] {
             let traits = UITraitCollection(userInterfaceStyle: style)
             let ground: Double = luminance(UIColor(LStyle.bg).resolvedColor(with: traits))
-            let levels: [Double] = (0..<4).map { luminance(UIColor(LStyle.clearTone(rank: $0)).resolvedColor(with: traits)) }
-            for level in levels { XCTAssertGreaterThanOrEqual(contrast(level, ground), 3, "\(levels)") }
-            for (deep, light) in zip(levels, levels.dropFirst()) {
-                XCTAssertGreaterThan(light, deep, "größter Bereich am tiefsten")
-                XCTAssertGreaterThanOrEqual(contrast(light, deep), 1.5, "\(levels)")
-            }
+            let picked: Double = luminance(UIColor(LStyle.clearTone(isPicked: true)).resolvedColor(with: traits))
+            let rest: Double = luminance(UIColor(LStyle.clearTone(isPicked: false)).resolvedColor(with: traits))
+            XCTAssertGreaterThanOrEqual(contrast(picked, ground), 3)
+            XCTAssertGreaterThanOrEqual(contrast(rest, ground), 3)
+            XCTAssertGreaterThanOrEqual(contrast(picked, rest), 1.5)
         }
     }
 
-    /// Der Ton folgt dem Platz nach Größe; was nicht gezählt wird, verbraucht keine Stufe.
-    func testTonesFollowTheOrder() {
-        let tones = LStyle.clearTones([.oldScreenshots, nil, .expired])
-        let wanted: [Color] = [LStyle.clearTone(rank: 0), LStyle.ring, LStyle.clearTone(rank: 1)]
+    /// Rot ist nur der gewählte Bereich. Ohne Auswahl sind alle gezählten rot; was nicht gezählt wird, bleibt grau.
+    func testTonesFollowTheChoice() {
+        let areas: [AreaKind?] = [.oldScreenshots, nil, .expired]
+        let red: Color = LStyle.clearTone(isPicked: true), grey: Color = LStyle.clearTone(isPicked: false)
         let traits = UITraitCollection(userInterfaceStyle: .light)
         func values(_ colors: [Color]) -> [Double] { colors.map { luminance(UIColor($0).resolvedColor(with: traits)) } }
-        XCTAssertEqual(values(tones), values(wanted))
+        XCTAssertEqual(values(LStyle.clearTones(areas, selected: 2)), values([grey, grey, red]))
+        XCTAssertEqual(values(LStyle.clearTones(areas, selected: nil)), values([red, grey, red]))
     }
 
     private func contrast(_ a: Double, _ b: Double) -> Double { (max(a, b) + 0.05) / (min(a, b) + 0.05) }
@@ -73,7 +73,7 @@ final class BoldStartTests: XCTestCase {
     func testPictureTakesTheRoomOfMissingAreas() {
         XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 4), 64)
         XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 667, rows: 2), 154)
-        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 852, rows: 4), 102)
+        XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 852, rows: 4), 78)
         XCTAssertEqual(BoldStart.pictureHeight(large: false, screen: 912, rows: 1), 222)
         XCTAssertEqual(BoldStart.pictureHeight(large: true, screen: 667, rows: 1), 150)
     }

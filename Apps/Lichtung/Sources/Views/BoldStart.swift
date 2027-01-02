@@ -60,7 +60,7 @@ enum BoldStart {
     /// statt dass darunter eine Lücke bleibt.
     static func pictureHeight(large: Bool, screen: CGFloat, rows: Int) -> CGFloat {
         if large { return 150 }
-        let base: CGFloat = LStyle.isShort(screen) ? 64 : min(132, max(64, screen - 750))
+        let base: CGFloat = LStyle.isShort(screen) ? 64 : min(132, max(64, screen - 774))
         let free: CGFloat = CGFloat(max(0, 4 - rows)) * 45
         return base + min(90, free)
     }
@@ -75,14 +75,14 @@ enum BoldStart {
     }
 }
 
-/// Was nicht zur großen Zahl gehört: große Videos und Unscharfes, als eigene Gruppe mit Namen, in derselben Schrift wie die Zeilen darüber.
+/// Was nicht zur großen Zahl gehört: große Videos und Unscharfes, als eigene Gruppe mit Namen, in denselben Zeilen wie die Bereiche darüber.
 /// Der Betrag der Videos ist oft größer als die große Zahl; darum steht neben dem Namen, dass er nicht mitzählt.
 struct NotCounted: View {
     let areas: [AreaKind]
     let report: LibraryReport
     /// „nicht mitgezählt“. Entfällt, wenn es nur große Videos gibt: Dann ist ihre Summe die große Zahl.
     let hasNote: Bool
-    /// Kleine iPhones: enger, damit der Block ganz über dem Knopf steht.
+    /// Kleine iPhones: Name und erste Zeile stehen ganz über dem Knopf, die zweite ganz darunter.
     let isTight: Bool
     let open: (AreaKind) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -95,15 +95,19 @@ struct NotCounted: View {
 
     var body: some View {
         if !areas.isEmpty {
-            VStack(alignment: .leading, spacing: isTight ? 3 : 6) {
+            VStack(alignment: .leading, spacing: 0) {
                 heading
-                if typeSize.isAccessibilitySize {
-                    VStack(spacing: 8) { tiles }
-                } else {
-                    HStack(spacing: 8) { tiles }
+                ForEach(areas, id: \.self) { area in
+                    // Kleine iPhones: Dort endet der erste Blick genau hier, eine Linie stünde doppelt.
+                    if area != areas.first, !isTight { ThinRule() }
+                    Button { open(area) } label: { row(area) }
+                        .buttonStyle(.plain)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityHint(AreaText.detail(area, report))
+                        .accessibilityIdentifier("start.area.\(area.rawValue)")
                 }
             }
-            .padding(.top, isTight ? 6 : 12)
+            .padding(.top, isTight ? 10 : 12)
         }
     }
 
@@ -127,32 +131,30 @@ struct NotCounted: View {
     private var title: some View { Text(T("start.also")).lFont(.strong).foregroundStyle(LStyle.fg) }
     private var note: some View { Text(T("videos.pick")).lFont(.small).foregroundStyle(LStyle.mute) }
 
-    private var tiles: some View {
-        ForEach(areas, id: \.self) { area in
-            Button { open(area) } label: { tile(area) }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityHint(AreaText.detail(area, report))
-                .accessibilityIdentifier("start.area.\(area.rawValue)")
-        }
-    }
-
-    private func tile(_ area: AreaKind) -> some View {
-        HStack(spacing: 8) {
+    /// Dieselbe Zeile wie bei den gezählten Bereichen darüber, nur mit Zeichen statt Ton.
+    private func row(_ area: AreaKind) -> some View {
+        let title = Text(area.title).lFont(.body).foregroundStyle(LStyle.fg)
+        let sum = Text(StartView.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
+        let isLarge: Bool = typeSize.isAccessibilitySize
+        return HStack(spacing: 10) {
             Image(systemName: area == .videos ? "play.fill" : "eye")
-                .font(.system(size: 13)).foregroundStyle(LStyle.mute).frame(width: 14).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(area.title).lFont(.body).foregroundStyle(LStyle.fg)
-                Text(StartView.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
+                .font(.system(size: 11)).foregroundStyle(LStyle.mute).frame(width: 12).accessibilityHidden(true)
+            if isLarge {
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                    sum
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            } else {
+                title.lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 8)
+                sum.lineLimit(1).fixedSize()
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            Spacer(minLength: 0)
+            Chevron()
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, typeSize.isAccessibilitySize ? 10 : (isTight ? 3 : 5))
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .background(LStyle.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.vertical, isLarge ? 10 : 0)
+        .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 }

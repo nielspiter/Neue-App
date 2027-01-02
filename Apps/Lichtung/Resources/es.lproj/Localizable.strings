@@ -377,6 +377,7 @@
 "pass.month.open" = "quedan %d";
 "pass.month.done" = "hecho";
 "start.stays" = "se queda";
+"start.goes" = "puede irse";
 "look.title" = "Diseño de prueba";
 "look.classic" = "Actual";
 "look.bold" = "Nuevo";

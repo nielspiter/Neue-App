@@ -49,26 +49,17 @@ enum LStyle {
         }
     }
 
-    /// Neue Gestaltung: eine Stufenleiter statt fester Töne. Der größte Bereich hat das tiefste, satteste Rot, jeder kleinere das nächsthellere,
-    /// in Hell und Dunkel in derselben Folge. Jede Stufe hebt sich mindestens 3:1 vom Grund ab und mindestens 1,5:1 von der nächsten.
-    /// `rank` = Platz nach Größe ab 0.
-    static func clearTone(rank: Int) -> Color {
-        switch rank {
-        case ...0: return dynamic(0x650A14, 0xC92A2A)
-        case 1: return dynamic(0xA31A1E, 0xF0655A)
-        case 2: return dynamic(0xD5362F, 0xFF9F93)
-        default: return dynamic(0xF06A5B, 0xFFD9D3)
-        }
+    /// Neue Gestaltung: nur zwei Töne. Der Bereich, um den es gerade geht, ist rot, alle anderen sind grau; welcher welcher ist, sagt die
+    /// Zeile darunter. In Hell und Dunkel gleich zu lesen: je 3:1 zum Grund, 1,5:1 zueinander.
+    static func clearTone(isPicked: Bool) -> Color {
+        isPicked ? dynamic(0xC62828, 0xFF6B60) : dynamic(0x8D95A3, 0x5F6673)
     }
 
-    /// Farbe je Fläche des Balkens. Was in keinem gezählten Bereich steht, bleibt grau und verbraucht keine Stufe.
-    static func clearTones(_ areas: [AreaKind?]) -> [Color] {
-        var rank = 0
-        return areas.map { area in
-            guard let area, LibraryReport.counted.contains(area) else { return ring }
-            let tone: Color = clearTone(rank: rank)
-            rank += 1
-            return tone
+    /// Farbe je Fläche des Balkens. Ohne Auswahl („Gelöscht“) ist jeder gezählte Bereich rot, das Gelöschte liegt dort grau darüber.
+    static func clearTones(_ areas: [AreaKind?], selected: Int?) -> [Color] {
+        areas.indices.map { index in
+            guard let area = areas[index], LibraryReport.counted.contains(area) else { return clearTone(isPicked: false) }
+            return clearTone(isPicked: selected == nil || selected == index)
         }
     }
 
@@ -311,6 +302,58 @@ struct Sign: View {
     }
 }
 
+/// Neue Gestaltung, nur auf dem Start: ein Wort statt eines roten Papierkorbs. „bleibt“ mit Haken, „kann weg“ auf abgedunkeltem Bild. Das ist ein
+/// Vorschlag und keine Taste; gelöscht wird erst nach der Durchsicht.
+private struct Proposal: ViewModifier {
+    let kind: Sign.Kind?
+    /// Rundung des Bildes darunter.
+    let radius: CGFloat
+
+    private var isGoing: Bool { kind == .goes }
+
+    func body(content: Content) -> some View {
+        content
+            .overlay {
+                if isGoing {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.black.opacity(0.5))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .overlay(alignment: isGoing ? .center : .bottomLeading) {
+                Group {
+                    if isGoing { word(T("start.goes")) } else if kind == .stays { stays }
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+    }
+
+    private var stays: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "checkmark").font(.system(size: 12, weight: .bold))
+            word(T("start.stays"))
+        }
+        .foregroundStyle(Color.white)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(LStyle.stay.opacity(0.88), in: Capsule())
+        .padding(8)
+    }
+
+    private func word(_ text: String) -> some View {
+        Text(text).lFont(.smallStrong).foregroundStyle(Color.white)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.horizontal, isGoing ? 6 : 0)
+    }
+}
+
+extension View {
+    /// Vorschlag als Wort auf dem Bild, siehe `Proposal`.
+    func proposal(_ kind: Sign.Kind?, radius: CGFloat) -> some View { modifier(Proposal(kind: kind, radius: radius)) }
+}
+
 /// Zeichen oben rechts auf einem Bild, siehe `verdict`. Auf sehr kleinen Bildern gibt es nach, damit das Motiv zu erkennen bleibt.
 private struct Verdict: ViewModifier {
     let kind: Sign.Kind?
@@ -463,7 +506,7 @@ struct SpaceBand: View, Animatable {
             let isClear: Bool = LookVariant.shown(lookRaw) == .bold
             let parts = SpaceLayout.segments(bytes, width: geo.size.width, gap: Self.gap(isClear: isClear))
             let gone = SpaceLayout.goneShares(bytes, freed: freed)
-            let tones: [Color] = isClear ? LStyle.clearTones(areas) : areas.map { LStyle.tone($0) }
+            let tones: [Color] = isClear ? LStyle.clearTones(areas, selected: selected) : areas.map { LStyle.tone($0) }
             Canvas { context, size in
                 for rank in parts.indices {
                     let high = Self.partHeight(rank, selected: selected, of: size.height)
@@ -542,15 +585,15 @@ struct GroupBand: View {
 /// Kleine Fläche im Ton eines Bereichs: verbindet die Zeile mit ihrem Stück im Balken.
 struct SpaceKey: View {
     let area: AreaKind
-    /// Platz des Bereichs nach Größe ab 0, derselbe wie im Balken.
-    let rank: Int
+    /// Steht dieser Bereich gerade im Mittelpunkt? Dann ist er wie im Balken rot (neue Gestaltung).
+    let isPicked: Bool
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 12
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
 
     private var isClear: Bool { LookVariant.shown(lookRaw) == .bold }
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(isClear ? LStyle.clearTone(rank: rank) : LStyle.tone(area))
+        RoundedRectangle(cornerRadius: 3, style: .continuous).fill(isClear ? LStyle.clearTone(isPicked: isPicked) : LStyle.tone(area))
             .frame(width: 12, height: min(side, 24))
             .accessibilityHidden(true)
     }

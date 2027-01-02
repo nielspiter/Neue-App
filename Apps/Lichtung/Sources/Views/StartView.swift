@@ -203,16 +203,19 @@ struct StartView: View {
         if !parts.isEmpty {
             GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
-                .padding(.bottom, isTight ? 8 : 12)
+                .padding(.bottom, isBold ? 0 : 12)
         }
         if let shown {
             Button { open(shown) } label: {
                 VStack(spacing: 0) {
-                    NextPicture(parts: NextPicture.parts(shown, report), height: pictureHeight(report, onlyVideos: onlyVideos), fillsFrame: isBold && shown == .oldScreenshots)
+                    // Neue Gestaltung: Name und Betrag über dem Bild, damit klar ist, zu welchem Bereich es gehört.
+                    if isBold { row(shown, report, isNext: true, hasNote: !onlyVideos) }
+                    NextPicture(parts: NextPicture.parts(shown, report), height: pictureHeight(report, onlyVideos: onlyVideos), fillsFrame: isBold && shown == .oldScreenshots,
+                                hasWords: isBold)
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
                     // Steht die Summe der Videos als große Zahl da, sind sie mitgezählt.
-                    row(shown, report, isNext: true, hasNote: !(isBold && onlyVideos)).padding(.top, isBold ? 6 : 16)
+                    if !isBold { row(shown, report, isNext: true).padding(.top, 16) }
                 }
                 .contentShape(Rectangle())
             }
@@ -221,7 +224,8 @@ struct StartView: View {
             .accessibilityHint(isBold && onlyVideos ? "" : AreaText.detail(shown, report))
             .accessibilityIdentifier("start.area.\(shown.rawValue)")
             // Ohne Band (nur Videos) braucht das Bild eigene Luft.
-            .padding(.top, parts.isEmpty ? 18 : 0)
+            .padding(.top, parts.isEmpty ? (isBold ? 6 : 18) : 0)
+            .padding(.bottom, isBold ? (isTight ? 14 : 10) : 0)
         }
         ForEach(Self.others(report, next: shown), id: \.self) { area in
             ThinRule()
@@ -296,10 +300,9 @@ struct StartView: View {
         let sum = Text(Self.size(area, report) ?? "").lFont(.body).foregroundStyle(LStyle.mute)
         let isOwnChoice = !LibraryReport.counted.contains(area)
         let showsNote: Bool = isOwnChoice && hasNote
-        let rank: Int = Self.rows(report).firstIndex(of: area) ?? 0
         return HStack(spacing: 10) {
             Group {
-                if !isOwnChoice { SpaceKey(area: area, rank: rank) } else {
+                if !isOwnChoice { SpaceKey(area: area, isPicked: isNext) } else {
                     Image(systemName: area == .videos ? "play.fill" : "eye").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
                 }
             }

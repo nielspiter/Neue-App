@@ -377,6 +377,7 @@
 "pass.month.open" = "%d offen";
 "pass.month.done" = "erledigt";
 "start.stays" = "bleibt";
+"start.goes" = "kann weg";
 "look.title" = "Gestaltung zum Testen";
 "look.classic" = "Bisher";
 "look.bold" = "Neu";

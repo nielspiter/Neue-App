@@ -134,6 +134,8 @@ struct NextPicture: View {
     let height: CGFloat
     /// Screenshots füllen ihren Rahmen und zeigen den oberen Teil, statt klein und ganz darin zu stehen (neue Gestaltung, nicht für Tickets).
     var fillsFrame = false
+    /// „bleibt“ und „kann weg“ als Wort statt Haken und Papierkorb (neue Gestaltung).
+    var hasWords = false
 
     static func parts(_ area: AreaKind, _ report: LibraryReport) -> [Part] {
         switch area {
@@ -180,10 +182,11 @@ struct NextPicture: View {
         .frame(height: height)
     }
 
+    @ViewBuilder
     private func tile(_ part: Part, radius: CGFloat, sign: CGFloat, whole: Bool = false) -> some View {
-        Tile(item: part.item, radius: radius, whole: whole)
+        let picture = Tile(item: part.item, radius: radius, whole: whole)
             .overlay { if part.item.isVideo { PlayMark(size: 22) } }
-            .verdict(part.sign, size: sign)
+        if hasWords { picture.proposal(part.sign, radius: radius) } else { picture.verdict(part.sign, size: sign) }
     }
 }
 

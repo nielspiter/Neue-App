@@ -377,6 +377,7 @@
 "pass.month.open" = "da vedere: %d";
 "pass.month.done" = "fatto";
 "start.stays" = "resta";
+"start.goes" = "può andare";
 "look.title" = "Aspetto da provare";
 "look.classic" = "Attuale";
 "look.bold" = "Nuovo";

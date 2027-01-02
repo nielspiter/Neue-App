@@ -377,6 +377,7 @@
 "pass.month.open" = "%d open";
 "pass.month.done" = "klaar";
 "start.stays" = "blijft";
+"start.goes" = "kan weg";
 "look.title" = "Vormgeving om te testen";
 "look.classic" = "Huidig";
 "look.bold" = "Nieuw";
