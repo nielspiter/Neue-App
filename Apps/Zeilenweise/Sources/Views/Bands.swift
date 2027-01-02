@@ -189,13 +189,15 @@ struct LineStrip: View {
     let isActive: Bool
     /// Nur dieser Teil der Breite gehört zum Text darunter; der Rest der Zeile bleibt blass stehen.
     var span: ClosedRange<CGFloat>? = nil
+    /// Der Rest der Zeile steht gar nicht da, statt blass zu sein.
+    var trims = false
     let spots: [BandSpot]
     let onSpot: (UncertainWord) -> Void
 
     var body: some View {
-        let dims = cut?.beside(span) ?? []
+        let dims = trims ? [] : cut?.beside(span) ?? []
         let short = span == nil ? cut?.short : nil
-        PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, zoom: short?.zoom ?? 1, part: short?.part ?? cut?.row, isPale: !isActive, spots: spots, onSpot: onSpot)
+        PaperBand(cut: cut, aspect: aspect, ink: ink, isWaiting: isWaiting, dims: dims, zoom: short?.zoom ?? 1, part: short?.part ?? (trims ? cut?.trimmed(span) : nil) ?? cut?.row, isPale: !isActive, spots: spots, onSpot: onSpot)
     }
 }
 

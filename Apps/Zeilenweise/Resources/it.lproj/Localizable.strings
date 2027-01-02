@@ -190,6 +190,7 @@
 "reading.honest" = "ManuLinea legge ciò che si vede. Verifichi sempre nomi e date nell'originale.";
 "reading.illegible" = "%d punti illeggibili";
 "reading.illegible.one" = "1 punto illeggibile";
+"reading.original.show" = "Mostra originale";
 "reading.page" = "Pagina %1$d di %2$d";
 "reading.retake" = "Nuova foto";
 "reading.summary" = "Di cosa si tratta";

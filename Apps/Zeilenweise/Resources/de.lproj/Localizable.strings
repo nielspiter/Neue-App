@@ -190,6 +190,7 @@
 "reading.honest" = "ManuLinea liest, was zu sehen ist. Namen und Daten bitte immer im Original prüfen.";
 "reading.illegible" = "%d Stellen unlesbar";
 "reading.illegible.one" = "1 Stelle unlesbar";
+"reading.original.show" = "Original zeigen";
 "reading.page" = "Seite %1$d von %2$d";
 "reading.retake" = "Neues Foto";
 "reading.summary" = "Worum es geht";

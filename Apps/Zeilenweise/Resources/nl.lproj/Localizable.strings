@@ -190,6 +190,7 @@
 "reading.honest" = "ManuLinea leest wat te zien is. Controleer namen en data altijd in het origineel.";
 "reading.illegible" = "%d plekken onleesbaar";
 "reading.illegible.one" = "1 plek onleesbaar";
+"reading.original.show" = "Origineel tonen";
 "reading.page" = "Pagina %1$d van %2$d";
 "reading.retake" = "Nieuwe foto";
 "reading.summary" = "Waar het over gaat";

@@ -65,6 +65,15 @@ struct LineCut: @unchecked Sendable {
         return out
     }
 
+    /// Nur der Teil der Zeile, der zu `span` gehört, in derselben Lücke geteilt wie `beside`; `nil` = die ganze Zeile.
+    func trimmed(_ span: ClosedRange<CGFloat>?) -> ClosedRange<CGFloat>? {
+        let others = beside(span)
+        guard !others.isEmpty else { return nil }
+        let from: CGFloat = others.first { $0.minX <= 0 }?.maxX ?? 0
+        let to: CGFloat = others.first { $0.minX > 0 }?.minX ?? 1
+        return from < to ? from...to : nil
+    }
+
     /// Mitte der breitesten Lücke ohne Tinte; näher an der Mitte geht vor.
     private func gap(near middle: CGFloat, within reach: CGFloat) -> CGFloat? {
         let count = CGFloat(columns.count)

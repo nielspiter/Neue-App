@@ -284,6 +284,13 @@ final class SampleTests: XCTestCase {
         XCTAssertEqual(before.maxX, 0.46, accuracy: 0.001)
         XCTAssertEqual(after.minX, 0.46, accuracy: 0.001)
         XCTAssertEqual(after.maxX, 1, accuracy: 0.001)
+        // In der neuen Übersetzung steht nur der eigene Teil da, geteilt in derselben Lücke.
+        XCTAssertNil(cut.trimmed(nil))
+        let start = try XCTUnwrap(cut.trimmed(0...0.47)), end = try XCTUnwrap(cut.trimmed(0.45...1))
+        XCTAssertEqual(start.lowerBound, 0)
+        XCTAssertEqual(start.upperBound, 0.46, accuracy: 0.001)
+        XCTAssertEqual(end.lowerBound, 0.46, accuracy: 0.001)
+        XCTAssertEqual(end.upperBound, 1)
     }
 
     /// Im Wort-Detail stehen beide Nachbarwörter ganz da, wenn sie passen.

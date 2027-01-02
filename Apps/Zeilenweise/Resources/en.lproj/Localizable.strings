@@ -190,6 +190,7 @@
 "reading.honest" = "ManuLinea reads what can be seen. Always check names and dates in the original.";
 "reading.illegible" = "%d spots illegible";
 "reading.illegible.one" = "1 spot illegible";
+"reading.original.show" = "Show original";
 "reading.page" = "Page %1$d of %2$d";
 "reading.retake" = "New photo";
 "reading.summary" = "What it is about";

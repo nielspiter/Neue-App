@@ -190,6 +190,7 @@
 "reading.honest" = "ManuLinea odczytuje to, co widać. Imiona, nazwiska i daty należy zawsze sprawdzać w oryginale.";
 "reading.illegible" = "Miejsca nieczytelne: %d";
 "reading.illegible.one" = "1 miejsce nieczytelne";
+"reading.original.show" = "Pokaż oryginał";
 "reading.page" = "Strona %1$d z %2$d";
 "reading.retake" = "Nowe zdjęcie";
 "reading.summary" = "O czym jest mowa";

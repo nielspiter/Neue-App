@@ -580,10 +580,17 @@ struct ReadingView: View {
         return SentenceRow(block: block, source: pageSource, language: shown.language, strips: strips, large: isActive ? active : nil, isModern: shown == .modern,
                            marks: marks(in: block), isStale: isStale, isEdited: now.contains(where: \.isEdited),
                            spots: Dictionary(block.lines.map { ($0.id, spots($0)) }, uniquingKeysWith: { one, _ in one }),
-                           onSelect: { select($0, block: block.id) }, onWord: { open($0, in: $1) }, onEdit: { edit($0) })
+                           onSelect: { select($0, block: block.id) }, onWord: { open($0, in: $1) }, onEdit: { edit($0) },
+                           place: isBold && shown.language != nil && !page.edits.showsPhoto ? linePlace(block) : nil)
             .background {
                 if let anchor = block.anchor { frameReader(anchor.id) }
             }
+    }
+
+    /// „Zeile 2 bis 4 von 14“
+    private func linePlace(_ block: SentenceBlock) -> String? {
+        guard let first = block.lines.first, let last = block.lines.last else { return nil }
+        return HomeView.place(from: first, to: last, in: reading.lines)
     }
 
     private func select(_ line: ReadLine, block: Int? = nil) {
@@ -801,7 +808,11 @@ struct ReadingView: View {
                               isWaiting: strips?.isWaiting(line) ?? true, isActive: true, spots: spots(line), onSpot: { open($0, in: line) })
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    MarkedLineText(text: text, marks: page.marks(line, .modern), font: Font(WordUnder.fitting(text, limit: limit)), onWord: { open($0, in: line) })
+                    HStack(alignment: .firstTextBaseline, spacing: WordFlow.numberGap) {
+                        LineNumber(line: line, font: WordUnder.font())
+                        MarkedLineText(text: text, marks: page.marks(line, .modern), font: Font(WordUnder.fitting(text, limit: limit - 32)),
+                                       onWord: { open($0, in: line) })
+                    }
                     if let doubt { Text(doubt).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                     if page.edits.lines[line.id] != nil { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
                 }
@@ -1259,6 +1270,9 @@ struct SentenceRow: View {
     let onSelect: (ReadLine) -> Void
     let onWord: (UncertainWord, ReadLine) -> Void
     let onEdit: (ReadLine) -> Void
+    /// Neue Gestaltung, Übersetzung: Zuerst steht der Satz da, darunter, aus welchen Briefzeilen er kommt. Die Handschrift zeigt nur der
+    /// gewählte Satz, kräftig und genau so weit, wie er reicht; bei den anderen holt sie ein Tipp. `nil`: bisheriger Aufbau.
+    var place: String? = nil
     /// Wo der Text in der ersten Zeile beginnt und in der letzten endet (Anteil der Breite).
     @State private var start: CGFloat?
     @State private var end: CGFloat?
@@ -1274,15 +1288,19 @@ struct SentenceRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: isActive ? 12 : 8) {
-            if hasPhoto { picture }
+            if hasPhoto, place == nil { picture }
             VStack(alignment: .leading, spacing: 2) {
-                MarkedLineText(text: block.raw, marks: marks.map(\.mark), font: isActive ? font : Typo.body,
+                MarkedLineText(text: block.raw, marks: marks.map(\.mark), font: isActive ? font : place == nil ? Typo.body : Typo.medium(19, .title3),
                                onMark: marks.isEmpty ? nil : { onWord(marks[$0].mark.word, marks[$0].line) })
                 ForEach(doubts, id: \.self) { Text($0).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isStale { Text(T("translation.stale")).font(Typo.tiny).foregroundStyle(Ink.unsureText) }
                 if isEdited { Text(T("line.edited")).font(Typo.tiny).foregroundStyle(Ink.muted) }
             }
             .padding(.horizontal, StyleMetrics.margin)
+            if let place {
+                origin(place).padding(.horizontal, StyleMetrics.margin)
+                if hasPhoto, isActive { picture }
+            }
         }
         .padding(.top, StyleMetrics.rowTop)
         .padding(.bottom, isActive ? 20 : 14)
@@ -1299,6 +1317,23 @@ struct SentenceRow: View {
         }
     }
 
+    /// „Zeile 2 bis 4 von 14“ und, solange die Handschrift nicht dasteht, der Weg zu ihr. Der Tipp gilt dem ganzen Satz.
+    private func origin(_ place: String) -> some View {
+        let lines = Text(place).font(Typo.small.monospacedDigit()).foregroundStyle(Ink.muted)
+        let show = Text(T("reading.original.show")).font(Typo.medium(15, .subheadline)).foregroundStyle(Ink.accentText)
+        return Group {
+            if hasPhoto, !isActive {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { lines.fixedSize(); show.fixedSize() }
+                    VStack(alignment: .leading, spacing: 2) { lines; show }
+                }
+            } else {
+                lines
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @ViewBuilder private var picture: some View {
         if !page.edits.showsPhoto {
             VStack(spacing: 0) {
@@ -1313,7 +1348,7 @@ struct SentenceRow: View {
 
     private func strip(_ line: ReadLine) -> some View {
         LineStrip(cut: strips?.cut(of: line), aspect: strips?.aspect(of: line, in: page) ?? 14, ink: strips?.ink(of: line),
-                  isWaiting: strips?.isWaiting(line) ?? true, isActive: isActive, span: span(line),
+                  isWaiting: strips?.isWaiting(line) ?? true, isActive: isActive, span: span(line), trims: place != nil,
                   spots: spots[line.id] ?? [], onSpot: { onWord($0, line) })
             .contentShape(Rectangle())
             .onTapGesture { onSelect(line) }
