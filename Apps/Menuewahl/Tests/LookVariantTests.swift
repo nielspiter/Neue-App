@@ -109,57 +109,77 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Die gelesene Karte auf dem Tuch (neue Gestaltung)
 
-    /// Die Frage steht in jeder Sprache in einer Zeile, auch auf dem kleinsten iPhone.
-    func testQuestionFitsOnOneLineInEveryLanguage() {
+    /// Die Frage steht in jeder Sprache in genau zwei Zeilen, auch auf dem kleinsten iPhone in voller Größe.
+    func testQuestionFitsOnTwoLinesInEveryLanguage() {
         let breite: CGFloat = (375 - 48) * 0.94
         for language in AppLanguageChoice.supported {
-            let titel: String = AppLanguageChoice.text("table.scan.title", language: language)
-            XCTAssertGreaterThanOrEqual(Zeilenmass.groesse([titel], wunsch: 28, breite: breite), 20, "\(language) \(titel)")
+            let titel: String = AppLanguageChoice.text("table.question", language: language)
+            let zeilen: [String] = titel.components(separatedBy: "\n")
+            XCTAssertEqual(zeilen.count, 2, "\(language) \(titel)")
+            XCTAssertEqual(Zeilenmass.groesse(zeilen, wunsch: 28, breite: breite), 28, accuracy: 0.1, "\(language) \(titel)")
+            let einzeilig: String = AppLanguageChoice.text("table.scan.title", language: language)
+            XCTAssertEqual(zeilen.joined(separator: " "), einzeilig, "in größter Schrift dieselbe Frage")
         }
     }
 
-    /// Je Bildschirmhöhe passen Titel, Karte, Allergiesatz, Knöpfe, Vorlieben und Gratis-Stand über die Menüleiste. Der Kern hält dafür 72 Punkt frei.
+    /// Je Bildschirmhöhe passen Frage, Angaben, Tuch, Allergiesatz, Knöpfe und Gratis-Stand über die Menüleiste. Der Kern hält dafür 72 Punkt frei.
     func testEverythingFitsAboveTheTabBar() {
-        // Höhe und sichere Ränder oben und unten: SE, 13 mini, 14, Air.
-        let geraete: [(hoehe: CGFloat, rand: CGFloat)] = [(667, 20), (812, 84), (844, 81), (912, 102)]
+        // Breite, Höhe und sichere Ränder oben und unten: SE, 13 mini, 14, Air, Pro Max.
+        let geraete: [(breite: CGFloat, hoehe: CGFloat, rand: CGFloat)] = [
+            (375, 667, 20), (375, 812, 84), (390, 844, 81), (420, 912, 102), (440, 956, 96)
+        ]
         for geraet in geraete {
             let klein: Bool = geraet.hoehe < 750
             let platz: CGFloat = geraet.hoehe - geraet.rand - 72
-            let titel: CGFloat = klein ? 46 : 59
-            // Allergiesatz in einer Zeile, Kamera, PDF, Beschriftung und Vorlieben, Gratis-Stand.
-            let unten: CGFloat = (klein ? 18 : 22) + 22 + 56 + 44 + (klein ? 2 : 6) + 17 + (klein ? 12 : 16) + 44
-
-            // Mit Besuchen: „So möchtest du essen“ mit zwei Zeilen Angaben, Allergiesatz, Kamera, PDF, Überschrift und die Besuche, alle gleich hoch.
-            let masse = Besuchsmasse.fuer(hoehe: geraet.hoehe)
-            let wunsch: CGFloat = (klein ? 20 : 24) + 43 + 8 + 2 * 20 + masse.unterWunsch
-            let satz: CGFloat = 10 + 22
-            let zeile: CGFloat = 2 * masse.rand + masse.teller
-            let liste: CGFloat = masse.ueberListe + 22 + 4 + CGFloat(masse.besuche) * zeile
-            XCTAssertGreaterThanOrEqual(masse.besuche, 2)
-            // Der Gratis-Stand darf auf dem SE darunter beginnen.
-            let gratis: CGFloat = klein ? 0 : 44
-            XCTAssertLessThanOrEqual(titel + wunsch + masse.knopf + satz + 44 + liste + gratis, platz, "\(geraet.hoehe)")
-            // Der Allergiesatz steht wie der Kamera-Knopf in der oberen Hälfte.
-            XCTAssertLessThan(titel + wunsch + masse.knopf + satz, platz * 0.55, "\(geraet.hoehe)")
-            // Vier Zeilen neben dem Teller (Restaurant, Tag, Gericht, Nachfrage) machen die Zeile nicht höher.
-            XCTAssertLessThanOrEqual(2 * 22 + 2 * 20 + 3, masse.teller)
-            XCTAssertGreaterThan(masse.knopf, 56, "größer als jeder andere Knopf")
-
-            let beispiel = Kartenmasse.beispiel(hoehe: geraet.hoehe)
-            let blatt: CGFloat = kopf(beispiel) + beispiel.teller + 2 * beispiel.luft
-            XCTAssertLessThanOrEqual(titel + blatt + 2 * beispiel.oben + unten + 22, platz, "Beispiel \(geraet.hoehe)")
+            let titel: CGFloat = klein ? 2 * 34 + 8 : 2 * 41 + 16
+            // Allergien in einer Zeile, darunter bis zu drei Zeilen Angaben.
+            let angaben: CGFloat = 22 + 2 + 3 * 20 + (klein ? 10 : 14)
+            let satz: CGFloat = 22 + (klein ? 16 : 22)
+            let knoepfe: CGFloat = (klein ? 58 : 64) + 44
+            let gratis: CGFloat = 44
+            let tuch: CGFloat = platz - titel - angaben - satz - knoepfe - gratis
+            let mindestens: CGFloat = Tischplatz.mindesthoehe(bildschirm: geraet.hoehe)
+            XCTAssertGreaterThanOrEqual(tuch, mindestens, "\(geraet.hoehe)")
+            XCTAssertLessThanOrEqual(tuch, mindestens + Tischseite.dehnung, "\(geraet.hoehe)")
+            // Der Kamera-Knopf liegt in der unteren Hälfte, beim Daumen.
+            XCTAssertGreaterThan(titel + angaben + tuch + satz, platz * 0.6, "\(geraet.hoehe)")
+            // Das Schild mit vier Zeilen und „Alle Besuche“ stehen untereinander auf dem Tuch.
+            let schild: CGFloat = 20 + 18 + 24 + 20 + 20 + 6
+            XCTAssertLessThanOrEqual(14 + schild + 44 + 8, mindestens)
         }
     }
 
-    private func kopf(_ masse: Kartenmasse) -> CGFloat { masse.innen * 0.7 + 22 + 1 + 20 + 8 + 1 }
+    /// Der große Teller ist rechts nur leicht angeschnitten, seine Mitte liegt neben dem Schild, und darunter bleibt Platz für „Symbolbild“.
+    func testTheLastDishIsLargeAndHardlyCut() {
+        for flaeche in [CGSize(width: 375, height: 200), CGSize(width: 375, height: 260), CGSize(width: 420, height: 360), CGSize(width: 440, height: 460)] {
+            let platz = Tischplatz.gericht(in: flaeche)
+            let radius: CGFloat = platz.durchmesser / 2
+            let verdeckt: CGFloat = platz.mitte.x + radius - flaeche.width
+            XCTAssertGreaterThan(verdeckt, 0)
+            XCTAssertLessThan(verdeckt, platz.durchmesser * 0.15, "\(flaeche)")
+            XCTAssertGreaterThan(platz.mitte.x, 24 + Tischplatz.schildbreite(flaeche.width), "\(flaeche)")
+            XCTAssertGreaterThanOrEqual(platz.mitte.y - radius, 0)
+            XCTAssertLessThanOrEqual(platz.mitte.y + radius, flaeche.height - Tischplatz.fuss + 0.5, "\(flaeche)")
+        }
+    }
 
-    /// Auf der Beispielkarte passt neben den Teller der Name im Original in eine gut lesbare Zeile.
-    func testTheOriginalNameFitsBesideTheExamplePlate() {
-        for (breite, hoehe) in [(CGFloat(375), CGFloat(667)), (375, 812), (390, 844), (402, 874), (420, 912), (440, 956)] {
-            let masse = Kartenmasse.beispiel(hoehe: hoehe)
-            let text: CGFloat = breite - 2 * masse.seite - masse.innen - masse.teller - 20
-            let schrift: CGFloat = Zeilenmass.groesse(["Cavolo riccio con uova"], wunsch: 15, breite: text * 0.98)
-            XCTAssertGreaterThanOrEqual(schrift, 13, "\(hoehe)")
+    /// Vor dem ersten Besuch: Teller und Besteck sind ganz im Bild, und der Satz passt in jeder Sprache in vier Zeilen auf den Teller.
+    func testTheEmptyPlateFitsWithItsSentence() {
+        for flaeche in [CGSize(width: 375, height: 200), CGSize(width: 375, height: 240), CGSize(width: 420, height: 366), CGSize(width: 440, height: 460)] {
+            let platz = Tischplatz.leer(in: flaeche)
+            let radius: CGFloat = platz.durchmesser / 2
+            let luecke: CGFloat = max(platz.durchmesser * 0.045, 9)
+            XCTAssertGreaterThan(platz.mitte.x - radius - luecke - platz.durchmesser * 0.133, 3, "\(flaeche)")
+            XCTAssertLessThanOrEqual(platz.mitte.y + radius, flaeche.height - 17)
+            let schrift: CGFloat = LeererTisch.schrift(platz.durchmesser, mass: 1)
+            XCTAssertGreaterThanOrEqual(schrift, 16)
+            let breite = CGSize(width: platz.durchmesser * 0.72, height: 1000)
+            let font = UIFont.systemFont(ofSize: schrift, weight: .semibold)
+            for language in AppLanguageChoice.supported {
+                let satz: String = AppLanguageChoice.text("table.empty", language: language)
+                let rahmen: CGRect = (satz as NSString).boundingRect(with: breite, options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil)
+                XCTAssertLessThanOrEqual(rahmen.height, font.lineHeight * 4.2, "\(language) \(flaeche)")
+            }
         }
     }
 
@@ -191,7 +211,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Esswunsch.zeile([]), "")
     }
 
-    /// Jede Zeile der Liste nennt Restaurant, Gericht und, wonach zu fragen ist, auch bei selbst Eingetragenem.
+    /// Jeder Besuch auf „Am Tisch“ nennt Restaurant, Gericht und, wonach zu fragen ist, auch bei selbst Eingetragenem.
     func testEveryVisitRowAsksForTheAllergy() throws {
         let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let analysis = try demo()
@@ -292,13 +312,12 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(muskeln.nachfrage)
     }
 
-    /// Das Tuch nimmt freien Platz, aber nicht beliebig viel, und wird nie niedriger als die Karte.
-    func testClothTakesSomeOfTheRemainingSpace() {
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 500), [80, 320, 100])
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700), [80, 360, 100])
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 400), [80, 300, 100])
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: 16), [80, 300, 116])
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: Tischseite.dehnungMitBesuch), [80, 300, 100])
+    /// Das Tuch nimmt den freien Platz, damit der Knopf unten steht, aber nicht beliebig viel, und wird nie niedriger als sein Inhalt.
+    func testClothTakesTheRemainingSpace() {
+        XCTAssertEqual(Tischseite.hoehen([80, 60, 240, 100], ausschnitt: 500), [80, 60, 260, 100])
+        XCTAssertEqual(Tischseite.hoehen([80, 60, 240, 100], ausschnitt: 1000), [80, 60, 240 + Tischseite.dehnung, 100])
+        XCTAssertEqual(Tischseite.hoehen([80, 60, 240, 100], ausschnitt: 400), [80, 60, 240, 100])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 1, hoechstens: 16), [80, 316, 100])
         XCTAssertEqual(Tischseite.hoehen([300], ausschnitt: 400), [300])
     }
 }

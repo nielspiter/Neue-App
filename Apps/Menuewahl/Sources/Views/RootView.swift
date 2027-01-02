@@ -25,7 +25,8 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "table", title: T("tab.table"), systemImage: "fork.knife") {
-                    TableView(onScan: { showScan = true }, onPDF: { showPDF = true }, onShowProfile: { tab = "profile" })
+                    TableView(onScan: { showScan = true }, onPDF: { showPDF = true }, onShowProfile: { tab = "profile" },
+                              onShowPlaces: { tab = "places" })
                 },
                 ShellTab(id: "places", title: T("tab.places"), systemImage: "mappin.and.ellipse") {
                     PlacesView(onScan: { showScan = true })

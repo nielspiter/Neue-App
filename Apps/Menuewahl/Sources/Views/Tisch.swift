@@ -95,13 +95,16 @@ enum Tischbild {
 /// Nicht verkleinern (`scaleEffect`): Zwischen den Kacheln entstünden Nähte.
 struct Tischtuch: View {
     @Environment(\.colorScheme) private var schema
+    /// Blassere Linien, wenn das Tuch groß ist („Am Tisch“, neue Gestaltung).
+    var zart = false
     /// Eine Kachel ist doppelt so breit; alle 48 pt liegt eine Linie, eine davon genau in der Mitte.
     private static let halbeKachel: CGFloat = 72
 
     var body: some View {
         let dunkel = schema == .dark
+        let staerke: Double = zart ? 0.45 : 1
         Canvas { zeichnung, groesse in
-            Self.zeichne(zeichnung, groesse, dunkel: dunkel)
+            Self.zeichne(zeichnung, groesse, dunkel: dunkel, staerke: staerke)
         }
         .overlay {
             LinearGradient(colors: [.black.opacity(0), .black.opacity(dunkel ? 0.2 : 0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -110,16 +113,18 @@ struct Tischtuch: View {
         .accessibilityHidden(true)
     }
 
-    private static func zeichne(_ zeichnung: GraphicsContext, _ groesse: CGSize, dunkel: Bool) {
+    private static func zeichne(_ zeichnung: GraphicsContext, _ groesse: CGSize, dunkel: Bool, staerke: Double) {
         zeichnung.fill(Path(CGRect(origin: .zero, size: groesse)), with: .color(Color(hex: dunkel ? 0x1F2026 : 0xF4F5F8)))
         guard let kachel = dunkel ? Tischbild.tuchDunkel : Tischbild.tuchHell else { return }
         let bild = zeichnung.resolve(Image(uiImage: kachel))
+        var stoff = zeichnung
+        stoff.opacity = staerke
         let seite = 2 * halbeKachel
         for x in anfaenge(laenge: groesse.width, karo: halbeKachel) {
             var y: CGFloat = 0
             while y < groesse.height {
                 // Auf ganze Punkte gerundet, damit zwischen den Kacheln keine Naht entsteht.
-                zeichnung.draw(bild, in: CGRect(x: x.rounded(), y: y, width: seite, height: seite))
+                stoff.draw(bild, in: CGRect(x: x.rounded(), y: y, width: seite, height: seite))
                 y += seite
             }
         }

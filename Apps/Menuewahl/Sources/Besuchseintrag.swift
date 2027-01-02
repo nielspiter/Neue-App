@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCore
 
-/// Was eine Zeile „Letzte Besuche“ auf „Am Tisch“ sagt (neue Gestaltung). Reine Rechnung (getestet).
+/// Was „Am Tisch“ über einen Besuch sagt (neue Gestaltung): auf dem Schild, in größter Schrift als Zeile. Reine Rechnung (getestet).
 struct Besuchseintrag: Identifiable {
     let visit: Visit
     let ort: String

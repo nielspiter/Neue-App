@@ -11,7 +11,7 @@ light
 01b-frage-ziel -shotStage 0 -shotQuestion 0
 01c-frage-achten -shotStage 0 -shotQuestion 1
 02-am-tisch -shotStage 2 -seedDemo YES
-# Neue Gestaltung von „Am Tisch“: der letzte Besuch, sonst ein Beispiel.
+# Neue Gestaltung von „Am Tisch“: groß das letzte Gericht auf dem Tuch, ohne Besuch der leere Teller.
 02-am-tisch-neu -shotStage 2 -seedDemo YES -lookVariant bold
 02-am-tisch-wenig-neu -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger light
 02-am-tisch-gross-neu -shotStage 2 -seedDemo YES -lookVariant bold -menuewahl.hunger big

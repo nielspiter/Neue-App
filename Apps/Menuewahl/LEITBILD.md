@@ -16,7 +16,7 @@ dunkel `#0B0B0F`. Alle Karten auf dem Tuch bleiben auch im Dunkeln weiß.
 - Allergien stehen beim Ergebnis über allen Gerichten und auf jeder Bestellkarte, auch aus dem Verlauf. Im Ergebnis steht die Nachfrage zusätzlich fest über dem Knopf.
 - Passung in Worten, Kalorien nur als Spanne und nur unter „Mehr dazu“.
 - Das gewählte Gericht hat einen dunklen Ring oder Haken, nie nur eine andere Farbe.
-- Gezeichnete Beispiele tragen „Beispiel“, Bilder von Speisen „Beispielbild“, über der Liste „Letzte Besuche“ auf „Am Tisch“ (neue Gestaltung) einmal „Symbolbilder“. Teller, Speisen und Besteck kommen aus einer Bildserie, nichts davon ist gezeichnet.
+- Gezeichnete Beispiele tragen „Beispiel“, Bilder von Speisen „Beispielbild“, auf dem Tuch von „Am Tisch“ (neue Gestaltung) direkt unter dem Teller „Symbolbild“, nie auf dem Essen. Teller, Speisen und Besteck kommen aus einer Bildserie, nichts davon ist gezeichnet.
 - Ein Foto nur, wenn der Name des Gerichts das Sichtbare nennt; sonst der Teller mit den Zutaten aus dem Namen.
 - Lob und Allergie stehen in einem Satz über dem Teller; die Allergie fehlt nie.
 

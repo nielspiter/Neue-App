@@ -406,6 +406,10 @@
 "table.likes.edit" = "Edit preferences and allergies";
 "table.likes.why" = "How you want to eat";
 "table.visits" = "Recent visits";
-"bild.symbole" = "For illustration";
+"table.question" = "What are you\nordering today?";
+"table.latest" = "Last time";
+"table.visits.all" = "All visits";
+"bild.symbol" = "For illustration";
+"table.empty" = "One photo shows you what suits you.";
 "example.chickpeas" = "Chickpeas with tomatoes";
 "example.vegetables" = "Grilled vegetables";

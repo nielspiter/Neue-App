@@ -406,6 +406,10 @@
 "table.likes.edit" = "Voorkeuren en allergieën wijzigen";
 "table.likes.why" = "Zo wil je eten";
 "table.visits" = "Laatste bezoeken";
-"bild.symbole" = "Ter illustratie";
+"table.question" = "Wat bestel je\nvandaag?";
+"table.latest" = "Laatst";
+"table.visits.all" = "Alle bezoeken";
+"bild.symbol" = "Ter illustratie";
+"table.empty" = "Eén foto en je ziet wat bij je past.";
 "example.chickpeas" = "Kikkererwten met tomaat";
 "example.vegetables" = "Gegrilde groenten";

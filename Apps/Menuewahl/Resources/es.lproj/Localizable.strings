@@ -406,6 +406,10 @@
 "table.likes.edit" = "Cambiar preferencias y alergias";
 "table.likes.why" = "Cómo quieres comer";
 "table.visits" = "Últimas visitas";
-"bild.symbole" = "Fotos orientativas";
+"table.question" = "¿Qué pides\nhoy?";
+"table.latest" = "Última vez";
+"table.visits.all" = "Todas las visitas";
+"bild.symbol" = "Foto orientativa";
+"table.empty" = "Una foto y ves qué va contigo.";
 "example.chickpeas" = "Garbanzos con tomate";
 "example.vegetables" = "Verduras a la plancha";
