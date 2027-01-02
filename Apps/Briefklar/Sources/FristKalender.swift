@@ -31,10 +31,9 @@ enum Dringlichkeit {
 struct SafeDayOver: Equatable {
     /// „Heute klären“
     let today: String
-    /// „Die Frist kann am 24. Dezember geendet haben.“ „Sicherer Tag“ verstand hier niemand.
-    let day: String
-    /// Warum der Ankunftstag zählt. `nil`, wenn er schon angegeben ist. Nie eine Zusage, dass die Zeit noch reicht.
-    let why: String?
+    /// Ein Satz zur Lage: „Die Frist kann am 24. Dezember geendet haben“ und, solange der Ankunftstag fehlt, dass er zählt. Nie eine Zusage,
+    /// dass die Zeit noch reicht. „Sicherer Tag“ verstand hier niemand.
+    let sentence: String
     /// „412 € zahlen.“
     let what: String
 
@@ -42,8 +41,7 @@ struct SafeDayOver: Equatable {
     init?(_ item: LetterCase, now: Date) {
         guard let due = item.nextDue(now: now), due.isSafeDayOver(now: now), !due.isOpen else { return nil }
         today = T("over.today")
-        day = T("over.day", due.date.dayMonth)
-        why = item.receivedAt == nil ? T("over.why") : nil
+        sentence = T(item.receivedAt == nil ? "over.both" : "over.day", due.date.dayMonth)
         what = Headline(item, now: now).what
     }
 }
@@ -73,7 +71,7 @@ struct KalenderBrief: Equatable, Identifiable {
         var parts: [String] = [headline.when, headline.time, headline.what, headline.note].compactMap { $0 }
         if let over = SafeDayOver(item, now: now) {
             let what: String = item.sender.isEmpty ? over.what : item.sender + ": " + over.what
-            parts = [over.today + ".", what, over.day, over.why].compactMap { $0 }
+            parts = [over.today + ".", what, over.sentence]
         }
         self.init(id: item.id, day: due.date, text: Self.word(due, item), isEstimated: due.isOpen, spoken: parts.joined(separator: " "))
     }
@@ -103,12 +101,12 @@ struct KalenderBrief: Equatable, Identifiable {
     }
 }
 
-/// Der Kalender auf dem Start: zwei ganze Wochen ab der laufenden. Liegt der nächste Tag später, stehen dort die Woche von heute und die
-/// Woche dieses Tages, sichtbar getrennt (`hasGap`). Alles Weitere steht in der Liste.
+/// Der Streifen auf dem Start: sieben Tage ab heute. Liegt der nächste Tag später, stehen dort heute mit zwei Tagen und der Termin mit dem
+/// Tag davor, dazwischen „noch 21 Tage“. Vergangene Tage zeigt er nie. Alles Weitere steht in der Liste.
 struct FristKalender: Equatable {
     enum Mark: Equatable {
         case none
-        /// Teil des durchgehenden Strichs von heute bis zur nächsten Frist (nur innerhalb einer Woche).
+        /// Teil des durchgehenden Strichs von heute bis zur nächsten Frist (nur ohne Lücke).
         case band
         /// Einzelner voll markierter Tag: heute oder die nächste Frist.
         case block
@@ -118,59 +116,55 @@ struct FristKalender: Equatable {
         case dashed
     }
 
-    /// Wie ein Tag aussieht. Vorbei und heute sind nie gleich: Gelb heißt „bis wann“, der Ring heißt heute, Vergangenes ist grau.
+    /// Wie ein Tag aussieht. Gelb heißt „bis wann“, der Ring heißt heute.
     struct DayStyle: Equatable {
-        enum Line: Equatable { case none, marker, dashed, past }
-        /// Eigene gelbe Fläche; der durchgehende Strich liegt unter der ganzen Woche.
+        enum Line: Equatable { case none, marker, dashed }
+        /// Eigene gelbe Fläche; der durchgehende Strich liegt unter dem ganzen Streifen.
         var isFilled = false
         var isOnBand = false
         var hasRing = false
-        var isPast = false
         var line = Line.none
     }
 
-    /// Immer zwei Wochen zu sieben Tagen.
-    let weeks: [[Date]]
-    /// Zwischen den beiden Wochen fehlen Wochen: Die Seite trennt sie und nennt den Beginn der zweiten.
-    let hasGap: Bool
+    static let length = 7
+    /// Vor einer Lücke stehen heute und die nächsten zwei Tage.
+    static let beforeGap = 3
+
+    /// Die gezeigten Tage, der erste ist heute. Leer, wenn kein Tag mehr kommt: Dann gibt es keinen Streifen.
+    let days: [Date]
+    /// So viele Tage sind es noch bis zum Termin, wenn davor Tage fehlen. Die Lücke steht nach dem dritten Tag.
+    let daysLeft: Int?
     let today: Date
     /// Briefe, deren Tag im gezeigten Zeitraum liegt.
     let letters: [KalenderBrief]
-    /// Tag des Briefs in der Überschrift, wenn er im Kalender steht.
+    /// Tag des Briefs in der Überschrift, wenn er im Streifen steht.
     let lead: Date?
-    /// Je gezeigtem Monat sein erster gezeigter Tag: Genau darüber steht der Monatsname. Den Beginn einer abgesetzten zweiten Woche nennt schon
-    /// ihre Trennzeile.
+    /// Je gezeigtem Monat sein erster gezeigter Tag: Genau darüber steht der Monatsname.
     let monthDays: Set<Date>
     private let isLeadEstimated: Bool
     private let calendar: Calendar
 
     /// - Parameter letters: alle datierten offenen Briefe.
     /// - Parameter leadID: der Brief in der Überschrift.
-    /// `nil`, wenn kein Brief einen Tag hat: Dann bleibt die Seite ohne Kalender.
+    /// `nil`, wenn kein Brief einen Tag hat: Dann gilt die bisherige Seite.
     init?(letters all: [KalenderBrief], leadID: UUID?, today now: Date, calendar: Calendar = TextLanguage.calendar) {
         let today = calendar.startOfDay(for: now)
         let rows: [(day: Date, letter: KalenderBrief)] = all.map { (day: calendar.startOfDay(for: $0.day), letter: $0) }
-        let days: [Date] = rows.map { $0.day }
-        let leadDay: Date? = rows.first { $0.letter.id == leadID }?.day
-        // Der nächste kommende Tag muss zu sehen sein. Ist alles vorbei, der Tag der Überschrift, sonst der jüngste.
-        let coming: Date? = days.filter { $0 >= today }.min()
-        guard let focus: Date = coming ?? leadDay ?? days.max() else { return nil }
-        let current = Self.weekStart(today, calendar)
-        let following: Date = calendar.date(byAdding: .day, value: 7, to: current) ?? current
-        let wanted = Self.weekStart(focus, calendar)
-        let other: Date = wanted == current ? following : wanted
-        let starts: [Date] = [current, other].sorted()
-        let weeks: [[Date]] = starts.map { start in
-            (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start).map { calendar.startOfDay(for: $0) } }
-        }
-        let shownDays = Set(weeks.flatMap { $0 })
+        // Der nächste kommende Tag ist immer zu sehen, auch wenn der Tag der Überschrift schon vorbei ist.
+        let next: Date? = rows.map { $0.day }.filter { $0 >= today }.min()
+        guard !rows.isEmpty else { return nil }
+        let left: Int = next.flatMap { calendar.dateComponents([.day], from: today, to: $0).day } ?? 0
+        let isFar: Bool = left >= Self.length
+        let offsets: [Int] = next == nil ? [] : isFar ? Array(0..<Self.beforeGap) + [left - 1, left] : Array(0..<Self.length)
+        let days: [Date] = offsets.compactMap { calendar.date(byAdding: .day, value: $0, to: today).map { calendar.startOfDay(for: $0) } }
+        let shownDays = Set(days)
         let shown = rows.filter { shownDays.contains($0.day) }
-        self.weeks = weeks
-        hasGap = (calendar.dateComponents([.day], from: starts[0], to: starts[1]).day ?? 7) > 7
+        self.days = days
+        daysLeft = isFar ? left : nil
         self.today = today
         self.calendar = calendar
         letters = shown.map { $0.letter }
-        monthDays = Self.monthDays(weeks, hasGap: hasGap, calendar)
+        monthDays = Self.monthDays(days, calendar)
         let leadRow = shown.first { $0.letter.id == leadID }
         lead = leadRow?.day
         isLeadEstimated = leadRow?.letter.isEstimated ?? false
@@ -181,55 +175,34 @@ struct FristKalender: Equatable {
         FristKalender(letters: open.compactMap { KalenderBrief($0, now: now) }, leadID: open.first?.id, today: now)
     }
 
-    private static func monthDays(_ weeks: [[Date]], hasGap: Bool, _ calendar: Calendar) -> Set<Date> {
+    private static func monthDays(_ days: [Date], _ calendar: Calendar) -> Set<Date> {
         var named: Set<Int> = []
         var found: Set<Date> = []
-        let gapStart: Date? = hasGap ? weeks.last?.first : nil
-        for day in weeks.flatMap({ $0 }) {
-            // Zwei Wochen mit Abstand können in verschiedenen Jahren liegen.
+        for day in days {
+            // Der Termin kann im nächsten Jahr liegen.
             let month: Int = calendar.component(.year, from: day) * 12 + calendar.component(.month, from: day)
-            if named.insert(month).inserted, day != gapStart { found.insert(day) }
+            if named.insert(month).inserted { found.insert(day) }
         }
         return found
-    }
-
-    /// Erster Tag der Woche nach der Einstellung des iPhones (Region), nicht fest Montag.
-    static func weekStart(_ day: Date, _ calendar: Calendar) -> Date {
-        let start = calendar.startOfDay(for: day)
-        let weekday = calendar.component(.weekday, from: start)
-        return calendar.date(byAdding: .day, value: -((weekday - calendar.firstWeekday + 7) % 7), to: start) ?? start
     }
 
     func letters(on day: Date) -> [KalenderBrief] {
         letters.filter { calendar.isDate($0.day, inSameDayAs: day) }
     }
 
-    /// Beginnt in dieser Woche ein Monat (oder der Kalender)? Dann steht über ihr eine Zeile mit dem Namen.
-    func namesMonth(inWeek index: Int) -> Bool {
-        weeks.indices.contains(index) && weeks[index].contains { monthDays.contains($0) }
-    }
-
     func isToday(_ day: Date) -> Bool { calendar.isDate(day, inSameDayAs: today) }
 
-    /// Zwischen heute und der nächsten Frist: kräftigere Zahl, kein Gelb.
-    func isBeforeLead(_ day: Date) -> Bool {
-        guard let lead else { return false }
-        return day >= today && day <= lead
+    /// Durchgehender Strich von heute bis zur nächsten Frist. Nicht über eine Lücke hinweg und nicht zu einem geschätzten Tag.
+    var band: ClosedRange<Int>? {
+        guard let lead, daysLeft == nil, !isLeadEstimated, lead > today else { return nil }
+        guard let to = days.firstIndex(where: { calendar.isDate($0, inSameDayAs: lead) }) else { return nil }
+        return 0...to
     }
 
-    /// Durchgehender Strich nur, wenn heute und die nächste Frist in derselben Woche stehen. Über mehrere Wochen sähe er wie eine Trennlinie aus.
-    func band(inWeek index: Int) -> ClosedRange<Int>? {
-        guard let lead, !isLeadEstimated, lead > today, weeks.indices.contains(index) else { return nil }
-        let week = weeks[index]
-        guard let from = week.firstIndex(where: { calendar.isDate($0, inSameDayAs: today) }),
-              let to = week.firstIndex(where: { calendar.isDate($0, inSameDayAs: lead) }) else { return nil }
-        return from...to
-    }
-
-    func mark(week index: Int, column: Int) -> Mark {
-        guard weeks.indices.contains(index), weeks[index].indices.contains(column) else { return .none }
-        let day = weeks[index][column]
-        if let strip = band(inWeek: index), strip.contains(column) { return .band }
+    func mark(_ index: Int) -> Mark {
+        guard days.indices.contains(index) else { return .none }
+        let day = days[index]
+        if let band, band.contains(index) { return .band }
         if isToday(day) { return .block }
         let here = letters(on: day)
         if here.isEmpty { return .none }
@@ -237,13 +210,11 @@ struct FristKalender: Equatable {
         return lead.map { calendar.isDate($0, inSameDayAs: day) } == true ? .block : .line
     }
 
-    func style(week index: Int, column: Int) -> DayStyle {
-        guard weeks.indices.contains(index), weeks[index].indices.contains(column) else { return DayStyle() }
-        let day = weeks[index][column]
-        let hasLetter: Bool = !letters(on: day).isEmpty
-        if day < today { return DayStyle(isPast: true, line: hasLetter ? .past : .none) }
-        let kind: Mark = mark(week: index, column: column)
-        if isToday(day) { return DayStyle(isFilled: hasLetter && kind != .band, isOnBand: kind == .band, hasRing: true) }
+    func style(_ index: Int) -> DayStyle {
+        guard days.indices.contains(index) else { return DayStyle() }
+        let day = days[index]
+        let kind: Mark = mark(index)
+        if isToday(day) { return DayStyle(isFilled: !letters(on: day).isEmpty && kind != .band, isOnBand: kind == .band, hasRing: true) }
         switch kind {
         case .none: return DayStyle()
         case .band: return DayStyle(isOnBand: true)
@@ -253,12 +224,12 @@ struct FristKalender: Equatable {
         }
     }
 
-    /// Kurze Wochentage („Mo“, „Di“), beginnend wie die Wochen.
-    func weekdayNames(locale: Locale) -> [String] {
+    /// Kurzer Wochentag über der Zahl („Mo“, „Di“).
+    func weekdayName(_ day: Date, locale: Locale) -> String {
         var named = calendar
         named.locale = locale
         let names = named.shortStandaloneWeekdaySymbols
-        guard names.count == 7 else { return names }
-        return (0..<7).map { names[(calendar.firstWeekday - 1 + $0) % 7] }
+        let index: Int = calendar.component(.weekday, from: day) - 1
+        return names.indices.contains(index) ? names[index] : ""
     }
 }

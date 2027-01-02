@@ -20,22 +20,24 @@ struct HomeView: View {
     /// So viele weitere Briefe stehen auf dem Start, der Rest in der Liste.
     private static let limit = 5
 
-    /// Neue Gestaltung mit Kalender; bei sehr großer Schrift bleibt der bisherige Aufbau.
+    /// Neue Gestaltung mit Streifen; bei sehr großer Schrift bleibt der bisherige Aufbau.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold && !typeSize.isAccessibilitySize }
     /// Neue Gestaltung vor dem ersten Brief; sie gilt in jeder Schriftgröße.
     private var showsFirstSheet: Bool { LookVariant.shown(lookRaw) == .bold && cases.isEmpty }
 
-    private var showsFooter: Bool { isBold && !cases.isEmpty }
+    private var showsHead: Bool { isBold && !cases.isEmpty }
 
     var body: some View {
         let open: [LetterCase] = isBold ? Dringlichkeit.sorted(cases, now: today) : Letters.sortedOpen(cases, now: today)
-        // Ohne einen einzigen Brief mit Tag gibt es keinen Kalender, dann steht hier die bisherige Seite.
+        // Ohne einen einzigen Brief mit Tag gibt es keinen Streifen, dann steht hier die bisherige Seite.
         let board: FristKalender? = isBold ? FristKalender.board(open, now: today) : nil
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(T("home.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
+                    if !showsHead {
+                        Text(T("home.title")).font(.post(.title3, strong: true)).foregroundStyle(Palette.ink)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     if showsFirstSheet {
                         ErsterBriefStart(freeText: freeText, onScan: onScan, onImport: onImport)
                     } else if cases.isEmpty {
@@ -49,7 +51,7 @@ struct HomeView: View {
                     } else {
                         allDone
                     }
-                    if !showsFooter, !showsFirstSheet, let freeText {
+                    if !showsHead, !showsFirstSheet, let freeText {
                         Text(freeText).font(.post(.subheadline)).foregroundStyle(Palette.soft)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 32)
@@ -57,21 +59,21 @@ struct HomeView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Post.margin)
-                .padding(.top, 12)
+                .padding(.top, showsHead ? 0 : 12)
                 .padding(.bottom, Self.bottomPadding)
                 .coordinateSpace(name: KalenderStart.contentSpace)
                 .environment(\.postFold, firstScreen)
-                .background { if showsFooter { endReader } }
+                .background { if showsHead { endReader } }
             }
-            .overlay { if showsFooter { windowReader } }
-            .overlay(alignment: .bottom) { if showsFooter, board != nil, hasMoreBelow { MoreLettersCue() } }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                // Neue Gestaltung: Die Fußzeile steht immer ganz über der Leiste, auch ohne Kalender und auf dem iPhone SE.
-                if showsFooter {
-                    KalenderFooter(freeText: freeText, isFixed: true)
+            .overlay { if showsHead { windowReader } }
+            .overlay(alignment: .bottom) { if showsHead, board != nil, hasMoreBelow { MoreLettersCue() } }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                // Neue Gestaltung: „Keine Rechtsberatung“ bleibt beim Rollen stehen, auch ohne Streifen und auf dem iPhone SE.
+                if showsHead {
+                    KalenderKopf(freeText: freeText)
                         .padding(.horizontal, Post.margin)
-                        .padding(.vertical, KalenderStart.isTight ? 4 : 6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 12)
+                        .padding(.bottom, KalenderStart.isTight ? 2 : 6)
                         .background(Palette.surface)
                 }
             }
@@ -92,7 +94,7 @@ struct HomeView: View {
     private static let bottomPadding: CGFloat = 24
 
     private var firstScreen: PostFold? {
-        guard showsFooter, window.height > 0 else { return nil }
+        guard showsHead, window.height > 0 else { return nil }
         return PostFold(limit: window.height, next: window.height)
     }
 

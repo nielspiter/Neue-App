@@ -539,10 +539,9 @@
 "day.documents" = "papiers";
 "day.other" = "délai";
 "day.count" = "Lettres : %d";
-"day.weekFrom" = "Semaine à partir du %@";
 "over.today" = "À régler aujourd’hui";
 "over.day" = "Le délai a peut-être pris fin le %@.";
-"over.why" = "Vous avez peut-être encore le temps : c’est le jour d’arrivée du courrier qui compte.";
+"over.both" = "Le délai a peut-être pris fin le %@, mais vous avez peut-être encore le temps : c’est le jour d’arrivée du courrier qui compte.";
 "first.q.what" = "Que dit-il ?";
 "first.q.when" = "Jusqu’à quand ?";
 "first.q.do" = "Que pouvez-vous faire ?";

@@ -43,13 +43,7 @@ final class FristKalenderTests: XCTestCase {
     }
 
     private func columns(_ board: FristKalender, _ mark: FristKalender.Mark) -> [String] {
-        var found: [String] = []
-        for week in board.weeks.indices {
-            for column in 0..<7 where board.mark(week: week, column: column) == mark {
-                found.append(Letters.dayString(board.weeks[week][column], calendar: gregorian()))
-            }
-        }
-        return found
+        board.days.indices.filter { board.mark($0) == mark }.map { Letters.dayString(board.days[$0], calendar: gregorian()) }
     }
 
     // MARK: Schalter
@@ -106,91 +100,92 @@ final class FristKalenderTests: XCTestCase {
         XCTAssertEqual(Dringlichkeit.sorted([later, over], now: .now).map(\.id), [over.id, later.id])
         XCTAssertEqual(Dringlichkeit.sorted([later, over, today], now: .now).map(\.id), [today.id, over.id, later.id])
         let board = try XCTUnwrap(FristKalender.board(Dringlichkeit.sorted([later, over], now: .now), now: .now))
-        XCTAssertTrue(board.letters.contains { $0.id == later.id }, "Die nächste Frist steht immer im Kalender")
+        XCTAssertTrue(board.letters.contains { $0.id == later.id }, "Die nächste Frist steht immer im Streifen")
     }
 
     // MARK: Zeitraum
 
-    private func starts(_ board: FristKalender) -> [String] {
-        board.weeks.compactMap { $0.first }.map { Letters.dayString($0, calendar: gregorian()) }
+    private func shown(_ board: FristKalender) -> [String] {
+        board.days.map { Letters.dayString($0, calendar: gregorian()) }
     }
 
     private func months(_ board: FristKalender) -> [String] {
         board.monthDays.sorted().map { Letters.dayString($0, calendar: gregorian()) }
     }
 
-    /// Montag, 30. November 2026: zwei Wochen, alles ab dem 14. Dezember steht nur in der Liste.
-    func testTwoWeeksFromTheCurrentOne() throws {
+    /// Montag, 30. November 2026: sieben Tage ab heute, alles ab dem 7. Dezember steht nur in der Liste.
+    func testSevenDaysFromToday() throws {
         let first = letter(day(2026, 12, 4), "10:30")
-        let all = [first, letter(day(2026, 12, 13)), letter(day(2026, 12, 14)), letter(day(2027, 1, 8), "96 €")]
+        let all = [first, letter(day(2026, 12, 6)), letter(day(2026, 12, 7)), letter(day(2027, 1, 8), "96 €")]
         let board = try XCTUnwrap(FristKalender(letters: all, leadID: first.id, today: day(2026, 11, 30), calendar: gregorian()))
-        XCTAssertEqual(starts(board), ["2026-11-30", "2026-12-07"])
-        XCTAssertFalse(board.hasGap)
-        XCTAssertTrue(board.weeks.allSatisfy { $0.count == 7 })
+        XCTAssertEqual(shown(board), ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"])
+        XCTAssertNil(board.daysLeft)
         XCTAssertEqual(board.letters.map(\.id), all.prefix(2).map(\.id))
-        XCTAssertEqual(board.band(inWeek: 0), 0...4, "heute bis Freitag in einem Zug")
-        XCTAssertNil(board.band(inWeek: 1))
-        XCTAssertEqual(columns(board, .line), ["2026-12-13"])
+        XCTAssertEqual(board.band, 0...4, "heute bis Freitag in einem Zug")
+        XCTAssertEqual(columns(board, .line), ["2026-12-06"])
         XCTAssertEqual(columns(board, .block), [])
+        // Auch über das Wochenende hinweg in einem Zug.
+        let tuesday = letter(day(2026, 12, 8))
+        let across = try XCTUnwrap(FristKalender(letters: [tuesday], leadID: tuesday.id, today: day(2026, 12, 4), calendar: gregorian()))
+        XCTAssertEqual(across.band, 0...4)
     }
 
-    /// Nächste Frist später als zwei Wochen: die Woche von heute und die Woche der Frist, getrennt.
-    func testLaterDeadlineShowsItsOwnWeek() throws {
+    /// Nächste Frist später als sieben Tage: heute, die Lücke mit der Zahl der Tage und der Termin.
+    func testLaterDeadlineIsShownAfterAGap() throws {
         let pay = letter(day(2027, 1, 8), "96 €")
         let board = try XCTUnwrap(FristKalender(letters: [pay], leadID: pay.id, today: day(2026, 12, 22), calendar: gregorian()))
-        XCTAssertEqual(starts(board), ["2026-12-21", "2027-01-04"])
-        XCTAssertTrue(board.hasGap)
-        XCTAssertTrue(board.weeks.indices.allSatisfy { board.band(inWeek: $0) == nil })
+        XCTAssertEqual(shown(board), ["2026-12-22", "2026-12-23", "2026-12-24", "2027-01-07", "2027-01-08"])
+        XCTAssertEqual(board.daysLeft, 17)
+        XCTAssertNil(board.band, "kein Strich über fehlende Tage")
         XCTAssertEqual(columns(board, .block), ["2026-12-22", "2027-01-08"])
-        XCTAssertEqual(months(board), ["2026-12-21"], "den Januar nennt die Trennzeile „Woche ab 4. Januar“")
-        XCTAssertTrue(board.namesMonth(inWeek: 0))
-        XCTAssertFalse(board.namesMonth(inWeek: 1))
-        XCTAssertTrue(board.isBeforeLead(day(2026, 12, 30)))
-        XCTAssertFalse(board.isBeforeLead(day(2027, 1, 9)))
+        XCTAssertEqual(months(board), ["2026-12-22", "2027-01-07"])
+        // Die Grenze: am siebten Tag danach beginnt die Lücke, und kein Tag steht doppelt da.
+        let week = letter(day(2026, 12, 29)), six = letter(day(2026, 12, 28))
+        let far = try XCTUnwrap(FristKalender(letters: [week], leadID: week.id, today: day(2026, 12, 22), calendar: gregorian()))
+        XCTAssertEqual(shown(far), ["2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29"])
+        XCTAssertEqual(far.daysLeft, 7)
+        let close = try XCTUnwrap(FristKalender(letters: [six], leadID: six.id, today: day(2026, 12, 22), calendar: gregorian()))
+        XCTAssertNil(close.daysLeft)
+        XCTAssertEqual(close.band, 0...6)
     }
 
     /// Liegt die Überschrift zurück, geht die kommende Frist vor; der vergangene Tag steht dann in der Überschrift. Kommt nichts mehr,
-    /// steht die Woche des vergangenen Tages vor der laufenden.
+    /// gibt es keinen Streifen, aber weiter die neue Seite.
     func testPastHeadlineDayNeverHidesTheNextDeadline() throws {
         let over = letter(day(2026, 12, 10)), near = letter(day(2026, 12, 28))
         let board = try XCTUnwrap(FristKalender(letters: [over, near], leadID: over.id, today: day(2026, 12, 22), calendar: gregorian()))
-        XCTAssertEqual(starts(board), ["2026-12-21", "2026-12-28"])
+        XCTAssertEqual(shown(board).first, "2026-12-22")
+        XCTAssertEqual(shown(board).last, "2026-12-28")
         XCTAssertNil(board.lead)
+        XCTAssertNil(board.band)
         XCTAssertEqual(board.letters.map(\.id), [near.id])
 
         let alone = try XCTUnwrap(FristKalender(letters: [over], leadID: over.id, today: day(2026, 12, 22), calendar: gregorian()))
-        XCTAssertEqual(starts(alone), ["2026-12-07", "2026-12-21"])
-        XCTAssertTrue(alone.hasGap)
-        XCTAssertEqual(style(alone, day(2026, 12, 10)), FristKalender.DayStyle(isPast: true, line: .past))
-
-        let lastWeek = letter(day(2026, 12, 18))
-        let joined = try XCTUnwrap(FristKalender(letters: [lastWeek], leadID: lastWeek.id, today: day(2026, 12, 22), calendar: gregorian()))
-        XCTAssertEqual(starts(joined), ["2026-12-14", "2026-12-21"])
-        XCTAssertFalse(joined.hasGap)
+        XCTAssertEqual(shown(alone), [])
+        XCTAssertTrue(alone.letters.isEmpty)
     }
 
     /// Jeder gezeigte Monat hat seinen Namen genau an seinem ersten gezeigten Tag, auch wenn dort ein Brief oder „heute“ steht.
     func testEveryMonthIsNamedOnce() throws {
-        let visit = letter(day(2027, 1, 5), "10:30")
-        let board = try XCTUnwrap(FristKalender(letters: [visit], leadID: visit.id, today: day(2027, 1, 1), calendar: gregorian()))
-        XCTAssertEqual(months(board), ["2026-12-28", "2027-01-01"])
-        let over = letter(day(2026, 12, 28))
-        let past = try XCTUnwrap(FristKalender(letters: [over, visit], leadID: over.id, today: day(2027, 1, 1), calendar: gregorian()))
-        XCTAssertEqual(months(past), ["2026-12-28", "2027-01-01"], "„Dez“ gehört zum 28., nicht zum 29.")
-        let us = gregorian(firstWeekday: 1)
-        let american = try XCTUnwrap(FristKalender(letters: [visit], leadID: visit.id, today: day(2027, 1, 1), calendar: us))
-        XCTAssertEqual(starts(american), ["2026-12-27", "2027-01-03"])
-        XCTAssertEqual(months(american), ["2026-12-27", "2027-01-01"])
+        let visit = letter(day(2027, 1, 2), "10:30")
+        let board = try XCTUnwrap(FristKalender(letters: [visit], leadID: visit.id, today: day(2026, 12, 30), calendar: gregorian()))
+        XCTAssertEqual(months(board), ["2026-12-30", "2027-01-01"])
+        let own = letter(day(2027, 1, 1))
+        let today = try XCTUnwrap(FristKalender(letters: [own], leadID: own.id, today: day(2027, 1, 1), calendar: gregorian()))
+        XCTAssertEqual(months(today), ["2027-01-01"])
+        let year = letter(day(2027, 12, 30))
+        let later = try XCTUnwrap(FristKalender(letters: [year], leadID: year.id, today: day(2026, 12, 28), calendar: gregorian()))
+        XCTAssertEqual(months(later), ["2026-12-28", "2027-12-29"], "derselbe Monat ein Jahr später")
     }
 
     func testEstimatedDayIsDashedAndHasNoBand() throws {
         let guess = letter(day(2026, 12, 4), estimated: true)
         let board = try XCTUnwrap(FristKalender(letters: [guess], leadID: guess.id, today: day(2026, 11, 30), calendar: gregorian()))
-        XCTAssertNil(board.band(inWeek: 0))
+        XCTAssertNil(board.band)
         XCTAssertEqual(columns(board, .dashed), ["2026-12-04"])
         XCTAssertEqual(columns(board, .block), ["2026-11-30"])
-        XCTAssertEqual(board.weeks.count, 2)
-        XCTAssertFalse(board.hasGap)
+        XCTAssertEqual(board.days.count, 7)
+        XCTAssertNil(board.daysLeft)
     }
 
     func testNoDayMeansNoCalendar() throws {
@@ -200,37 +195,33 @@ final class FristKalenderTests: XCTestCase {
         XCTAssertNil(FristKalender.board([undated], now: .now))
     }
 
-    func testWeekStartFollowsTheRegion() throws {
+    /// Der Streifen beginnt in jeder Region mit heute, und über jeder Zahl steht ihr richtiger Wochentag.
+    func testStripStartsTodayInEveryRegion() throws {
         let pay = letter(day(2026, 12, 4))
-        for (firstWeekday, start, name) in [(2, "2026-11-30", "Mo"), (1, "2026-11-29", "So"), (7, "2026-11-28", "Sa")] {
+        for firstWeekday in [2, 1, 7] {
             let calendar = gregorian(firstWeekday: firstWeekday)
             let board = try XCTUnwrap(FristKalender(letters: [pay], leadID: pay.id, today: day(2026, 12, 2), calendar: calendar))
-            XCTAssertEqual(Letters.dayString(board.weeks[0][0], calendar: calendar), start)
-            let names = board.weekdayNames(locale: Locale(identifier: "de_DE"))
+            XCTAssertEqual(shown(board).first, "2026-12-02")
+            let names = board.days.map { board.weekdayName($0, locale: Locale(identifier: "de_DE")) }
+            for (name, wanted) in zip(names, ["Mi", "Do", "Fr", "Sa", "So", "Mo", "Di"]) { XCTAssertTrue(name.hasPrefix(wanted), "\(names)") }
             XCTAssertEqual(names.count, 7)
-            XCTAssertTrue(names.first?.hasPrefix(name) == true, "\(names)")
         }
     }
 
     // MARK: Aussehen der Tage
 
     private func style(_ board: FristKalender, _ date: Date) -> FristKalender.DayStyle? {
-        for week in board.weeks.indices {
-            for column in 0..<7 where Letters.dayString(board.weeks[week][column], calendar: gregorian()) == Letters.dayString(date, calendar: gregorian()) {
-                return board.style(week: week, column: column)
-            }
-        }
-        return nil
+        board.days.firstIndex { Letters.dayString($0, calendar: gregorian()) == Letters.dayString(date, calendar: gregorian()) }.map { board.style($0) }
     }
 
-    /// Vorbei ist nie gelb, heute hat einen Ring, und leere Tage sehen alle gleich aus.
+    /// Vergangenes steht nie im Streifen, heute hat einen Ring, und leere Tage sehen alle gleich aus.
     func testPastAndTodayLookDifferent() throws {
-        let over = letter(day(2026, 12, 29)), near = letter(day(2027, 1, 8))
+        let over = letter(day(2026, 12, 29)), near = letter(day(2027, 1, 5))
         let board = try XCTUnwrap(FristKalender(letters: [over, near], leadID: over.id, today: day(2026, 12, 31), calendar: gregorian()))
-        XCTAssertEqual(style(board, day(2026, 12, 29)), FristKalender.DayStyle(isPast: true, line: .past))
+        XCTAssertNil(style(board, day(2026, 12, 29)))
         XCTAssertEqual(style(board, day(2026, 12, 31)), FristKalender.DayStyle(hasRing: true))
-        XCTAssertEqual(style(board, day(2027, 1, 8)), FristKalender.DayStyle(line: .marker))
-        for date in [day(2027, 1, 1), day(2027, 1, 2), day(2027, 1, 3), day(2027, 1, 5)] {
+        XCTAssertEqual(style(board, day(2027, 1, 5)), FristKalender.DayStyle(line: .marker))
+        for date in [day(2027, 1, 1), day(2027, 1, 2), day(2027, 1, 3), day(2027, 1, 6)] {
             XCTAssertEqual(style(board, date), FristKalender.DayStyle())
         }
     }
@@ -261,9 +252,8 @@ final class FristKalenderTests: XCTestCase {
         try inLanguage("de") {
             let text = try XCTUnwrap(SafeDayOver(over, now: .now))
             XCTAssertEqual(text.today, "Heute klären")
-            XCTAssertEqual(text.day, "Die Frist kann am \(due.date.dayMonth) geendet haben.")
-            XCTAssertEqual(text.why, T("over.why"))
-            XCTAssertTrue(try XCTUnwrap(text.why).hasPrefix("Vielleicht"), "keine Zusage")
+            XCTAssertEqual(text.sentence, "Die Frist kann am \(due.date.dayMonth) geendet haben, aber vielleicht hast du noch Zeit: Es zählt, wann der Brief ankam.")
+            XCTAssertTrue(text.sentence.contains("vielleicht"), "keine Zusage")
             XCTAssertEqual(text.what, Headline(over, now: .now).what)
             let spoken = try XCTUnwrap(KalenderBrief(over, now: .now)).spoken
             XCTAssertTrue(spoken.hasPrefix("Heute klären."), spoken)
@@ -271,7 +261,7 @@ final class FristKalenderTests: XCTestCase {
             for word in ["zu spät", "abgelaufen", "verpasst"] { XCTAssertFalse(spoken.contains(word), spoken) }
         }
         over.receivedAt = .now
-        XCTAssertNil(SafeDayOver(over, now: .now)?.why, "Der Ankunftstag ist schon angegeben")
+        XCTAssertEqual(SafeDayOver(over, now: .now)?.sentence, T("over.day", due.date.dayMonth), "Der Ankunftstag ist schon angegeben")
         XCTAssertNil(SafeDayOver(try fixed("pay", inDays: 3), now: .now), "noch offen")
         XCTAssertNil(SafeDayOver(try fixed("pay", inDays: -3), now: .now), "festes Datum: kein sicherer Tag")
     }
@@ -303,7 +293,7 @@ final class FristKalenderTests: XCTestCase {
 
     // MARK: Erstes Bild
 
-    /// Kein Brief steht halb unter der Fußzeile. Passt alles, bleibt kein Platz für „Weitere Briefe“ frei.
+    /// Kein Brief steht halb unter der Menüleiste. Passt alles, bleibt kein Platz für „Weitere Briefe“ frei.
     func testListNeverCutsALetterAtTheFooter() {
         let edge = PostFold(limit: 200, next: 200)
         func tops(_ heights: [CGFloat]) -> [CGFloat] {

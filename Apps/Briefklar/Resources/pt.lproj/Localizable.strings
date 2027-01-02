@@ -539,10 +539,9 @@
 "day.documents" = "papéis";
 "day.other" = "prazo";
 "day.count" = "Cartas: %d";
-"day.weekFrom" = "Semana a partir de %@";
 "over.today" = "Trate disto hoje";
 "over.day" = "O prazo pode ter terminado em %@.";
-"over.why" = "Talvez ainda tenha tempo: conta o dia em que a carta chegou.";
+"over.both" = "O prazo pode ter terminado em %@, mas talvez ainda tenha tempo: conta o dia em que a carta chegou.";
 "first.q.what" = "O que diz?";
 "first.q.when" = "Até quando?";
 "first.q.do" = "O que pode fazer?";
