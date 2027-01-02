@@ -152,10 +152,11 @@ struct BodenZeile: View {
         let stand = Pruefstand.zeile([watch], plus: plus, hintergrund: hintergrund, laeuft: laeuft, now: now)
         // Dass auch im Hintergrund geprüft wird, ist mit Plus der Normalfall und steht auf der Seite der Wache.
         let text: String = trifft || (plus && hintergrund) ? Self.kurz(watch, stand, now: now) : Self.text(stand, mitVersand: Self.mitVersand(watch))
-        // Etwas kleiner, wenn der Satz nur so in eine Zeile passt.
+        // Etwas kleiner, wenn der Satz nur so in eine Zeile passt oder auf schmalen iPhones eine Handlung daneben steht.
         let passt: Bool = Typo.width(text, mass.size(.neben), .regular) * 1.04 <= Screen.width - 40
+        let allein: Bool = !erster && !stand.bietetPlus
         FlexRow {
-            Text(text).schrift(Screen.width < 400 || !passt ? .klein : .neben).foregroundStyle(Palette.muted)
+            Text(text).schrift(passt && (allein || Screen.width >= 400) ? .neben : .klein).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             FlexGap()
             if erster {

@@ -728,6 +728,13 @@ enum Stufenmass {
         return zahl
     }
 
+    /// Fehlt zu allen Zeilen nur noch eine und passt sie in `frei` (Platz der Schlusszeile und gesparte Abstände), steht auch sie da.
+    /// Fehlen mehr, bleibt die Schlusszeile mit „Alle Preise“.
+    static func mitLetzter(_ zahl: Int, zeilen: [CGFloat], frei: CGFloat) -> Int {
+        guard zahl > 0, zahl == zeilen.count - 1, let letzte = zeilen.last else { return zahl }
+        return letzte <= frei ? zahl + 1 : zahl
+    }
+
     /// Höhe des Bilds: was übrig bleibt, wenn möglichst viele Zeilen darunter ganz zu sehen sind. Keine steht halb unter der Leiste.
     static func bild(sichtbar: CGFloat, fest: CGFloat, zeilen: [CGFloat], mindestens: CGFloat, hoechstens: CGFloat) -> CGFloat {
         let grenze: CGFloat = max(mindestens, hoechstens)

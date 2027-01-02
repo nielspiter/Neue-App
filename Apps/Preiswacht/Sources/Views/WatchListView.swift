@@ -303,6 +303,11 @@ struct WatchListView: View {
 
     /// Weiß unter der letzten Zeile: Sie klebt nie an der Menüleiste.
     private static let unten: CGFloat = 16
+    /// iPhone SE: So viel geben die Abstände um das Bild her, damit ein weiterer Preis ganz darunter steht. Das Bild bleibt so hoch wie vorher.
+    private static let gespart: CGFloat = 17
+    /// Weiß unter der letzten Zeile, wenn die Schlusszeile erst darunter kommt; die Zeile selbst hat schon 8 pt.
+    private static let knapp: CGFloat = 2
+    private var eng: Bool { Screen.isSmall && !big }
 
     private func neuerKopf(_ top: Watch, trifft: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -315,11 +320,11 @@ struct WatchListView: View {
                 }
                 .modifier(WacheVorlesen(watch: top))
             }
-            .padding(.top, big ? 16 : 10)
+            .padding(.top, big ? 16 : eng ? 6 : 10)
             // Bei sehr großer Schrift und mit der Linie steht der Weg zum Shop vor dem Bild.
             if trifft, knopfOben { zumShop(top).padding(.top, 16) }
         }
-        .padding(.bottom, big ? 16 : Screen.isSmall ? 8 : 14)
+        .padding(.bottom, big ? 16 : eng ? (trifft ? 8 : 4) : 14)
     }
 
     private var knopfOben: Bool { big || Preisbild.hier == .linie }
@@ -403,9 +408,20 @@ struct WatchListView: View {
         return Stufenmass.mindestens(schild: schild, block: Stufenbild.blockHoehe(mass))
     }
 
-    /// Auf kleinen iPhones höchstens zwei weitere Preise, und nur ganze Zeilen; lieber einer weniger als ein gestauchtes Bild.
-    /// Bei sehr großer Schrift rollt die Seite ohnehin.
+    /// Fehlt auf kleinen iPhones nur noch ein Preis, steht er statt der Schlusszeile da, wenn das Bild dafür nicht kleiner wird.
     private func zeilenzahl(_ top: Watch, sichtbar: CGFloat) -> Int {
+        let zahl: Int = grundzahl(top, sichtbar: sichtbar)
+        guard eng else { return zahl }
+        // Fest gerechnet, nicht gemessen: Mit dem letzten Preis verschwindet „Alle Preise“, und die Schlusszeile wird niedriger.
+        let schluss: CGFloat = 11 + mass.line(.neben) + Self.unten
+        // Unter dem Knopf zum Shop bleibt der Abstand, wie er war.
+        let gespart: CGFloat = PriceRules.status(top) == .reached ? Self.gespart - 4 : Self.gespart
+        return Stufenmass.mitLetzter(zahl, zeilen: zeilenHoehen, frei: schluss + gespart - Self.knapp)
+    }
+
+    /// Auf kleinen iPhones zwei weitere Preise, und nur ganze Zeilen; lieber einer weniger als ein gestauchtes Bild.
+    /// Bei sehr großer Schrift rollt die Seite ohnehin.
+    private func grundzahl(_ top: Watch, sichtbar: CGFloat) -> Int {
         guard Screen.isSmall, !big else { return max(0, watches.count - 1) }
         let frei: CGFloat = sichtbar - bildFest - max(bildMindestens(top), Stufenmass.gut)
         return Stufenmass.zeilenzahl(frei: frei, zeilen: zeilenHoehen, schluss: schlussHoch + Self.unten, hoechstens: 2)
@@ -414,7 +430,8 @@ struct WatchListView: View {
     /// So hoch, dass darunter nur ganze Zeilen zu sehen sind.
     private func neueBildHoehe(_ top: Watch, sichtbar: CGFloat, zeilen: Int) -> CGFloat {
         var darunter: [CGFloat] = Array(zeilenHoehen.prefix(zeilen))
-        darunter.append(schlussHoch + Self.unten)
+        let ohneSchluss: Bool = zeilen > grundzahl(top, sichtbar: sichtbar)
+        darunter.append(ohneSchluss ? Self.knapp : schlussHoch + Self.unten)
         let hoechstens: CGFloat = big ? 240 : 360
         return Stufenmass.bild(sichtbar: sichtbar, fest: bildFest, zeilen: darunter, mindestens: bildMindestens(top), hoechstens: hoechstens)
     }
@@ -433,7 +450,7 @@ struct WatchListView: View {
                 nebensatz(T("stair.some", gezeigt, wahl.gesamt, Preisstand.beschriftung(erster.date, now: now)))
             }
         }
-        .padding(.top, 10).padding(.bottom, watches.count > 1 ? 4 : 8)
+        .padding(.top, eng ? 5 : 8).padding(.bottom, watches.count > 1 ? (eng ? 0 : 4) : 8)
     }
 
     private func nebensatz(_ text: String) -> some View {

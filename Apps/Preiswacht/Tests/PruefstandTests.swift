@@ -570,9 +570,10 @@ final class PruefstandTests: XCTestCase {
         }
     }
 
-    /// Steigt der Preis gleich nach dem Anfang, steht der erste in der Fläche am Anfang der Linie, der höchste rechts an seiner Spitze.
-    func testStartPriceStandsInsideWhenThePeakFollows() throws {
-        let schild = CGSize(width: 62, height: 40), text = CGSize(width: 58, height: 20)
+    /// Steigt der Preis gleich nach dem Anfang, steht der erste bei seinem Tag unter dem Bild: In Bild und Fläche bleibt nur der höchste, rechts an
+    /// seiner Spitze, frei von der Linie.
+    func testStartPriceLeavesThePictureWhenThePeakFollows() throws {
+        let schild = CGSize(width: 62, height: 22), text = CGSize(width: 58, height: 20)
         let reihen: [([Double], [Double])] = [
             ([93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 76.9], [36, 34, 31, 28, 24, 21, 2]), ([76, 120, 90], [36, 35, 1]),
         ]
@@ -583,21 +584,20 @@ final class PruefstandTests: XCTestCase {
                 let bild = CGSize(width: 240, height: hoehe)
                 XCTAssertTrue(linie(preise, tage: tage, hoehe: hoehe, schild: schild).verdeckt)
                 let lage = Linienlage(steps, ziel: 75, ende: ende, breite: bild.width, hoehe: hoehe, schild: .zero, spitze: text.height)
-                let anfang = CGRect(origin: try XCTUnwrap(lage.anfangOrt(schild, hoehe: hoehe), "\(preise) \(hoehe)"), size: schild)
-                XCTAssertLessThan(anfang.minX, 30, "am Anfang der Linie")
-                XCTAssertLessThanOrEqual(anfang.maxY, hoehe)
-                for (platz, hoch) in zip(lage.stufen, lage.hoehen) where platz.x < anfang.maxX && platz.x + platz.breite > anfang.minX {
-                    XCTAssertLessThan(hoehe - hoch, anfang.minY, "ganz unter der Linie")
-                }
+                XCTAssertFalse(lage.verdeckt)
+                XCTAssertEqual(lage.ecken.first?.x, 0, "die Linie beginnt genau über Tag und Preis")
                 let ort = try XCTUnwrap(lage.spitzeOrt(preise, bild: bild, text: text, belegt: nil, rechts: true), "\(preise) \(hoehe)")
                 let spitze = CGRect(origin: ort, size: text)
                 XCTAssertTrue(CGRect(origin: .zero, size: bild).contains(spitze))
-                XCTAssertFalse(spitze.intersects(anfang))
+                XCTAssertGreaterThan(spitze.minX, lage.stufen[1].x, "nicht ganz links, wo der erste Preis stünde")
+                for (platz, hoch) in zip(lage.stufen, lage.hoehen) {
+                    let stufe = CGRect(x: platz.x, y: hoehe - hoch, width: platz.breite, height: hoch)
+                    XCTAssertFalse(stufe.intersects(spitze), "\(preise) \(hoehe)")
+                }
             }
         }
-        // Zu flach für beides: Dann bleibt der Platz über der Linie.
-        let flach = linie([93.9, 96.9, 91.4, 76.9], tage: [36, 34, 31, 2], hoehe: 50)
-        XCTAssertNil(flach.anfangOrt(schild, hoehe: 50))
+        // Fällt der Preis zuerst, steht der erste wie gewohnt über dem Anfang der Linie.
+        XCTAssertFalse(linie([93.9, 89.9, 76.9], tage: [36, 20, 2], schild: schild).verdeckt)
     }
 
     /// Ein einziger Preis ist eine ruhige Gerade in voller Breite, mit und ohne Wunschpreis.
@@ -683,6 +683,20 @@ final class PruefstandTests: XCTestCase {
         XCTAssertEqual(zahl(166, [60, 60]), 1)
         XCTAssertEqual(zahl(20, [60, 60]), 1, "eine bleibt immer")
         XCTAssertEqual(zahl(400, []), 0)
+    }
+
+    /// iPhone SE: Der letzte fehlende Preis nimmt den Platz der Schlusszeile ein, nie den des Bilds. Fehlen mehr, bleibt „Alle Preise“.
+    func testLastRowReplacesTheClosingLine() {
+        XCTAssertEqual(Stufenmass.mitLetzter(2, zeilen: [59, 60, 60], frei: 62), 3)
+        XCTAssertEqual(Stufenmass.mitLetzter(2, zeilen: [59, 60, 80], frei: 62), 2, "zu hoch: lieber „Alle Preise“ als ein kleineres Bild")
+        XCTAssertEqual(Stufenmass.mitLetzter(2, zeilen: [59, 60, 60, 60], frei: 62), 2)
+        XCTAssertEqual(Stufenmass.mitLetzter(2, zeilen: [59, 60], frei: 62), 2)
+        XCTAssertEqual(Stufenmass.mitLetzter(0, zeilen: [], frei: 62), 0)
+        // Vorher zwei Zeilen und die Schlusszeile (47), jetzt drei Zeilen, 2 pt Luft und 17 pt weniger Abstand.
+        func bild(_ fest: CGFloat, _ zeilen: [CGFloat]) -> CGFloat {
+            Stufenmass.bild(sichtbar: 560, fest: fest, zeilen: zeilen, mindestens: 110, hoechstens: 360)
+        }
+        XCTAssertGreaterThanOrEqual(bild(220 - 17, [59, 60, 60, 2]), bild(220, [59, 60, 47]))
     }
 
     /// Die kurze Zeile unter dem Bild sagt, was der Preis enthält und von wann er ist.
