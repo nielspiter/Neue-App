@@ -70,14 +70,10 @@ enum StripCrop {
         let mouthWidth: CGFloat = mouth.width * size.width
         let mouthHeight: CGFloat = mouth.height * size.height
         let slack: CGFloat = strip.height - clock - mouthHeight
-        let above: CGFloat = slack > 0 ? min(slack / 2, mouthWidth * 0.09) : slack * 0.35
+        let above: CGFloat = slack > 0 ? min(slack / 2, mouthWidth * 0.09) : max(slack / 2, mouthHeight * -0.15)
         let middle: CGFloat = clock + above + mouthHeight / 2
         return frame(image: image, mouth: mouth, strip: strip, anchorY: middle / strip.height, share: share, middleX: middleX)
     }
-
-    /// Zwei Fotos nebeneinander („Heute“, Vergleich): Der Mund ist breiter als das Bild, die Schneidezähne füllen es. Mundwinkel und Blatt
-    /// fallen weg; ganz zu sehen sind beide Fotos im Verlauf.
-    static let pairShare: CGFloat = 1.7
 
     /// Wo der Mund im Streifen liegt. Wurde im Foto keiner gefunden: die übliche Lage eines Lächelns neben dem Blatt.
     static func mouthFrame(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGRect {
@@ -341,20 +337,19 @@ struct SmileStrip: View {
 /// Datum als kleines Schild unten links im Foto. Dunkel, weil es auf weißem Blatt wie auf Haut lesbar sein muss.
 struct CornerDate: View {
     let text: String
-    var leading: CGFloat = Smile.margin
+    var isCompact = false
 
     var body: some View {
         Text(text)
-            .font(Font.subheadline.weight(.semibold))
+            .font(isCompact ? Font.footnote.weight(.semibold) : Font.subheadline.weight(.semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(Color.white)
             .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.vertical, isCompact ? 3 : 4)
             .background(Smile.paperInk, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .padding(.leading, leading)
-            .padding(.trailing, 6)
-            .padding(.bottom, 10)
+            .padding(.horizontal, Smile.margin)
+            .padding(.bottom, isCompact ? 6 : 10)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

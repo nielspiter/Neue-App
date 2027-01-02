@@ -5,7 +5,8 @@ import PhotoCore
 
 /// Platzrechnung (getestet): Das Foto bekommt, was der Text darunter übrig lässt.
 struct LeadScreen: Equatable {
-    /// Was oben steht: ein Foto nah auf den Mund, zwei nebeneinander, zwei untereinander oder eines mit breitem Blatt.
+    /// Was oben steht: ein Foto nah auf den Mund, der Vergleich (zwei nahe untereinander), zwei mit breitem Blatt untereinander
+    /// oder eines mit breitem Blatt.
     enum Kind { case single, pair, stacked, paper }
 
     let width: CGFloat
@@ -27,26 +28,38 @@ struct LeadScreen: Equatable {
     func most(_ kind: Kind) -> CGFloat {
         switch kind {
         case .single: return width * 0.94
-        case .pair: return width * 0.86
-        case .stacked: return max(width * 1.28 - clock + Self.gap, 0)
+        case .pair: return clock + width * 1.12 + Self.gap
+        case .stacked: return max(width * 1.41 - clock + Self.gap, 0)
         case .paper: return width * 0.78
         }
     }
 
-    func least(_ kind: Kind) -> CGFloat { min(clock + width * (kind == .stacked ? 0.5 : 0.34), most(kind)) }
+    /// Beim Vergleich bleibt die ganze Zahnreihe über dem Schild zu sehen.
+    func least(_ kind: Kind) -> CGFloat {
+        switch kind {
+        case .single, .paper: return min(clock + width * 0.34, most(kind))
+        case .pair: return min(clock + width * 0.6 + Self.gap, most(kind))
+        case .stacked: return min(clock + width * 0.5, most(kind))
+        }
+    }
+
+    /// Größte Schrift: Datum und Stufe stehen unter jedem der zwei Fotos, die Höhe folgt dem Text.
+    func isNatural(_ kind: Kind) -> Bool { isLarge && (kind == .pair || kind == .stacked) }
 
     /// Höhe des Fotos samt Streifen hinter der Uhr.
-    /// - Parameter rest: gemessene Höhe von allem darunter.
-    func photo(_ kind: Kind, rest: CGFloat) -> CGFloat {
+    /// - Parameter rest: gemessene Höhe des Textes darunter.
+    /// - Parameter more: Höhe der Zeile zum Zahnarzt. Würde das Foto dafür zu klein, beginnt sie unter dem ersten Ausschnitt.
+    func photo(_ kind: Kind, rest: CGFloat, more: CGFloat = 0) -> CGFloat {
         guard width > 0 else { return 0 }
         if isLarge {
             switch kind {
             case .single, .paper: return clock + (isSmall ? 84 : 120)
-            case .pair: return clock + (isSmall ? 110 : 150)
-            case .stacked: return clock + 146
+            case .pair, .stacked: return clock + 2 * (isSmall ? 88 : 110) + Self.gap
             }
         }
-        return min(max(viewport - rest, least(kind)), most(kind)).rounded(.down)
+        let withMore: CGFloat = viewport - rest - more
+        let free: CGFloat = withMore >= least(kind) ? withMore : viewport - rest
+        return min(max(free, least(kind)), most(kind)).rounded(.down)
     }
 
     /// Zwei Fotos untereinander: das obere reicht zusätzlich hinter die Uhr, zu sehen ist von beiden gleich viel.
@@ -56,7 +69,10 @@ struct LeadScreen: Equatable {
     }
 
     /// Grobe Höhe des Textes, bis er gemessen ist.
-    var usualRest: CGFloat { isSmall ? 236 : 288 }
+    func usualRest(_ kind: Kind) -> CGFloat {
+        if kind == .pair { return isSmall ? 216 : 246 }
+        return isSmall ? 236 : 288
+    }
 }
 
 /// Was das Foto über seinen Platz wissen muss.
@@ -119,11 +135,11 @@ struct PhotoLeadPage<Photo: View, Main: View, Row: View, More: View>: View {
     }
 
     private func top(_ screen: LeadScreen) -> some View {
-        let rest: CGFloat = mainHeight > 0 ? mainHeight + rowHeight + moreHeight : screen.usualRest
-        let height: CGFloat = screen.photo(kind, rest: rest)
+        let rest: CGFloat = mainHeight > 0 ? mainHeight + rowHeight : screen.usualRest(kind)
+        let height: CGFloat = screen.photo(kind, rest: rest, more: moreHeight)
         let behindClock: CGFloat = screen.clock
         return photo(LeadSlot(screen: screen, height: height, isUnderClock: isPhotoUp))
-            .frame(height: height)
+            .frame(height: screen.isNatural(kind) ? nil : height)
             .frame(maxWidth: .infinity)
             // Beim Ziehen nach unten wächst das Foto, statt dass hinter der Uhr eine Lücke entsteht.
             .visualEffect { content, proxy in
@@ -199,7 +215,7 @@ enum HeroStyle {
     func share(_ look: SmileLook) -> CGFloat {
         switch self {
         case .close: return look.hasPaper ? StripCrop.heroShare : 0.9
-        case .paper: return 0.68
+        case .paper: return 0.74
         case .alone: return 0.82
         }
     }
@@ -251,6 +267,45 @@ struct HeroPhoto: View {
                 }
             }
             .allowsHitTesting(false)
+        }
+    }
+}
+
+/// Zwei Fotos untereinander mit schmaler Fuge, das obere bis unter die Uhr. Bei größter Schrift stehen die Schilder als Text darunter.
+struct StackedPhotos<Top: View, Bottom: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let topLabel: String
+    let bottomLabel: String
+    /// Sichtbare Höhe des unteren Fotos.
+    let height: CGFloat
+    @ViewBuilder let top: Top
+    @ViewBuilder let bottom: Bottom
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Auf dem iPhone SE ein kleineres Schild, damit es unter der Zahnreihe bleibt.
+    private var isCompact: Bool { height < 150 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: isLarge ? 6 : LeadScreen.gap) {
+            top.overlay(alignment: .bottomLeading) { tag(topLabel) }
+            caption(topLabel)
+            bottom.overlay(alignment: .bottomLeading) { tag(bottomLabel) }
+            caption(bottomLabel)
+        }
+    }
+
+    @ViewBuilder
+    private func tag(_ text: String) -> some View {
+        if !isLarge { CornerDate(text: text, isCompact: isCompact) }
+    }
+
+    @ViewBuilder
+    private func caption(_ text: String) -> some View {
+        if isLarge {
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, Smile.margin)
         }
     }
 }

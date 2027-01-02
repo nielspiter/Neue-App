@@ -137,22 +137,24 @@ struct LipOutline: Shape {
     }
 }
 
-/// Lage zweier Fotos im Schieberegler und nebeneinander auf „Heute“: das neue wie in jedem Streifen, das frühere so, dass beide Münder aufeinander liegen.
+/// Lage zweier Fotos im Schieberegler und untereinander auf „Heute“: das neue wie in jedem Streifen, das frühere so, dass beide Münder aufeinander liegen.
 struct PairPlacement {
     let oldSize: CGSize
     let newSize: CGSize
     let old: CGAffineTransform
     let new: CGAffineTransform
 
-    /// - Parameter isClose: Die Schneidezähne füllen das Bild (`StripCrop.pairShare`), bei beiden gleich groß.
+    /// - Parameter isClose: Der Mund füllt die Breite (`HeroStyle.close`), bei beiden gleich groß.
     /// - Parameter clock: So viel vom Streifen liegt hinter der Uhr (nur mit `isClose`).
     init(old before: SmilePicture, new after: SmilePicture, strip: CGSize, isClose: Bool = false, clock: CGFloat = 0) {
         let oldFrame: CGRect, newFrame: CGRect
         if isClose {
             let oldMouth: CGRect? = StripCrop.mouth(of: before)
             let newMouth: CGRect? = StripCrop.mouth(of: after)
-            oldFrame = StripCrop.heroFrame(image: before.image.size, mouth: oldMouth, strip: strip, clock: clock, share: StripCrop.pairShare)
-            newFrame = StripCrop.heroFrame(image: after.image.size, mouth: newMouth, strip: strip, clock: clock, share: StripCrop.pairShare)
+            // Liegt auf einem der Fotos ein Blatt, rücken beide so nah, dass es ganz wegfällt.
+            let share: CGFloat = max(HeroStyle.close.share(before.look), HeroStyle.close.share(after.look))
+            oldFrame = StripCrop.heroFrame(image: before.image.size, mouth: oldMouth, strip: strip, clock: clock, share: share)
+            newFrame = StripCrop.heroFrame(image: after.image.size, mouth: newMouth, strip: strip, clock: clock, share: share)
         } else {
             oldFrame = StripCrop.frame(image: before.image.size, mouth: before.look.mouth, strip: strip)
             newFrame = StripCrop.frame(image: after.image.size, mouth: after.look.mouth, strip: strip)

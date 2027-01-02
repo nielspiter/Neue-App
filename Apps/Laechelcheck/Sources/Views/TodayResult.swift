@@ -2,8 +2,8 @@ import SwiftUI
 import PhotoCore
 
 // Neue Gestaltung von „Heute“ (`LookVariant.bold`): oben randlos das Foto bis unter die Uhr, direkt darunter das Ergebnis mit der Farbleiste,
-// dann eine Zeile mit der Reihe der Fotos und dem Platz für das nächste. Ab vier zählenden Fotos stehen oben zwei Fotos nebeneinander, die
-// Schneidezähne gleich groß und auf gleicher Höhe (`PhotoPair`). Zählt das neueste Foto nicht, stehen dort zwei untereinander: weißes Blatt
+// dann eine Zeile mit der Reihe der Fotos und dem Platz für das nächste. Ab vier zählenden Fotos stehen oben zwei breite Fotos untereinander, die
+// Zahnreihen gleich groß und an gleicher Stelle (`PhotoPair`). Zählt das neueste Foto nicht, stehen dort zwei untereinander: weißes Blatt
 // gegen gelbes. Die Platzrechnung steht in `LeadScreen`.
 
 /// Die Texte über und unter dem Foto (getestet).
@@ -116,7 +116,8 @@ struct TodayResult<More: View>: View {
     @ViewBuilder
     private func resultPhoto(_ newest: SmileCheck, earlier: SmileCheck?, slot: LeadSlot) -> some View {
         if let earlier {
-            PhotoPair(before: earlier, after: newest, height: slot.height, clock: slot.screen.clock, isUnderClock: slot.isUnderClock)
+            PhotoPair(before: earlier, after: newest, height: slot.screen.stacked(slot.height).bottom, clock: slot.screen.clock,
+                      isUnderClock: slot.isUnderClock)
         } else {
             CheckHero(check: newest, height: slot.height, clock: slot.screen.clock, isUnderClock: slot.isUnderClock, label: Self.label(newest.date))
                 .id(newest.persistentModelID)
@@ -126,6 +127,8 @@ struct TodayResult<More: View>: View {
     @ViewBuilder
     private func resultText(_ newest: SmileCheck, earlier: SmileCheck?, heading story: SmileStory, screen: LeadScreen) -> some View {
         heading(story, screen: screen)
+        // Zwei Fotos und größte Schrift: Der Knopf steht schon hinter dem Urteil, damit er im ersten Bild bleibt.
+        if isLarge, earlier != nil { actions }
         if isComparing {
             Text(earlier.map { Self.ladderTitle($0, newest) } ?? T("today.shade.sub"))
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Smile.ink)
@@ -137,7 +140,7 @@ struct TodayResult<More: View>: View {
         BigLadder(range: newest.shadeRange, bar: screen.isSmall ? 36 : (screen.isTall ? 54 : 44), isInside: true)
             .padding(.horizontal, Smile.margin)
             .padding(.top, screen.isSmall ? 6 : (isComparing ? 8 : 12))
-        if isLarge { actions }
+        if isLarge, earlier == nil { actions }
     }
 
     /// Bis zum Vergleich die Reihe der Fotos; danach, wann das nächste dran ist, und ob das Blatt fehlte.
@@ -145,20 +148,21 @@ struct TodayResult<More: View>: View {
     private func nextBlock(_ next: TodayNext, screen: LeadScreen) -> some View {
         let gap: CGFloat = screen.isSmall ? 8 : (screen.isTall ? 18 : 14)
         VStack(alignment: .leading, spacing: gap) {
-            Rule()
             if let detail = next.detail {
+                // Direkt bei der Leiste, ohne Linie.
                 VStack(alignment: .leading, spacing: 4) {
-                    if let due = next.due { line(due, font: .body.weight(.semibold), color: Smile.ink) }
+                    if let due = next.due { line(due, font: .subheadline.weight(.semibold), color: Smile.ink) }
                     if let note = Self.pairNote(detail) { line(note, font: .subheadline, color: Smile.mute) }
                 }
                 .accessibilityElement(children: .combine)
             } else {
+                Rule()
                 SeriesRow(photos: Array(comparable.prefix(ShadeTrend.photosForMeans - 1).reversed()), title: next.title, due: next.due,
                           day: nextDay.map { Day.mini($0) } ?? T("tab.today"), onScan: onScan)
             }
         }
         .padding(.horizontal, Smile.margin)
-        .padding(.top, gap)
+        .padding(.top, next.detail == nil ? gap : (screen.isSmall ? 8 : 12))
         .padding(.bottom, screen.isSmall ? 10 : 16)
     }
 
@@ -213,10 +217,11 @@ struct TodayResult<More: View>: View {
         let clock: CGFloat = slot.screen.clock
         if let good {
             let heights = slot.screen.stacked(slot.height)
-            VStack(spacing: LeadScreen.gap) {
-                CheckHero(check: good, height: heights.top, style: .paper, clock: clock, isUnderClock: slot.isUnderClock, label: Self.label(good.date))
+            StackedPhotos(topLabel: Self.label(good.date), bottomLabel: Self.label(newest.date), height: heights.bottom) {
+                CheckHero(check: good, height: heights.top, style: .paper, clock: clock, isUnderClock: slot.isUnderClock)
                     .id(good.persistentModelID)
-                CheckHero(check: newest, height: heights.bottom, style: .paper, label: Self.label(newest.date))
+            } bottom: {
+                CheckHero(check: newest, height: heights.bottom, style: .paper)
                     .id(newest.persistentModelID)
             }
         } else {
@@ -426,12 +431,13 @@ struct SeriesRow: View {
     }
 }
 
-/// Was verglichen wird: links das frühere Foto, rechts das neueste, Kante an Kante bis unter die Uhr. Beide zeigen denselben Ausschnitt der
-/// Schneidezähne, gleich groß und auf gleicher Höhe (`PairPlacement`). Die Farben der Zähne bleiben, wie sie fotografiert wurden.
+/// Was verglichen wird: oben das frühere Foto bis unter die Uhr, darunter das neueste, randlos mit schmaler Fuge. Beide zeigen denselben
+/// Ausschnitt mit der ganzen Zahnreihe, gleich groß und an gleicher Stelle (`PairPlacement`). Die Farben der Zähne bleiben, wie sie
+/// fotografiert wurden. Das Schild nennt Tag und geschätzte Stufe.
 struct PhotoPair: View {
     let before: SmileCheck
     let after: SmileCheck
-    /// Höhe jedes Fotos samt Streifen hinter der Uhr.
+    /// Sichtbare Höhe jedes Fotos; das obere füllt zusätzlich den Streifen hinter der Uhr.
     let height: CGFloat
     var clock: CGFloat = 0
     var isUnderClock = false
@@ -444,16 +450,17 @@ struct PhotoPair: View {
     /// Gerade gelöscht: Bis die Liste ohne das Foto dasteht, bleibt nur der Platz.
     var body: some View {
         if before.isGone || after.isGone {
-            Color.clear.frame(height: height)
+            Color.clear.frame(height: clock + 2 * height + LeadScreen.gap)
         } else {
             pair
         }
     }
 
     private var pair: some View {
-        HStack(alignment: .top, spacing: LeadScreen.gap) {
-            side(before, isOld: true)
-            side(after, isOld: false)
+        StackedPhotos(topLabel: Self.label(before), bottomLabel: Self.label(after), height: height) {
+            side(isOld: true)
+        } bottom: {
+            side(isOld: false)
         }
         .lightClock(isUnderClock && clock > 0 && oldPicture != nil && newPicture != nil)
         .task(id: before.id) { await SmileAlbum.load(before, hasPreview: true) { old = $0 } }
@@ -468,21 +475,23 @@ struct PhotoPair: View {
         return range.count == 1 ? T("history.step", range.lowerBound) : T("strip.a11y.range", range.lowerBound, range.upperBound)
     }
 
-    /// „5. Dez.“, und nur wenn sich die Spannen unterscheiden auch „Stufe 8 bis 10“: Dieselbe Spanne steht schon auf der Leiste.
-    static func label(_ check: SmileCheck, other: SmileCheck) -> String {
-        let day: String = TodayResult<EmptyView>.label(check.date)
-        return check.shadeRange == other.shadeRange ? day : day + " · " + stage(check)
+    /// „5. Dez. · Stufe 7 bis 9“
+    static func label(_ check: SmileCheck) -> String {
+        TodayResult<EmptyView>.label(check.date) + " · " + stage(check)
     }
 
-    private func side(_ check: SmileCheck, isOld: Bool) -> some View {
-        GeometryReader { geo in photo(isOld: isOld, strip: geo.size) }
-            .frame(height: height)
-            .frame(maxWidth: .infinity)
-            .background(Smile.soft)
-            .clipped()
-            .overlay(alignment: .bottomLeading) {
-                CornerDate(text: Self.label(check, other: isOld ? after : before), leading: isOld ? Smile.margin : 10)
-            }
+    /// Beide Fotos werden im selben Streifen (samt Uhr) ausgeschnitten; vom unteren fällt der Teil hinter der Uhr weg.
+    private func side(isOld: Bool) -> some View {
+        let full: CGFloat = clock + height
+        return GeometryReader { geo in
+            photo(isOld: isOld, strip: CGSize(width: geo.size.width, height: full))
+                .frame(width: geo.size.width, height: full)
+                .offset(y: isOld ? 0 : -clock)
+        }
+        .frame(height: isOld ? full : height)
+        .frame(maxWidth: .infinity)
+        .background(Smile.soft)
+        .clipped()
     }
 
     /// Erst wenn beide da sind: Die Lage des einen hängt vom anderen ab.
@@ -495,7 +504,7 @@ struct PhotoPair: View {
             let turn: CGAffineTransform = isOld ? place.old : place.new
             let mouth: CGRect? = StripCrop.mouth(of: picture)
             let lipTop: CGFloat? = mouth.map { CGPoint(x: $0.midX * size.width, y: $0.minY * size.height).applying(turn).y }
-            UnderClock(clock: clock, lipTop: lipTop, shade: mouth == nil ? 0.6 : 0.45) {
+            UnderClock(clock: isOld ? clock : 0, lipTop: lipTop, shade: mouth == nil ? 0.6 : 0.45) {
                 Color.clear.overlay(alignment: .topLeading) {
                     Image(uiImage: picture.image)
                         .resizable()
