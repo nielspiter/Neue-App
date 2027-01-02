@@ -272,22 +272,6 @@ struct GapFigure: View {
     }
 }
 
-/// Unterer Abschluss einer Figur, die über der Hüfte endet: eine Linie nur so breit wie der Körper dort. Sie liegt am unteren Rand der Fläche.
-struct FigureBase: View {
-    let line: [CGPoint]
-    let place: FigurePlace
-    var width: CGFloat = 2
-    var color: Color = Ink.text
-
-    var body: some View {
-        color.frame(height: width)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .mask { FigureShape(to: line, place: place) }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Gestrichelte Vorlage, solange es noch kein eigenes Foto gibt.
 struct TemplateFigure: View {
     let place: FigurePlace

@@ -11,10 +11,12 @@ schwarz, im Dunkeln hell. Bei „gleich“, bei ungleichen Aufnahmen und beim er
 56 Punkte hoch, höchstens ein schwarzer je Seite. Listen sind Zeilen mit feiner Linie. Schrift ist die Systemschrift, Überschriften sind
 kurze Sätze mit Punkt.
 
-**Neue Startseite** (nur in Testversionen): Die Figur endet an der Hüfte mit ihrer eigenen Linie, darunter Luft und erst dann die Trennlinie.
-Wo die Schultern breiter wurden, ist der Umriss selbst kräftig blau, genau auf der gemessenen Linie und an beiden Enden in sie auslaufend; der Abstand wird nie vergrößert gezeichnet. Auf der Figur steht nur, was aus Fotos kommt:
-rechts mit kurzem Strich, was das Blau heißt („Blau: breiter“), oder das Ergebnis, links das Datum der Linie oder des Fotos,
-mit dem verglichen wird. Ohne Blau und Schraffur zeigt eine Messlinie von Schulter zu Schulter, wo gemessen wird (gepunktet, solange das Ergebnis unsicher ist). Eine graue Vergleichslinie gibt es nicht. Das Training steht nur in seiner Zeile darunter. Bei einem Schutzhinweis bleibt die Figur ohne alles.
+**Neue Startseite** (nur in Testversionen): Der Rumpf blendet über der Hüfte weich aus, die Hände bleiben ganz, darunter Luft und erst dann die Trennlinie.
+Wo die Schultern breiter wurden, ist der Umriss selbst kräftig blau, genau auf der gemessenen Linie und an beiden Enden in sie auslaufend; der Abstand wird nie vergrößert gezeichnet.
+Auf der Figur steht nur, was aus Fotos kommt: Nennt die Überschrift die Schultern, läuft eine Messlinie von Schulter zu Schulter mit dem Wert („+4 %“), darunter auf der Brust, was das
+Blau heißt („Blau: breiter“; auf kleinen Geräten mit kurzem Strich neben dem Kopf). Sonst steht das Ergebnis rechts mit Strich. Womit verglichen wird, steht unter der Überschrift, nicht an
+der Figur; gibt es noch kein Ergebnis, steht links der Tag der eigenen Linie. Ohne Blau und Schraffur zeigt die Messlinie, wo gemessen wird (gepunktet, solange das Ergebnis unsicher ist).
+Eine graue Vergleichslinie gibt es nicht. Das Training steht nur in seiner Zeile darunter. Bei einem Schutzhinweis bleibt die Figur ohne alles.
 
 **Beispielpersonen:** Der Einstieg zeigt zwei gewöhnliche Menschen in Sportkleidung (Fotos mit KI erzeugt, so beschriftet) mit ihrer Körperlinie:
 kein Vorher und Nachher, keine Zahl, keine Bewertung.
