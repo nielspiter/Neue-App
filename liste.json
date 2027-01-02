@@ -1,16 +1,9 @@
 [
  {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-garage-neu,02dn-garage-ohne-fund-neu,02en-garage-mehrere-neu,d2n-garage-neu-dunkel"
- },
- {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02-am-tisch-neu,08-am-tisch-neu-dunkel,l-pl-1-am-tisch-neu-pl"
+  "namen": "n-gift-rasen,n-d-gift-rasen,n-rasen,n-pl-rasen"
  }
 ]
