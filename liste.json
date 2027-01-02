@@ -1,9 +1,9 @@
 [
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Zeilenweise",
+  "zweig": "claude/pruef2-zeilenweise",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-konjunktion-neu,02-heute-neu,02-heute-opposition-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu-dunkel,02-heute-konjunktion-neu-pl"
+  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung"
  }
 ]
