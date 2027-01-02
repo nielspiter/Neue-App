@@ -697,7 +697,15 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Ohne Fehler getestet und übernommen: Wandklar 170, Notenpult 261, GainPlate 3.054, Pulsbuch 190, Formwerk 205. Damit 117 Stände seit dem 1.1.
 - GitHub verwarf die Testversion von Menuewahl nach drei Stunden Warten; neu erst mit der neuen Hauptseite.
 
-### Nachtrag 2.1.2027, 18:20 Uhr Wien
+### Nachtrag 2.1.2027, 18 Uhr Wien
+
+- **Strenge Noten (note11, note12, je zwei Prüfer, Seiten vor dem Umbau):** Estimaro 7,7 (7,3), Sepalio 7,65 (7,35), VentoMap 7,4 (7,35), Folenda 7,3 (7,2), TensiNote 7,25 (7,1), Formwerk 7,2 (7,0), LimitBell 7,2 (7,15), Kalorama 6,75 (7,0). Schnitt aller 59: 7,47.
+- **Echter Fehler in TensiNote behoben:** Der Strich eines Tages mit sehr hohem Wert mischte den oberen Wert einer einzelnen Messung (184) mit dem unteren Mittel des Tages (89). Jetzt gehören beide Enden immer zur selben Messung. Muster für alle Apps: Spitze und Mittel nie in einem Zeichen mischen.
+- **Nachgebessert (Runden 170 und 172):** Kalorama: Eingetragenes mit Haken und aufgehender Summe, Vorschläge getrennt darunter. TensiNote: Warnkarte gegliedert mit Anrufknopf, morgens gefüllt, abends hohl. LimitBell: Datum am Endpunkt, flaches Zielband, kleine Treppe je Zeile. Formwerk: „Gestreift: schmaler“. Folenda: höchstens eine Zeile unter der abgelaufenen Frist. VentoMap: Namen nur für die besten Sitze. Sepalio: unsicherer Fall in derselben Form wie der sichere. Estimaro: Spanne je Zustand, Sicherheit am Feld.
+- Übernommen: Pfotencheck 202, Trinota 232, CookTab 248, Listinta 362 Tests ohne Fehler, zusammen 144 Stände.
+- **Uhrzeit:** Zeitangaben immer mit `date -u` prüfen; zwei Einträge dieses Abends standen zunächst eine Stunde zu spät da.
+
+### Nachtrag 2.1.2027, 17:20 Uhr Wien
 
 - **Blindvergleich r101 am Gerät (neu gegen alt, drei Prüfer):** fünf von fünf gewonnen: Pictolex Frage 3:0 (7,7:7,4) und „geschafft“ 3:0, Margino 3:0 (7,7:6,4), Lächelcheck 3:0 (7,6:6,9), Menüwahl 2:1. Übernommen: Menuewahl 159, Laechelcheck 119, Rotstift 226, Vorfahrt 121, Handfest 323, Haarbild 195 Tests ohne Fehler, zusammen 140 Stände.
 - **Strenge Noten (note10, zwei Prüfer):** Pictolex 7,9 (vorher 7,4), Margino 7,55 (6,6), Lächelcheck 7,35 (7,2), Etavo 7,2 (7,35), Menüwahl 7,1 (7,1). Schnitt aller 59: 7,45.
