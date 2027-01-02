@@ -184,12 +184,13 @@ struct WholeBlocks: Layout {
 
     /// Obere Kanten der Blöcke und die ganze Höhe.
     /// - Parameter free: Blöcke, die angeschnitten sein dürfen (langer Text); sie rücken nie weg.
-    static func tops(_ heights: [CGFloat], viewport: CGFloat, free: Set<Int> = []) -> (tops: [CGFloat], total: CGFloat) {
+    /// - Parameter fade: So viel über dem unteren Rand ist schon ausgeblendet; ein Block, der dort hineinragt, gilt als angeschnitten.
+    static func tops(_ heights: [CGFloat], viewport: CGFloat, free: Set<Int> = [], fade: CGFloat = 0) -> (tops: [CGFloat], total: CGFloat) {
         var tops: [CGFloat] = []
         var y: CGFloat = 0
         for (index, height) in heights.enumerated() {
             // Ein Block, der höher ist als der ganze Ausschnitt, ließe sich nirgends ganz zeigen.
-            let isCut = y > 0 && y < viewport && y + height > viewport + 0.5
+            let isCut = y > 0 && y < viewport && y + height > viewport - fade + 0.5
             if isCut && height <= viewport && !free.contains(index) { y = viewport }
             tops.append(y)
             y += height

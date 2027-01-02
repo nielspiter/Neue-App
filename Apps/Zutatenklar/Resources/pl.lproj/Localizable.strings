@@ -383,6 +383,9 @@
 "result.seal.button" = "Sfotografuj znak";
 "scan.seal.tip" = "Najpierw lista składników, potem znak.";
 "kind.ask" = "Jaki to rodzaj produktu?";
+"kind.choose" = "Wybierz rodzaj";
+"kind.choose.shelf" = "Dzięki temu znajdziesz go na półce według rodzaju.";
+"kind.choose.swap" = "Wtedy Listinta poszuka zamiennika na twojej półce.";
 "kind.now" = "Rodzaj: %@";
 "kind.sweets" = "Słodycze";
 "kind.snacks" = "Przekąski";

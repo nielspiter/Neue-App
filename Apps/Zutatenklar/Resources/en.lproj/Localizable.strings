@@ -383,6 +383,9 @@
 "result.seal.button" = "Photograph the seal";
 "scan.seal.tip" = "First the ingredient list, then the seal.";
 "kind.ask" = "What kind of product is it?";
+"kind.choose" = "Choose the kind";
+"kind.choose.shelf" = "So you can find it by kind on your shelf.";
+"kind.choose.swap" = "Listinta then looks for an alternative on your shelf.";
 "kind.now" = "Kind: %@";
 "kind.sweets" = "Sweets";
 "kind.snacks" = "Snacks";

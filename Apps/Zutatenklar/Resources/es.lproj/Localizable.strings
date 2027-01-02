@@ -383,6 +383,9 @@
 "result.seal.button" = "Fotografiar el sello";
 "scan.seal.tip" = "Primero la lista de ingredientes, después el sello.";
 "kind.ask" = "¿Qué tipo de producto es?";
+"kind.choose" = "Elegir tipo";
+"kind.choose.shelf" = "Así lo encuentras por tipo en tu estante.";
+"kind.choose.swap" = "Listinta busca entonces una alternativa en tu estante.";
 "kind.now" = "Tipo: %@";
 "kind.sweets" = "Dulces";
 "kind.snacks" = "Aperitivos";

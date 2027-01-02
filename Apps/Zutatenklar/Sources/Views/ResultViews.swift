@@ -417,7 +417,7 @@ struct CheckResultContent: View {
                     }
                     boldCauses(reading: reading, profile: profile, results: results, products: products, status: status, strips: strips,
                                isTight: isTight)
-                    AllergyBox(reading: reading, isTight: isTight).padding(.top, isTight ? 8 : 14).resultRole(.box)
+                    AllergyBox(reading: reading, isTight: isTight).padding(.top, isTight ? 12 : 20).resultRole(.box)
                     boldRest(reading: reading, profile: profile, results: results, products: products, status: status)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -479,7 +479,7 @@ struct CheckResultContent: View {
                        title: BoldWording.title(entry.item, namesVerdict: namesVerdict, namesDiets: profile.diets.count > 1),
                        why: BoldWording.why(entry.item, diets: profile.diets), isOpen: selected == entry.id, isTight: isTight,
                        action: { toggle(entry.id) })
-                .padding(.top, isTight ? 10 : 16)
+                .padding(.top, isTight ? 14 : 24)
             if selected == entry.id {
                 explanation(entry.item, profile: profile).padding(.top, 8).resultRole(.detail)
             }
@@ -513,7 +513,7 @@ struct CheckResultContent: View {
             if check.waitsForAnswer { askedNote(results, status: status, isCompact: true).padding(.top, 8) }
             if let previous { previousLine(previous).padding(.top, 14) }
             if status == .conflicts, !isDemo {
-                KindRow(check: check, onChange: persist).padding(.top, 14)
+                KindMenuRow(check: check, findsSwap: true, onChange: persist).padding(.top, 14)
                 SubstituteList(check: check, profile: profile)
             }
         }
@@ -531,12 +531,45 @@ struct CheckResultContent: View {
             }
             NoticeBox { Text(T("result.disclaimer")).font(ZKStyle.text(15)) }.padding(.top, 14)
         }
-        VStack(alignment: .leading, spacing: 0) {
-            remarks(reading: reading, products: products).padding(.top, 20)
-            if status != .conflicts, !isDemo { KindRow(check: check, onChange: persist).padding(.top, 16) }
-            footer(reading: reading, showsDisclaimer: false).padding(.top, 24)
+        remarks(reading: reading, products: products).padding(.top, 14)
+        if status != .conflicts, !isDemo { KindMenuRow(check: check, findsSwap: false, onChange: persist).padding(.top, 4) }
+        boldFooter(reading: reading)
+    }
+
+    /// Jede Zeile ist ein eigener Block: Passt sie nicht mehr ganz über die Knöpfe, beginnt sie erst darunter.
+    @ViewBuilder
+    private func boldFooter(reading: LabelReading) -> some View {
+        VStack(spacing: 0) {
+            ZKRule()
+            ZKArrowRow(title: T("result.edit")) { editText = true }
+            ZKRule()
         }
-        .resultRole(.free)
+        .padding(.top, 8)
+        if !reading.rawText.isEmpty {
+            VStack(spacing: 0) {
+                ZKArrowRow(title: showRaw ? T("result.raw.hide") : T("result.raw"), symbol: showRaw ? "chevron.up" : "chevron.down") {
+                    showRaw.toggle()
+                }
+                if !showRaw { ZKRule() }
+            }
+            if showRaw {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(reading.rawText).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ZKRule()
+                }
+                .resultRole(.free)
+            }
+        }
+        VStack(spacing: 0) {
+            ZKArrowRow(title: T("report.button")) { reporting = true }
+            ZKRule()
+        }
+        Text("\(reading.readableTitle). \(T("result.local")). \(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–"))")
+            .font(ZKStyle.text(15))
+            .foregroundStyle(ZKStyle.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 10)
     }
 
     private func explanation(_ item: IngredientResult, profile: DietProfile) -> IngredientDetail {
@@ -737,8 +770,7 @@ struct CheckResultContent: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// - Parameter showsDisclaimer: Die neue Gestaltung zeigt „kein religiöses Urteil“ schon weiter oben im eigenen Feld.
-    private func footer(reading: LabelReading, showsDisclaimer: Bool = true) -> some View {
+    private func footer(reading: LabelReading) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ZKRule()
             ZKArrowRow(title: T("result.edit")) { editText = true }
@@ -756,9 +788,7 @@ struct CheckResultContent: View {
             ZKArrowRow(title: T("report.button")) { reporting = true }
             ZKRule()
             // Der Satz „kein religiöses Urteil“ steht auf jedem Ergebnis, in voller Tinte.
-            if showsDisclaimer {
-                Text(T("result.disclaimer")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 20)
-            }
+            Text(T("result.disclaimer")).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.ink).padding(.top, 20)
             Text("\(reading.readableTitle). \(T("result.local")). \(T("result.source", Lexicon.shared.version, Lexicon.shared.validUntil ?? "–"))")
                 .font(ZKStyle.text(15))
                 .foregroundStyle(ZKStyle.ink)

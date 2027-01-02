@@ -383,6 +383,9 @@
 "result.seal.button" = "Photographier le label";
 "scan.seal.tip" = "D’abord la liste des ingrédients, puis le label.";
 "kind.ask" = "Quel type de produit est-ce ?";
+"kind.choose" = "Choisir le type";
+"kind.choose.shelf" = "Pour le retrouver par type dans ton étagère.";
+"kind.choose.swap" = "Listinta cherche alors une alternative dans ton étagère.";
 "kind.now" = "Type : %@";
 "kind.sweets" = "Sucreries";
 "kind.snacks" = "Snacks";

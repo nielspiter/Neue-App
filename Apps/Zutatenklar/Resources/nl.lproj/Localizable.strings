@@ -383,6 +383,9 @@
 "result.seal.button" = "Keurmerk fotograferen";
 "scan.seal.tip" = "Eerst de ingrediëntenlijst, dan het keurmerk.";
 "kind.ask" = "Wat voor product is het?";
+"kind.choose" = "Soort kiezen";
+"kind.choose.shelf" = "Zo vind je het op soort terug in je geschiedenis.";
+"kind.choose.swap" = "Listinta zoekt dan een alternatief in je geschiedenis.";
 "kind.now" = "Soort: %@";
 "kind.sweets" = "Snoep";
 "kind.snacks" = "Snacks";

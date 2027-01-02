@@ -183,6 +183,25 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(first, [0, 2, 1], "größte Schrift")
     }
 
+    /// Keine Zeile steht halb über den Knöpfen, auch nicht in dem Streifen, der schon ausblendet.
+    func testNoRowIsHalfSwallowedAtTheButtons() {
+        let viewport: CGFloat = 505
+        for first in stride(from: CGFloat(60), through: 460, by: 10) {
+            let heights: [CGFloat] = [first, 52, 62, 54, 54, 40]
+            let roles = [ResultStack.Role](repeating: .block, count: heights.count)
+            let tops = ResultStack.place(heights, roles: roles, viewport: viewport, isBoxFirst: false).tops
+            for (top, height) in zip(tops, heights) {
+                XCTAssertTrue(top >= viewport || top + height <= viewport - ResultStack.fade + 0.5, "\(first) \(top)")
+            }
+        }
+    }
+
+    func testKindRowSaysWhatItIsFor() {
+        XCTAssertEqual(KindMenuRow.purpose(kind: nil, findsSwap: true), T("kind.choose.swap"))
+        XCTAssertEqual(KindMenuRow.purpose(kind: nil, findsSwap: false), T("kind.choose.shelf"))
+        XCTAssertNil(KindMenuRow.purpose(kind: ProductKind.allCases.first, findsSwap: true), "gewählt: nur noch die Art")
+    }
+
     func testHeadlineCountsWhatTheRowsShow() {
         XCTAssertEqual(BoldWording.plural(1, language: "pl"), "one")
         XCTAssertEqual(BoldWording.plural(3, language: "pl"), "few")

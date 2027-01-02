@@ -383,6 +383,9 @@
 "result.seal.button" = "Fotografa il marchio";
 "scan.seal.tip" = "Prima la lista degli ingredienti, poi il marchio.";
 "kind.ask" = "Che tipo di prodotto è?";
+"kind.choose" = "Scegli il tipo";
+"kind.choose.shelf" = "Così lo ritrovi per tipo nel tuo scaffale.";
+"kind.choose.swap" = "Listinta cerca poi un’alternativa nel tuo scaffale.";
 "kind.now" = "Tipo: %@";
 "kind.sweets" = "Dolci";
 "kind.snacks" = "Snack";

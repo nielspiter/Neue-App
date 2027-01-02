@@ -383,6 +383,9 @@
 "result.seal.button" = "Siegel fotografieren";
 "scan.seal.tip" = "Erst die Zutatenliste, dann das Siegel.";
 "kind.ask" = "Welche Art ist das?";
+"kind.choose" = "Art wählen";
+"kind.choose.shelf" = "So findest du es im Regal nach Art wieder.";
+"kind.choose.swap" = "Dann sucht Listinta Ersatz in deinem Regal.";
 "kind.now" = "Art: %@";
 "kind.sweets" = "Süßes";
 "kind.snacks" = "Knabbern";

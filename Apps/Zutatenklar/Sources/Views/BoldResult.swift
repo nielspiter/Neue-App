@@ -150,12 +150,12 @@ struct CauseStrip: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: isTight ? 4 : 6) {
+            VStack(alignment: .leading, spacing: isTight ? 5 : 9) {
                 line.accessibilityHidden(true)
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(title).font(ZKStyle.text(17, weight: .semibold))
-                        if !why.isEmpty { Text(why).font(ZKStyle.sideText(15)) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(ZKStyle.text(isTight ? 18 : 19, weight: .semibold))
+                        if !why.isEmpty { Text(why).font(ZKStyle.sideText(15)).foregroundStyle(ZKStyle.mute) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -284,7 +284,7 @@ struct TextListRow: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(T("result.astext", count)).font(ZKStyle.text(17, weight: .semibold))
-                    if let hint { Text(hint).font(ZKStyle.sideText(15)) }
+                    if let hint { Text(hint).font(ZKStyle.sideText(15)).foregroundStyle(ZKStyle.mute) }
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -299,35 +299,77 @@ struct TextListRow: View {
     }
 }
 
-/// Schutzhinweis im eigenen Feld mit Warnzeichen.
+/// Art des Produkts als eine Zeile mit Menü, mit dem Zweck darunter. Die bisherige Reihe zum Wischen endete hart am Rand.
+struct KindMenuRow: View {
+    @Bindable var check: Check
+    /// Passt das Produkt nicht, sucht die App mit der Art Ersatz; sonst sortiert sie damit das Regal.
+    let findsSwap: Bool
+    let onChange: () -> Void
+
+    static func purpose(kind: ProductKind?, findsSwap: Bool) -> String? {
+        guard kind == nil else { return nil }
+        return findsSwap ? T("kind.choose.swap") : T("kind.choose.shelf")
+    }
+
+    var body: some View {
+        Menu {
+            ForEach(ProductKind.allCases) { option in
+                Button(option.title) { choose(option) }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(check.kind.map { T("kind.now", $0.title) } ?? T("kind.choose")).font(ZKStyle.text(17, weight: .semibold))
+                    if let purpose = Self.purpose(kind: check.kind, findsSwap: findsSwap) {
+                        Text(purpose).font(ZKStyle.sideText(15)).foregroundStyle(ZKStyle.mute)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 14, weight: .semibold)).accessibilityHidden(true)
+            }
+            .foregroundStyle(ZKStyle.ink)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
+        }
+    }
+
+    private func choose(_ option: ProductKind) {
+        Haptics.tick()
+        check.kind = option
+        onChange()
+    }
+}
+
+/// Schutzhinweis mit Warnzeichen, ohne Feld: Die grauen Felder gehören den Zeilen von der Packung, der Befund führt.
 struct NoticeBox<Content: View>: View {
     var isTight = false
     @ViewBuilder let content: Content
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 9) {
-            Image(systemName: "exclamationmark.triangle").font(ZKStyle.text(16, weight: .semibold)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) { content }
+            Image(systemName: "exclamationmark.triangle").font(ZKStyle.text(15)).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) { content }
         }
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(ZKStyle.ink)
-        .padding(.horizontal, 12)
-        .padding(.vertical, isTight ? 8 : 12)
+        .padding(.horizontal, 2)
+        .padding(.vertical, isTight ? 2 : 4)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ZKStyle.soft, in: RoundedRectangle(cornerRadius: ZKStyle.smallCorner, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// „Nicht für Allergien“ deutlich, die Spuren darunter.
+/// „Nicht für Allergien“, immer ganz und in voller Tinte, aber kleiner als der Befund; die Spuren ruhig darunter.
 struct AllergyBox: View {
     let reading: LabelReading
     var isTight = false
 
     var body: some View {
         NoticeBox(isTight: isTight) {
-            Text(T("result.allergy")).font(ZKStyle.text(16, weight: .semibold))
-            if let traces = TraceLine.full(reading) { Text(traces).font(ZKStyle.text(15)) }
+            Text(T("result.allergy")).font(ZKStyle.text(15, weight: .medium))
+            if let traces = TraceLine.full(reading) { Text(traces).font(ZKStyle.text(15)).foregroundStyle(ZKStyle.mute) }
         }
     }
 }
@@ -363,7 +405,7 @@ struct ResultStack: Layout {
         let order = Self.order(heights, roles: roles, viewport: viewport, isBoxFirst: isBoxFirst)
         var free = Set<Int>()
         for (position, index) in order.enumerated() where roles[index] == .free || roles[index] == .detail { free.insert(position) }
-        let stacked = WholeBlocks.tops(order.map { heights[$0] }, viewport: viewport, free: free)
+        let stacked = WholeBlocks.tops(order.map { heights[$0] }, viewport: viewport, free: free, fade: Self.fade)
         var tops = [CGFloat](repeating: 0, count: heights.count)
         for (position, index) in order.enumerated() { tops[index] = stacked.tops[position] }
         return (tops, stacked.total)
