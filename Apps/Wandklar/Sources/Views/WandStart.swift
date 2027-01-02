@@ -91,9 +91,9 @@ enum WandStartText {
     }
 
     /// Die Anweisungen der Seite in ihrer Reihenfolge, solange Fachleute ausstehen: im Eigentum die Fachfirma, bei offenem Wasserschaden zur
-    /// Miete erst anrufen, dann der Raum. „Vermietung anschreiben“ steht auf dem Knopf und deshalb nicht noch einmal hier; dann zählt der Raum
-    /// nur als Schritt, wenn ihm das fällige Kontrollfoto folgt (`due`). Leer: Der Kasten nennt nur seine Begründung.
-    static func steps(_ decision: RemovalDecision, isTenant: Bool, letter: Bool, due: Bool = false) -> [String] {
+    /// Miete der Anruf, dazu der Raum. „Vermietung anschreiben“ steht auf dem Knopf und deshalb nicht noch einmal hier. Leer: Der Kasten nennt
+    /// nur seine Begründung, der Satz zum Raum steht dann darin. Ohne Nummern: Beides gilt zugleich. Das Kontrollfoto steht darunter für sich.
+    static func steps(_ decision: RemovalDecision, isTenant: Bool, letter: Bool) -> [String] {
         guard decision.awaitsProfessional, letter || !isTenant else { return [] }
         var steps: [String] = []
         if !isTenant {
@@ -101,7 +101,7 @@ enum WandStartText {
         } else if decision.hasOpenWaterDamage {
             steps.append(T("result.today.water.tenant"))
         }
-        if namesPeople(decision), due || !steps.isEmpty { steps.append(T("result.next.sensitive")) }
+        if namesPeople(decision), !steps.isEmpty { steps.append(T("result.next.sensitive")) }
         return steps
     }
 
@@ -114,12 +114,6 @@ enum WandStartText {
     }
 
     private static func namesPeople(_ decision: RemovalDecision) -> Bool { decision.text.body.hasPrefix(T("result.next.sensitive")) }
-
-    /// Zweite Zeile unter „Das Kontrollfoto ist fällig.“: von wann das letzte ist.
-    static func lastPhoto(_ spot: Spot, named: Bool) -> String {
-        guard let latest = spot.latest else { return spot.name }
-        return (named ? spot.name + " · " : "") + T("home.photo.last", ComparePhoto.day(latest))
-    }
 
     /// Von wann das gezeigte Foto ist und wann das nächste dran ist, in einer Zeile. Der Name der Stelle steht nur davor, wenn es im
     /// selben Raum noch eine offene gibt.
@@ -142,7 +136,7 @@ struct WandStartColumn: Layout {
         case rest
         /// Soll beim Öffnen zu sehen sein, solange das Foto groß genug bleibt.
         case core
-        /// Schutzhinweis: Für ihn wird das Foto deutlich niedriger, und er rutscht nie unter die Kante.
+        /// Schutzhinweis und das fällige Kontrollfoto darunter: Für sie wird das Foto deutlich niedriger, und sie rutschen nie unter die Kante.
         case warning
     }
 
@@ -300,8 +294,8 @@ struct WandStart<Footer: View>: View {
                             .padding(.bottom, small ? 0 : 4)
                             .layoutValue(key: WandStartColumn.RoleKey.self, value: decision.step.isWarning ? .warning : .core)
                     }
-                    nextPhoto(decision, letter: letter)
-                        .layoutValue(key: WandStartColumn.RoleKey.self, value: .core)
+                    nextPhoto(letter: letter)
+                        .layoutValue(key: WandStartColumn.RoleKey.self, value: letter && spot.isCheckDue ? .warning : .core)
                     otherSpots
                     footer()
                 }
@@ -329,7 +323,7 @@ struct WandStart<Footer: View>: View {
                     .padding(.vertical, 10)
                 if let decision, !warns, showsStep(decision) { step(decision, letter: letter).padding(.vertical, 6) }
                 Group {
-                    nextPhoto(decision, letter: letter)
+                    nextPhoto(letter: letter)
                     otherSpots
                     footer()
                 }
@@ -402,26 +396,16 @@ struct WandStart<Footer: View>: View {
         }
     }
 
-    /// Der Rat in einer Fläche. Führt zur Stelle; das fällige Kontrollfoto darin öffnet die Kamera.
+    /// Der Rat in einer Fläche. Führt zur Stelle.
     @ViewBuilder private func step(_ decision: RemovalDecision, letter: Bool) -> some View {
-        let due: Bool = showsDue(decision, letter: letter)
-        let steps: [String] = WandStartText.steps(decision, isTenant: AppRecipe.isTenant, letter: letter, due: due)
-        if due {
-            OrderedStepBox(decision: decision, steps: steps, duePhoto: WandStartText.lastPhoto(spot, named: isNamed),
-                           recheckHint: T("a11y.recheck", spot.title), onOpen: { onOpen(spot) }, onRecheck: { onRecheck(spot) })
-        } else if steps.isEmpty {
+        let steps: [String] = WandStartText.steps(decision, isTenant: AppRecipe.isTenant, letter: letter)
+        if steps.isEmpty {
             Button { onOpen(spot) } label: { NextStepBox(decision: decision).multilineTextAlignment(.leading) }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("a11y.openSpot"))
         } else {
-            OrderedStepBox(decision: decision, steps: steps, onOpen: { onOpen(spot) })
+            AdviceBox(decision: decision, steps: steps, onOpen: { onOpen(spot) })
         }
-    }
-
-    /// Das fällige Kontrollfoto steht im Kasten bei den anderen Schritten, solange der Knopf an die Vermietung geht.
-    private func showsDue(_ decision: RemovalDecision?, letter: Bool) -> Bool {
-        guard letter, spot.isCheckDue, let decision else { return false }
-        return showsStep(decision)
     }
 
     /// Im selben Raum gibt es noch eine offene Stelle: Dann steht ihr Name dabei.
@@ -431,12 +415,10 @@ struct WandStart<Footer: View>: View {
     private func showsStep(_ decision: RemovalDecision) -> Bool { decision.step != .selfRemoval }
 
     /// Von wann das Foto ist und wann das nächste dran ist, in einer ruhigen Zeile. Ist das Foto schon der Hauptknopf, steht hier nur der
-    /// Satz; steht das fällige Foto schon im Kasten, entfällt sie.
-    @ViewBuilder private func nextPhoto(_ decision: RemovalDecision?, letter: Bool) -> some View {
+    /// Satz. Nie im roten Kasten: Dort steht nur die Warnung.
+    @ViewBuilder private func nextPhoto(letter: Bool) -> some View {
         let next: String = WandStartText.photos(spot, named: isNamed)
-        if showsDue(decision, letter: letter) {
-            EmptyView()
-        } else if letter {
+        if letter {
             Button { onRecheck(spot) } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "camera").font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute).accessibilityHidden(true)
@@ -490,104 +472,35 @@ struct WandStart<Footer: View>: View {
     }
 }
 
-/// Der Schutzhinweis mit den Schritten in ihrer Reihenfolge, als letzter das fällige Kontrollfoto. Überschrift und Begründung sind
-/// dieselben wie in `NextStepBox`. Ein einzelner Schritt trägt keine Nummer.
-private struct OrderedStepBox: View {
+/// Der Schutzhinweis: zuerst die Warnung, darunter, was zu tun ist, ohne Nummern und ohne Tasten. Überschrift und Begründung sind dieselben
+/// wie in `NextStepBox`.
+private struct AdviceBox: View {
     let decision: RemovalDecision
     let steps: [String]
-    /// „Letztes Foto: 26. Dez.“; `nil`, wenn das Kontrollfoto hier nicht steht.
-    var duePhoto: String?
-    var recheckHint = ""
     let onOpen: () -> Void
-    var onRecheck: () -> Void = {}
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
-    private var isNumbered: Bool { steps.count + (duePhoto == nil ? 0 : 1) > 1 }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button(action: onOpen) { advice.contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .accessibilityHint(T("a11y.openSpot"))
-            if let duePhoto { dueRow(duePhoto) }
-        }
-        .foregroundStyle(Style.ink)
-        .multilineTextAlignment(.leading)
-        .padding(.horizontal, 14)
-        .padding(.top, 14)
-        // Die letzte Zeile bringt als Tippfläche schon Luft mit.
-        .padding(.bottom, duePhoto == nil ? 14 : 8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(decision.step.isWarning ? Style.warnArea : Style.soft, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
+        Button(action: onOpen) { advice.contentShape(Rectangle()) }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("a11y.openSpot"))
     }
 
     private var advice: some View {
         let reason: String = WandStartText.reason(decision, steps: steps)
+        let texts: [String] = [reason].filter { !$0.isEmpty } + steps
         return VStack(alignment: .leading, spacing: 6) {
             Text(decision.text.title).font(Style.heading(17)).fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if !reason.isEmpty { Text(reason).font(Style.text(17)).fixedSize(horizontal: false, vertical: true) }
-            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                HStack(alignment: .top, spacing: 10) {
-                    // In den größten Schriften gehört die Breite dem Wort: Die Nummer steht im Text.
-                    if isNumbered, !isLarge { StepNumber(index + 1) }
-                    Text(verbatim: numbered(step, index + 1)).font(Style.text(17))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(isNumbered ? "\(index + 1). \(step)" : step)
+            ForEach(texts, id: \.self) { text in
+                Text(text).font(Style.text(17)).fixedSize(horizontal: false, vertical: true)
             }
         }
+        .foregroundStyle(Style.ink)
+        .multilineTextAlignment(.leading)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(decision.step.isWarning ? Style.warnArea : Style.soft, in: RoundedRectangle(cornerRadius: Style.corner, style: .continuous))
         .accessibilityElement(children: .combine)
-    }
-
-    /// Der nächste Schritt derselben Reihe; die Kamera rechts zeigt, dass er sich gleich hier erledigen lässt.
-    private func dueRow(_ last: String) -> some View {
-        let number: Int = steps.count + 1
-        let title: String = T("spot.next.due")
-        return Button(action: onRecheck) {
-            HStack(alignment: .top, spacing: 10) {
-                if isNumbered, !isLarge { StepNumber(number) }
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: numbered(title, number)).font(Style.text(17))
-                    Text(last).font(Style.text(15, relativeTo: .subheadline)).foregroundStyle(Style.mute)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "camera").font(.system(.body, weight: .semibold)).padding(.top, 2).accessibilityHidden(true)
-            }
-            .padding(.vertical, 6)
-            .frame(minHeight: 44, alignment: .top)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel((isNumbered ? "\(number). " : "") + title + " " + last)
-        .accessibilityHint(recheckHint)
-        .accessibilityAction { onRecheck() }
-    }
-
-    private func numbered(_ text: String, _ number: Int) -> String {
-        isNumbered && isLarge ? "\(number). \(text)" : text
-    }
-}
-
-private struct StepNumber: View {
-    let number: Int
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 22
-
-    init(_ number: Int) { self.number = number }
-
-    var body: some View {
-        Text(verbatim: String(number))
-            .font(.system(size: side * 0.62, weight: .semibold))
-            .foregroundStyle(Style.paper)
-            .frame(width: side, height: side)
-            .background(Style.ink, in: Circle())
-            .accessibilityHidden(true)
     }
 }
 

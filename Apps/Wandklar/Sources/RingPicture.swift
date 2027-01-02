@@ -236,7 +236,7 @@ struct RingPlan {
 /// Nur beim Vergleich steht an jedem Kringel sein Tag; ein einzelner braucht kein Schild.
 struct RingPicture: View {
     @Environment(\.colorScheme) private var scheme
-    /// Nur damit die Schilder neu gemessen werden, wenn sich die Textgröße ändert.
+    /// Auch damit die Schilder neu gemessen werden, wenn sich die Textgröße ändert.
     @Environment(\.dynamicTypeSize) private var typeSize
     let image: UIImage
     let rings: [DatedRing]
@@ -247,9 +247,9 @@ struct RingPicture: View {
     private static let oldInk = Color(red: 0.012, green: 0.412, blue: 0.631)
 
     var body: some View {
-        let _ = typeSize
         GeometryReader { geo in
-            let plan = RingPlan(image: image.size, frame: geo.size, top: top, rings: rings, fonts: Self.fonts, measure: Self.measure)
+            let plan = RingPlan(image: image.size, frame: geo.size, top: top, rings: rings,
+                                fonts: Self.fonts(height: geo.size.height, isLarge: typeSize.isAccessibilitySize), measure: Self.measure)
             ZStack(alignment: .topLeading) {
                 Style.soft
                 if !PhotoFit.covers(plan.photo, geo.size) { PhotoBackdrop(image: image, size: geo.size) }
@@ -308,15 +308,18 @@ struct RingPicture: View {
     }
 
     /// Wächst mit der Textgröße bis 23 Punkt; ist neben dem Fleck zu wenig Platz, geht es hinunter bis 13. VoiceOver liest die Tage vor.
-    private static var fonts: [CGFloat] {
+    /// Auf einem niedrigen Foto (iPhone SE) gleich 13: Sonst sind die Schilder fast so groß wie der Kringel.
+    static func fonts(height: CGFloat, isLarge: Bool) -> [CGFloat] {
+        if height < 300, !isLarge { return [13] }
         let wished: CGFloat = min(23, max(15, UIFont.preferredFont(forTextStyle: .body).pointSize))
         let smaller: [CGFloat] = [17, 15, 13]
         return [wished] + smaller.filter { $0 < wished }
     }
 
-    private static func measure(_ ring: DatedRing, size: CGFloat) -> CGSize {
+    static func measure(_ ring: DatedRing, size: CGFloat) -> CGSize {
         let font = UIFont.systemFont(ofSize: size, weight: .semibold)
         let text: CGSize = (ring.day as NSString).size(withAttributes: [.font: font])
-        return CGSize(width: (text.width * 1.06).rounded(.up) + 16, height: text.height.rounded(.up) + 8)
+        let isSmall: Bool = size < 15
+        return CGSize(width: (text.width * 1.06).rounded(.up) + (isSmall ? 12 : 16), height: text.height.rounded(.up) + (isSmall ? 6 : 8))
     }
 }

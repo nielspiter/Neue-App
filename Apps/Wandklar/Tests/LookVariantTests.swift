@@ -346,11 +346,10 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(WandStartText.steps(people, isTenant: true, letter: true).isEmpty, "nur der Hinweis, der Schritt ist der Knopf")
         XCTAssertTrue(people.text.body.contains(room), "der Satz zum Raum steht dann in der Begründung")
         XCTAssertFalse(people.text.body.contains(T("home.letter.button")))
-        let tenant: [String] = WandStartText.steps(people, isTenant: true, letter: true, due: true)
-        XCTAssertEqual(tenant, [room], "danach folgt das fällige Kontrollfoto")
-        XCTAssertEqual(WandStartText.steps(people, isTenant: false, letter: false), [T("result.today.owner"), room])
+        let owner: [String] = WandStartText.steps(people, isTenant: false, letter: false)
+        XCTAssertEqual(owner, [T("result.today.owner"), room])
         XCTAssertTrue(WandStartText.steps(people, isTenant: true, letter: false).isEmpty, "schon gemeldet: der Kasten wie bisher")
-        let reason: String = WandStartText.reason(people, steps: tenant)
+        let reason: String = WandStartText.reason(people, steps: owner)
         XCTAssertFalse(reason.contains(room), "nicht doppelt")
         XCTAssertEqual([room, reason].filter { !$0.isEmpty }.joined(separator: " "), people.text.body, "kein Satz fehlt")
         XCTAssertEqual(WandStartText.reason(people, steps: []), people.text.body)
@@ -375,12 +374,27 @@ final class LookVariantTests: XCTestCase {
         spot.nextCheckAt = .now.addingTimeInterval(-60)
         XCTAssertEqual(WandStartText.photos(spot, named: false), T("home.photo.due", day))
         XCTAssertTrue(spot.isCheckDue)
-        XCTAssertEqual(WandStartText.lastPhoto(spot, named: false), T("home.photo.last", day))
-        XCTAssertTrue(WandStartText.lastPhoto(spot, named: true).hasPrefix(spot.name))
         let next = Date.now.addingTimeInterval(5 * 86_400)
         spot.nextCheckAt = next
         XCTAssertEqual(WandStartText.photos(spot, named: false), T("home.photo.next", day, next.shortDay))
         XCTAssertTrue(WandStartText.photos(spot, named: true).hasPrefix(spot.name), "zwei Stellen im selben Raum")
+    }
+
+    /// iPhone SE: Warnung und darunter das fällige Kontrollfoto sind ohne Rollen zu sehen, auch bei drei Zeilen Warnung.
+    func testWarningAndDuePhotoStayAboveTheFold() {
+        let heights: [CGFloat] = [104, 148, 48]
+        let plan = WandStartColumn.plan(heights: heights, roles: [.core, .warning, .warning], page: 537, most: 560)
+        XCTAssertGreaterThanOrEqual(plan.photo, 220)
+        XCTAssertLessThanOrEqual((plan.tops.last ?? 0) + 48, 537 - WandStartColumn.edge)
+    }
+
+    /// Auf einem niedrigen Foto sind die Tagesschilder klein, bei sehr großer Schrift nicht.
+    func testDayLabelsAreSmallOnALowPhoto() {
+        XCTAssertEqual(RingPicture.fonts(height: 220, isLarge: false), [13])
+        XCTAssertGreaterThanOrEqual(RingPicture.fonts(height: 220, isLarge: true).first ?? 0, 15)
+        XCTAssertGreaterThanOrEqual(RingPicture.fonts(height: 430, isLarge: false).first ?? 0, 15)
+        let ring = DatedRing(outline: DemoOutline.corner[0], day: "26. Dez.", isNewest: true)
+        XCTAssertLessThan(RingPicture.measure(ring, size: 13).width, 75)
     }
 
     /// Zustände für die Bildschirmfotos.
