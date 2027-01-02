@@ -687,3 +687,12 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - Alle neun sind eingebaut und gegengelesen, Runden 152 bis 156. Uhrfarbe auf Fotos: `ClockTone.swift`/`StatusBarTone.swift` (Technik aus Lichtprobe), am Gerätefoto prüfen.
 - Gegenlesen fand zwei echte Fehler vor dem Test: Warnungen, die das Fahren einschränken, rutschten bei Rondaro unter die Schadensliste; Schließen-Knopf bei Finmetra hing hinter `ignoresSafeArea`.
 - Ohne Fehler getestet und übernommen: Zeilenweise 187, BibelGlaube 167, Haarbild 190, Handfest 316, Rasenrat 154, Fundwert 225, Blattkunde 121, Wohnidee 174, Monatsrest 216, Kartenwert 249, Grünteller 129.
+
+## Nachtrag 2.1.2027, 13:30 Uhr Wien
+- Entwürfe r90 und r92 (je drei blinde Prüfer), alle 3:0: TintaTempo 7,4:6,8, Haarbild 7,2:6,7, Kilovia 7,7:6,8, Metriva Angebote 7,4:6,4, Listinta 7,7:7,2. Eingebaut und gegengelesen, Runden 157 und 158.
+- Am Gerät bestätigt: TensiNote Verlauf mit großem Wochenbild 3:0 (7,8:6,4), Kalorama Mahlzeiten 3:0 (knapp), NotaVolta 2:1, Lächelcheck Hauptseite 3:0 (7,5:6,8). Lächelcheck Vergleich nebeneinander verlor 0:3, Fotos stehen wieder untereinander (Runde 159). Lehre: Zwei Vergleichsfotos immer untereinander und mit Wert auf dem Schild, nebeneinander wird das Motiv abgeschnitten.
+- Die weiße Uhr auf Fotos (`ClockTone.swift`) funktioniert am Simulator, hell und dunkel, großes iPhone und SE.
+- Gegenlesen vor dem Test fand u. a.: Listinta zeigte bei „nur die Mischung passt nicht“ keinen Warnsatz und bei unvollständiger Liste trotzdem das große Foto; Metriva nannte Bezahltes als Berechnetes und konnte einen anderen Betrag nennen als die Rechnung; Kilovia schob eine heute endende Frist unter den ersten Blick. Alles behoben.
+- Noch offen (Metriva): Auftragsseite und „Kunden“ rechnen „noch abzurechnen“ weiter nach altem Weg; bei Geld auf einem stornierten oder nicht gesendeten Abschlag weicht das von der Rechnung ab.
+- Ohne Fehler getestet und übernommen: Wandklar 170, Notenpult 261, GainPlate 3.054, Pulsbuch 190, Formwerk 205. Damit 117 Stände seit dem 1.1.
+- GitHub verwarf die Testversion von Menuewahl nach drei Stunden Warten; neu erst mit der neuen Hauptseite.
