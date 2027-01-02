@@ -66,13 +66,12 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 `-shotAlgen YES` (Ergebnis mit Algen und B12-Frage), `-shotOhneKI YES` (ohne Adresse der Auswertung), `-shotBreite 320` (schmales iPhone).
 
 ## Neue Gestaltung zum Testen
-Die Woche gibt es zusätzlich mit großem Teller (`Sources/Views/SetPlate.swift`, Anordnung der Schrift `Sources/PlateLabels.swift`): Die Namen stehen
-waagerecht neben dem Teller, vier in den Ecken, Protein darüber, Calcium darunter, jeweils mit Zeichen und Wort für den Stand (`LevelSign`: Haken = gut, halb voll = etwas,
-leerer Kreis = noch Platz, Fragezeichen = unklar). Passt „noch Platz“ nicht daneben (lange Sprachen, kleines iPhone), steht das Wort bei allen leeren Feldern im Feld. Vor der
-ersten Mahlzeit ist der Teller leer: gestrichelte Umrisse und die sechs Namen, kein Essensfoto. Die gebogene Schrift auf dem Tellerrand war zu klein und ist entfernt. Der Teller nimmt den
+Die Woche gibt es zusätzlich mit großem Teller (`Sources/Views/SetPlate.swift`, Anordnung der Schrift `Sources/PlateLabels.swift`): Name und Stufe laufen
+gebogen auf dem Tellerrand, unten herum von unten lesbar, seitliche Namen zur Senkrechten gerückt. Passt „noch Platz“ nicht auf den Rand (lange Sprachen, kleines
+iPhone), steht dort nur der Name und das Wort im leeren Feld; unter dem Pluszeichen steht es immer. „gut“ und „etwas“ stehen immer am Rand. Der Teller nimmt den
 Platz, den Überschrift und Zeilen frei lassen, damit Vorschlag und Ergänzung (auch die Wochendosis mit „Neu genommen“) ganz über dem Knopf stehen. Ab sehr großer
 Schrift steht statt der Namen die Liste der sechs Nährstoffe gleich unter dem Teller. Die Menge Jod je Gramm Salz steht im Blatt zu Jod bei den Quellen. Auf dem
-kleinen iPhone steht der Zeitraum unter den Zeilen. Vor der ersten Mahlzeit zeigen Verlauf und Einkauf in beiden Fassungen den Beispielteller mit Namen auf den Feldern (`ExamplePlate`). „Schätzung, keine Diagnose“ steht in beiden Fassungen direkt am Teller. Umschalten: Ich, letzte Zeile, nur in Testversionen
+kleinen iPhone steht der Zeitraum unter den Zeilen. Vor der ersten Mahlzeit zeigen Verlauf und Einkauf in beiden Fassungen den Beispielteller mit Namen auf den Feldern (`ExamplePlate`), die neue Woche mit Namen auf dem Rand. „Schätzung, keine Diagnose“ steht in beiden Fassungen direkt am Teller. Umschalten: Ich, letzte Zeile, nur in Testversionen
 (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 
 ## Offene Punkte (Niels)

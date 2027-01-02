@@ -1,10 +1,9 @@
 import CoreGraphics
-import UIKit
 import XCTest
 import PhotoCore
 @testable import Gruenteller
 
-/// Neue Gestaltung der Woche (`LookVariant.bold`): der Schalter und die Namen neben dem Teller.
+/// Neue Gestaltung der Woche (`LookVariant.bold`): der Schalter und die Namen auf dem Tellerrand.
 @MainActor
 final class LookVariantTests: XCTestCase {
     func testNewLookOnlyInTestBuilds() {
@@ -26,7 +25,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertNil(defaults.object(forKey: LookVariant.storageKey))
     }
 
-    // MARK: Namen neben dem Teller
+    // MARK: Namen auf dem Tellerrand
 
     /// Feste Breite je Zeichen, damit das Ergebnis nicht an der Schrift des Geräts hängt.
     nonisolated private func rough(_ text: String, _ size: CGFloat, _ isBold: Bool) -> CGFloat {
@@ -49,37 +48,32 @@ final class LookVariantTests: XCTestCase {
     /// Sonderzustand: vier Plätze frei.
     private func fourOpen(_ language: String) throws -> [PlateLabelNeed] { try needs([0, 2, 0, 0, 2, 0], language) }
 
-    /// Freie halbe Breite wie in `WeekView`: am kleinen iPhone 167,5, sonst mindestens etwas mehr als der Teller.
-    private func half(_ radius: CGFloat) -> CGFloat { radius < 140 ? 167.5 : max(181, radius + 8) }
+    private func degrees(_ angle: CGFloat) -> CGFloat { angle * 180 / .pi }
 
     private func check(_ needs: [PlateLabelNeed], radius: CGFloat, _ name: String, measure: (String, CGFloat, Bool) -> CGFloat) throws {
-        let half: CGFloat = self.half(radius)
-        let labels = try XCTUnwrap(PlateLabels.plan(needs, radius: radius, half: half, measure: measure), name)
+        let labels = try XCTUnwrap(PlateLabels.plan(needs, radius: radius, measure: measure), name)
         XCTAssertEqual(labels.count, 6, name)
         XCTAssertEqual(Set(labels.values.map(\.nameSize)).count, 1, "\(name): alle Namen gleich groß")
         let well: CGFloat = radius * PlateLabels.wellShare
-        var boxes: [CGRect] = []
         for (index, need) in needs.enumerated() {
             let label = try XCTUnwrap(labels[need.nutrient], name)
             let spot = "\(name): \(need.nutrient)"
-            XCTAssertGreaterThanOrEqual(label.nameSize, 14, spot)
-            XCTAssertGreaterThanOrEqual(label.wordSize, 13, spot)
-            // „gut“ und „etwas“ stehen immer am Namen, „noch Platz“ am Namen oder im Feld.
-            if need.level > 0 { XCTAssertTrue(label.hasWord, spot) }
-            if need.level == 0 { XCTAssertTrue(label.hasWord || label.note?.lines.isEmpty == false, spot) }
-            if label.hasWord { XCTAssertEqual(label.lines.joined(separator: " "), need.word, spot) }
-            // Jeder Name steht neben dem Teller, auf der Seite seines Felds, im Bild und berührt keinen anderen.
-            let box: CGRect = label.box
-            let near = CGPoint(x: min(max(0, box.minX), box.maxX), y: min(max(0, box.minY), box.maxY))
-            XCTAssertGreaterThan(hypot(near.x, near.y), radius, spot)
-            XCTAssertTrue(box.minX >= -half - 0.1 && box.maxX <= half + 0.1, spot)
-            XCTAssertTrue(box.minY >= -radius - PlateLabels.band - 0.1 && box.maxY <= radius + PlateLabels.band + 0.1, spot)
-            let angle: CGFloat = CGFloat(index) * .pi / 3
-            XCTAssertGreaterThan(box.midX * sin(angle) - box.midY * cos(angle), 0, spot)
-            XCTAssertFalse(boxes.contains { $0.intersects(box) }, spot)
-            boxes.append(box)
+            XCTAssertGreaterThanOrEqual(label.wordSize, 12, spot)
+            // „gut“ und „etwas“ stehen immer am Rand, bei „noch Platz“ steht das Wort am Rand oder im Feld.
+            if need.level > 0 { XCTAssertTrue(label.hasWordOnRim, spot) }
+            if need.level == 0 { XCTAssertTrue(label.hasWordOnRim || label.note != nil, spot) }
+            let shown: String = label.glyphs.map(\.text).joined()
+            let wanted: String = need.name + (label.hasWordOnRim ? need.word : "")
+            XCTAssertEqual(shown, wanted.replacingOccurrences(of: " ", with: ""), spot)
+            for glyph in label.glyphs {
+                // Nichts steht auf dem Kopf oder senkrecht, und jedes Zeichen bleibt über seinem Feld.
+                XCTAssertLessThan(abs(degrees(glyph.turn)), 86, spot)
+                var away: CGFloat = abs(degrees(glyph.angle) - CGFloat(index) * 60)
+                away = min(away, abs(away - 360))
+                XCTAssertLessThan(away, 29, spot)
+            }
             guard let note = label.note else { continue }
-            XCTAssertEqual(note.lines.joined(separator: " "), label.hasWord ? "" : need.word, spot)
+            XCTAssertEqual(note.lines.joined(separator: " "), need.word, spot)
             XCTAssertEqual(note.plus != nil, need.hasPlus, spot)
             for row in note.rows {
                 XCTAssertTrue(PlateLabels.corners(row).allSatisfy { PlateLabels.isInField($0, index: index, well: well) }, spot)
@@ -90,7 +84,7 @@ final class LookVariantTests: XCTestCase {
     }
 
     /// Mit der echten Schrift: alle Sprachen, vom kleinsten bis zum größten Teller, auch wenn alles „etwas“ heißt.
-    func testNamesFitBesideThePlateInEveryLanguage() throws {
+    func testNamesFitOnTheRimInEveryLanguage() throws {
         for language in LanguageTests.all {
             for radius in stride(from: PlateLabels.smallest, through: 200, by: 10) {
                 let name = "\(language) \(radius)"
@@ -101,50 +95,51 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Auf dem großen iPhone stehen Namen und Stand groß da, auch „noch Platz“ in einer Zeile.
-    func testGermanNamesAreLarge() throws {
-        let labels = try XCTUnwrap(PlateLabels.plan(try usual("de"), radius: 175, half: 190, measure: SetPlate.advance))
+    /// Auf dem großen iPhone stehen die deutschen Namen groß und höchstens mäßig gedreht.
+    func testGermanNamesAreLargeAndCalm() throws {
+        let labels = try XCTUnwrap(PlateLabels.plan(try usual("de"), radius: 190, measure: SetPlate.advance))
         for label in labels.values {
-            XCTAssertGreaterThanOrEqual(label.nameSize, 16)
-            XCTAssertGreaterThanOrEqual(label.wordSize, 15)
-            XCTAssertEqual(label.lines.count, 1)
+            XCTAssertGreaterThanOrEqual(label.nameSize, 15)
+            XCTAssertTrue(label.glyphs.allSatisfy { abs(degrees($0.turn)) < 72 })
         }
-        let iron = try XCTUnwrap(labels[.iron]), b12 = try XCTUnwrap(labels[.b12])
-        XCTAssertEqual(iron.name.minY, b12.name.minY, accuracy: 0.01, "links und rechts auf gleicher Höhe")
+        for nutrient in [Nutrient.protein, .calcium] {
+            XCTAssertTrue(labels[nutrient]?.glyphs.allSatisfy { abs(degrees($0.turn)) < 28 } ?? false)
+        }
     }
 
-    /// Zum Pluszeichen gehört immer das Wort: am Namen oder darunter im Feld.
+    /// Unter dem Pluszeichen steht „noch Platz“, auch wenn es schon auf dem Rand steht.
     func testPlusAlwaysHasItsWord() throws {
         for language in LanguageTests.all {
-            let labels = try XCTUnwrap(PlateLabels.plan(try usual(language), radius: 175, half: 190, measure: SetPlate.advance), language)
-            let iodine = try XCTUnwrap(labels[.iodine], language)
-            let plus: CGRect = try XCTUnwrap(iodine.note?.plus, language)
-            XCTAssertTrue(iodine.hasWord || iodine.note?.rows.allSatisfy { $0.minY >= plus.maxY } == true, language)
-            XCTAssertNil(labels[.calcium]?.note, "„etwas“ steht am Namen")
+            let labels = try XCTUnwrap(PlateLabels.plan(try usual(language), radius: 190, measure: SetPlate.advance), language)
+            let note = try XCTUnwrap(labels[.iodine]?.note, language)
+            let plus: CGRect = try XCTUnwrap(note.plus, language)
+            XCTAssertTrue(note.rows.allSatisfy { $0.minY >= plus.maxY }, language)
+            XCTAssertNil(labels[.calcium]?.note, "„etwas“ steht am Rand")
         }
     }
 
-    /// Jede Stufe hat ein eigenes Zeichen, das auch ohne Farbe zu unterscheiden ist.
-    func testEveryLevelHasItsOwnSign() {
-        let fields: [PlateField] = [.empty, PlateField(level: 1), PlateField(level: 2), PlateField(level: 0, isUnclear: true)]
-        let symbols: [String] = fields.map { LevelSign.symbol($0) }
-        XCTAssertEqual(Set(symbols).count, 4)
-        for symbol in symbols { XCTAssertNotNil(UIImage(systemName: symbol), symbol) }
+    /// Unten läuft die Schrift von links nach rechts und steht aufrecht.
+    func testLowerNamesReadFromLeftToRight() throws {
+        let labels = try XCTUnwrap(PlateLabels.plan(try usual("de"), radius: 170, measure: rough))
+        for nutrient in Nutrient.plateOrder {
+            let places: [CGFloat] = (labels[nutrient]?.glyphs ?? []).map { sin($0.angle) }
+            XCTAssertFalse(places.isEmpty)
+            XCTAssertEqual(places, places.sorted(), "\(nutrient)")
+        }
     }
 
-    /// Vor der ersten Mahlzeit trägt der Teller nur Namen; passt ein Wort gar nicht, gibt es keine Beschriftung, sondern die Liste.
-    func testNewPlateHasOnlyNamesAndTooLongFallsBack() throws {
+    /// Der Beispielteller trägt nur Namen; passt ein Wort gar nicht, gibt es keine Beschriftung, sondern die Liste.
+    func testExampleHasOnlyNamesAndTooLongFallsBack() throws {
         var bare = try usual("de")
         for index in bare.indices {
-            bare[index].level = 0
             bare[index].word = ""
             bare[index].hasPlus = false
         }
-        let labels = try XCTUnwrap(PlateLabels.plan(bare, radius: 150, half: 181, measure: rough))
-        XCTAssertTrue(labels.values.allSatisfy { $0.note == nil && !$0.hasWord })
+        let labels = try XCTUnwrap(PlateLabels.plan(bare, radius: 150, measure: rough))
+        XCTAssertTrue(labels.values.allSatisfy { $0.note == nil && $0.glyphs.allSatisfy(\.isName) })
         var long = try usual("de")
-        long[3].word = "schon ein ganz kleines bisschen davon, aber noch lange nicht genug für die ganze Woche mit allen Tagen"
-        XCTAssertNil(PlateLabels.plan(long, radius: 175, half: 190, measure: rough))
+        long[3].word = "schon ein ganz kleines bisschen davon"
+        XCTAssertNil(PlateLabels.plan(long, radius: 190, measure: rough))
     }
 
     func testWordsAreSplitEvenly() {

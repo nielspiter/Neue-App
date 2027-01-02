@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Neue Gestaltung der Woche (`LookVariant.bold`): großer Teller, die Namen stehen waagerecht an ihren Feldern.
+// Neue Gestaltung der Woche (`LookVariant.bold`): großer Teller, die Namen laufen auf dem Tellerrand.
 
 /// Kurzer Hinweis, der immer im ersten Bild steht.
 struct EstimateNote: View {
@@ -19,11 +19,9 @@ struct SetPlate: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let plate: WeekPlate
     let plus: Set<Nutrient>
-    /// Vor der ersten Mahlzeit: leere Felder als gestrichelte Umrisse, daneben nur die Namen. Essen liegt hier erst, wenn es eingetragen ist.
-    let isNew: Bool
+    /// Vor der ersten Mahlzeit: Beispielfotos, auf dem Rand nur die Namen.
+    let isExample: Bool
     let radius: CGFloat
-    /// Halbe Breite, die neben der Tellermitte für die Namen frei ist.
-    let half: CGFloat
     /// Satz unter dem Teller.
     let note: String?
     let onTap: (Nutrient) -> Void
@@ -32,7 +30,7 @@ struct SetPlate: View {
         advance(text, size, isBold).rounded(.up)
     }
 
-    /// Genaue Breite; aufgerundet wird erst der Umriss.
+    /// Genaue Breite: Auf dem Rand summierten sich gerundete Werte zu Lücken.
     nonisolated static func advance(_ text: String, _ size: CGFloat, _ isBold: Bool) -> CGFloat {
         let font = UIFont.systemFont(ofSize: size, weight: isBold ? .semibold : .regular)
         return (text as NSString).size(withAttributes: [.font: font]).width
@@ -40,21 +38,20 @@ struct SetPlate: View {
 
     private var needs: [PlateLabelNeed] {
         Nutrient.plateOrder.map { nutrient in
-            let field: PlateField = plate.fields[nutrient] ?? .empty
-            return PlateLabelNeed(nutrient: nutrient, level: field.level, name: nutrient.title, word: isNew ? "" : field.word,
+            let field: PlateField = (isExample ? SamplePlate.fields : plate.fields)[nutrient] ?? .empty
+            return PlateLabelNeed(nutrient: nutrient, level: field.level, name: nutrient.title, word: isExample ? "" : field.word,
                                   hasPlus: plus.contains(nutrient))
         }
     }
 
     var body: some View {
-        // Ab sehr großer Schrift wächst nur die Liste mit; neben dem Teller bliebe die Schrift zu klein.
-        let labels: [Nutrient: PlateLabel]? = typeSize > .xLarge ? nil : PlateLabels.plan(needs, radius: radius, half: half, measure: Self.advance)
+        // Ab sehr großer Schrift wächst nur die Liste mit; gebogene Schrift bliebe zu klein.
+        let labels: [Nutrient: PlateLabel]? = typeSize > .xLarge ? nil : PlateLabels.plan(needs, radius: radius, measure: Self.advance)
         VStack(spacing: 0) {
             face(isLabelled: labels != nil)
                 .overlay {
                     if let labels { marks(labels) }
                 }
-                .padding(.vertical, labels == nil ? 0 : PlateLabels.band)
             if let note {
                 Text(note)
                     .font(.footnote)
@@ -62,7 +59,7 @@ struct SetPlate: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.8)
-                    .padding(.top, labels == nil ? radius * 0.06 + 4 : 6)
+                    .padding(.top, radius * 0.06 + 4)
             }
             if labels == nil {
                 NutrientList(levels: plate.levels, words: plate.words, order: plate.order, onTap: onTap)
@@ -76,46 +73,43 @@ struct SetPlate: View {
     private func face(isLabelled: Bool) -> PlateView {
         // Das Pluszeichen im leeren Feld kommt mit seinem Wort aus `marks`. Über Essen steht es klein im freien Teil des Felds.
         let own: Set<Nutrient> = isLabelled ? plus.filter { (plate.fields[$0]?.level ?? 0) > 0 } : plus
-        var view: PlateView = plate.view(radius: radius, gap: PlateLabels.gap, plus: own, plusRadius: isLabelled ? 14 : 17,
-                                         plusAt: isLabelled ? 0.82 : 0.6, onTap: onTap)
-        view.isSketched = isNew
+        var view: PlateView = isExample
+            ? SamplePlate.pale(radius: radius, words: plate.words, onTap: onTap)
+            : plate.view(radius: radius, gap: PlateLabels.gap, plus: own, plusRadius: isLabelled ? 14 : 17, plusAt: isLabelled ? 0.82 : 0.6,
+                         onTap: onTap)
         view.wellShare = PlateLabels.wellShare
         return view
     }
 
     private func marks(_ labels: [Nutrient: PlateLabel]) -> some View {
         ZStack {
+            rim(labels)
             ForEach(Nutrient.plateOrder) { nutrient in
-                if let label = labels[nutrient] {
-                    beside(nutrient, label, field: plate.fields[nutrient] ?? .empty)
-                    if let note = label.note { inside(note) }
-                }
+                if let note = labels[nutrient]?.note { inside(note) }
             }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private func beside(_ nutrient: Nutrient, _ label: PlateLabel, field: PlateField) -> some View {
-        let edge: Alignment = label.side < 0 ? .leading : label.side > 0 ? .trailing : .center
-        return ZStack {
-            Text(nutrient.title)
-                .font(.system(size: label.nameSize, weight: .semibold))
-                .fixedSize()
-                .frame(width: label.name.width, height: label.name.height, alignment: edge)
-                .offset(x: label.name.midX, y: label.name.midY)
-            ForEach(Array(label.lines.enumerated()), id: \.offset) { place, line in
-                HStack(spacing: 4) {
-                    if place == 0 { LevelSign(field: field, size: label.wordSize) }
-                    Text(line).font(.system(size: label.wordSize))
+    /// Jedes Zeichen einzeln auf den Rand gedreht.
+    private func rim(_ labels: [Nutrient: PlateLabel]) -> some View {
+        let distance: CGFloat = radius * PlateLabels.rimShare
+        let middle: CGFloat = radius
+        return Canvas { context, _ in
+            for nutrient in Nutrient.plateOrder {
+                guard let label = labels[nutrient] else { continue }
+                for glyph in label.glyphs {
+                    let font: Font = glyph.isName ? .system(size: label.nameSize, weight: .semibold) : .system(size: label.wordSize)
+                    let text: Text = Text(verbatim: glyph.text).font(font).foregroundColor(Gruen.ink)
+                    var spot: GraphicsContext = context
+                    spot.translateBy(x: middle + sin(glyph.angle) * distance, y: middle - cos(glyph.angle) * distance)
+                    spot.rotate(by: .radians(Double(glyph.turn)))
+                    spot.draw(text, at: .zero, anchor: .center)
                 }
-                .fixedSize()
-                .frame(width: label.rows[place].width, height: label.rows[place].height, alignment: edge)
-                .offset(x: label.rows[place].midX, y: label.rows[place].midY)
             }
         }
-        .lineLimit(1)
-        .foregroundStyle(Gruen.ink)
+        .frame(width: radius * 2, height: radius * 2)
     }
 
     private func inside(_ note: FieldNote) -> some View {
@@ -137,29 +131,6 @@ struct SetPlate: View {
                     .offset(x: note.rows[place].midX, y: note.rows[place].midY)
             }
         }
-    }
-}
-
-/// Der Stand als Zeichen: Haken = gut, halb voll = etwas, leerer Kreis = noch Platz, Fragezeichen = unklar. Ohne Farbe verständlich.
-struct LevelSign: View {
-    let field: PlateField
-    let size: CGFloat
-
-    nonisolated static func symbol(_ field: PlateField) -> String {
-        if field.isUnclear { return "questionmark.circle" }
-        return field.level == 2 ? "checkmark.circle.fill" : field.level == 1 ? "circle.lefthalf.filled" : "circle"
-    }
-
-    var body: some View {
-        let image = Image(systemName: Self.symbol(field)).font(.system(size: size, weight: .medium))
-        Group {
-            if field.level == 2 {
-                image.symbolRenderingMode(.palette).foregroundStyle(Gruen.onGreen, Gruen.green)
-            } else {
-                image.foregroundStyle(Gruen.ink)
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
 
