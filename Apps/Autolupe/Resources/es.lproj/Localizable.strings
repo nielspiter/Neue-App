@@ -473,10 +473,10 @@
 "stop.tire" = "Neumático: %@. Así no hagas la prueba. Antes debe revisarlo un taller.";
 "stop.handbrake" = "¿Está puesto el freno de mano? Entonces también se enciende. Si no se apaga al soltarlo, no conduzcas.";
 "stop.now" = "Qué hacer ahora";
-"stop.step.stand" = "Deja el coche parado, tampoco hagas una prueba.";
+"stop.step.stand" = "Deja el coche parado, tampoco hagas una prueba de conducción.";
 "stop.step.moving" = "Si estás conduciendo: para en un lugar seguro, pon las luces de emergencia y apaga el motor.";
 "stop.step.help" = "Haz que lo revise un taller o la asistencia en carretera antes de volver a circular.";
-"stop.step.seller" = "Antes de comprar: pide la factura de la reparación y solo después haz la prueba.";
+"stop.step.seller" = "Antes de comprar: pide la factura de la reparación y solo después haz la prueba de conducción.";
 "verdict.stop" = "No conducir, primero al taller";
 "result.warnings.unknown" = "Si es rojo: para, apaga el motor, no sigas. Si es amarillo: aclara antes la causa.";
 "same.title" = "¿El mismo daño?";
