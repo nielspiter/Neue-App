@@ -93,7 +93,7 @@ final class Z2Gp0355bMealsSearchTests: XCTestCase {
         XCTAssertTrue(header.contains("Text(T(\"gp355b.meals.add\"))"))
         XCTAssertTrue(header.contains(".frame(minHeight: 44)"))
         XCTAssertTrue(header.contains(".buttonStyle(.borderless)"), "eigene Form, damit nicht die ganze Zeile tippt")
-        XCTAssertTrue(meals.contains("QuickAddView(day: target.day, slotID: target.slotID)"))
+        XCTAssertTrue(meals.contains("QuickAddView(day: target.day, slotID: target.slotID, offersDishList: isBold)"))
         // Platz 3 (Reiter nach Tageszeit) bleibt nur als Vorschau-Wahl im Archiv.
         XCTAssertTrue(meals.contains("} else if mealsRank3, !shownRecent.isEmpty {\n                    // GP-0300"))
         XCTAssertEqual(Z2PreviewFlags.mealsVariant(defaults: fresh("gp355b-meals", stage2: true)), .standard)
