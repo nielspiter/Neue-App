@@ -376,7 +376,7 @@ struct WatchListView: View {
                 Preislinie(steps: top.steps, ziel: ziel, currency: top.currency, now: now, ende: Preisstand.tag(top) ?? now,
                            letzterTag: Preisstand.wort(top, now: now), breite: Screen.width, hoehe: hoch,
                            ungeprueft: Pruefstand.stoerung(top) != nil, trifft: PriceRules.status(top) == .reached,
-                           bodenHoch: $bodenHoch)
+                           boden: Preisboden(ziel: top.zielText), bodenHoch: $bodenHoch)
             } else if hoch > 0 {
                 Stufenbild(wahl: wahl, ziel: ziel, currency: top.currency, now: now, breite: Screen.width, hoehe: hoch,
                            letzterTag: Preisstand.wort(top, now: now), istHeute: Preisstand.istHeute(top, now: now),

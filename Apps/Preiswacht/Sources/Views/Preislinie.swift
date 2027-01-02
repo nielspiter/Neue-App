@@ -17,22 +17,28 @@ enum Preisbild: String {
 struct Linienlage: Equatable {
     /// Eckpunkte der Treppe vom ersten Preis bis zum letzten bekannten Tag.
     let ecken: [CGPoint]
-    /// Oberkante der Beschriftung über der ersten Stufe; `nil`, wenn dort schon eine höhere beginnt: Dann steht der Betrag beim Tag darunter.
-    let schildY: CGFloat?
+    /// Oberkante der Beschriftung des ersten Preises, über allem, was unter ihr liegt.
+    let schildY: CGFloat
+    /// Unter dieser Beschriftung beginnt schon eine höhere Stufe: Sie gehörte dort scheinbar zu ihr.
+    let verdeckt: Bool
+    /// Lage und Höhe jeder Stufe, für die Beschriftung der höchsten.
+    let stufen: [Stufenlage.Platz]
+    let hoehen: [CGFloat]
     /// Fehlen nur Cents, bleibt zwischen Endpunkt und gelbem Band ein Spalt zu sehen. Jede größere Höhe ist die wahre.
     static let spalt: CGFloat = 7
 
     /// - Parameter ende: bis zu diesem Tag stimmt der letzte Preis.
     /// - Parameter schild: Größe der Beschriftung des ersten Preises; `.zero`, wenn es keine gibt.
-    init(_ steps: [StairGeometry.Step], ziel: Double?, ende: Date, breite: CGFloat, hoehe: CGFloat, schild: CGSize) {
+    /// - Parameter spitze: Höhe der Beschriftung über der höchsten Stufe; 0, wenn es keine gibt.
+    init(_ steps: [StairGeometry.Step], ziel: Double?, ende: Date, breite: CGFloat, hoehe: CGFloat, schild: CGSize, spitze: CGFloat = 0) {
         let preise: [Double] = steps.map(\.price)
         let stellen: [CGFloat] = steps.map { StairLine.share($0.date, of: steps, now: ende) * breite }
         let anteile: [CGFloat] = Stufenmass.hoehen(preise, ziel: ziel, platz: 1000)
-        // Der erste Preis steht nie über einer Stufe, die ihm nicht gehört.
-        let erste: CGFloat = anteile.first ?? 0
-        let verdeckt: Bool = zip(stellen, anteile).contains { $0.0 < schild.width + 8 && $0.1 > erste }
-        let zeigt: Bool = schild.height > 0 && !verdeckt
-        var platz: CGFloat = Stufenmass.platz(hoehe: hoehe, schild: zeigt ? schild.height : 0, anteil: erste / 1000)
+        // Steigt die Linie noch unter der Beschriftung, rückt diese mit nach oben.
+        var unter: CGFloat = 0
+        for (x, anteil) in zip(stellen, anteile) where x < schild.width + 8 { unter = max(unter, anteil) }
+        var platz: CGFloat = Stufenmass.platz(hoehe: hoehe, schild: schild.height, anteil: unter / 1000)
+        if spitze > 0 { platz = min(platz, max(0, hoehe - spitze - Stufenmass.darueber)) }
         // Ein Preis, der sich nie geändert hat, klebt nicht an der Oberkante.
         if (preise.max() ?? 0) - (preise.min() ?? 0) < 0.005 { platz *= 0.6 }
         let hoehen: [CGFloat] = Stufenmass.hoehen(preise, ziel: ziel, platz: platz).map { $0 > 0 ? max(Self.spalt, $0) : 0 }
@@ -44,7 +50,26 @@ struct Linienlage: Equatable {
         }
         if let letzte = out.last { out.append(CGPoint(x: breite, y: letzte.y)) }
         ecken = out
-        schildY = zeigt ? max(0, hoehe - (hoehen.first ?? 0) - Stufenmass.darueber - schild.height) : nil
+        let darunter: CGFloat = unter > 0 ? max(Self.spalt, unter / 1000 * platz) : 0
+        schildY = max(0, hoehe - darunter - Stufenmass.darueber - schild.height)
+        verdeckt = schild.height > 0 && unter > (anteile.first ?? 0)
+        self.hoehen = hoehen
+        stufen = stellen.indices.map { (i: Int) -> Stufenlage.Platz in
+            let bis: CGFloat = i + 1 < stellen.count ? stellen[i + 1] : breite
+            return Stufenlage.Platz(x: stellen[i], breite: max(0, bis - stellen[i]))
+        }
+    }
+
+    /// Ecke oben links der Beschriftung des höchsten Preises; `nil`, wenn er als erster oder letzter schon beschriftet ist.
+    /// - Parameter belegt: die Beschriftung des ersten Preises, falls sie über der Linie steht.
+    func spitzeOrt(_ preise: [Double], bild: CGSize, text: CGSize, belegt: CGRect?) -> CGPoint? {
+        guard let i = Stufenspitze.stufe(preise), hoehen.indices.contains(i) else { return nil }
+        let andere: [CGRect] = belegt.map { [$0] } ?? []
+        if let ort = Stufenspitze.ort(i, hoehen: hoehen, plaetze: stufen, bild: bild, text: text, belegt: andere) { return ort }
+        // Steht der erste Preis im Weg, rückt sie über der Spitze daneben.
+        guard let belegt else { return nil }
+        let ort = CGPoint(x: belegt.maxX + 10, y: bild.height - hoehen[i] - 4 - text.height)
+        return ort.x + text.width <= bild.width && ort.y >= 0 ? ort : nil
     }
 
     var linie: Path {
@@ -63,8 +88,7 @@ struct Linienlage: Equatable {
     }
 }
 
-/// Die Treppenlinie mit dem ersten und dem heutigen Preis auf dem schmalen gelben Band des Wunschpreises. Direkt darunter die beiden Tage
-/// und rechts, in derselben Spalte wie der heutige Preis, der Wunschpreis.
+/// Die Treppenlinie mit dem ersten, dem höchsten und dem heutigen Preis, darunter das gelbe Band mit dem Wunschpreis und die beiden Tage.
 struct Preislinie: View {
     /// Alle Preise, der älteste zuerst.
     let steps: [StairGeometry.Step]
@@ -78,73 +102,113 @@ struct Preislinie: View {
     let hoehe: CGFloat
     /// Die App prüft diese Wache nicht selbst: Die Linie ist grau.
     var ungeprueft = false
-    /// Der Wunschpreis ist da: Der Preis steht schon im Titel, neben dem Endpunkt steht dann nichts.
+    /// Der Wunschpreis ist da: Der Preis steht schon im Titel, die Linie läuft über die ganze Breite auf das Band.
     var trifft = false
+    let boden: Preisboden
     @Binding var bodenHoch: CGFloat
     var mass = Mass()
 
-    /// Zwischen Endpunkt und rechter Spalte: Der Tag steht mittig unter dem Endpunkt und braucht rechts davon noch die Hälfte seiner Breite.
-    private var abstand: CGFloat { max(14, tagBreite / 2 + 8) }
-    private var tagBreite: CGFloat { Typo.width(letzterTag, mass.size(.bild), .regular) * 1.06 }
-
     private static let flaeche = Palette.dynamic(0xDCEEEF, 0x12343A)
-    private static let punkt: CGFloat = 5
-    /// Höhe des gelben Bands.
-    static let band: CGFloat = 10
+    /// Zwischen Endpunkt und Beschriftung.
+    private static let abstand: CGFloat = 12
+    /// Halber Endpunkt; auf dem gelben Band ist er größer und hat einen hellen Rand.
+    private var punkt: CGFloat { trifft ? 8 : 5 }
+    /// Schmaler wird die Linie nicht, um dem ersten Preis links Platz zu machen.
+    private static let mindestens: CGFloat = 150
 
     private var innen: CGFloat { breite - 2 * Stufenbild.rand }
     private var zeigtAnfang: Bool { Stufenwahl.staende(steps).count > 1 }
 
     var body: some View {
-        let seite: CGFloat = seitenBreite
-        let bild: CGFloat = innen - seite - abstand
+        let seite: CGFloat = trifft ? 0 : seitenBreite
+        let bild: CGFloat = trifft ? innen : innen - seite - Self.abstand
         let schild: CGSize = zeigtAnfang ? CGSize(width: anfangBreite, height: mass.line(.griff)) : .zero
-        let lage = Linienlage(steps, ziel: ziel, ende: ende, breite: bild, hoehe: hoehe, schild: schild)
-        VStack(alignment: .leading, spacing: 0) {
-            verlauf(lage, bild, seite)
+        let darueber = Linienlage(steps, ziel: ziel, ende: ende, breite: bild, hoehe: hoehe, schild: schild, spitze: spitzeMass.height)
+        // Steigt der Preis gleich nach dem Anfang, steht der erste links vor der Linie statt über der höheren Stufe.
+        let platz: CGFloat = anfangBreite + 8
+        let davor: Bool = darueber.verdeckt && bild - platz >= Self.mindestens
+        let versatz: CGFloat = davor ? platz : 0
+        let linie: CGFloat = bild - versatz
+        let lage: Linienlage = davor
+            ? Linienlage(steps, ziel: ziel, ende: ende, breite: linie, hoehe: hoehe, schild: .zero, spitze: spitzeMass.height) : darueber
+        return VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .topLeading) {
+                verlauf(lage, linie, davor: davor).offset(x: versatz)
+                if davor { anfang.offset(x: 0, y: davorY(lage)) }
+                if !trifft { heute(seite).offset(x: bild + Self.abstand, y: heuteY(lage.ecken.last?.y ?? hoehe)) }
+            }
+            .frame(width: innen, height: hoehe, alignment: .topLeading)
+            .padding(.horizontal, Stufenbild.rand)
+            // Der Endpunkt eines erreichten Preises liegt auf dem gelben Band.
+            .zIndex(1)
             VStack(alignment: .leading, spacing: 0) {
-                Rectangle().fill(ziel == nil ? Palette.line : Palette.mark).frame(height: Self.band)
-                ZStack(alignment: .topLeading) {
-                    tage(bild, mitPreis: zeigtAnfang && lage.schildY == nil)
-                    if ziel != nil { wunsch(seite).offset(x: bild + abstand) }
-                }
-                .frame(width: innen, alignment: .topLeading)
-                .padding(.horizontal, Stufenbild.rand).padding(.top, 4)
-                if ziel == nil {
-                    Text(T("target.clear")).schrift(.neben).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, Stufenbild.rand).padding(.top, 4)
-                }
+                boden
+                tage(linie, versatz).padding(.horizontal, Stufenbild.rand).padding(.top, 4)
             }
             .hoehe($bodenHoch)
         }
         .accessibilityHidden(true)
     }
 
-    private func verlauf(_ lage: Linienlage, _ bild: CGFloat, _ seite: CGFloat) -> some View {
+    private func verlauf(_ lage: Linienlage, _ bild: CGFloat, davor: Bool) -> some View {
         let farbe: Color = ungeprueft ? Palette.ghost : Palette.accent
         let schluss: CGPoint = lage.ecken.last ?? CGPoint(x: bild, y: hoehe)
+        let zeigtDarueber: Bool = zeigtAnfang && !davor
+        let belegt: CGRect? = zeigtDarueber ? CGRect(x: 0, y: lage.schildY, width: anfangBreite, height: mass.line(.griff)) : nil
+        let spitze: CGPoint? = lage.spitzeOrt(steps.map(\.price), bild: CGSize(width: bild, height: hoehe), text: spitzeMass, belegt: belegt)
         return ZStack(alignment: .topLeading) {
             lage.flaeche(hoehe).fill(ungeprueft ? Palette.hair : Self.flaeche)
-            lage.linie.stroke(farbe, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            Circle().fill(farbe).frame(width: 2 * Self.punkt, height: 2 * Self.punkt)
-                .offset(x: schluss.x - Self.punkt, y: schluss.y - Self.punkt)
-            if let y = lage.schildY {
-                Text(anfangPreis).schrift(.griff, .semibold).foregroundStyle(Palette.ink).lineLimit(1).fixedSize().offset(x: 0, y: y)
+            // Nur wo links kein Platz ist: ein feiner Strich von der Beschriftung hinab zum Anfang der Linie.
+            if zeigtDarueber, lage.verdeckt, let erste = lage.ecken.first {
+                Path { p in
+                    p.move(to: CGPoint(x: 0.5, y: lage.schildY + mass.line(.griff)))
+                    p.addLine(to: CGPoint(x: 0.5, y: erste.y))
+                }
+                .stroke(Palette.ink, lineWidth: 1)
             }
-            if !trifft { heute(seite).offset(x: bild + abstand, y: heuteY(schluss.y)) }
+            lage.linie.stroke(farbe, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+            Circle().fill(farbe)
+                .overlay { if trifft { Circle().strokeBorder(Palette.paper, lineWidth: 2.5) } }
+                .frame(width: 2 * punkt, height: 2 * punkt)
+                .offset(x: schluss.x - punkt, y: schluss.y - punkt)
+            if zeigtDarueber { anfang.offset(x: 0, y: lage.schildY) }
+            if let spitze {
+                Text(spitzePreis).schrift(.bildBetrag, .semibold).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+                    .offset(x: spitze.x, y: spitze.y)
+            }
         }
-        .frame(width: innen, height: hoehe, alignment: .topLeading)
-        .padding(.horizontal, Stufenbild.rand)
-        // Der Endpunkt eines erreichten Preises liegt auf dem gelben Band.
-        .zIndex(1)
+        .frame(width: bild, height: hoehe, alignment: .topLeading)
     }
 
-    // MARK: Der erste Preis
+    // MARK: Der erste und der höchste Preis
 
     private var anfangPreis: String { steps.first?.price.money(currency) ?? "" }
     private var anfangTag: String { steps.first.map { Preisstand.beschriftung($0.date, now: now) } ?? "" }
 
     private var anfangBreite: CGFloat { Typo.width(anfangPreis, mass.size(.griff), .semibold) * 1.06 }
+
+    /// Nur der Betrag: Sein Tag steht unter der Linie.
+    private var anfang: some View {
+        Text(anfangPreis).schrift(.griff, .semibold).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
+    }
+
+    /// Links vor der Linie auf Höhe ihres Anfangs, aber nie im gelben Band und nie über dem Bild.
+    private func davorY(_ lage: Linienlage) -> CGFloat {
+        let hoch: CGFloat = mass.line(.griff)
+        return max(0, min((lage.ecken.first?.y ?? 0) - hoch / 2, hoehe - hoch - 4))
+    }
+
+    /// Der höchste Preis, wenn er weder der erste noch der letzte ist; sonst leer.
+    private var spitzePreis: String {
+        let preise: [Double] = steps.map(\.price)
+        return Stufenspitze.stufe(preise).map { preise[$0].money(currency) } ?? ""
+    }
+
+    private var spitzeMass: CGSize {
+        let text: String = spitzePreis
+        guard !text.isEmpty else { return .zero }
+        return CGSize(width: Typo.width(text, mass.size(.bildBetrag), .semibold) * 1.06, height: mass.line(.bildBetrag))
+    }
 
     // MARK: Der heutige Preis
 
@@ -156,20 +220,10 @@ struct Preislinie: View {
         return T("row.left", (letzter - ziel).money(currency))
     }
 
-    private var zielPreis: String { ziel?.money(currency) ?? "" }
-
-    /// Die rechte Spalte ist so breit wie ihre längste Zeile, über und unter dem Band gleich.
     private var seitenBreite: CGFloat {
-        var breiten: [CGFloat] = []
-        if !trifft {
-            breiten.append(Typo.width(heutePreis, mass.size(.griff), .semibold))
-            if let rest { breiten.append(Typo.width(rest, mass.size(.bildBetrag), .semibold)) }
-        }
-        if ziel != nil {
-            breiten.append(Typo.width(T("empty.yours"), mass.size(.bild), .regular))
-            breiten.append(Typo.width(zielPreis, mass.size(.griff), .semibold))
-        }
-        return min(innen * 0.45, ((breiten.max() ?? 0) * 1.06).rounded(.up))
+        let preis: CGFloat = Typo.width(heutePreis, mass.size(.griff), .semibold)
+        let fehlt: CGFloat = rest.map { Typo.width($0, mass.size(.bildBetrag), .semibold) } ?? 0
+        return min(innen / 2, (max(preis, fehlt) * 1.06).rounded(.up))
     }
 
     /// Auf Höhe des Endpunkts, aber nie im gelben Band und nie über dem Bild.
@@ -189,35 +243,25 @@ struct Preislinie: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// „Ihr Preis“ und darunter der Betrag, direkt unter dem gelben Band.
-    private func wunsch(_ seite: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(T("empty.yours")).schrift(.bild)
-            Text(zielPreis).schrift(.griff, .semibold)
-        }
-        .foregroundStyle(Palette.ink)
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .frame(width: seite, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
     // MARK: Die beiden Tage
 
-    /// Links der Tag des ersten Preises, der letzte mittig unter dem Endpunkt. Ist beides derselbe Tag, steht er einmal da. Passt der Betrag
-    /// nicht über die erste Stufe, steht er links beim Tag.
-    private func tage(_ bild: CGFloat, mitPreis: Bool) -> some View {
+    /// Links der Tag des ersten Preises unter dem Anfang der Linie, rechts unter dem Endpunkt der letzte. Derselbe Tag steht nur einmal da.
+    private func tage(_ linie: CGFloat, _ versatz: CGFloat) -> some View {
+        let links: CGFloat = Typo.width(anfangTag, mass.size(.bild), .regular)
+        let rechts: CGFloat = Typo.width(letzterTag, mass.size(.bild), .regular)
         let einTag: Bool = steps.first.map { TextLanguage.calendar.isDate($0.date, inSameDayAs: ende) } ?? true
-        let links: String = [einTag ? nil : anfangTag, mitPreis ? anfangPreis : nil].compactMap { $0 }.joined(separator: "  ")
-        return ZStack(alignment: .topLeading) {
-            Text(links).schrift(.bild, mitPreis ? .medium : .regular)
-                .lineLimit(mitPreis ? 2 : 1).minimumScaleFactor(0.7)
-                .frame(width: max(0, bild - tagBreite / 2 - 8), alignment: .leading)
-            Text(letzterTag).schrift(.bild)
-                .lineLimit(1).fixedSize()
-                .frame(width: tagBreite)
-                .offset(x: bild - tagBreite / 2)
+        // Passen beide nicht unter die Linie, nehmen sie die ganze Breite.
+        let passt: Bool = (links + rechts) * 1.06 + 12 <= linie
+        return HStack(spacing: 0) {
+            if !einTag { Text(anfangTag) }
+            Spacer(minLength: 0)
+            Text(letzterTag)
         }
+        .schrift(.bild)
         .foregroundStyle(Palette.ink)
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(width: passt ? linie : innen)
+        .padding(.leading, passt ? versatz : 0)
     }
 }
 

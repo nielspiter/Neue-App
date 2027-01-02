@@ -491,14 +491,14 @@ final class PruefstandTests: XCTestCase {
     }
 
     /// Waagrecht zählt die Zeit, senkrecht der Euro ab dem Wunschpreis; die Linie zeigt jeden Preis und endet am letzten Tag.
-    func testPriceLineIsTrueToTimeAndPrice() throws {
+    func testPriceLineIsTrueToTimeAndPrice() {
         let lage = linie([95, 85, 80], tage: [40, 30, 10])
         XCTAssertEqual(lage.ecken.count, 6)
         XCTAssertEqual(lage.ecken.map { Double($0.x) }.map { ($0 * 10).rounded() / 10 }, [0, 60, 60, 180, 180, 240])
         let hoch: [CGFloat] = lage.ecken.map { 200 - $0.y }
         XCTAssertEqual(hoch[2] / hoch[0], 0.5, accuracy: 0.001, "10 € über dem Wunsch sind halb so hoch wie 20 €")
         XCTAssertEqual(hoch[5] / hoch[0], 0.25, accuracy: 0.001)
-        let oben: CGFloat = try XCTUnwrap(lage.schildY)
+        let oben: CGFloat = lage.schildY
         XCTAssertEqual(oben, 0, accuracy: 0.01)
         XCTAssertLessThanOrEqual(oben + 40 + Stufenmass.darueber, lage.ecken[0].y + 0.01)
         let viele: [Double] = (0..<60).map { 120 - Double($0) / 2 }
@@ -513,7 +513,7 @@ final class PruefstandTests: XCTestCase {
         XCTAssertGreaterThan(Linienlage.spalt, 5, "der Endpunkt berührt das Band nicht")
     }
 
-    /// Der erste Preis steht nie auf der Linie und nie über einer höheren Stufe daneben, und nichts ragt aus dem Bild.
+    /// Der erste Preis steht nie auf der Linie, eine höhere Stufe daneben wird erkannt, und nichts ragt aus dem Bild.
     func testStartPriceStaysClearOfTheLine() {
         let reihen: [([Double], [Double])] = [
             ([93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 76.9], [36, 34, 31, 28, 24, 21, 2]), ([78.9, 81.9, 86.9, 89.9], [36, 28, 9, 2]),
@@ -523,19 +523,50 @@ final class PruefstandTests: XCTestCase {
             for hoehe in [CGFloat(100), 150, 240, 360] {
                 for schild in [CGSize(width: 62, height: 40), CGSize(width: 110, height: 58)] {
                     let lage = linie(preise, tage: tage, hoehe: hoehe, schild: schild)
-                    // Beginnt unter der Beschriftung eine höhere Stufe, entfällt sie dort ganz.
+                    // Beginnt unter der Beschriftung eine höhere Stufe, steht sie links vor der Linie.
                     let hoeher: Bool = lage.ecken.contains { $0.x < schild.width + 8 && $0.y < lage.ecken[0].y - 0.01 }
-                    XCTAssertEqual(lage.schildY == nil, hoeher, "\(preise) \(hoehe)")
-                    XCTAssertGreaterThanOrEqual(lage.schildY ?? 0, 0)
+                    XCTAssertEqual(lage.verdeckt, hoeher, "\(preise) \(hoehe)")
+                    XCTAssertGreaterThanOrEqual(lage.schildY, 0)
                     for ecke in lage.ecken {
                         XCTAssertGreaterThanOrEqual(ecke.y, -0.01, "\(preise) \(hoehe)")
                         XCTAssertLessThanOrEqual(ecke.y, hoehe + 0.01)
-                        if let oben = lage.schildY, ecke.x < schild.width {
-                            XCTAssertGreaterThanOrEqual(ecke.y, oben + schild.height, "\(preise) \(hoehe)")
+                        if ecke.x < schild.width {
+                            XCTAssertGreaterThanOrEqual(ecke.y, lage.schildY + schild.height, "\(preise) \(hoehe)")
                         }
                     }
                 }
             }
+        }
+    }
+
+    /// Der höchste Preis steht an seiner Spitze: im Bild, nie auf der Linie und nie auf dem ersten Preis. Ist er der erste oder letzte, entfällt er.
+    func testHighestPriceIsNamedOnTheLine() throws {
+        let reihen: [([Double], [Double])] = [
+            ([93.9, 96.9, 91.4, 89.9, 92.9, 84.9, 76.9], [36, 34, 31, 28, 24, 21, 2]), ([76, 120, 90], [36, 35, 1]),
+            ([90, 92, 80], [36, 25, 2]), ([80, 99, 78], [36, 12, 2]), ([90, 91, 80], [36, 24, 2]),
+        ]
+        let text = CGSize(width: 58, height: 20)
+        for (preise, tage) in reihen {
+            for hoehe in [CGFloat(120), 200, 300] {
+                for schild in [CGSize(width: 62, height: 22), .zero] {
+                    let ende = Date()
+                    let steps: [StairGeometry.Step] = zip(tage, preise).map { .init(date: ende.addingTimeInterval(-$0 * 86_400), price: $1) }
+                    let lage = Linienlage(steps, ziel: 75, ende: ende, breite: 240, hoehe: hoehe, schild: schild, spitze: text.height)
+                    let erster: CGRect? = schild.height > 0 ? CGRect(origin: CGPoint(x: 0, y: lage.schildY), size: schild) : nil
+                    let ort = try XCTUnwrap(lage.spitzeOrt(preise, bild: CGSize(width: 240, height: hoehe), text: text, belegt: erster), "\(preise) \(hoehe)")
+                    let flaeche = CGRect(origin: ort, size: text)
+                    XCTAssertTrue(CGRect(x: 0, y: 0, width: 240, height: hoehe).contains(flaeche), "\(preise) \(hoehe)")
+                    if let erster { XCTAssertFalse(erster.intersects(flaeche), "\(preise) \(hoehe)") }
+                    for (platz, hoch) in zip(lage.stufen, lage.hoehen) {
+                        let stufe = CGRect(x: platz.x, y: hoehe - hoch, width: platz.breite, height: hoch)
+                        XCTAssertFalse(stufe.intersects(flaeche), "\(preise) \(hoehe)")
+                    }
+                }
+            }
+        }
+        for preise in [[95.0, 85, 80], [78, 82, 90]] {
+            let lage = linie(preise, tage: [40, 30, 10])
+            XCTAssertNil(lage.spitzeOrt(preise, bild: CGSize(width: 240, height: 200), text: text, belegt: nil))
         }
     }
 

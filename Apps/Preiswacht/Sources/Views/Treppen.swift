@@ -966,11 +966,14 @@ struct Preisboden: View {
     /// Sein Tag.
     var tag: String? = nil
 
+    /// Unter der Linie ist das Band nur so hoch wie seine Zeile.
+    private var schmal: Bool { Preisbild.hier == .linie }
+
     var body: some View {
         inhalt
             .foregroundStyle(ziel == nil ? Palette.ink : Palette.onMark)
-            .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, minHeight: Preisbild.hier == .linie ? 36 : Screen.isSmall ? 42 : 52, alignment: .leading)
+            .padding(.vertical, schmal ? 4 : 5)
+            .frame(maxWidth: .infinity, minHeight: schmal ? 0 : Screen.isSmall ? 42 : 52, alignment: .leading)
             .background(ziel == nil ? Palette.hair : Palette.mark)
             .accessibilityHidden(true)
     }
@@ -996,7 +999,7 @@ struct Preisboden: View {
 
     /// Dass der Wunschpreis fehlt, steht schon ganz oben; hier, was das heißt.
     private var wunsch: some View {
-        Text(ziel ?? T("target.clear")).schrift(ziel == nil ? .text : .abschnitt, ziel == nil ? .regular : .semibold)
+        Text(ziel ?? T("target.clear")).schrift(ziel == nil ? .text : schmal ? .griff : .abschnitt, ziel == nil ? .regular : .semibold)
     }
 
     private func stand(_ preis: String?, _ tag: String, _ seite: HorizontalAlignment) -> some View {
