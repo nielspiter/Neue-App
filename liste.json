@@ -1,30 +1,9 @@
 [
  {
-  "app": "Restlos",
-  "zweig": "claude/pruef2-restlos",
+  "app": "Preiswacht",
+  "zweig": "claude/pruef2-preiswacht",
   "fotos": true,
   "tests": "ja",
-  "namen": "3n-start-neu,3n-start-neu-abgelaufen,3n-start-neu-alles-haelt,3n-start-neu-voll,3n-start-neu-fuenf-heute,8n-start-neu-dunkel"
- },
- {
-  "app": "Autolupe",
-  "zweig": "claude/pruef2-autolupe",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-garage-neu,02cn-garage-stopp-neu,02en-garage-mehrere-neu,pl2cn-garage-stopp-neu-polnisch"
- },
- {
-  "app": "Briefklar",
-  "zweig": "claude/pruef2-briefklar",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-start-neu,29n-sicher-vorbei-start-neu,15n-sicher-vorbei-start-neu-pl,08n-start-neu-dunkel"
- },
- {
-  "app": "Notenpult",
-  "zweig": "claude/pruef2-notenpult",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "n01-pult-neu,n18-pult-neu-sechs,n24-pult-neu-neun"
+  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,03-wache-neu-ein-preis,03-wache-neu-dunkel,04-wache-treffer-neu,04-wache-treffer-neu-pl,03-wache-neu-viele-preise-klein"
  }
 ]
