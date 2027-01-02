@@ -1,23 +1,44 @@
 [
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "Zeilenweise",
+  "zweig": "claude/pruef2-zeilenweise",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu-leer,02n-heute-neu"
+  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung"
  },
  {
-  "app": "Pfotencheck",
-  "zweig": "claude/pruef2-pfotencheck",
+  "app": "Zutatenklar",
+  "zweig": "claude/pruef2-zutatenklar",
   "fotos": true,
   "tests": "ja",
-  "namen": "ergebnis-ruhig-neu,ergebnis-neu,ergebnis-viel-neu-pl"
+  "namen": "n-04-ergebnis-foto,n-04-aufgeklappt-foto,n-04-ein-treffer,n-04-nichts-fragliches,n-d-ergebnis-foto,n-04-ergebnis-pl,n-04-ohne-foto"
  },
  {
-  "app": "Bauchgefuehl",
-  "zweig": "claude/pruef2-bauchgefuehl",
+  "app": "MedizinWissen",
+  "zweig": "claude/pruef2-medizinwissen",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-ergebnis-neu-unklar,04n-ergebnis-neu-passt"
+  "namen": "start-frage-neu,start-halb-neu,start-nichts-faellig-neu,start-aufgedeckt-neu,start-frage-neu-dunkel,start-frage-neu-pl,start-leer-neu"
+ },
+ {
+  "app": "Habgut",
+  "zweig": "claude/pruef2-habgut",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "19-foto-neu,19-foto-neu-viele,19-foto-neu-fotos,19-foto-neu-schon-da,19-foto-neu-zwei-fragen,19-foto-neu-pl,19-foto-neu-dunkel,19-foto-neu-schon-da-groesste-schrift"
+ },
+ {
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "02n-start-neu,02n-start-fehlt-neu,dunkel-start-fehlt-neu,pl-start-fehlt-neu,fr-start-fehlt-neu"
+ },
+ {
+  "app": "Nachgefragt",
+  "zweig": "claude/pruef2-nachgefragt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl"
  }
 ]
