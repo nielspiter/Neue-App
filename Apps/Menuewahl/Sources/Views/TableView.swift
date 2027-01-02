@@ -142,14 +142,14 @@ struct TableView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Mit Besuchen: die Frage, „So möchtest du essen“, auf dem Tuch der leere Teller mit Allergiesatz und Kamera-Knopf, die Karte als PDF,
-    /// dann eine Liste „Letzte Besuche“ und leise der Gratis-Stand.
+    /// Mit Besuchen: die Frage, „So möchtest du essen“, der große Kamera-Knopf, direkt darunter der Allergiesatz, die Karte als PDF,
+    /// dann „Letzte Besuche“ (der letzte mit seinem Teller auf dem Tuch, die übrigen als Zeilen) und leise der Gratis-Stand.
     private var besuchsseite: some View {
         let masse: Besuchsmasse = .fuer(hoehe: UIScreen.main.bounds.height)
         let liste: [Besuchseintrag] = eintraege
         return GeometryReader { geo in
             ScrollView {
-                Tischseite(ausschnitt: geo.size.height, tuch: 2, hoechstens: Tischseite.dehnungMitBesuch) {
+                Tischseite(ausschnitt: geo.size.height, tuch: 5, hoechstens: Tischseite.dehnungMitBesuch) {
                     kartentitel(breite: geo.size.width - 48)
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 4 : 6)
@@ -157,17 +157,22 @@ struct TableView: View {
                     wunschblock
                         .padding(.horizontal, 24)
                         .padding(.bottom, masse.unterWunsch)
-                    Kamerablock(masse: masse, seitenbreite: geo.size.width) { scanButton(T("scan.button")) }
+                    scanButton(T("scan.button"), hoehe: masse.knopf).padding(.horizontal, 24)
+                    allergiesatzZeile(.center)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 10)
+                        .padding(.bottom, isSmall ? 0 : 4)
                     pdfKnopf.padding(.horizontal, 24)
-                    // Überschrift und erste Zeile bleiben zusammen.
+                    // Überschrift und Tuch bleiben zusammen.
                     VStack(spacing: 0) {
-                        besuchstitel(liste).padding(.top, masse.ueberListe)
-                        if let erster = liste.first { besuchszeile(erster) }
+                        besuchstitel(liste)
+                            .padding(.horizontal, 24)
+                            .padding(.top, masse.ueberListe)
+                            .padding(.bottom, 8)
+                        if let erster = liste.first { besuchsteller(erster, masse: masse) }
                     }
-                    .padding(.horizontal, 24)
                     ForEach(liste.dropFirst()) { eintrag in
                         besuchszeile(eintrag)
-                            .overlay(alignment: .top) { Haarlinie() }
                             .padding(.horizontal, 24)
                     }
                     if !core.purchases.hasAccess {
@@ -197,6 +202,14 @@ struct TableView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    private func besuchsteller(_ eintrag: Besuchseintrag, masse: Besuchsmasse) -> some View {
+        let tag: String = tagtext(eintrag.visit.date)
+        return Button { opened = OpenedVisit(visit: eintrag.visit, rank: eintrag.rang) } label: { Besuchsteller(eintrag: eintrag, tag: tag, masse: masse) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(eintrag.vorgelesen(tag: tag))
+            .accessibilityIdentifier("table.visit")
+    }
+
     private func besuchszeile(_ eintrag: Besuchseintrag) -> some View {
         let tag: String = tagtext(eintrag.visit.date)
         return Button { opened = OpenedVisit(visit: eintrag.visit, rank: eintrag.rang) } label: { LetzterBesuch(eintrag: eintrag, tag: tag) }
@@ -205,19 +218,29 @@ struct TableView: View {
             .accessibilityIdentifier("table.visit")
     }
 
-    /// Was die Auswahl bestimmt, als Block zum Antippen: zuerst die Allergien, darunter alles Übrige und der Hunger.
+    /// Was die Auswahl bestimmt, als Block zum Antippen: zuerst die Allergien, darunter einzeln alles Übrige und der Hunger.
     private var wunschblock: some View {
         let wunsch = Esswunsch(profile)
         return wunschmenue {
-            VStack(alignment: .leading, spacing: 1) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(T("table.likes.why")).foregroundStyle(Farbe.neben)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("table.likes.why")).font(.subheadline).foregroundStyle(Farbe.neben)
+                        Text(wunsch.zuerst).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
+                    }
                     Spacer(minLength: 0)
-                    Text(T("table.edit")).fontWeight(.semibold).foregroundStyle(Farbe.tinte)
+                    Text(T("table.edit"))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Farbe.tinte)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Farbe.grund, in: Capsule())
+                        .overlay { Capsule().strokeBorder(Farbe.ring, lineWidth: 1.5) }
+                        .fixedSize()
                 }
-                .font(.subheadline)
-                Text(wunsch.zuerst).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
-                Text((wunsch.danach + [hunger.zeilentext]).joined(separator: " · ")).font(.subheadline).foregroundStyle(Farbe.tinte)
+                FlowLayout(spacing: 6) {
+                    ForEach(wunsch.danach + [hunger.zeilentext], id: \.self) { Angabe(text: $0) }
+                }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -242,7 +265,7 @@ struct TableView: View {
                         .padding(.top, isSmall ? 4 : 6)
                         .padding(.bottom, isSmall ? 8 : 12)
                     beispielkarte(seitenbreite: geo.size.width)
-                    allergiesatzZeile
+                    allergiesatzZeile(.leading)
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 10 : 12)
                         .padding(.bottom, isSmall ? 8 : 10)
@@ -270,13 +293,13 @@ struct TableView: View {
     }
 
     /// Wenn es geht in einer Zeile, sonst ganz und umbrochen, nie gekürzt.
-    private var allergiesatzZeile: some View {
+    private func allergiesatzZeile(_ seite: Alignment) -> some View {
         ViewThatFits(in: .horizontal) {
             allergiezeile(.body)
             allergiezeile(.subheadline)
             Warnzeile(text: T("profile.ask"))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: seite)
     }
 
     private func allergiezeile(_ stil: Font.TextStyle) -> some View {
@@ -653,18 +676,21 @@ struct TableView: View {
 
     // MARK: Knopf und Zeilen
 
-    private func scanButton(_ title: String) -> some View {
-        Button {
+    /// `hoehe`: der große Knopf der neuen Hauptseite mit größerer Schrift.
+    private func scanButton(_ title: String, hoehe: CGFloat? = nil) -> some View {
+        let schrift: Font? = hoehe == nil ? nil : Font.title3.weight(.semibold)
+        return Button {
             Haptics.tap()
             onScan()
         } label: {
             HStack(spacing: 10) {
                 // In größter Schrift fest, sonst stößt die Kamera an den runden Rand des Knopfs.
                 Image(systemName: "camera")
-                    .font(isLarge ? .system(size: 32, weight: .semibold) : nil)
+                    .font(isLarge ? Font.system(size: 32, weight: .semibold) : schrift)
                     .accessibilityHidden(true)
-                Text(title).lineLimit(1).minimumScaleFactor(0.5)
+                Text(title).font(schrift).lineLimit(1).minimumScaleFactor(0.5)
             }
+            .frame(minHeight: hoehe)
             .padding(.horizontal, isLarge ? 14 : 0)
         }
         .buttonStyle(.primary)

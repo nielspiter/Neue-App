@@ -7,6 +7,8 @@ struct Besuchseintrag: Identifiable {
     let ort: String
     /// Das gewählte Gericht, ohne Wahl „Vorschlag der App: …“.
     let gericht: String
+    /// Was auf dem Teller steht, wenn es kein passendes Bild gibt.
+    let tellerwort: String
     /// „Erst fragen: Nüsse“ oder der Widerspruch zu den heutigen Angaben. Dann steht kein Lob da.
     let nachfrage: String?
     let urteil: String?
@@ -25,6 +27,7 @@ struct Besuchseintrag: Identifiable {
         if let analysis = visit.analysis, analysis.isUsable { blatt = Kartenblatt.besuch(visit, analysis, profile: profile) }
         if let blatt, blatt.gewaehlt || visit.chosenRank == nil {
             gericht = blatt.gewaehlt ? blatt.name : blatt.rolle + ": " + blatt.name
+            tellerwort = blatt.name
             nachfrage = blatt.nachfrage
             urteil = blatt.urteil
             zeigtHaken = blatt.zeigtHaken
@@ -33,6 +36,7 @@ struct Besuchseintrag: Identifiable {
         } else {
             // Selbst eingetragen oder die Karte ist nicht mehr lesbar: Über das Gericht weiß die App nichts, gefragt wird trotzdem.
             gericht = visit.chosenRank == nil ? T("visit.notChosen") : visit.plateName
+            tellerwort = gericht
             nachfrage = person.mustAsk ? T("table.ask", person.allergyText) : nil
             urteil = nil
             zeigtHaken = false
@@ -50,6 +54,7 @@ struct Besuchseintrag: Identifiable {
 struct Esswunsch: Equatable {
     /// „Ohne Nüsse, Kiwi“; ohne Allergie die Ernährung, sonst das Ziel.
     let zuerst: String
+    /// Jede Angabe einzeln; getrennt wird nur zwischen ihnen.
     let danach: [String]
 
     init(_ profile: DinerProfile) {
@@ -57,8 +62,7 @@ struct Esswunsch: Equatable {
         if !profile.allergies.isEmpty || !profile.otherAllergies.isEmpty {
             teile.append(T("profile.without", Restriction.list(profile.allergies, and: profile.otherAllergies)))
         }
-        let uebrige = DinerProfile(goal: profile.goal, restrictions: profile.restrictions.filter { !$0.isAllergy }, dislikes: profile.dislikes)
-        if !uebrige.restrictionText.isEmpty { teile.append(uebrige.restrictionText) }
+        teile += profile.restrictions.filter { !$0.isAllergy }.map { DinerProfile(goal: profile.goal, restrictions: [$0]).restrictionText }
         if !profile.dislikes.isEmpty { teile.append(T("profile.rather", profile.dislikes.joined(separator: ", "))) }
         teile.append(profile.goal.title)
         zuerst = teile[0].uppercasedFirst

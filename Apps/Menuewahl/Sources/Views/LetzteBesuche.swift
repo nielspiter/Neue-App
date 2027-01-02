@@ -1,78 +1,93 @@
 import SwiftUI
 import PhotoCore
 
-// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße, der Kamera-Block auf dem Tuch und die Zeilen der Liste „Letzte Besuche“.
+// „Am Tisch“ mit Besuchen (neue Gestaltung): Maße, die einzelnen Vorlieben, der letzte Besuch auf dem Tuch und die Zeilen der Liste „Letzte Besuche“.
 
 /// Maße je Bildschirmhöhe. Auf jedem iPhone sind Kamera-Knopf und die ersten Besuche ohne Rollen zu sehen (getestet).
 struct Besuchsmasse: Equatable {
-    /// Der leere Teller auf dem Tuch.
+    /// Der Teller des letzten Besuchs auf dem Tuch.
     let teller: CGFloat
-    /// Tuch über dem Teller und unter dem Knopf.
+    /// Tuch über und unter dem Teller.
     let rand: CGFloat
-    /// Zwischen Teller und Knopf.
-    let abstand: CGFloat
+    /// Höhe des Kamera-Knopfs; er ist größer als alle anderen Knöpfe der App.
+    let knopf: CGFloat
     let unterWunsch: CGFloat
     let ueberListe: CGFloat
-    /// So viele Besuche stehen in der Liste; alle anderen zeigt „Restaurants“.
+    /// So viele Besuche sind zu sehen, der erste auf dem Tuch; alle anderen zeigt „Restaurants“.
     let besuche: Int
 
     static func fuer(hoehe: CGFloat) -> Besuchsmasse {
-        if hoehe < 750 { return Besuchsmasse(teller: 76, rand: 10, abstand: 10, unterWunsch: 10, ueberListe: 2, besuche: 2) }
-        if hoehe < 840 { return Besuchsmasse(teller: 88, rand: 14, abstand: 12, unterWunsch: 14, ueberListe: 6, besuche: 2) }
-        if hoehe < 880 { return Besuchsmasse(teller: 100, rand: 16, abstand: 12, unterWunsch: 14, ueberListe: 8, besuche: 2) }
-        return Besuchsmasse(teller: 124, rand: 20, abstand: 14, unterWunsch: 16, ueberListe: 10, besuche: 2)
+        if hoehe < 750 { return Besuchsmasse(teller: 92, rand: 8, knopf: 60, unterWunsch: 10, ueberListe: 0, besuche: 2) }
+        if hoehe < 840 { return Besuchsmasse(teller: 104, rand: 10, knopf: 64, unterWunsch: 14, ueberListe: 4, besuche: 2) }
+        if hoehe < 880 { return Besuchsmasse(teller: 116, rand: 12, knopf: 66, unterWunsch: 14, ueberListe: 4, besuche: 2) }
+        return Besuchsmasse(teller: 128, rand: 14, knopf: 66, unterWunsch: 16, ueberListe: 6, besuche: 2)
     }
-
-    /// Breite von Teller, Gabel und Messer zusammen (`Besteck`).
-    var gedeck: CGFloat { teller * 1.24 + 2 * max(teller * 0.045, 9) }
 }
 
-/// Der gedeckte Platz für heute: Auf dem Tuch stehen der leere Teller, daneben auf einer weißen Karte der Allergiesatz, darunter der Kamera-Knopf.
-struct Kamerablock<Knopf: View>: View {
-    @ScaledMetric(relativeTo: .callout) private var schriftgroesse: CGFloat = 16
-    let masse: Besuchsmasse
-    let seitenbreite: CGFloat
-    @ViewBuilder var knopf: Knopf
-
-    /// Platz für den Satz: Seite ohne Ränder, Gedeck, Abstand und die Ränder der Karte.
-    private var textbreite: CGFloat { seitenbreite - 48 - masse.gedeck - 14 - 28 }
+/// Eine einzelne Angabe („Lieber ohne Pilze“). Sie bricht nur um, wenn sie allein breiter ist als die Zeile.
+struct Angabe: View {
+    let text: String
 
     var body: some View {
-        VStack(spacing: masse.abstand) {
-            HStack(spacing: 14) {
-                ZStack {
-                    Besteck(durchmesser: masse.teller)
-                    Teller(durchmesser: masse.teller) { EmptyView() }
-                }
-                .frame(width: masse.gedeck)
-                .accessibilityHidden(true)
-                satz
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(Farbe.tinte)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Farbe.grund, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+}
+
+/// Der letzte Besuch: sein Teller auf dem Tuch, daneben Restaurant, Tag, Gericht und Nachfrage oder Urteil.
+struct Besuchsteller: View {
+    let eintrag: Besuchseintrag
+    let tag: String
+    let masse: Besuchsmasse
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Speiseteller(bild: eintrag.bild, durchmesser: masse.teller, worte: [eintrag.tellerwort], schriftanteil: 0.13)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(eintrag.ort).font(.body.weight(.semibold))
+                Text(tag).font(.subheadline).foregroundStyle(Farbe.neben)
+                Text(eintrag.gericht).font(.subheadline)
+                Besuchshinweis(eintrag: eintrag, schrift: .subheadline)
             }
-            knopf
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            // Unter der Schrift verblassen die Linien des Tuchs.
+            .background { Farbe.tuch.opacity(0.92).padding(-10).blur(radius: 8) }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Pfeil()
         }
+        .foregroundStyle(Farbe.tinte)
         .padding(.horizontal, 24)
         .padding(.vertical, masse.rand)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { Tischtuch() }
         .clipped()
+        .contentShape(Rectangle())
+    }
+}
+
+/// „Erst fragen: Nüsse“, sonst das Urteil. Das Zeichen steht im Text, damit auch eine zweite Zeile die ganze Breite hat.
+struct Besuchshinweis: View {
+    let eintrag: Besuchseintrag
+    let schrift: Font
+
+    var body: some View {
+        if let nachfrage = eintrag.nachfrage {
+            zeile(nachfrage, zeichen: "exclamationmark.triangle", gewicht: .semibold)
+        } else if let urteil = eintrag.urteil {
+            zeile(urteil, zeichen: eintrag.zeigtHaken ? "checkmark.circle.fill" : nil, gewicht: .regular)
+        }
     }
 
-    /// Nie gekürzt, und so groß, dass kein Wort bricht. Die Karte ist auch im Dunkeln weiß, ihre Schrift also immer dunkel.
-    private var satz: some View {
-        let text: String = T("profile.ask")
-        let groesse: CGFloat = Tellertext.passend(text, groesse: schriftgroesse, breite: textbreite * 0.94)
-        return (Text(Image(systemName: "exclamationmark.triangle")) + Text(verbatim: " " + text))
-            .font(.system(size: groesse, weight: .semibold))
-            .foregroundStyle(Farbe.schwarz)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .tischkarte()
-            .environment(\.colorScheme, .light)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(text)
+    private func zeile(_ text: String, zeichen: String?, gewicht: Font.Weight) -> some View {
+        let vorn: Text = zeichen.map { Text(Image(systemName: $0)) + Text(verbatim: " ") } ?? Text(verbatim: "")
+        return (vorn + Text(text)).font(schrift.weight(gewicht))
     }
 }
 
@@ -100,11 +115,7 @@ struct LetzterBesuch: View {
                     }
                 }
                 Text(eintrag.gericht).font(zeile)
-                if let nachfrage = eintrag.nachfrage {
-                    hinweis(nachfrage, zeichen: "exclamationmark.triangle", gewicht: .semibold)
-                } else if let urteil = eintrag.urteil {
-                    hinweis(urteil, zeichen: eintrag.zeigtHaken ? "checkmark.circle.fill" : nil, gewicht: .regular)
-                }
+                Besuchshinweis(eintrag: eintrag, schrift: zeile)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -119,10 +130,4 @@ struct LetzterBesuch: View {
     private var zeile: Font { isLarge ? .body : .subheadline }
     private var name: some View { Text(eintrag.ort).font(.body.weight(.semibold)) }
     private var datum: some View { Text(tag).font(zeile).foregroundStyle(Farbe.neben) }
-
-    /// Das Zeichen steht im Text, damit auch eine zweite Zeile die ganze Breite hat.
-    private func hinweis(_ text: String, zeichen: String?, gewicht: Font.Weight) -> some View {
-        let vorn: Text = zeichen.map { Text(Image(systemName: $0)) + Text(verbatim: " ") } ?? Text(verbatim: "")
-        return (vorn + Text(text)).font(zeile.weight(gewicht))
-    }
 }

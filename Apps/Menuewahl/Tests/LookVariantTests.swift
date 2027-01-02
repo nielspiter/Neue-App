@@ -129,17 +129,21 @@ final class LookVariantTests: XCTestCase {
             // Allergiesatz in einer Zeile, Kamera, PDF, Beschriftung und Vorlieben, Gratis-Stand.
             let unten: CGFloat = (klein ? 18 : 22) + 22 + 56 + 44 + (klein ? 2 : 6) + 17 + (klein ? 12 : 16) + 44
 
-            // Mit Besuchen: „So möchtest du essen“ mit zweizeiligem Rest, das Tuch (der Allergiesatz hat bis vier Zeilen), PDF, zwei Besuche.
+            // Mit Besuchen: „So möchtest du essen“ mit zwei Reihen Angaben, Kamera, Allergiesatz, PDF, Überschrift, Tuch und ein weiterer Besuch.
             let masse = Besuchsmasse.fuer(hoehe: geraet.hoehe)
-            let wunsch: CGFloat = (klein ? 20 : 24) + 20 + 1 + 22 + 1 + 40 + masse.unterWunsch
-            let tuch: CGFloat = 2 * masse.rand + max(masse.teller, 96) + masse.abstand + 56
+            let wunsch: CGFloat = (klein ? 20 : 24) + 43 + 8 + 2 * 30 + 6 + masse.unterWunsch
+            let satz: CGFloat = 10 + 22 + (klein ? 0 : 4)
+            let tuch: CGFloat = 2 * masse.rand + masse.teller
             let zeile: CGFloat = 16 + 22 + 1 + 20 + 1 + 20
-            let liste: CGFloat = masse.ueberListe + 22 + CGFloat(masse.besuche) * zeile
+            let liste: CGFloat = masse.ueberListe + 22 + 8 + tuch + CGFloat(masse.besuche - 1) * zeile
             // Der Gratis-Stand darf auf dem SE darunter beginnen.
             let gratis: CGFloat = klein ? 0 : 44
-            XCTAssertLessThanOrEqual(titel + wunsch + tuch + 44 + liste + gratis, platz, "\(geraet.hoehe)")
-            // Der Kamera-Knopf endet in der oberen Hälfte des Ausschnitts oder knapp darunter.
-            XCTAssertLessThan(titel + wunsch + tuch, platz * 0.6, "\(geraet.hoehe)")
+            XCTAssertLessThanOrEqual(titel + wunsch + masse.knopf + satz + 44 + liste + gratis, platz, "\(geraet.hoehe)")
+            // Der Allergiesatz steht wie der Kamera-Knopf in der oberen Hälfte.
+            XCTAssertLessThan(titel + wunsch + masse.knopf + satz, platz * 0.55, "\(geraet.hoehe)")
+            // Vier Zeilen neben dem Teller (Restaurant, Tag, Gericht, Nachfrage) machen das Tuch nicht höher.
+            XCTAssertLessThanOrEqual(22 + 3 * 20 + 3, masse.teller)
+            XCTAssertGreaterThan(masse.knopf, 56, "größer als jeder andere Knopf")
 
             let beispiel = Kartenmasse.beispiel(hoehe: geraet.hoehe)
             let blatt: CGFloat = kopf(beispiel) + beispiel.teller + 2 * beispiel.luft
@@ -159,31 +163,15 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Der Allergiesatz neben dem Teller bleibt in jeder Sprache lesbar groß und hat höchstens vier Zeilen; kein Wort bricht.
-    func testAllergySentenceFitsBesideThePlate() {
-        for (breite, hoehe) in [(CGFloat(375), CGFloat(667)), (375, 812), (390, 844), (420, 912)] {
-            let platz: CGFloat = breite - 48 - Besuchsmasse.fuer(hoehe: hoehe).gedeck - 14 - 28
-            for language in AppLanguageChoice.supported {
-                // Das Warnzeichen im Text ist etwa so breit wie zwei Ziffern.
-                let text: String = "00 " + AppLanguageChoice.text("profile.ask", language: language)
-                XCTAssertEqual(Tellertext.passend(text, groesse: 16, breite: platz * 0.94), 16, "\(language) \(hoehe)")
-                let box = CGSize(width: platz, height: 1000)
-                let schrift = UIFont.systemFont(ofSize: 16, weight: .semibold)
-                let gemessen: CGRect = (text as NSString).boundingRect(with: box, options: [.usesLineFragmentOrigin], attributes: [.font: schrift], context: nil)
-                XCTAssertLessThan(gemessen.height, 4.5 * schrift.lineHeight, "\(language) \(hoehe)")
-            }
-        }
-    }
-
     /// „So möchtest du essen“: Allergien stehen zuerst, und nichts fällt weg.
     func testWishesStartWithAllergies() {
         let alles = Esswunsch(DinerProfile(goal: .lighter, restrictions: [.vegan, .pork, .nuts], dislikes: ["Pilze"], otherAllergies: ["Kiwi"]))
         XCTAssertEqual(alles.zuerst, T("profile.without", Restriction.nuts.short + ", Kiwi").uppercasedFirst)
-        XCTAssertEqual(alles.danach.count, 3)
+        XCTAssertEqual(alles.danach.count, 4)
         XCTAssertTrue(alles.danach[0].lowercased().contains(Restriction.vegan.short.lowercased()))
-        XCTAssertTrue(alles.danach[0].lowercased().contains(Restriction.pork.short.lowercased()))
-        XCTAssertEqual(alles.danach[1], T("profile.rather", "Pilze").uppercasedFirst)
-        XCTAssertEqual(alles.danach[2], DinerGoal.lighter.title)
+        XCTAssertTrue(alles.danach[1].lowercased().contains(Restriction.pork.short.lowercased()))
+        XCTAssertEqual(alles.danach[2], T("profile.rather", "Pilze").uppercasedFirst)
+        XCTAssertEqual(alles.danach[3], DinerGoal.lighter.title)
 
         let vegan = Esswunsch(DinerProfile(goal: .balanced, restrictions: [.vegan]))
         XCTAssertEqual(vegan.zuerst, Restriction.vegan.short.uppercasedFirst)
@@ -203,6 +191,7 @@ final class LookVariantTests: XCTestCase {
 
         let offen = Besuchseintrag(visit, profile: nuts)
         XCTAssertTrue(offen.gericht.hasPrefix(T("table.card.suggested") + ": "))
+        XCTAssertFalse(offen.tellerwort.contains(T("table.card.suggested")))
         XCTAssertNotNil(offen.nachfrage)
         XCTAssertNil(offen.urteil)
 
@@ -222,6 +211,7 @@ final class LookVariantTests: XCTestCase {
         visit.chooseOther("Pizza")
         let anderes = Besuchseintrag(visit, profile: nuts)
         XCTAssertEqual(anderes.gericht, "Pizza")
+        XCTAssertEqual(anderes.tellerwort, "Pizza")
         XCTAssertEqual(anderes.nachfrage, T("table.ask", Restriction.nuts.short))
         XCTAssertNil(anderes.urteil)
         XCTAssertFalse(anderes.zeigtHaken)
@@ -297,7 +287,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 500), [80, 320, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700), [80, 360, 100])
         XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 400), [80, 300, 100])
-        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: Tischseite.dehnungMitBesuch), [80, 300, 140])
+        XCTAssertEqual(Tischseite.hoehen([80, 300, 100], ausschnitt: 700, tuch: 2, hoechstens: Tischseite.dehnungMitBesuch), [80, 300, 116])
         XCTAssertEqual(Tischseite.hoehen([300], ausschnitt: 400), [300])
     }
 }
