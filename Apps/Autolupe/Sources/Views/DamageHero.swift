@@ -274,7 +274,7 @@ struct DamageFit: Equatable {
     /// Ohne den Streifen hinter der Uhr: Kapseln, Ring und Schild passen noch übereinander.
     static let lowest: CGFloat = 174
     /// Höchstens so hoch im Verhältnis zur Breite; der Rest bleibt Luft über dem Knopf.
-    static let tallest: CGFloat = 1
+    static let tallest: CGFloat = 1.14
 
     let height: CGFloat
     /// `false`: Lange Hinweise brauchen mehr als den ersten Blick; dann rollt der Text, der Knopf bleibt stehen.

@@ -126,7 +126,7 @@ struct ReportView: View {
             issues(inspection, car)
             if inspection.counted.isEmpty {
                 if inspection.remarkCount == 0 {
-                    Text(T("report.noFindings", inspection.doneCount)).font(.body).foregroundStyle(Lupe.mute)
+                    NoFindingsText(count: inspection.doneCount)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
                 }

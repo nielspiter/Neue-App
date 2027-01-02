@@ -572,10 +572,13 @@ struct StationPin: View {
     let station: StationID
     let state: StationState
     var isCurrent = false
+    /// Fertiger Rundgang: „fotografiert“ statt „in Ordnung“. Zwölf grüne Haken lasen sich wie ein geprüftes Auto.
+    var saysPhoto = false
 
     private var hasFinding: Bool { state == .flag || state == .check }
     private var size: CGFloat { isCurrent || hasFinding ? 30 : (state == .clear ? 26 : 20) }
     private var fill: Color {
+        if saysPhoto && state == .clear && !isCurrent { return Lupe.mute }
         if isCurrent || state == .clear { return Lupe.btn }
         return hasFinding ? Lupe.warn : Lupe.openFill
     }
@@ -589,6 +592,8 @@ struct StationPin: View {
                 Text("\(station.number)")
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Lupe.onAc)
+            } else if state == .clear && saysPhoto {
+                Glyph(kind: .camera, size: 15, lineWidth: 1.8).foregroundStyle(Lupe.bg)
             } else if state == .clear {
                 Glyph(kind: .check, size: 14, lineWidth: 2.4).foregroundStyle(Lupe.onAc)
             } else {
@@ -607,6 +612,7 @@ struct CarMap: View {
     var form: CarForm = .compact
     var height: CGFloat = 300
     var current: StationID?
+    var saysPhoto = false
     var onTap: ((StationID) -> Void)?
 
     private var width: CGFloat { height * CarPlace.aspect + 44 }
@@ -629,7 +635,7 @@ struct CarMap: View {
     @ViewBuilder
     private func pin(_ station: StationID) -> some View {
         let state = inspection?.state(station) ?? .open
-        let view = StationPin(station: station, state: state, isCurrent: current == station)
+        let view = StationPin(station: station, state: state, isCurrent: current == station, saysPhoto: saysPhoto)
         if let onTap {
             Button {
                 Haptics.tick()
@@ -655,5 +661,23 @@ extension StationState {
         case .unchecked: return T("state.unchecked")
         case .open: return T("state.open")
         }
+    }
+}
+
+/// „12 von 12 Stationen fotografiert, keine Funde.“ leise, dahinter in voller Farbe, dass erst Probefahrt und Werkstatt zeigen, ob das Auto
+/// in Ordnung ist: Die Einschränkung darf niemand überlesen.
+struct NoFindingsText: View {
+    let count: Int
+
+    static func parts(_ text: String) -> (first: String, rest: String) {
+        guard let end = text.range(of: ". ") else { return ("", text) }
+        return (String(text[..<end.lowerBound]) + ". ", String(text[end.upperBound...]))
+    }
+
+    var body: some View {
+        let words = Self.parts(T("report.noFindings", count))
+        let first: Text = Text(verbatim: words.first).foregroundColor(Lupe.mute)
+        let rest: Text = Text(verbatim: words.rest).foregroundColor(Lupe.fg).fontWeight(.semibold)
+        return (first + rest).font(.body)
     }
 }

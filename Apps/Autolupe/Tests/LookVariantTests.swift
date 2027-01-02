@@ -178,6 +178,16 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(long.height, DamageFit.lowest + 20)
     }
 
+    /// „Keine Funde“ ist kein Urteil über das Auto: Die Einschränkung steht in jeder Sprache als eigener, kräftiger Satz da.
+    func testNoFindingsKeepsItsLimit() {
+        let text: String = T("report.noFindings", 12)
+        let words = NoFindingsText.parts(text)
+        XCTAssertEqual(words.first + words.rest, text)
+        XCTAssertTrue(words.first.contains("12"))
+        XCTAssertFalse(words.rest.isEmpty)
+        XCTAssertEqual(NoFindingsText.parts("Ohne Punkt").rest, "Ohne Punkt")
+    }
+
     /// „Nicht weiterfahren“: Tafel oder Karte stehen unter Taste und Warnungen und nehmen nur, was übrig ist; sonst beginnen sie tiefer.
     func testStopPictureNeverPushesWarningsOut() {
         for screen in [CGFloat(590), 700, 753] {

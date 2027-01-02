@@ -546,7 +546,7 @@ struct GarageView: View {
                       photo: { boardPhoto($0, inspection) }, onTap: { openTile($0, inspection) })
         } else {
             // Die Karte hat oben und unten 16 Punkt eigene Luft.
-            CarMap(inspection: inspection, paint: car.paint, form: car.form, height: height - 32,
+            CarMap(inspection: inspection, paint: car.paint, form: car.form, height: height - 32, saysPhoto: true,
                    onTap: { openTile(StationTile($0, in: inspection), inspection) })
                 .frame(maxWidth: .infinity)
         }
@@ -558,7 +558,7 @@ struct GarageView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.isComplete {
                 if inspection.remarkCount == 0 {
-                    Text(T("report.noFindings", inspection.doneCount)).font(.body).foregroundStyle(Lupe.mute)
+                    NoFindingsText(count: inspection.doneCount)
                         .fixedSize(horizontal: false, vertical: true)
                         .lupeWholeLine()
                         .padding(.bottom, 8)
