@@ -119,9 +119,10 @@ struct InboxView: View {
         return nil
     }
 
-    /// Neue Gestaltung: Das Fahrzeug steht nur da, wenn es mehrere gibt oder noch kein Stand abgelesen ist. Ablesen geht sonst über „Neu“.
+    /// Neue Gestaltung: Das Fahrzeug steht nur da, wenn es mehrere gibt, noch kein Stand abgelesen ist oder das Buch gerade erst beginnt
+    /// (da zeigt es, für welches Auto; am Gerät blind 3:0 besser). Ablesen geht sonst über „Neu“.
     private func showsHead(_ state: InboxState) -> Bool {
-        !showsRoad || store.usableVehicles.count > 1 || state.stand == nil
+        !showsRoad || store.usableVehicles.count > 1 || state.stand == nil || state.kind == .first
     }
 
     /// Während einer Fahrt ist unten Platz, in den Bedienungshilfen-Größen bleibt der bisherige Aufbau. Ohne Fahrzeugzeile läge die Leiste
