@@ -311,6 +311,10 @@
 "tab.me" = "Me";
 "tab.practice" = "Practise";
 "today.done" = "You're done for today.";
+"today.done.count" = "%d questions answered.";
+"today.done.count.one" = "%d question answered.";
+"today.done.seen" = "Learned today: %@";
+"today.done.soon" = "Coming up next: %@";
 "today.done.next" = "The next question comes up %@.";
 "today.goal" = "One round takes up to %d min.";
 "today.minutes" = "About %d minutes.";

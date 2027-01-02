@@ -42,6 +42,22 @@ enum TodayQueue {
             return !card.isDue(now, calendar: calendar)
         }.count
     }
+
+    /// Alles fertig: die Stelle, die dann gezeigt wird. Am liebsten die zuletzt geübte von heute, sonst die, die als Nächstes wiederkommt.
+    static func finished(_ cards: [StudyCard], now: Date = .now, calendar: Calendar = TextLanguage.calendar) -> (card: StudyCard, isToday: Bool)? {
+        let start = Repetition.opens(Repetition.studyDay(now, calendar: calendar), calendar: calendar)
+        let found: [StudyCard] = cards.filter { !$0.isQuestion && $0.place != nil && $0.page != nil && $0.deck != nil }
+        let seen: [StudyCard] = found.filter { card in
+            guard let date = card.lastSeen else { return false }
+            return date >= start && !card.isDue(now, calendar: calendar)
+        }
+        if let latest = seen.compactMap(\.lastSeen).max() {
+            // Gleichzeitig geübt: die oberste auf der Seite.
+            let last: [StudyCard] = seen.filter { $0.lastSeen == latest }
+            if let card = last.min(by: { ($0.place?.line.minY ?? 2) < ($1.place?.line.minY ?? 2) }) { return (card, true) }
+        }
+        return found.min { $0.dueStart(calendar) < $1.dueStart(calendar) }.map { ($0, false) }
+    }
 }
 
 extension PageMark {
@@ -136,12 +152,12 @@ enum QuestionFit {
         return note + noteGap + height(line, font: .preferredFont(forTextStyle: .subheadline), width: width)
     }
 
-    /// So hoch ist das Bild ohne Leiste auf einem hohen iPhone mindestens. Dort stehen die Skripte mit im ersten Bild, auf dem SE steht die Frage allein.
+    /// So hoch ist das Bild ohne Leiste auf einem hohen iPhone mindestens. Dort stehen die Skripte mit im ersten Bild, auf dem SE wenigstens ihre Überschrift mit Zahl und Pfeil.
     static let tallScreen: CGFloat = 620
 
     /// Platz für „Deine Skripte“ mit der ersten Reihe, samt Abständen.
     static var shelfHeight: CGFloat {
-        DeckShelf.top + UIFont.preferredFont(forTextStyle: .headline).lineHeight + DeckShelf.gap + DeckShelf.side + 20
+        DeckShelf.top + UIFont.preferredFont(forTextStyle: .headline).lineHeight + DeckShelf.gap + DeckShelf.row + DeckShelf.air + 6
     }
 
     /// Passt der Hinweis mit Frage und Ausschnitt sicher ins erste Bild? Sonst bleibt er über dem Knopf. `room` ist die Höhe über dem Knopf.
@@ -157,6 +173,15 @@ enum QuestionFit {
         let head = height(title, font: titleFont(34, scale), width: width) + height(line, font: UIFont.preferredFont(forTextStyle: .body), width: width)
         return size.height - head - 12 - 6 - 20 - 12
     }
+
+    /// Zeile über dem Ausschnitt, die sagt, woher er kommt, samt Abstand; höchstens zwei Zeilen.
+    static func captionHeight(_ caption: String?, width: CGFloat) -> CGFloat {
+        guard let caption else { return 0 }
+        let font = UIFont.preferredFont(forTextStyle: .subheadline)
+        return min(height(caption, font: font, width: width), (2 * font.lineHeight).rounded(.up)) + captionGap
+    }
+
+    static let captionGap: CGFloat = 10
 
     static func height(_ text: String, font: UIFont, width: CGFloat) -> CGFloat {
         let box = (text.glued as NSString).boundingRect(with: CGSize(width: max(width, 1), height: .greatestFiniteMagnitude),
@@ -180,37 +205,14 @@ struct FreeSpace: View {
     }
 }
 
-/// Maße des Regals „Deine Skripte“ auf dem Start: zwei Skripte je Reihe.
+/// Maße von „Deine Skripte“ auf dem Start: zwei Skripte je Reihe, nur Name und Termin. Kleine Bilder ganzer Seiten waren dort nicht zu lesen.
 enum DeckShelf {
     static let top: CGFloat = 18
     static let gap: CGFloat = 8
-    /// Höhe des kleinen Bilds.
-    static let side: CGFloat = 54
-    static let thumb: CGFloat = 48
-    static let column: CGFloat = 16
-}
-
-/// Das Skript als kleines Bild: der Anfang seiner ersten Seite ohne den Rand des Tischs, damit man Druck, Handschrift und Karos unterscheidet.
-struct DeckThumb: View {
-    let deck: Deck
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
-        let page: CGFloat = DeckShelf.thumb * 1.7
-        Group {
-            if let number = deck.pageNumbers.first {
-                PageTile(page: deck.page(number), marks: deck.marks(page: number))
-                    .frame(width: page, height: page * PageTile.ratio)
-                    .offset(x: -page * 0.08, y: -page * 0.08)
-            } else {
-                DeckPreview(deck: deck, textSize: 6)
-            }
-        }
-        .frame(width: DeckShelf.thumb, height: DeckShelf.side, alignment: .topLeading)
-        .clipShape(shape)
-        .overlay(shape.stroke(Palette.line, lineWidth: 1))
-        .accessibilityHidden(true)
-    }
+    static let row: CGFloat = 44
+    static let column: CGFloat = 24
+    /// Luft zwischen der letzten Reihe und dem Knopf.
+    static let air: CGFloat = 24
 }
 
 /// Großer Ausschnitt als Blatt mit klaren Kanten: der Abschnitt mit der gefragten Zeile, höchstens `target` hoch. Das Blatt ragt links und rechts

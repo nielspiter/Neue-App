@@ -311,6 +311,10 @@
 "tab.me" = "Ik";
 "tab.practice" = "Oefenen";
 "today.done" = "Je bent klaar voor vandaag.";
+"today.done.count" = "%d vragen beantwoord.";
+"today.done.count.one" = "%d vraag beantwoord.";
+"today.done.seen" = "Vandaag geoefend: %@";
+"today.done.soon" = "Hierna: %@";
 "today.done.next" = "De volgende vraag komt %@.";
 "today.goal" = "Een ronde duurt hooguit %d min.";
 "today.minutes" = "Ongeveer %d minuten.";

@@ -311,6 +311,10 @@
 "tab.me" = "Ja";
 "tab.practice" = "Ćwicz";
 "today.done" = "Na dziś to wszystko.";
+"today.done.count" = "Odpowiedzi na pytania: %d.";
+"today.done.count.one" = "Odpowiedzi na pytania: %d.";
+"today.done.seen" = "Dziś przećwiczone: %@";
+"today.done.soon" = "Następne: %@";
 "today.done.next" = "Następne pytanie: %@.";
 "today.goal" = "Jedna runda trwa najwyżej %d min.";
 "today.minutes" = "Około %d min.";

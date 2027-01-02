@@ -311,6 +311,10 @@
 "tab.me" = "Yo";
 "tab.practice" = "Practicar";
 "today.done" = "Has terminado por hoy.";
+"today.done.count" = "%d preguntas respondidas.";
+"today.done.count.one" = "%d pregunta respondida.";
+"today.done.seen" = "Practicado hoy: %@";
+"today.done.soon" = "Lo siguiente: %@";
 "today.done.next" = "La próxima pregunta llega %@.";
 "today.goal" = "Una ronda dura como mucho %d min.";
 "today.minutes" = "Unos %d minutos.";

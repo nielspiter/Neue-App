@@ -102,7 +102,7 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops([388, 260, 40], fold: 660, most: 0.75), [0, 388, 660])
         XCTAssertEqual(FoldStack.spread([390, 260, 40], fold: 660), [660, 260, 40])
         XCTAssertEqual(FoldStack.spread([700, 260], fold: 660), [700, 260])
-        // iPhone SE: Die offene Frage steht allein im Bild, auch wenn die Skripte noch passten.
+        // Ohne Skripte füllt die offene Frage das Bild.
         XCTAssertEqual(FoldStack.spread([320, 260, 40], fold: 660, shelf: 0), [660, 260, 40])
         // Zwei Reihen Skripte, sonst wenigstens eine; die zweite beginnt dann ganz darunter.
         XCTAssertEqual(FoldStack.spread([460, 104, 62, 200], fold: 656, shelf: 2), [478, 104, 62, 200])
@@ -110,6 +110,35 @@ final class BoldStartTests: XCTestCase {
         XCTAssertEqual(FoldStack.tops([540, 104, 62, 200], fold: 656, most: 0.75), [0, 540, 656, 718])
         XCTAssertEqual(FoldStack.spread([560, 104, 62], fold: 656, shelf: 2), [656, 104, 62])
         XCTAssertEqual(FoldStack.spread([300], fold: 656, shelf: 2), [656])
+        // iPhone SE: Neben einer langen Frage steht wenigstens die Überschrift der Skripte, neben einer kurzen auch die erste Reihe.
+        XCTAssertEqual(FoldStack.spread([405, 44, 44, 52], fold: 493, shelf: 2), [437, 44, 44, 52])
+        XCTAssertEqual(FoldStack.spread([330, 44, 44, 52], fold: 493, shelf: 2), [393, 44, 44, 52])
+        // Große iPhones: mehr Luft zwischen der letzten Reihe und dem Knopf.
+        XCTAssertEqual(FoldStack.spread([460, 92, 52, 200], fold: 656, shelf: 2, gap: DeckShelf.air), [488, 92, 52, 200])
+    }
+
+    /// Alles fertig: Gezeigt wird die zuletzt geübte Stelle von heute, sonst die, die als Nächstes kommt; die Zeile darüber nennt ihre Frage.
+    func testDoneShowsWhatWasLearned() throws {
+        let context = try XCTUnwrap(container).mainContext
+        let calendar = TextLanguage.calendar
+        let now = try XCTUnwrap(calendar.date(bySettingHour: 15, minute: 0, second: 0, of: .now))
+        let deck = Deck(title: "Skript", subject: "other")
+        deck.photos = [Data([1])]
+        context.insert(deck)
+        let soon = card("bald", y: 0.5, due: now.addingTimeInterval(86_400))
+        let late = card("später", y: 0.2, due: now.addingTimeInterval(5 * 86_400))
+        for card in [soon, late] { deck.add(card) }
+        let next = try XCTUnwrap(TodayQueue.finished([late, soon], now: now))
+        XCTAssertEqual(next.card.front, "bald")
+        XCTAssertFalse(next.isToday)
+        late.lastSeen = now.addingTimeInterval(-600)
+        let seen = try XCTUnwrap(TodayQueue.finished([late, soon], now: now))
+        XCTAssertEqual(seen.card.front, "später")
+        XCTAssertTrue(seen.isToday)
+        XCTAssertNil(TodayQueue.finished([], now: now))
+        for key in ["today.done.seen", "today.done.soon"] { XCTAssertTrue(T(key, "Insulin?").contains("Insulin?")) }
+        XCTAssertEqual(QuestionFit.captionHeight(nil, width: 335), 0)
+        XCTAssertGreaterThan(QuestionFit.captionHeight("Heute geübt", width: 335), QuestionFit.captionGap)
     }
 
     /// Der Hinweis rückt nur unter den Ausschnitt, wenn er sicher im ersten Bild steht.

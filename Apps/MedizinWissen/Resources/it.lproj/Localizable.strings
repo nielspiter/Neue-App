@@ -311,6 +311,10 @@
 "tab.me" = "Io";
 "tab.practice" = "Esercizi";
 "today.done" = "Per oggi hai finito.";
+"today.done.count" = "Risposte date: %d.";
+"today.done.count.one" = "Risposta data: %d.";
+"today.done.seen" = "Ripassato oggi: %@";
+"today.done.soon" = "In arrivo: %@";
 "today.done.next" = "Prossima domanda: %@.";
 "today.goal" = "Un giro dura al massimo %d min.";
 "today.minutes" = "Circa %d minuti.";

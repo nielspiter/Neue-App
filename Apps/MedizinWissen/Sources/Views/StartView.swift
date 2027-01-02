@@ -231,28 +231,34 @@ struct StartView: View {
             // Steht der Hinweis sicher im ersten Bild unter dem Ausschnitt, bleibt unten nur der Knopf. Gemessen ohne den Bereich unten,
             // damit sich beides nicht gegenseitig verschiebt.
             let isSpread: Bool = spreads(next, isUnderPage: isUnderPage, outer: outer.size)
-            // iPhone SE: Eine offene Frage steht allein im Bild. Auf höheren iPhones stehen die Skripte mit darin, so viele Reihen, wie ganz hineinpassen.
-            let isAlone: Bool = next != nil && outer.size.height < QuestionFit.tallScreen
-            let shelf: Int = isAlone ? 0 : Self.shelfRows(decks.count)
+            // Die Skripte stehen mit im Bild, so viele Reihen, wie ganz hineinpassen. iPhone SE: wenigstens ihre Überschrift mit Zahl und
+            // Pfeil, damit man weiß, dass es darunter weitergeht.
+            let isTight: Bool = !isLarge && outer.size.height < QuestionFit.tallScreen
+            let rows: Int = Self.shelfRows(decks.count)
+            let shelf: Int = isTight && rows > 0 ? 2 : rows
             GeometryReader { geo in
-                ScrollView {
-                    // Auf kleinen iPhones ist die Reihe der Skripte mehr als halb so hoch wie das Bild und beginnt trotzdem ganz darunter.
-                    FoldStack(fold: geo.size.height, most: isLarge ? 0.45 : 0.75, isSpread: isSpread, shelf: shelf) {
-                        if let next {
-                            boldQuestion(next, queue: queue, size: geo.size, isSpread: isSpread, hasShelf: shelf > 0)
-                        } else {
-                            boldDone(size: geo.size, isSpread: isSpread)
+                ScrollViewReader { scroll in
+                    ScrollView {
+                        // Auf kleinen iPhones ist die Reihe der Skripte mehr als halb so hoch wie das Bild und beginnt trotzdem ganz darunter.
+                        FoldStack(fold: geo.size.height, most: isLarge ? 0.45 : 0.75, isSpread: isSpread, shelf: shelf,
+                                  gap: isTight ? 12 : DeckShelf.air) {
+                            if let next {
+                                boldQuestion(next, queue: queue, size: geo.size, isSpread: isSpread, hasShelf: shelf > 0 && !isTight)
+                            } else {
+                                boldDone(size: geo.size, isSpread: isSpread)
+                            }
+                            if isUnderPage, !isSpread {
+                                Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                            }
+                            // Größte Schrift: Der Hinweis steht gleich unter der Frage statt über dem Knopf.
+                            if isLarge { notice.padding(.top, 20) }
+                            more(width: geo.size.width, intro: next == nil || isUnderPage ? nil : subtitle, showsNotice: false, isShelf: true,
+                                 onDecks: isTight ? { withAnimation { scroll.scrollTo(Self.decksID, anchor: .top) } } : nil)
                         }
-                        if isUnderPage, !isSpread {
-                            Text(subtitle).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
-                        }
-                        // Größte Schrift: Der Hinweis steht gleich unter der Frage statt über dem Knopf.
-                        if isLarge { notice.padding(.top, 20) }
-                        more(width: geo.size.width, intro: next == nil || isUnderPage ? nil : subtitle, showsNotice: false, isShelf: true)
+                        .padding(.horizontal, Palette.margin)
                     }
-                    .padding(.horizontal, Palette.margin)
+                    .scrollIndicatorsFlash(onAppear: true)
                 }
-                .scrollIndicatorsFlash(onAppear: true)
             }
             .topCover()
             .bottomArea { boldButtons(next, queue: queue, showsNotice: !isLarge && !isSpread) }
@@ -266,9 +272,10 @@ struct StartView: View {
         if let next {
             return isUnderPage && QuestionFit.showsTexts(next, line: subtitle, room: room, used: headHeight, screen: outer.width, scale: titleScale)
         }
-        guard let shown, donePlace(shown) != nil else { return false }
+        guard let focus = doneFocus, focus.place != nil else { return false }
         let space = CGSize(width: outer.width, height: room)
         let left = QuestionFit.doneRoom(T("today.done"), doneLine, size: space, scale: titleScale)
+            - QuestionFit.captionHeight(focus.caption, width: outer.width - 2 * Palette.margin)
         return left - QuestionFit.textsHeight(nil, width: outer.width - 2 * Palette.margin) >= QuestionFit.leastHeight
     }
 
@@ -411,18 +418,26 @@ struct StartView: View {
         .accessibilityLabel(SpokenCard.option(i, of: card, revealed: false, isStruck: false, isWrongPick: false))
     }
 
-    /// Nichts offen: der Abschnitt, der als Nächstes wiederkommt, mit allem Gewussten.
+    /// Nichts offen: was heute geschafft ist, und die zuletzt geübte Stelle mit ihrer Frage darüber. Ohne Antwort heute die, die als Nächstes kommt.
     private func boldDone(size: CGSize, isSpread: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let focus = doneFocus
+        return VStack(alignment: .leading, spacing: 0) {
             if isSpread { FreeSpace(1) }
             PageTitle(T("today.done")).padding(.top, 12)
             Text(doneLine).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.top, 6)
-            if let shown {
+            if let focus {
                 if isSpread { FreeSpace(2) }
-                donePage(shown.deck, shown.page, place: donePlace(shown), target: doneTarget(size, isSpread: isSpread))
-                    .padding(.top, 20)
+                if let caption = focus.caption {
+                    Text(caption.glued).font(.subheadline).foregroundStyle(Palette.ink)
+                        .lineLimit(isLarge ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        .padding(.top, 20)
+                }
+                donePage(focus.deck, focus.page, place: focus.place, target: doneTarget(size, caption: focus.caption, isSpread: isSpread))
+                    .padding(.top, focus.caption == nil ? 20 : QuestionFit.captionGap)
             }
             if isSpread {
                 FreeSpace(1)
@@ -448,20 +463,28 @@ struct StartView: View {
         }
     }
 
-    private func donePlace(_ shown: (deck: Deck, page: Int)) -> Place? {
-        nextCard(shown.deck, shown.page)?.place ?? shown.deck.section(page: shown.page, now: now)
+    /// Was unter „Für heute bist du fertig.“ steht: Seite, Stelle und die Zeile dazu.
+    private var doneFocus: (deck: Deck, page: Int, place: Place?, caption: String?)? {
+        if let found = TodayQueue.finished(cards, now: now), let deck = found.card.deck {
+            return (deck, found.card.sourcePhoto, found.card.place, T(found.isToday ? "today.done.seen" : "today.done.soon", found.card.front))
+        }
+        guard let shown else { return nil }
+        return (shown.deck, shown.page, nextCard(shown.deck, shown.page)?.place ?? shown.deck.section(page: shown.page, now: now), nil)
     }
 
-    private func doneTarget(_ size: CGSize, isSpread: Bool) -> CGFloat {
+    private func doneTarget(_ size: CGSize, caption: String?, isSpread: Bool) -> CGFloat {
         if isLarge { return QuestionFit.largeHeight }
         let below: CGFloat = isSpread ? QuestionFit.textsHeight(nil, width: size.width - 2 * Palette.margin) : 0
         let left = QuestionFit.doneRoom(T("today.done"), doneLine, size: size, scale: titleScale) - below
+            - QuestionFit.captionHeight(caption, width: size.width - 2 * Palette.margin)
         return min(QuestionFit.mostHeight, max(QuestionFit.leastHeight, left))
     }
 
-    /// Wann die nächste Frage kommt, und der Prüfungstag.
+    /// Was heute geschafft ist, wann die nächste Frage kommt, und der Prüfungstag.
     private var doneLine: String {
         var parts: [String] = []
+        let answered: Int = TodayQueue.answered(cards, now: now)
+        if answered > 0 { parts.append(TN("today.done.count", answered)) }
         if let next = Repetition.nextUp(cards, now: now) { parts.append(T("today.done.next", NextDay.name(next.date, now: now))) }
         if let examText { parts.append(examText) }
         return parts.joined(separator: " ")
@@ -540,7 +563,8 @@ struct StartView: View {
 
     /// Einzelne Teile, damit `FoldStack` keine davon am unteren Knopf anschneidet.
     @ViewBuilder
-    private func more(width: CGFloat, intro: String? = nil, showsNotice: Bool = true, isShelf: Bool = false) -> some View {
+    private func more(width: CGFloat, intro: String? = nil, showsNotice: Bool = true, isShelf: Bool = false,
+                      onDecks: (() -> Void)? = nil) -> some View {
         let shownDecks = Array(decks.prefix(6))
         Group {
             if typeSize.isAccessibilitySize {
@@ -554,7 +578,7 @@ struct StartView: View {
                 }
                 ForEach(shownDecks.dropFirst()) { deck in deckRow(deck) }
             } else if isShelf {
-                deckShelf(shownDecks, intro: intro, width: width - 2 * Palette.margin)
+                deckShelf(shownDecks, intro: intro, width: width - 2 * Palette.margin, onDecks: onDecks)
             } else if !shownDecks.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     introLine(intro)
@@ -654,16 +678,27 @@ struct StartView: View {
     /// Neue Gestaltung: höchstens zwei Reihen stehen mit im ersten Bild.
     private static func shelfRows(_ count: Int) -> Int { min(2, (min(count, 6) + 1) / 2) }
 
-    /// Neue Gestaltung: die Skripte als ruhiges Regal unter einer Linie, zwei je Reihe, mit kleinem Bild, Name und Termin. Jede Reihe ist ein
-    /// eigener Teil, damit `FoldStack` keine anschneidet.
+    private static let decksID = "decks"
+
+    /// Neue Gestaltung: die Skripte ruhig unter einer Linie, zwei je Reihe, mit Name und Termin. Jede Reihe ist ein eigener Teil, damit
+    /// `FoldStack` keine anschneidet. `onDecks` (iPhone SE): Auch die Überschrift ist ein eigener Teil und führt zur Liste hinunter.
     @ViewBuilder
-    private func deckShelf(_ shown: [Deck], intro: String?, width: CGFloat) -> some View {
-        let room: CGFloat = (width - DeckShelf.column) / 2 - DeckShelf.thumb - 10
+    private func deckShelf(_ shown: [Deck], intro: String?, width: CGFloat, onDecks: (() -> Void)?) -> some View {
+        let room: CGFloat = (width - DeckShelf.column) / 2
         let wanted: CGFloat = min(UIFont.preferredFont(forTextStyle: .callout).pointSize, 19)
         let titleSize: CGFloat = TileTitle.size(shown.map(\.title), width: room * 0.94, most: wanted)
+        if let onDecks, !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                if let intro { introLine(intro).padding(.top, DeckShelf.top) }
+                shelfHead(onDecks)
+            }
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .id(Self.decksID)
+        }
         ForEach(Array(stride(from: 0, to: shown.count, by: 2)), id: \.self) { start in
+            let isFirst: Bool = start == 0 && onDecks == nil
             VStack(alignment: .leading, spacing: DeckShelf.gap) {
-                if start == 0 {
+                if isFirst {
                     introLine(intro)
                     Text(T("start.decks")).font(.headline).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
                 }
@@ -676,28 +711,43 @@ struct StartView: View {
                     }
                 }
             }
-            .padding(.top, start == 0 ? DeckShelf.top : DeckShelf.gap)
-            .overlay(alignment: .top) { if start == 0 { Rectangle().fill(Palette.line).frame(height: 1) } }
+            .padding(.top, isFirst ? DeckShelf.top : (start == 0 ? 0 : DeckShelf.gap))
+            .overlay(alignment: .top) { if isFirst { Rectangle().fill(Palette.line).frame(height: 1) } }
         }
+    }
+
+    /// „Deine Skripte 4“ mit Pfeil nach unten.
+    private func shelfHead(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(T("start.decks")).font(.headline).foregroundStyle(Palette.ink)
+                Spacer(minLength: 0)
+                Text(verbatim: "\(decks.count)").font(.subheadline).monospacedDigit().foregroundStyle(Palette.muted)
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("start.decks") + ", \(decks.count)")
+        .accessibilityAddTraits([.isHeader, .isButton])
+        .accessibilityAction(.default, action)
     }
 
     private func shelfItem(_ deck: Deck, titleSize: CGFloat) -> some View {
         let deckDue = Repetition.dueCards(deck.cards, now: now)
         let status = DeckStatus.text(deck, due: deckDue, now: now)
         return Button { learn(deck, due: deckDue) } label: {
-            HStack(alignment: .center, spacing: 10) {
-                DeckThumb(deck: deck)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(TileTitle.short(deck.title)).font(.system(size: titleSize, weight: .semibold)).foregroundStyle(Palette.ink)
-                        .lineLimit(2)
-                    Text(status).font(.subheadline).foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(TileTitle.short(deck.title)).font(.system(size: titleSize, weight: .semibold)).foregroundStyle(Palette.ink)
+                    .lineLimit(2)
+                Text(status).font(.subheadline).foregroundStyle(deckDue.isEmpty ? Palette.muted : Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .frame(maxWidth: .infinity, minHeight: DeckShelf.side, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, minHeight: DeckShelf.row, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -812,12 +862,13 @@ struct FoldStack: Layout {
     var isSpread = false
     /// So viele der nächsten Zeilen (Reihen der Skripte) stehen mit im Bild, wenn sie ganz hineinpassen; sonst weniger. 0: Die erste steht allein.
     var shelf = 1
+    /// Abstand der letzten gezeigten Zeile zum unteren Knopf.
+    var gap: CGFloat = 12
 
-    /// Abstand der letzten gezeigten Zeile zum unteren Knopf, und freie Höhe, die der ersten wenigstens bleibt.
-    private static let gap: CGFloat = 12
+    /// Freie Höhe, die der ersten wenigstens bleibt.
     private static let slack: CGFloat = 6
 
-    static func spread(_ heights: [CGFloat], fold: CGFloat, shelf: Int = 1) -> [CGFloat] {
+    static func spread(_ heights: [CGFloat], fold: CGFloat, shelf: Int = 1, gap: CGFloat = 12) -> [CGFloat] {
         guard let first = heights.first, first < fold else { return heights }
         let rest: [CGFloat] = Array(heights.dropFirst())
         var count: Int = min(shelf, rest.count)
@@ -843,7 +894,7 @@ struct FoldStack: Layout {
 
     private func heights(_ subviews: Subviews, width: CGFloat) -> [CGFloat] {
         let all = subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
-        return isSpread ? Self.spread(all, fold: fold, shelf: shelf) : all
+        return isSpread ? Self.spread(all, fold: fold, shelf: shelf, gap: gap) : all
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

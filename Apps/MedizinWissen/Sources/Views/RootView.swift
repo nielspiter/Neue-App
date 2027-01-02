@@ -290,7 +290,12 @@ enum ScreenshotSupport {
         let queue = TodayQueue.order(Repetition.dueCards(all, now: now))
         switch wanted {
         case "none":
-            for card in queue { card.due = day(1) }
+            // Wie nach einer fertigen Runde: heute beantwortet, morgen wieder dran.
+            for card in queue {
+                card.lastSeen = now
+                card.lastAnswer = 2
+                card.due = day(1)
+            }
         case "half":
             for card in queue.prefix(2) {
                 card.box = 2
