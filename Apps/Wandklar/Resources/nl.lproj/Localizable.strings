@@ -641,7 +641,8 @@
 "home.verdict.days" = "%@ de komende dagen handelen.";
 "home.verdict.now" = "%@ nu handelen.";
 "home.letter.button" = "Verhuurder aanschrijven";
-"home.notMeasured" = "(niet gemeten)";
+"home.notMeasured" = "(geschat op basis van foto's)";
+"home.step.tenant" = "Verhuurder aanschrijven en om een vakbedrijf vragen.";
 "home.single.next" = "De volgende foto laat zien of de vlek groeit.";
 "home.single.next.crack" = "De volgende foto laat zien of de scheur groeit.";
 "home.photo.last" = "Laatste foto: %@";

@@ -337,12 +337,40 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(WandStartText.evidence(mixed, level: .actSoon)?.text, T("spots.trend.none"))
     }
 
+    /// Der Kasten nennt zuerst den Weg, den auch der Knopf geht; im Eigentum direkt die Fachfirma. Die Warnung selbst verliert nichts.
+    func testStepsStandInOrderAndMatchTheButton() throws {
+        let context = try memory()
+        let grown = spot(DemoOutline.corner.map { $0 }, try demo(), context)
+        let people: RemovalDecision = try XCTUnwrap(grown.decision(sensitive: true))
+        let room: String = T("result.next.sensitive")
+        let tenant: [String] = WandStartText.steps(people, isTenant: true, letter: true)
+        XCTAssertEqual(tenant, [T("home.step.tenant"), room])
+        XCTAssertEqual(WandStartText.steps(people, isTenant: false, letter: false), [T("result.today.owner"), room])
+        XCTAssertTrue(WandStartText.steps(people, isTenant: true, letter: false).isEmpty, "schon gemeldet: der Kasten wie bisher")
+        let reason: String = WandStartText.reason(people, steps: tenant)
+        XCTAssertFalse(reason.contains(room), "nicht doppelt")
+        XCTAssertEqual([room, reason].filter { !$0.isEmpty }.joined(separator: " "), people.text.body, "kein Satz fehlt")
+        XCTAssertEqual(WandStartText.reason(people, steps: []), people.text.body)
+
+        let calm: RemovalDecision = try XCTUnwrap(grown.decision(sensitive: false))
+        XCTAssertFalse(calm.awaitsProfessional)
+        XCTAssertTrue(WandStartText.steps(calm, isTenant: true, letter: true).isEmpty)
+
+        let water = spot([DemoOutline.corner[0]], try demo { $0.finding.kind = "water_damage" }, context)
+        let wet: RemovalDecision = try XCTUnwrap(water.decision(sensitive: false))
+        XCTAssertTrue(wet.hasOpenWaterDamage)
+        XCTAssertEqual(WandStartText.steps(wet, isTenant: true, letter: true).first, T("result.today.water.tenant"), "erst anrufen, dann schreiben")
+    }
+
     /// Bei einem Foto steht kein Schild darauf: Dann nennt die Zeile darunter den Tag des gezeigten Fotos.
     func testPhotoLineNamesTheShownDay() throws {
         let spot = self.spot([DemoOutline.corner[0]], try demo(), try memory())
         let day: String = ComparePhoto.day(try XCTUnwrap(spot.latest))
         spot.nextCheckAt = .now.addingTimeInterval(-60)
         XCTAssertEqual(WandStartText.photos(spot, named: false), T("home.photo.due", day))
+        XCTAssertTrue(spot.isCheckDue)
+        XCTAssertEqual(WandStartText.lastPhoto(spot, named: false), T("home.photo.last", day))
+        XCTAssertTrue(WandStartText.lastPhoto(spot, named: true).hasPrefix(spot.name))
         let next = Date.now.addingTimeInterval(5 * 86_400)
         spot.nextCheckAt = next
         XCTAssertEqual(WandStartText.photos(spot, named: false), T("home.photo.next", day, next.shortDay))

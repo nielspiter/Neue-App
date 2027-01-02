@@ -641,7 +641,8 @@
 "home.verdict.days" = "%@, aja nos próximos dias.";
 "home.verdict.now" = "%@, aja já.";
 "home.letter.button" = "Escrever ao senhorio";
-"home.notMeasured" = "(não medido)";
+"home.notMeasured" = "(estimado a partir das fotos)";
+"home.step.tenant" = "Escrever ao senhorio e pedir um profissional.";
 "home.single.next" = "A próxima foto mostra se a mancha cresce.";
 "home.single.next.crack" = "A próxima foto mostra se a fissura cresce.";
 "home.photo.last" = "Última foto: %@";

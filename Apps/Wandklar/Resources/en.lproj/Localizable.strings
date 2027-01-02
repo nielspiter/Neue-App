@@ -641,7 +641,8 @@
 "home.verdict.days" = "%@, act in the next few days.";
 "home.verdict.now" = "%@, act now.";
 "home.letter.button" = "Write to the landlord";
-"home.notMeasured" = "(not measured)";
+"home.notMeasured" = "(estimated from photos)";
+"home.step.tenant" = "Write to your landlord and ask for a specialist.";
 "home.single.next" = "The next photo shows if the stain is growing.";
 "home.single.next.crack" = "The next photo shows if the crack is growing.";
 "home.photo.last" = "Last photo: %@";
