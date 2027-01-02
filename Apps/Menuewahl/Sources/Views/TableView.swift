@@ -128,24 +128,22 @@ struct TableView: View {
 
     private func tagtext(_ datum: Date) -> String { MenuInsights.dayText(datum, now: max(heute ?? .distantPast, CoreClock.now)) }
 
-    /// Die Frage in zwei Zeilen; der Umbruch steht im Text. In langen Sprachen etwas kleiner.
+    /// Die Frage in einer Zeile, in langen Sprachen etwas kleiner. Reicht das bei großer Schrift nicht, stehen zwei Zeilen da, nie ein gekürzter Satz.
     private func kartentitel(breite: CGFloat) -> some View {
-        let titel: String = T("table.question")
-        let zeilen: [String] = titel.components(separatedBy: "\n")
-        let wunsch: CGFloat = (isSmall ? 28 : 34) * titelmass
-        let groesse: CGFloat = Zeilenmass.groesse(zeilen, wunsch: wunsch, breite: breite * 0.94, kleinste: wunsch * 0.6)
+        let titel: String = T("table.scan.title")
+        let wunsch: CGFloat = (isSmall ? 28 : 30) * titelmass
+        let groesse: CGFloat = Zeilenmass.groesse([titel], wunsch: wunsch, breite: breite * 0.98, kleinste: wunsch * 0.72)
         return Text(titel)
             .font(.system(size: groesse, weight: .semibold))
             .tracking(-0.015 * groesse)
             .foregroundStyle(Farbe.tinte)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(zeilen.joined(separator: " "))
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Frage, Angaben, das Tuch in voller Breite mit dem letzten Gericht (ohne Besuch der leere Teller), Allergiesatz,
-    /// unten im Daumenbereich Kamera und PDF, darunter leise der Gratis-Stand. Das Tuch nimmt den freien Platz.
+    /// Frage, Angaben, das Tuch in voller Breite mit dem letzten Gericht und dem Block dazu (ohne Besuch der leere Teller), Allergiesatz,
+    /// unten im Daumenbereich die Kamera, darunter als gleiche Zeilen PDF und Gratis-Stand. Das Tuch nimmt den freien Platz.
     private func tischseite(_ letzter: Visit?) -> some View {
         GeometryReader { geo in
             ScrollView {
@@ -153,17 +151,21 @@ struct TableView: View {
                     kartentitel(breite: geo.size.width - 48)
                         .padding(.horizontal, 24)
                         .padding(.top, isSmall ? 2 : 6)
-                        .padding(.bottom, isSmall ? 6 : 10)
+                        .padding(.bottom, isSmall ? 4 : 8)
                     wunschzeile
                         .padding(.horizontal, 24)
-                        .padding(.bottom, isSmall ? 10 : 14)
+                        .padding(.bottom, isSmall ? 8 : 14)
                     tuchflaeche(letzter, seitenbreite: geo.size.width)
                     allergiesatzZeile
                         .padding(.horizontal, 24)
-                        .padding(.top, isSmall ? 8 : 12)
-                        .padding(.bottom, isSmall ? 8 : 10)
-                    scanButton(T("scan.button"), hoehe: isSmall ? 58 : 64).padding(.horizontal, 24)
-                    pdfKnopf.padding(.horizontal, 24)
+                        .padding(.vertical, isSmall ? 8 : 12)
+                    scanButton(T("scan.button"), hoehe: isSmall ? 56 : 64)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, isSmall ? 0 : 4)
+                    Button(action: onPDF) { Zeile(titel: T("table.pdf"), hoehe: 44) }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("table.pdf")
+                        .padding(.horizontal, 24)
                     if !core.purchases.hasAccess { gratisStand.padding(.horizontal, 24) }
                 }
             }
@@ -175,10 +177,10 @@ struct TableView: View {
         let mindestens: CGFloat = Tischplatz.mindesthoehe(bildschirm: UIScreen.main.bounds.height)
         if let letzter {
             let eintrag = Besuchseintrag(letzter, profile: profile)
-            Besuchstisch(eintrag: eintrag, tag: tagtext(letzter.date), seitenbreite: seitenbreite, mindesthoehe: mindestens,
+            Besuchstisch(eintrag: eintrag, tag: tagtext(letzter.date), seitenbreite: seitenbreite, mindesthoehe: mindestens, klein: isSmall,
                          onOpen: { opened = OpenedVisit(visit: letzter, rank: eintrag.rang) }, onShowAll: onShowPlaces)
         } else {
-            LeererTisch(satz: T("table.empty"), mindesthoehe: mindestens)
+            LeererTisch(satz: T("table.empty"), mindesthoehe: mindestens, klein: isSmall)
         }
     }
 
@@ -195,7 +197,7 @@ struct TableView: View {
     private var wunschzeile: some View {
         let wunsch = Esswunsch(profile)
         return wunschmenue {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 12) {
                     Text(wunsch.zuerst).font(.body.weight(.semibold)).foregroundStyle(Farbe.tinte)
                         .fixedSize(horizontal: false, vertical: true)
@@ -204,12 +206,12 @@ struct TableView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Farbe.tinte)
                         .padding(.horizontal, 15)
-                        .padding(.vertical, 8)
+                        .padding(.vertical, 6)
                         .background(Farbe.linie, in: Capsule())
                         .fixedSize()
                 }
                 // Über die ganze Breite, mit ganzen Wörtern: neben dem Knopf brach „Leich-ter essen“ um.
-                Text(Esswunsch.zeile(wunsch.danach + [hunger.zeilentext])).font(.subheadline).foregroundStyle(Farbe.neben)
+                Text(Esswunsch.zeile(wunsch.danach + [hunger.zeilentext])).font(.subheadline).foregroundStyle(Farbe.angabe)
                     .fixedSize(horizontal: false, vertical: true)
                     .typesettingLanguage(Locale.Language(identifier: "id"), isEnabled: !isLarge)
             }
@@ -245,25 +247,6 @@ struct TableView: View {
     /// Ziel und Einschränkungen zusammen: in größter Schrift als Zeile.
     private var zielUndVorgaben: String {
         vorgaben.isEmpty ? profile.goal.title : profile.goal.title + ", " + vorgaben
-    }
-
-    /// Der zweite Weg, direkt unter der Kamera und klar schwächer: Zeichen, Worte und Pfeil, ohne Fläche und Rand.
-    private var pdfKnopf: some View {
-        Button(action: onPDF) {
-            HStack(spacing: 8) {
-                Image(systemName: "doc.text").accessibilityHidden(true)
-                Text(T("table.pdf"))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Pfeil()
-            }
-            .font(.body.weight(.medium))
-            .foregroundStyle(Farbe.tinte)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("table.pdf")
     }
 
     /// Hunger wählen oder zu Vorlieben und Allergien.
@@ -305,22 +288,12 @@ struct TableView: View {
             .accessibilityIdentifier("table.free")
     }
 
-    /// Klein und an einer Stelle: wie viele Karten noch gratis sind. Öffnet die Bezahlseite.
+    /// Wie viele Karten noch gratis sind: eine Zeile wie „Karte als PDF öffnen“, in Textfarbe. Öffnet die Bezahlseite.
     private var gratisStand: some View {
-        Button { core.isPaywallPresented = true } label: {
-            HStack(spacing: 8) {
-                Text(MenuInsights.freeText(gratisUebrig))
-                    .font(.subheadline)
-                    .foregroundStyle(Farbe.neben)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                Pfeil()
-            }
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("table.free")
+        Button { core.isPaywallPresented = true } label: { Zeile(titel: MenuInsights.freeText(gratisUebrig), hoehe: 44) }
+            .buttonStyle(.plain)
+            .overlay(alignment: .top) { Haarlinie() }
+            .accessibilityIdentifier("table.free")
     }
 
     /// Größte Schrift, ohne Besuch: das Beispiel nur in Worten, dann der Allergiesatz in voller Größe, danach Vorlieben, Hunger und die übrigen Zeilen.

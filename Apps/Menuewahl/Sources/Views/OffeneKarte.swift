@@ -35,7 +35,7 @@ struct OffeneKarte: View {
 
         static func fuer(hoehe: CGFloat) -> Masse {
             if hoehe < 830 { return Masse(titel: 28, tuch: 138, ersterTeller: 108, teller: 80, ersteZeile: 120, zeile: 92, luft: 8) }
-            return Masse(titel: 34, tuch: 184, ersterTeller: 164, teller: 112, ersteZeile: 184, zeile: 126, luft: 14)
+            return Masse(titel: 30, tuch: 184, ersterTeller: 164, teller: 112, ersteZeile: 184, zeile: 126, luft: 14)
         }
     }
 
@@ -71,7 +71,7 @@ struct OffeneKarte: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
-            Text(ort).font(.body).foregroundStyle(Farbe.neben).lineLimit(2)
+            Text(ort).font(.body).foregroundStyle(Farbe.angabe).lineLimit(2)
             // Ohne Angaben im Profil bleibt der allgemeine Satz: Die Nachfrage fehlt nie.
             if let warnung = analysis.warnung(person) {
                 Warnzeile(text: warnung).padding(.top, 2)

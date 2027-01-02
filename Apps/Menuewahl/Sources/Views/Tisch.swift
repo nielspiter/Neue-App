@@ -7,6 +7,8 @@ enum Farbe {
     static let tinte = dynamisch(0x14151A, 0xF4F5F7)
     static let aufTinte = dynamisch(0xFFFFFF, 0x0B0B0F)
     static let neben = dynamisch(0x626875, 0xA3A8B4)
+    /// Eine Stufe kräftiger als `neben`: Angaben auf „Am Tisch“ (neue Gestaltung).
+    static let angabe = dynamisch(0x4A4F5B, 0xC4C8D1)
     static let linie = dynamisch(0xE6E8EC, 0x2A2B32)
     /// Grundton des Tischtuchs ohne Linien.
     static let tuch = dynamisch(0xF4F5F8, 0x1F2026)
@@ -382,6 +384,7 @@ struct Zeile: View {
     var wert: String?
     var wertIstAktion = false
     var pfeil = true
+    var hoehe: CGFloat = 52
 
     var body: some View {
         HStack(spacing: 8) {
@@ -398,7 +401,7 @@ struct Zeile: View {
         .font(.body)
         .multilineTextAlignment(.leading)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 52)
+        .frame(maxWidth: .infinity, minHeight: hoehe)
         .contentShape(Rectangle())
     }
 

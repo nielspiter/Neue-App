@@ -109,20 +109,22 @@ final class LookVariantTests: XCTestCase {
 
     // MARK: Die gelesene Karte auf dem Tuch (neue Gestaltung)
 
-    /// Die Frage steht in jeder Sprache in genau zwei Zeilen, auch auf dem kleinsten iPhone in voller Größe.
-    func testQuestionFitsOnTwoLinesInEveryLanguage() {
-        let breite: CGFloat = (375 - 48) * 0.94
-        for language in AppLanguageChoice.supported {
-            let titel: String = AppLanguageChoice.text("table.question", language: language)
-            let zeilen: [String] = titel.components(separatedBy: "\n")
-            XCTAssertEqual(zeilen.count, 2, "\(language) \(titel)")
-            XCTAssertEqual(Zeilenmass.groesse(zeilen, wunsch: 28, breite: breite), 28, accuracy: 0.1, "\(language) \(titel)")
-            let einzeilig: String = AppLanguageChoice.text("table.scan.title", language: language)
-            XCTAssertEqual(zeilen.joined(separator: " "), einzeilig, "in größter Schrift dieselbe Frage")
+    /// Die Frage steht in jeder Sprache in einer Zeile, auch auf dem kleinsten iPhone.
+    func testQuestionFitsOnOneLineInEveryLanguage() {
+        for (seite, wunsch) in [(CGFloat(375), CGFloat(28)), (CGFloat(375), CGFloat(30)), (CGFloat(420), CGFloat(30))] {
+            let breite: CGFloat = (seite - 48) * 0.98
+            for language in AppLanguageChoice.supported {
+                let titel: String = AppLanguageChoice.text("table.scan.title", language: language)
+                XCTAssertFalse(titel.contains("\n"), "\(language)")
+                let groesse: CGFloat = Zeilenmass.groesse([titel], wunsch: wunsch, breite: breite, kleinste: wunsch * 0.72)
+                let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
+                let laenge: CGFloat = (titel as NSString).size(withAttributes: [.font: schrift]).width
+                XCTAssertLessThanOrEqual(laenge, breite + 0.5, "\(language) \(titel)")
+            }
         }
     }
 
-    /// Je Bildschirmhöhe passen Frage, Angaben, Tuch, Allergiesatz, Knöpfe und Gratis-Stand über die Menüleiste. Der Kern hält dafür 72 Punkt frei.
+    /// Je Bildschirmhöhe passen Frage, Angaben, Tuch mit Block, Allergiesatz, Knopf, PDF und Gratis-Stand über die Menüleiste. Der Kern hält dafür 72 Punkt frei.
     func testEverythingFitsAboveTheTabBar() {
         // Breite, Höhe und sichere Ränder oben und unten: SE, 13 mini, 14, Air, Pro Max.
         let geraete: [(breite: CGFloat, hoehe: CGFloat, rand: CGFloat)] = [
@@ -131,55 +133,54 @@ final class LookVariantTests: XCTestCase {
         for geraet in geraete {
             let klein: Bool = geraet.hoehe < 750
             let platz: CGFloat = geraet.hoehe - geraet.rand - 72
-            let titel: CGFloat = klein ? 2 * 34 + 8 : 2 * 41 + 16
-            // Allergien in einer Zeile, darunter bis zu drei Zeilen Angaben.
-            let angaben: CGFloat = 22 + 2 + 3 * 20 + (klein ? 10 : 14)
-            let satz: CGFloat = 22 + (klein ? 16 : 22)
-            let knoepfe: CGFloat = (klein ? 58 : 64) + 44
-            let gratis: CGFloat = 44
-            let tuch: CGFloat = platz - titel - angaben - satz - knoepfe - gratis
+            let titel: CGFloat = klein ? 34 + 6 : 36 + 14
+            // Allergien neben „Ändern“, darunter bis zu drei Zeilen Angaben.
+            let angaben: CGFloat = 32 + 1 + 3 * 20 + (klein ? 8 : 14)
+            let satz: CGFloat = 22 + (klein ? 16 : 24)
+            let knopf: CGFloat = klein ? 56 : 64 + 4
+            let zeilen: CGFloat = 2 * 44
+            // Kopfzeile, Gericht, Restaurant und Nachfrage, ohne den Teil über dem Tuch.
+            let abstaende: CGFloat = klein ? 19 : 27
+            let worte: CGFloat = 20 + 2 + (klein ? 24 : 27) + 2 * 21
+            let block: CGFloat = worte + abstaende
+            let tuch: CGFloat = platz - titel - angaben - satz - knopf - zeilen - block
             let mindestens: CGFloat = Tischplatz.mindesthoehe(bildschirm: geraet.hoehe)
             XCTAssertGreaterThanOrEqual(tuch, mindestens, "\(geraet.hoehe)")
             XCTAssertLessThanOrEqual(tuch, mindestens + Tischseite.dehnung, "\(geraet.hoehe)")
             // Der Kamera-Knopf liegt in der unteren Hälfte, beim Daumen.
-            XCTAssertGreaterThan(titel + angaben + tuch + satz, platz * 0.6, "\(geraet.hoehe)")
-            // Das Schild mit vier Zeilen und „Alle Besuche“ stehen untereinander auf dem Tuch.
-            let schild: CGFloat = 20 + 18 + 24 + 20 + 20 + 6
-            XCTAssertLessThanOrEqual(14 + schild + 44 + 8, mindestens)
+            XCTAssertGreaterThan(titel + angaben + tuch + block + satz, platz * 0.6, "\(geraet.hoehe)")
         }
     }
 
-    /// Der große Teller ist rechts nur leicht angeschnitten, seine Mitte liegt neben dem Schild, und darunter bleibt Platz für „Symbolbild“.
-    func testTheLastDishIsLargeAndHardlyCut() {
-        for flaeche in [CGSize(width: 375, height: 200), CGSize(width: 375, height: 260), CGSize(width: 420, height: 360), CGSize(width: 440, height: 460)] {
-            let platz = Tischplatz.gericht(in: flaeche)
-            let radius: CGFloat = platz.durchmesser / 2
-            let verdeckt: CGFloat = platz.mitte.x + radius - flaeche.width
-            XCTAssertGreaterThan(verdeckt, 0)
-            XCTAssertLessThan(verdeckt, platz.durchmesser * 0.15, "\(flaeche)")
-            XCTAssertGreaterThan(platz.mitte.x, 24 + Tischplatz.schildbreite(flaeche.width), "\(flaeche)")
-            XCTAssertGreaterThanOrEqual(platz.mitte.y - radius, 0)
-            XCTAssertLessThanOrEqual(platz.mitte.y + radius, flaeche.height - Tischplatz.fuss + 0.5, "\(flaeche)")
-        }
-    }
-
-    /// Vor dem ersten Besuch: Teller und Besteck sind ganz im Bild, und der Satz passt in jeder Sprache in vier Zeilen auf den Teller.
-    func testTheEmptyPlateFitsWithItsSentence() {
-        for flaeche in [CGSize(width: 375, height: 200), CGSize(width: 375, height: 240), CGSize(width: 420, height: 366), CGSize(width: 440, height: 460)] {
-            let platz = Tischplatz.leer(in: flaeche)
-            let radius: CGFloat = platz.durchmesser / 2
-            let luecke: CGFloat = max(platz.durchmesser * 0.045, 9)
-            XCTAssertGreaterThan(platz.mitte.x - radius - luecke - platz.durchmesser * 0.133, 3, "\(flaeche)")
-            XCTAssertLessThanOrEqual(platz.mitte.y + radius, flaeche.height - 17)
-            let schrift: CGFloat = LeererTisch.schrift(platz.durchmesser, mass: 1)
-            XCTAssertGreaterThanOrEqual(schrift, 16)
-            let breite = CGSize(width: platz.durchmesser * 0.72, height: 1000)
-            let font = UIFont.systemFont(ofSize: schrift, weight: .semibold)
-            for language in AppLanguageChoice.supported {
-                let satz: String = AppLanguageChoice.text("table.empty", language: language)
-                let rahmen: CGRect = (satz as NSString).boundingRect(with: breite, options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil)
-                XCTAssertLessThanOrEqual(rahmen.height, font.lineHeight * 4.2, "\(language) \(flaeche)")
+    /// Teller und Besteck sind ganz im Bild, nichts liegt darauf, und unter dem Teller bleibt Platz für „Symbolbild“.
+    func testTheLastDishIsWholeAndCentred() {
+        let flaechen: [CGSize] = [
+            CGSize(width: 375, height: 140), CGSize(width: 375, height: 170), CGSize(width: 375, height: 240),
+            CGSize(width: 420, height: 300), CGSize(width: 440, height: 450)
+        ]
+        for flaeche in flaechen {
+            for fuss in [Tischplatz.fuss, Tischplatz.fussOhneHinweis] {
+                let platz = Tischplatz.gericht(in: flaeche, fuss: fuss)
+                let radius: CGFloat = platz.durchmesser / 2
+                // Besteck: Abstand und Breite der Gabel, siehe `Besteck`.
+                let luecke: CGFloat = max(platz.durchmesser * 0.045, 9)
+                XCTAssertEqual(platz.mitte.x, flaeche.width / 2, accuracy: 0.01)
+                XCTAssertGreaterThan(platz.mitte.x - radius - luecke - platz.durchmesser * 0.133, 3, "\(flaeche)")
+                XCTAssertGreaterThanOrEqual(platz.mitte.y - radius, 9.5, "\(flaeche)")
+                XCTAssertLessThanOrEqual(platz.mitte.y + radius, flaeche.height - fuss + 0.5, "\(flaeche)")
+                XCTAssertGreaterThanOrEqual(platz.durchmesser, 100, "\(flaeche)")
             }
+        }
+    }
+
+    /// Vor dem ersten Besuch steht der Satz in jeder Sprache in höchstens zwei Zeilen im Block.
+    func testTheEmptyTableSentenceIsShort() {
+        let font = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        let platz = CGSize(width: 375 - 48, height: 1000)
+        for language in AppLanguageChoice.supported {
+            let satz: String = AppLanguageChoice.text("table.empty", language: language)
+            let rahmen: CGRect = (satz as NSString).boundingRect(with: platz, options: [.usesLineFragmentOrigin], attributes: [.font: font], context: nil)
+            XCTAssertLessThanOrEqual(rahmen.height, font.lineHeight * 2.2, "\(language)")
         }
     }
 

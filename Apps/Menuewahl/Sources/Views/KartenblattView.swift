@@ -25,7 +25,7 @@ struct Tischseite: Layout {
     /// Welcher Block das Tuch ist: nach Frage und Angaben.
     var tuch: Int = 2
     /// So viel höher als nötig darf das Tuch werden.
-    static let dehnung: CGFloat = 220
+    static let dehnung: CGFloat = 280
     var hoechstens: CGFloat = Self.dehnung
     /// Der Kern hält unten 72 Punkt frei, die Menüleiste ist aber nur gut 50 hoch: So viel ist unter dem Ausschnitt noch zu sehen.
     /// Was nicht mehr passt, beginnt erst darunter.
