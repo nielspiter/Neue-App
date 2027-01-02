@@ -60,7 +60,7 @@ struct RootView: View {
             hidesBar: navigator.hidesBar,
             onNew: { showNew = true },
             invoices: { InvoiceListView(onNew: { showNew = true }) },
-            offers: { OfferListView(onNewOffer: { create(.offer) }, onMeasure: { create(.offer, measuring: true) }) },
+            offers: { OfferListView(onNewOffer: { create(.offer) }, onMeasure: { create(.offer, measuring: true) }, isScanOpen: showScan) },
             customers: { CustomersView() },
             more: { MoreView() }
         )
@@ -228,7 +228,8 @@ enum ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         // `-seedSet empty`: Betrieb ohne Dokumente (Leer-Zustände), `paywall`: der Betrieb mit seinen ersten drei Dokumenten,
         // `dense`: drei Rechnungen am selben Tag, eine am nächsten und zwei überfällige, `gaps`: ein Entwurf ohne die Angaben des Betriebs,
-        // `oneOffer`: ein einziges Angebot, `offerMix`: Angebote ohne Foto, eines abgelaufen, mit langen Namen.
+        // `oneOffer`: ein einziges Angebot, `offerMix`: Angebote ohne Foto, eines abgelaufen, mit langen Namen,
+        // `offersWaiting`: zwei Angebote, beide ohne Antwort.
         switch UserDefaults.standard.string(forKey: "seedSet") {
         case "empty":
             var data = BillingData()
@@ -240,6 +241,7 @@ enum ScreenshotSupport {
         case "gaps": store.replaceAll(with: SampleData.gaps())
         case "oneOffer": store.replaceAll(with: withPhotos(SampleData.oneOffer()))
         case "offerMix": store.replaceAll(with: SampleData.offerMix())
+        case "offersWaiting": store.replaceAll(with: withPhotos(SampleData.offersWaiting()))
         #endif
         default: store.replaceAll(with: withPhotos(SampleData.make()))
         }
@@ -557,6 +559,13 @@ enum SampleData {
         var data = make(today: today)
         data.documents = data.documents.filter { $0.kind == .offer && $0.customer.name == terraceCustomer }
         data.customers = data.customers.filter { $0.party.name == terraceCustomer }
+        return data
+    }
+
+    /// Nichts zugesagt: zwei Angebote warten auf Antwort.
+    static func offersWaiting(today: Date = .now) -> BillingData {
+        var data = make(today: today)
+        data.documents = data.documents.filter { $0.kind == .offer && $0.decision == nil }
         return data
     }
 

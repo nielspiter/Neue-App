@@ -152,13 +152,15 @@ extension PageHeader where Trailing == EmptyView {
 struct SearchToggle: View {
     @Binding var isSearching: Bool
     @Binding var text: String
+    var ground: Color = Palette.soft
+    var ink: Color = Palette.ink
 
     var body: some View {
         Button {
             withMotion(.snappy(duration: 0.2)) { isSearching.toggle() }
             if !isSearching { text = "" }
         } label: {
-            RoundIcon(symbol: isSearching ? "xmark" : "magnifyingglass")
+            RoundIcon(symbol: isSearching ? "xmark" : "magnifyingglass", ground: ground, ink: ink)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isSearching ? T("common.close") : T("common.search"))

@@ -10,13 +10,19 @@ struct OfferListView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onNewOffer: () -> Void
     let onMeasure: () -> Void
+    /// „Aus Foto“ liegt als Vollbild über allem.
+    var isScanOpen = false
     @State private var search = ""
     @State private var isSearching = false
     /// Das Angebot, dessen Antwort gerade eingetragen wird.
     @State private var answering: BillingDocument?
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
-    /// Kleines iPhone (nur für die neue Gestaltung).
-    @State private var isCompact = false
+    @Environment(CoreServices.self) private var core
+    /// Nur für die neue Gestaltung: gemessene Seite, Höhen unter dem Bild, das gerade sichtbare Foto und ob das Bild hinter der Uhr steht.
+    @State private var page = OfferPage()
+    @State private var measured = OfferMeasures()
+    @State private var shownPhoto: String?
+    @State private var isHeroUp = true
 
     /// Wer ist dran? Danach sind die Angebote sortiert.
     enum Group: String, CaseIterable, Identifiable {
@@ -38,42 +44,174 @@ struct OfferListView: View {
     var body: some View {
         @Bindable var navigator = navigator
         NavigationStack(path: $navigator.offerPath) {
+            pageContent
+                .background(Palette.canvas.ignoresSafeArea())
+                .navigationTitle(T("tab.offers"))
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: DocRoute.self) { DocDestination(route: $0) }
+                .confirmationDialog(answering.map { T("offers.answer.title", name($0)) } ?? "",
+                                    isPresented: Binding(get: { answering != nil }, set: { if !$0 { answering = nil } }),
+                                    titleVisibility: .visible, presenting: answering) { doc in
+                    answers(doc)
+                    Button(T("common.cancel"), role: .cancel) {}
+                }
+        }
+    }
+
+    private var pageContent: some View {
+        let edges: Edge.Set = isNew ? .top : []
+        let hero = heroPicture
+        let isUnderClock: Bool = hero != nil && isHeroUp
+        let isLight: Bool = isUnderClock && isPhotoShown(hero) && page.clock > 0 && !isCovered
+        return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    PageHeader(title: T("tab.offers")) {
-                        if !store.offers.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
-                    }
-                    .padding(.top, 8)
-                    if store.offers.isEmpty { emptyState } else { list }
+                    if isNew { newContent(hero) } else { classicContent }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
             }
             .scrollDismissesKeyboard(.immediately)
-            .onGeometryChange(for: Bool.self) { proxy in
-                let insets = proxy.safeAreaInsets
-                return proxy.size.height + insets.top + insets.bottom < 720
-            } action: { isCompact = $0 }
-            .coversStatusBar()
-            .background(Palette.canvas.ignoresSafeArea())
-            .navigationTitle(T("tab.offers"))
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: DocRoute.self) { DocDestination(route: $0) }
-            .confirmationDialog(answering.map { T("offers.answer.title", name($0)) } ?? "",
-                                isPresented: Binding(get: { answering != nil }, set: { if !$0 { answering = nil } }),
-                                titleVisibility: .visible, presenting: answering) { doc in
-                answers(doc)
-                Button(T("common.cancel"), role: .cancel) {}
-            }
+            .ignoresSafeArea(.container, edges: edges)
+        }
+        .onGeometryChange(for: OfferPage.self) { proxy in
+            let insets = proxy.safeAreaInsets
+            return OfferPage(screen: proxy.size.height + insets.top + insets.bottom, visible: proxy.size.height + insets.top, clock: insets.top)
+        } action: { new in
+            // Auf Unterseiten fehlt die Menüleiste: Das Bild soll darunter nicht wachsen.
+            if navigator.offerPath.isEmpty { page = new }
+        }
+        .coversStatusBar(isOn: !isUnderClock)
+        // Nur die neue Gestaltung ändert die Farbe der Uhr.
+        .background { if isNew { Color.clear.clockTone(isLight ? .light : .system) } }
+    }
+
+    @ViewBuilder
+    private var classicContent: some View {
+        PageHeader(title: T("tab.offers")) {
+            if !store.offers.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
+        }
+        .padding(.top, 8)
+        if store.offers.isEmpty { emptyState } else { list }
+    }
+
+    // MARK: Neue Gestaltung
+
+    private var isNew: Bool { LookVariant.shown(lookRaw) == .bold }
+
+    /// Etwas anderes liegt vor den Angeboten: Dann bestimmen sie die Farbe der Uhr nicht.
+    private var isCovered: Bool {
+        navigator.tab != "offers" || !navigator.offerPath.isEmpty || navigator.paid != nil || isScanOpen || core.isPaywallPresented
+            || store.loadProblem == .unavailable
+    }
+
+    /// Das Bild oben: vom Auftrag, um den es dort geht; ohne Angebote eine gemessene Wand als Beispiel. Beim Suchen und bei sehr großer
+    /// Schrift keines.
+    private var heroPicture: WorkPicture? {
+        guard isNew, !typeSize.isAccessibilitySize, !isSearching else { return nil }
+        if store.offers.isEmpty { return .sketch(.example) }
+        switch store.offerBoard.lead {
+        case .bill(let job): return store.workPicture(for: job.id)
+        case .answer(let doc): return store.workPicture(for: doc.id)
+        case .none: return nil
         }
     }
+
+    private func isPhotoShown(_ picture: WorkPicture?) -> Bool {
+        guard case .photo(let name)? = picture else { return false }
+        return name == shownPhoto
+    }
+
+    /// Abstand des Titels vom oberen Rand; iPhones mit Home-Taste haben unter der Uhr keinen freien Streifen.
+    private var headTop: CGFloat { page.clock + (page.clock > 24 ? 2 : 8) }
+
+    @ViewBuilder
+    private func newContent(_ hero: WorkPicture?) -> some View {
+        let board = store.offerBoard
+        if let hero {
+            ZStack(alignment: .top) {
+                heroLink(hero, board)
+                newHeader(onPhoto: isPhotoShown(hero), ground: Palette.canvas).padding(.horizontal, 20)
+            }
+            .padding(.horizontal, -20)
+        } else if typeSize.isAccessibilitySize {
+            PageHeader(title: T("tab.offers")) {
+                if !store.offers.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
+            }
+            .padding(.top, headTop)
+        } else {
+            newHeader(onPhoto: false, ground: Palette.soft)
+        }
+        if store.offers.isEmpty {
+            newEmptyState
+        } else if isSearching {
+            SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8)
+            found
+        } else {
+            OfferBoardView(board: board, isCompact: OfferFit.isShort(page.screen), measured: $measured, answering: $answering)
+        }
+    }
+
+    private func newHeader(onPhoto: Bool, ground: Color) -> some View {
+        HStack(spacing: 8) {
+            Text(T("tab.offers"))
+                .font(.app(.title3, .semibold))
+                .foregroundStyle(onPhoto ? Color.white : Palette.ink)
+                .lineLimit(1)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if !store.offers.isEmpty {
+                // Auf dem Foto hell und dunkel gleich: weißer Kreis, schwarzes Zeichen.
+                SearchToggle(isSearching: $isSearching, text: $search, ground: onPhoto ? Color.white : ground, ink: onPhoto ? Palette.onLime : Palette.ink)
+            }
+        }
+        .frame(minHeight: 44)
+        .padding(.top, headTop)
+    }
+
+    /// Ein Tipp auf das Bild öffnet denselben Auftrag wie der Text darunter.
+    @ViewBuilder
+    private func heroLink(_ picture: WorkPicture, _ board: OfferBoard) -> some View {
+        switch board.lead {
+        case .bill(let job):
+            NavigationLink(value: OfferBoardView.route(job)) { heroView(picture, board) }.buttonStyle(.plain).accessibilityHidden(true)
+        case .answer(let doc):
+            NavigationLink(value: DocRoute(id: doc.id)) { heroView(picture, board) }.buttonStyle(.plain).accessibilityHidden(true)
+        case .none:
+            heroView(picture, board)
+        }
+    }
+
+    private func heroView(_ picture: WorkPicture, _ board: OfferBoard) -> some View {
+        let edge: CGFloat = page.clock + 12
+        return OfferHero(picture: picture, height: heroHeight(picture, board), top: headTop + 48, shownPhoto: $shownPhoto)
+            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > edge } action: { isHeroUp = $0 }
+    }
+
+    private func heroHeight(_ picture: WorkPicture, _ board: OfferBoard) -> CGFloat {
+        let ends: [CGFloat] = board.rowEnds(measured.rowEnds)
+        var isQuiet = false
+        switch picture {
+        case .drawing, .none: isQuiet = true
+        case .photo, .sketch: break
+        }
+        return OfferFit.height(screen: page.screen, visible: page.visible, text: measured.text, rowEnds: ends, isQuiet: isQuiet,
+                               isAlone: board.count == 1)
+    }
+
+    private var newEmptyState: some View {
+        VStack(alignment: .leading, spacing: 8) { emptyWords }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 20)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured.text = $0 }
+    }
+
+    // MARK: Bisherige Gestaltung
 
     @ViewBuilder
     private var list: some View {
         if isSearching { SearchBox(prompt: T("invoices.search"), text: $search).padding(.top, 8) }
-        if search.isEmpty, LookVariant.shown(lookRaw) == .bold {
-            OfferBoardView(isCompact: isCompact, answering: $answering)
-        } else if search.isEmpty {
+        if search.isEmpty {
             summary
             ForEach(Group.allCases.filter { $0 != .waiting }) { group in section(group) }
         } else {
@@ -266,19 +404,31 @@ struct OfferListView: View {
                 .frame(height: typeSize.isAccessibilitySize ? 226 : 240)
                 .padding(.horizontal, -20)
                 .padding(.bottom, 20)
-            Text(T("offers.empty.title"))
-                .font(.app(.title2, .semibold))
-                .foregroundStyle(Palette.ink)
-            Text(T("offers.empty.message"))
-                .font(.app(.body))
-                .foregroundStyle(Palette.muted)
-            Button(T("offers.empty.action"), action: onNewOffer)
-                .buttonStyle(InkPillStyle())
-                .padding(.top, 16)
-            Button(T("new.measure"), action: onMeasure)
-                .buttonStyle(QuietButtonStyle())
+            emptyWords
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 20)
     }
+
+    @ViewBuilder
+    private var emptyWords: some View {
+        Text(T("offers.empty.title"))
+            .font(.app(.title2, .semibold))
+            .foregroundStyle(Palette.ink)
+        Text(T("offers.empty.message"))
+            .font(.app(.body))
+            .foregroundStyle(Palette.muted)
+        Button(T("offers.empty.action"), action: onNewOffer)
+            .buttonStyle(InkPillStyle())
+            .padding(.top, 16)
+        Button(T("new.measure"), action: onMeasure)
+            .buttonStyle(QuietButtonStyle())
+    }
+}
+
+/// Gemessene Seite der neuen Gestaltung: ganze Höhe, sichtbare Höhe bis zur Menüleiste und der Streifen der Uhr.
+struct OfferPage: Equatable, Sendable {
+    var screen: CGFloat = 0
+    var visible: CGFloat = 0
+    var clock: CGFloat = 0
 }

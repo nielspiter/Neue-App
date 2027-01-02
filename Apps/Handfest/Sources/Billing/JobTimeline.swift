@@ -35,6 +35,8 @@ struct JobTimeline: Equatable, Sendable {
     /// Vom Angebot noch nicht berechnet: Angebotssumme minus alle gesendeten, nicht stornierten Rechnungen. Entwürfe zählen
     /// als nicht berechnet; mit der gesendeten (Schluss-)Rechnung ist der Auftrag ganz berechnet.
     var unbilledCents: Int
+    /// Wirklich in Rechnung gestellt: alle gesendeten, nicht stornierten Rechnungen.
+    var billedCents: Int
     var events: [Event]
     /// Die überfällige Rechnung, an die erinnert werden kann.
     var overdueInvoiceID: UUID?
@@ -134,7 +136,7 @@ struct JobTimeline: Equatable, Sendable {
         // Geld auf einem noch nicht gesendeten Entwurf ist schon da und muss nicht mehr verlangt werden.
         let covered = max(billed, paid)
         return JobTimeline(offerCents: offer.totals.grossCents, paidCents: paid, openCents: open, overdueCents: overdue,
-                           unbilledCents: isClosed ? 0 : max(0, offer.totals.grossCents - covered), events: events, overdueInvoiceID: overdueID)
+                           unbilledCents: isClosed ? 0 : max(0, offer.totals.grossCents - covered), billedCents: billed, events: events, overdueInvoiceID: overdueID)
     }
 }
 

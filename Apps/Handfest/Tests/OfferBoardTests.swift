@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import Handfest
 
-/// Neue Gestaltung der Angebote: die Zahl oben, was groß steht und die Reihenfolge darunter.
+/// Neue Gestaltung der Angebote: die Aussage oben, die Summen der Gruppen, die Reihenfolge und die Höhe des Bildes.
 @MainActor
 final class OfferBoardTests: XCTestCase {
     private func makeStore(_ data: BillingData) -> BillingStore {
@@ -117,18 +117,6 @@ final class OfferBoardTests: XCTestCase {
         XCTAssertEqual(WorkPicture.photo("a").inRow(title: wall.workTitle), .photo("a"))
     }
 
-    func testTermRunsFromSendingToTheLastDay() throws {
-        let calendar = Calendar.inApp
-        let today = Date.now
-        func day(_ offset: Int) -> Date { calendar.date(byAdding: .day, value: offset, to: today) ?? today }
-        let term = try XCTUnwrap(OfferTerm(start: day(-25), end: day(5), today: today))
-        XCTAssertEqual(term.days, 30)
-        XCTAssertEqual(term.left, 5)
-        XCTAssertEqual(term.elapsedShare, 25.0 / 30, accuracy: 0.0001)
-        XCTAssertEqual(OfferTerm(start: day(-33), end: day(-3), today: today)?.left, 0, "abgelaufen")
-        XCTAssertNil(OfferTerm(start: today, end: today, today: today))
-    }
-
     /// Ohne Foto ist der Streifen flach, das Foto behält seine Höhe.
     func testOnlyPhotosAreTall() throws {
         let store = makeStore(SampleData.offerMix())
@@ -143,11 +131,116 @@ final class OfferBoardTests: XCTestCase {
         }
     }
 
-    /// Der Balken ist im Maß: bezahlt und berechnet zusammen nie mehr als das Ganze.
-    func testPlainBarIsTrueToScale() {
-        XCTAssertEqual(PlainBar.widths([0.3, 0.2], in: 200), [60, 40])
-        XCTAssertEqual(PlainBar.widths([0.75, 0.5], in: 200), [150, 50])
-        XCTAssertEqual(PlainBar.widths([-1, 1], in: 200), [0, 200])
-        XCTAssertEqual(PlainBar.widths([0.5], in: 0), [0])
+    /// Die Aussage oben stimmt: bezahlt und Rest ergeben das Angebot, und jede Gruppe enthält, was ihre Überschrift sagt.
+    func testLeadStatementAndGroupsAddUp() throws {
+        let board = makeStore(SampleData.make()).offerBoard
+        guard case .bill(let job) = board.lead else { return XCTFail("zugesagter Auftrag oben") }
+        XCTAssertEqual(job.line.paidCents, 45_960)
+        XCTAssertEqual(job.line.offerCents, 153_201)
+        XCTAssertEqual(job.line.openCents, 0)
+        XCTAssertEqual(job.cents + job.line.paidCents, job.line.offerCents)
+        XCTAssertEqual(board.otherToBill.map(\.cents), [57_596])
+        XCTAssertTrue(board.settled.isEmpty)
+        XCTAssertEqual(job.cents + board.otherToBill.reduce(0) { $0 + $1.cents }, board.toBillCents, "insgesamt samt dem Auftrag oben")
+    }
+
+    /// Die Aussage oben und die Rechnung, die der Knopf öffnet, nennen denselben Betrag.
+    private func assertMatchesInvoice(_ store: BillingStore, _ id: UUID, line: UInt = #line) throws {
+        let board = store.offerBoard
+        let job = try XCTUnwrap(board.accepted.first { $0.id == id }, line: line)
+        XCTAssertEqual(board.toBillCents, board.accepted.reduce(0) { $0 + $1.cents }, line: line)
+        let invoice = try XCTUnwrap(store.convertToInvoice(id), line: line)
+        XCTAssertEqual(job.cents, invoice.totals.dueCents, line: line)
+        XCTAssertEqual(store.offerBoard.accepted.first { $0.id == id }?.cents, invoice.totals.dueCents, "auch mit dem Entwurf", line: line)
+    }
+
+    func testStatementEqualsTheInvoice() throws {
+        for data in [SampleData.make(), SampleData.offerMix()] {
+            for id in makeStore(data).offerBoard.accepted.map(\.id) { try assertMatchesInvoice(makeStore(data), id) }
+        }
+    }
+
+    /// Geld auf einem nicht gesendeten Abschlag: Die Schlussrechnung zieht es nicht ab, die Seite nennt es.
+    func testMoneyOnAnUnsentPartialIsNamedNotDeducted() throws {
+        let store = makeStore(SampleData.make())
+        let id = try XCTUnwrap(store.offerBoard.accepted.last?.id)
+        let partial = try XCTUnwrap(store.partialInvoice(from: id, basisPoints: 3_000))
+        store.addPayment(Payment(date: .now, amountCents: 10_000), to: partial.id)
+        let job = try XCTUnwrap(store.offerBoard.accepted.first { $0.id == id })
+        XCTAssertEqual(job.cents, 57_596)
+        XCTAssertEqual(job.billedCents, 0, "nichts gesendet, also nichts berechnet")
+        XCTAssertEqual(job.apartCents, 10_000)
+        XCTAssertEqual(job.paidCents, 0)
+        try assertMatchesInvoice(store, id)
+    }
+
+    /// Geld auf einem stornierten Abschlag bleibt dort; berechnet ist danach nichts mehr.
+    func testMoneyOnACancelledPartialIsNamedNotDeducted() throws {
+        let store = makeStore(SampleData.make())
+        let id = try XCTUnwrap(store.offerBoard.accepted.first?.id)
+        let partial = try XCTUnwrap(store.partialInvoices(for: id).first)
+        XCTAssertNotNil(store.cancel(partial.id))
+        let job = try XCTUnwrap(store.offerBoard.accepted.first { $0.id == id })
+        XCTAssertEqual(job.cents, 153_201)
+        XCTAssertEqual(job.billedCents, 0)
+        XCTAssertEqual(job.apartCents, 45_960)
+        XCTAssertEqual(job.paidCents, 0)
+        try assertMatchesInvoice(store, id)
+    }
+
+    /// Mehr bezahlt als berechnet: „schon berechnet“ nennt den gesendeten Abschlag, nicht die Zahlung.
+    func testBilledIsWhatWasSent() throws {
+        let store = makeStore(SampleData.make())
+        let id = try XCTUnwrap(store.offerBoard.accepted.first?.id)
+        let partial = try XCTUnwrap(store.partialInvoices(for: id).first)
+        store.addPayment(Payment(date: .now, amountCents: 5_000), to: partial.id)
+        let job = try XCTUnwrap(store.offerBoard.accepted.first { $0.id == id })
+        XCTAssertEqual(job.billedCents, 45_960)
+        XCTAssertEqual(job.paidCents, 50_960)
+        XCTAssertEqual(job.cents, 107_241)
+        try assertMatchesInvoice(store, id)
+    }
+
+    /// Alte Messungen eines Auftrags, der jetzt oben steht, oder eines gelöschten zählen nicht.
+    func testOnlyVisibleRowsAreMeasured() throws {
+        let store = makeStore(SampleData.make())
+        let board = store.offerBoard
+        let lead = try XCTUnwrap(board.accepted.first?.id), row = try XCTUnwrap(board.otherToBill.first?.id)
+        XCTAssertEqual(board.rowEnds([lead: 50, row: 126, UUID(): 300]), [126])
+        XCTAssertEqual(board.rowIDs.count, board.count - 1)
+        let waiting = makeStore(SampleData.offersWaiting()).offerBoard
+        XCTAssertEqual(waiting.rowIDs, Set(waiting.otherWaiting.map(\.id)))
+    }
+
+    func testOnlyWaitingOffersAskForTheAnswer() throws {
+        let board = makeStore(SampleData.offersWaiting()).offerBoard
+        let first = try XCTUnwrap(board.waiting.first)
+        XCTAssertEqual(board.lead, .answer(first))
+        XCTAssertEqual(board.waiting.count, 2)
+        XCTAssertEqual(board.otherWaiting.count, 1)
+        XCTAssertTrue(board.otherToBill.isEmpty)
+    }
+
+    /// Der erste Blick endet unter einer ganzen Zeile, auf dem kleinen wie auf großen iPhones.
+    func testPictureLeavesWholeRows() {
+        let rows: [CGFloat] = [126, 252, 332, 412]
+        for (screen, visible) in [(CGFloat(667), CGFloat(601)), (812, 712), (852, 752), (956, 856)] {
+            let text: CGFloat = 186
+            let height = OfferFit.height(screen: screen, visible: visible, text: text, rowEnds: rows)
+            XCTAssertTrue(rows.contains(visible - text - height), "\(screen): \(height)")
+            XCTAssertGreaterThanOrEqual(height, 160)
+            XCTAssertLessThanOrEqual(height, screen * 0.5 + 1)
+            XCTAssertLessThan(height + text, visible, "Hauptknopf zu sehen")
+        }
+    }
+
+    func testPictureWithoutRows() {
+        XCTAssertEqual(OfferFit.height(screen: 0, visible: 0, text: 0, rowEnds: []), 325, "vor dem Messen")
+        XCTAssertEqual(OfferFit.height(screen: 800, visible: 700, text: 200, rowEnds: [], isAlone: true), 448, accuracy: 1)
+        XCTAssertEqual(OfferFit.height(screen: 800, visible: 700, text: 400, rowEnds: [], isAlone: true), 300, "füllt genau den Rest")
+        XCTAssertEqual(OfferFit.height(screen: 800, visible: 700, text: 450, rowEnds: [900]), 250, "der Knopf bleibt sichtbar")
+        // Nur ein Zeichen: niedriger als ein Foto.
+        let quiet = OfferFit.height(screen: 852, visible: 752, text: 186, rowEnds: [], isQuiet: true)
+        XCTAssertLessThan(quiet, OfferFit.height(screen: 852, visible: 752, text: 186, rowEnds: []))
     }
 }

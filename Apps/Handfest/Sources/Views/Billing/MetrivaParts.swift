@@ -357,12 +357,14 @@ struct InkSwitchStyle: ToggleStyle {
 extension View {
     /// Rollt der Inhalt unter die Uhr, deckt die Seitenfarbe ihn dort ab.
     /// `isSoft`: weich auslaufend, damit keine Zeile hart an der Uhr abbricht. Rollt eine farbige Fläche darunter, endet sie besser hart.
-    func coversStatusBar(isSoft: Bool = true) -> some View {
+    /// `isOn`: aus, solange ein randloses Foto hinter der Uhr stehen soll.
+    func coversStatusBar(isSoft: Bool = true, isOn: Bool = true) -> some View {
         overlay(alignment: .top) {
             LinearGradient(colors: [Palette.canvas, Palette.canvas.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 12)
                 .opacity(isSoft ? 1 : 0)
                 .background(alignment: .top) { Color.clear.frame(height: 1).background(Palette.canvas, ignoresSafeAreaEdges: .top) }
+                .opacity(isOn ? 1 : 0)
                 .allowsHitTesting(false)
         }
     }
@@ -384,13 +386,16 @@ extension View {
 /// Runder Knopf im Kopf einer Seite: 44 pt, hellgrau, überall gleich.
 struct RoundIcon: View {
     let symbol: String
+    /// Auf einem Foto weiß mit dunklem Zeichen, sonst hellgrau.
+    var ground: Color = Palette.soft
+    var ink: Color = Palette.ink
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(Palette.ink)
+            .foregroundStyle(ink)
             .frame(width: 44, height: 44)
-            .background(Palette.soft, in: Circle())
+            .background(ground, in: Circle())
             .contentShape(Circle())
     }
 }

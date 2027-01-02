@@ -1,332 +1,302 @@
 import SwiftUI
 import PhotoCore
 
-/// Neue Gestaltung der Angebote (`LookVariant.bold`): oben, was zugesagt und noch nicht berechnet ist, darunter der größte dieser
-/// Aufträge mit seinem Bild und dem Knopf zur Rechnung. Dann die übrigen zugesagten, die wartenden mit ihrer Restzeit, Entwürfe und
-/// Erledigtes, jede Gruppe unter einer kräftigen Linie. Groß steht nur eine Zahl; die Zeilen haben alle dasselbe kleine Bild.
-/// Ist nichts zugesagt, steht das Angebot groß da, das zuerst abläuft.
+/// Die Liste unter dem Hauptknopf; darin werden die Zeilen gemessen.
+private let offerListSpace = "offers.list"
+
+/// Neue Gestaltung der Angebote (`LookVariant.bold`), alles unter dem randlosen Bild (`OfferHero`): eine Aussage zum wichtigsten Auftrag
+/// („1.072,41 € abrechnen“) mit ihrem Hauptknopf, darunter ruhige Gruppen: „Abrechnen“, „Wartet auf Antwort“, Entwürfe, Erledigtes. Alle
+/// Zeilen sind gleich gebaut: Bild, Name und Betrag, Arbeit, Stand oder Frist. Summen stehen klein in den Überschriften.
+/// Ist nichts zugesagt, steht das Angebot oben, das zuerst abläuft.
 struct OfferBoardView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// Kleines iPhone: flacheres Bild.
+    let board: OfferBoard
+    /// Kleines iPhone.
     let isCompact: Bool
+    /// Höhen für das Bild darüber (`OfferFit`).
+    @Binding var measured: OfferMeasures
     /// Fragt nach der Antwort des Kunden.
     @Binding var answering: BillingDocument?
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// So viele wartende stehen gleich bereit, damit ihre Höhen für das Bild bekannt sind; der Rest entsteht beim Rollen.
+    private static let early = 5
 
     var body: some View {
-        let board = store.offerBoard
-        LazyVStack(alignment: .leading, spacing: 0) {
-            switch board.lead {
-            case .bill(let job):
-                amount(board.toBillCents, T("offers.toBillSum"))
-                jobLead(job, board)
-                ForEach(board.otherAccepted) { jobRow($0, hasLine: true) }
-                if !board.waiting.isEmpty {
-                    groupTitle(T("offers.group.waiting"), isFirst: false)
-                    ForEach(board.waiting) { waitingRow($0, isNext: $0.id == board.waiting.first?.id) }
-                }
-            case .answer(let doc):
-                amount(board.waitingCents, T(board.waiting.count == 1 ? "offers.waitingOne" : "offers.waitingSum"))
-                answerLead(doc, board)
-                ForEach(board.otherWaiting) { waitingRow($0, isNext: false) }
-                paidJobs(board.otherAccepted, isFirst: false)
-            case .none:
-                paidJobs(board.otherAccepted, isFirst: true)
-            }
-            plain(.drafts, board.drafts, isFirst: board.lead == OfferBoard.Lead.none && board.otherAccepted.isEmpty)
-            plain(.done, board.done, isFirst: board.lead == OfferBoard.Lead.none && board.otherAccepted.isEmpty && board.drafts.isEmpty)
-        }
-    }
-
-    /// Anfang einer Gruppe: eine kräftige Linie trennt sie von dem, was darüber steht. Die Zeilen selbst trennt nur eine feine.
-    private func groupTitle(_ title: String, isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !isFirst {
-                Rectangle().fill(Palette.ink).frame(height: 2).accessibilityHidden(true)
-            }
-            // Mit der Linie genügt weniger Abstand darüber.
-            GroupTitle(title: title).padding(.top, isFirst || isLarge ? 0 : -8)
+            lead
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured.text = $0 }
+            list
+                .coordinateSpace(.named(offerListSpace))
         }
     }
 
-    private func amount(_ cents: Int, _ caption: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BigAmount(text: cents.euro)
-            TapeCaption(text: caption)
+    // MARK: Die eine Aussage
+
+    @ViewBuilder
+    private var lead: some View {
+        switch board.lead {
+        case .bill(let job): jobLead(job)
+        case .answer(let doc): answerLead(doc)
+        case .none: EmptyView()
         }
-        .padding(.top, isCompact ? 0 : 4)
-        .accessibilityElement(children: .combine)
     }
 
-    // MARK: Der große Auftrag
-
-    /// Höhe eines Fotos; steht sonst nichts auf der Seite, darf es groß sein.
-    private func pictureHeight(_ board: OfferBoard) -> CGFloat {
-        if board.count == 1 { return isCompact ? 176 : 300 }
-        return isCompact ? 104 : 136
-    }
-
-    private func jobLead(_ job: OfferBoard.Job, _ board: OfferBoard) -> some View {
+    private func jobLead(_ job: OfferBoard.Job) -> some View {
         let doc = job.offer
-        // Ein einziger Auftrag: Sein Betrag steht schon oben.
-        let trailing = board.accepted.count == 1 ? doc.number : job.cents.euro
         return VStack(alignment: .leading, spacing: 0) {
-            NavigationLink(value: route(job)) {
+            NavigationLink(value: Self.route(job)) {
                 VStack(alignment: .leading, spacing: 0) {
-                    LeadPicture(picture: store.workPicture(for: doc.id), height: pictureHeight(board))
-                        .padding(.top, isCompact ? 10 : 14)
-                    leadText(doc, trailing: trailing, isAmount: board.accepted.count > 1,
-                             subtitle: job.isPartlyBilled ? T("offers.restAfter", work(doc)) : work(doc))
-                    if !isCompact || isLarge { shares(job) }
+                    statement(T("offers.lead.bill", job.cents.euro), doc)
+                    facts(job)
                 }
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .combine)
+                .leadText()
             }
             .buttonStyle(.plain)
             Button(writeTitle(job)) { write(job) }
-                .buttonStyle(InkPillStyle(minHeight: isCompact ? 50 : 54))
-                .padding(.top, 10)
-                // Der Knopf gehört zum Auftrag darüber: Abstand, dann beginnt mit einer Linie der nächste.
-                .padding(.bottom, board.count == 1 ? 0 : 12)
+                .buttonStyle(InkPillStyle(minHeight: isCompact ? 52 : 56))
+                .padding(.top, 14)
                 .accessibilityHint(name(doc))
+            largePicture(doc, route: Self.route(job))
         }
+        .padding(.top, 14)
+        .padding(.bottom, 16)
     }
 
-    private func leadText(_ doc: BillingDocument, trailing: String, isAmount: Bool, subtitle: String) -> some View {
+    private func answerLead(_ doc: BillingDocument) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SideBySide(alignment: .firstTextBaseline) {
-                Text(name(doc)).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
-            } trailing: {
-                Text(trailing)
-                    .font(.app(.body, isAmount ? .semibold : .regular))
-                    .monospacedDigit()
-                    .foregroundStyle(isAmount ? Palette.ink : Palette.muted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .layoutPriority(1)
-            }
-            Text(subtitle).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 10)
-    }
-
-    /// Was vom Auftrag schon bezahlt und berechnet ist; ohne Abschlag nichts.
-    @ViewBuilder
-    private func shares(_ job: OfferBoard.Job) -> some View {
-        if let share = JobShare(job.line) {
-            VStack(alignment: .leading, spacing: 4) {
-                PlainBar(parts: [PlainBar.Part(share: share.paid, color: Palette.lime),
-                                 PlainBar.Part(share: share.open, color: share.isOverdue ? Palette.alert : Palette.bandTick)])
-                    .padding(.bottom, 2)
-                if job.line.paidCents > 0 {
-                    Text(T("job.paidOf", job.line.paidCents.euro, job.line.offerCents.euro))
-                }
-                if job.line.openCents > 0 {
-                    Text(T("offers.billedOf", job.billedCents.euro, job.line.offerCents.euro))
-                }
-            }
-            .font(.app(.subheadline))
-            .monospacedDigit()
-            .foregroundStyle(Palette.muted)
-            .padding(.top, 9)
-        }
-    }
-
-    private func answerLead(_ doc: BillingDocument, _ board: OfferBoard) -> some View {
-        let isOnly = board.waiting.count == 1
-        return VStack(alignment: .leading, spacing: 0) {
             NavigationLink(value: DocRoute(id: doc.id)) {
                 VStack(alignment: .leading, spacing: 0) {
-                    LeadPicture(picture: store.workPicture(for: doc.id), height: pictureHeight(board))
-                        .padding(.top, isCompact ? 10 : 14)
-                    leadText(doc, trailing: isOnly ? doc.number : doc.totals.grossCents.euro, isAmount: !isOnly, subtitle: work(doc))
+                    statement(T("offers.lead.offered", doc.totals.grossCents.euro), doc)
                     term(doc)
                 }
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .combine)
+                .leadText()
             }
             .buttonStyle(.plain)
             .contextMenu { answers(doc) }
             Button(T("offers.answer")) { answering = doc }
-                .buttonStyle(InkPillStyle(minHeight: isCompact ? 50 : 54))
+                .buttonStyle(InkPillStyle(minHeight: isCompact ? 52 : 56))
                 .padding(.top, 14)
                 .accessibilityHint(name(doc))
-            Text(T("offers.answer.note"))
-                .font(.app(.subheadline))
-                .foregroundStyle(Palette.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 12)
-                .padding(.bottom, board.count == 1 ? 0 : 16)
+            if board.count == 1 {
+                Text(T("offers.answer.note"))
+                    .font(.app(.subheadline))
+                    .foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 12)
+            }
+            largePicture(doc, route: DocRoute(id: doc.id))
+        }
+        .padding(.top, 14)
+        .padding(.bottom, 16)
+    }
+
+    /// Betrag und was damit zu tun ist, darunter Kunde und Arbeit.
+    @ViewBuilder
+    private func statement(_ title: String, _ doc: BillingDocument) -> some View {
+        let size: CGFloat = isCompact ? 28 : 30
+        Text(title)
+            .font(.appSize(size, .semibold, relativeTo: .title))
+            .tracking(-0.6)
+            .monospacedDigit()
+            .foregroundStyle(Palette.ink)
+            .lineLimit(isLarge ? nil : 2)
+            .minimumScaleFactor(0.8)
+            .accessibilityAddTraits(.isHeader)
+        Text(name(doc) + ", " + work(doc))
+            .font(.app(.body))
+            .foregroundStyle(Palette.ink)
+            .padding(.top, 2)
+    }
+
+    /// Was vom Auftrag schon bezahlt und berechnet ist; ohne Abschlag, dass noch nichts berechnet ist.
+    private func facts(_ job: OfferBoard.Job) -> some View {
+        let line = job.line
+        return VStack(alignment: .leading, spacing: 2) {
+            if job.paidCents > 0 { Text(T("offers.paidOf", job.paidCents.euro, line.offerCents.euro)) }
+            if job.billedCents > 0, line.openCents > 0 || job.paidCents <= 0 {
+                Text(T("offers.billedOf", job.billedCents.euro, line.offerCents.euro))
+            }
+            if job.apartCents > 0 { Text(T("offers.paidApart", job.apartCents.euro)) }
+            if line.overdueCents > 0 {
+                Text(T("start.overdueSum", line.overdueCents.euro)).font(.app(.subheadline, .semibold)).foregroundStyle(Palette.alert)
+            }
+            if job.hasDraft {
+                Text(T("offers.invoiceDraft"))
+            } else if job.paidCents <= 0, job.billedCents <= 0 {
+                Text(T("offers.notBilled"))
+            }
+        }
+        .font(.app(.subheadline))
+        .monospacedDigit()
+        .foregroundStyle(Palette.muted)
+        .padding(.top, 4)
+    }
+
+    /// Wie lange das Angebot noch gilt und seit wann der Kunde es hat.
+    private func term(_ doc: BillingDocument) -> some View {
+        let sent = T("offers.sentOn", ScalePen.shortDate(doc.sentAt ?? doc.issueDate)) + ", " + T("offers.waitingOne")
+        return VStack(alignment: .leading, spacing: 2) {
+            if let end = doc.dueDate {
+                let validity = OfferValidity(end: end, today: store.today)
+                let until = validity.daysLeft > 0 ? ", " + T("tape.gap.until", ScalePen.shortDate(end)) : ""
+                Text(validity.isExpired ? expired(end) : validity.text + until)
+                    .font(.app(.subheadline, .semibold))
+                    .foregroundStyle(validity.isExpired ? Palette.alert : Palette.ink)
+            }
+            Text(sent).foregroundStyle(Palette.muted)
+        }
+        .font(.app(.subheadline))
+        .monospacedDigit()
+        .padding(.top, 4)
+    }
+
+    /// Bei sehr großer Schrift stehen erst Aussage und Knopf da, dann das Bild.
+    @ViewBuilder
+    private func largePicture(_ doc: BillingDocument, route: DocRoute) -> some View {
+        if isLarge {
+            NavigationLink(value: route) { LeadPicture(picture: store.workPicture(for: doc.id), height: 220) }
+                .buttonStyle(.plain)
+                .accessibilityHidden(true)
+                .padding(.top, 20)
         }
     }
 
-    /// Vom Senden bis zum letzten gültigen Tag: schwarz ist, was noch bleibt.
-    @ViewBuilder
-    private func term(_ doc: BillingDocument) -> some View {
-        let start = doc.sentAt ?? doc.issueDate
-        VStack(alignment: .leading, spacing: 6) {
-            if let end = doc.dueDate, let term = OfferTerm(start: start, end: end, today: store.today) {
-                PlainBar(parts: [PlainBar.Part(share: 1 - term.elapsedShare, color: Palette.button)], endsRight: true)
+    // MARK: Gruppen
+
+    private var list: some View {
+        let bill = board.otherToBill, waiting = board.otherWaiting, settled = board.settled
+        let hasLead = board.lead != OfferBoard.Lead.none
+        return VStack(alignment: .leading, spacing: 0) {
+            if !bill.isEmpty {
+                groupTitle(T("offers.group.bill"), sum: board.toBillCents, meaning: T("offers.toBillSum"))
+                ForEach(bill) { jobRow($0, hasLine: $0.id != bill.first?.id) }
             }
-            SideBySide(alignment: .firstTextBaseline) {
-                Text(T("offers.sentOn", ScalePen.shortDate(start))).foregroundStyle(Palette.muted)
-            } trailing: {
-                if let end = doc.dueDate {
-                    let validity = OfferValidity(end: end, today: store.today)
-                    let until = validity.daysLeft > 0 ? ", " + T("tape.gap.until", ScalePen.shortDate(end)) : ""
-                    Text(validity.isExpired ? expired(end) : validity.text + until)
-                        .font(.app(.subheadline, .semibold))
-                        .foregroundStyle(validity.isExpired ? Palette.alert : Palette.ink)
+            if !waiting.isEmpty {
+                groupTitle(T("offers.group.waiting"), sum: board.waiting.count > 1 ? board.waitingCents : nil)
+                ForEach(waiting.prefix(Self.early)) { waitingRow($0, hasLine: $0.id != waiting.first?.id) }
+            }
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(waiting.dropFirst(Self.early)) { waitingRow($0, hasLine: true) }
+                if !settled.isEmpty {
+                    groupTitle(OfferListView.Group.accepted.title, hasLine: hasLead)
+                    ForEach(settled) { jobRow($0, hasLine: $0.id != settled.first?.id) }
+                }
+                if !board.drafts.isEmpty {
+                    groupTitle(OfferListView.Group.drafts.title, hasLine: hasLead || !settled.isEmpty)
+                    ForEach(board.drafts) { quietRow($0, state: "", hasLine: $0.id != board.drafts.first?.id) }
+                }
+                if !board.done.isEmpty {
+                    groupTitle(OfferListView.Group.done.title, hasLine: hasLead || !settled.isEmpty || !board.drafts.isEmpty)
+                    ForEach(board.done) { quietRow($0, state: doneText($0), hasLine: $0.id != board.done.first?.id) }
                 }
             }
-            .font(.app(.subheadline))
-            .monospacedDigit()
-            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.top, 14)
+    }
+
+    /// Überschrift mit feiner Linie darüber. Rechts klein die Summe der ganzen Gruppe samt dem Auftrag, der oben groß steht, darum
+    /// „insgesamt“. `meaning`: was die Summe bedeutet, für VoiceOver ausgesprochen.
+    private func groupTitle(_ title: String, sum: Int? = nil, meaning: String = "", hasLine: Bool = true) -> some View {
+        let total = sum.map { T("offers.total", $0.euro) } ?? ""
+        let spoken = [title, total, meaning].filter { !$0.isEmpty }.joined(separator: ", ")
+        return VStack(alignment: .leading, spacing: 0) {
+            if hasLine { Hairline() }
+            GroupTitle(title: title, trailing: total)
+                .padding(.top, isLarge ? 0 : -6)
+                .padding(.bottom, 2)
+                .accessibilityLabel(spoken)
+        }
     }
 
     // MARK: Zeilen
 
-    /// Abstand über und unter dem Inhalt einer Zeile.
-    private var rowPadding: CGFloat { isCompact ? 8 : 10 }
+    private enum Tone {
+        case quiet, strong, alert
 
-    /// Das kleine Bild einer Zeile, überall gleich groß: das Foto, sonst das Zeichen der Leistung.
-    private func rowPicture(_ doc: BillingDocument) -> some View {
-        WorkFigure(picture: store.workPicture(for: doc.id).inRow(title: doc.workTitle))
+        var color: Color {
+            switch self {
+            case .quiet: Palette.muted
+            case .strong: Palette.ink
+            case .alert: Palette.alert
+            }
+        }
     }
 
     /// Tippen öffnet den Auftrag; die Rechnung steht dort als Hauptknopf und hier bei langem Druck.
     private func jobRow(_ job: OfferBoard.Job, hasLine: Bool) -> some View {
-        var parts = [job.isPartlyBilled ? T("offers.restAfter", work(job.offer)) : work(job.offer)]
-        if job.hasDraft { parts.append(T("offers.invoiceDraft")) }
-        return NavigationLink(value: route(job)) {
+        row(job.offer, cents: job.cents, state: jobState(job), hasLine: hasLine, route: Self.route(job))
+            .contextMenu { Button(writeTitle(job)) { write(job) } }
+            .accessibilityAction(named: writeTitle(job)) { write(job) }
+    }
+
+    private func jobState(_ job: OfferBoard.Job) -> String {
+        if job.apartCents > 0 { return T("offers.paidApart", job.apartCents.euro) }
+        if job.hasDraft { return T("offers.invoiceDraft") }
+        return job.isPartlyBilled ? T("offers.restAfter") : T("offers.notBilled")
+    }
+
+    /// Tippen öffnet das Angebot mit „Antwort des Kunden“; zugesagt oder abgesagt geht auch hier bei langem Druck.
+    private func waitingRow(_ doc: BillingDocument, hasLine: Bool) -> some View {
+        var state = ""
+        var tone = Tone.quiet
+        if let end = doc.dueDate {
+            let validity = OfferValidity(end: end, today: store.today)
+            state = validity.isExpired ? expired(end) : validity.text
+            tone = validity.isExpired ? .alert : (validity.isSoon ? .strong : .quiet)
+        }
+        return row(doc, cents: doc.totals.grossCents, state: state, tone: tone, hasLine: hasLine, route: DocRoute(id: doc.id))
+            .contextMenu { answers(doc) }
+            .accessibilityActions { answers(doc) }
+    }
+
+    private func quietRow(_ doc: BillingDocument, state: String, hasLine: Bool) -> some View {
+        row(doc, cents: doc.totals.grossCents, state: state, amountColor: Palette.muted, hasLine: hasLine, route: DocRoute(id: doc.id))
+    }
+
+    private func row(_ doc: BillingDocument, cents: Int, state: String, tone: Tone = .quiet, amountColor: Color = Palette.ink,
+                     hasLine: Bool, route: DocRoute) -> some View {
+        NavigationLink(value: route) {
             HStack(spacing: 14) {
-                if !isLarge { rowPicture(job.offer) }
+                // Bei sehr großer Schrift braucht der Text die ganze Breite.
+                if !isLarge { rowPicture(doc) }
                 VStack(alignment: .leading, spacing: 0) {
-                    titleAndAmount(name(job.offer), job.cents.euro)
-                    Text(parts.joined(separator: "\n")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                    titleAndAmount(name(doc), cents.euro, amountColor)
+                    Text(work(doc)).foregroundStyle(Palette.muted).lineLimit(isLarge ? nil : 2)
+                    if !state.isEmpty {
+                        Text(state)
+                            .font(.app(.subheadline, tone == .quiet ? .regular : .semibold))
+                            .foregroundStyle(tone.color)
+                    }
                 }
+                .font(.app(.subheadline))
+                .frame(maxWidth: .infinity, alignment: .leading)
                 RowArrow()
             }
             .multilineTextAlignment(.leading)
-            .padding(.vertical, rowPadding)
-            .frame(minHeight: 60)
+            .padding(.vertical, 10)
             .overlay(alignment: .top) { if hasLine { Hairline() } }
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
-        .contextMenu { Button(writeTitle(job)) { write(job) } }
-        .accessibilityAction(named: writeTitle(job)) { write(job) }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(offerListSpace)).maxY } action: { measured.rowEnds[doc.id] = $0 }
     }
 
-    private func titleAndAmount(_ title: String, _ amount: String) -> some View {
+    /// Das kleine Bild einer Zeile, überall gleich groß: das Foto, sonst das Zeichen der Leistung.
+    private func rowPicture(_ doc: BillingDocument) -> some View {
+        WorkFigure(picture: store.workPicture(for: doc.id).inRow(title: doc.workTitle), size: CGSize(width: 56, height: 56), radius: 12)
+    }
+
+    private func titleAndAmount(_ title: String, _ amount: String, _ color: Color) -> some View {
         SideBySide(alignment: .firstTextBaseline) {
-            Text(title).lineLimit(isLarge ? nil : 2)
+            Text(title).foregroundStyle(Palette.ink).lineLimit(isLarge ? nil : 2)
         } trailing: {
-            Text(amount).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
+            Text(amount).monospacedDigit().foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
         }
-        .font(.app(.body, .medium))
-        .foregroundStyle(Palette.ink)
-    }
-
-    /// „Antwort“ steht bei dem Angebot, das zuerst abläuft, und bei jedem, das bald abläuft oder abgelaufen ist; bei den übrigen genügt
-    /// ein langer Druck oder das Angebot selbst.
-    private func waitingRow(_ doc: BillingDocument, isNext: Bool) -> some View {
-        let validity = doc.dueDate.map { OfferValidity(end: $0, today: store.today) }
-        let asks = isNext || (validity.map { $0.isSoon || $0.isExpired } ?? false)
-        return VStack(alignment: .leading, spacing: 0) {
-            // Die erste steht gleich unter der Überschrift ihrer Gruppe.
-            if !isNext { Hairline() }
-            NavigationLink(value: DocRoute(id: doc.id)) {
-                HStack(alignment: .top, spacing: 14) {
-                    // Bei sehr großer Schrift braucht der Text die ganze Breite.
-                    if !isLarge { rowPicture(doc) }
-                    VStack(alignment: .leading, spacing: 0) {
-                        titleAndAmount(name(doc), doc.totals.grossCents.euro)
-                        HStack(alignment: .top, spacing: 8) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(work(doc)).font(.app(.subheadline)).foregroundStyle(Palette.muted).lineLimit(isLarge ? nil : 2)
-                                if let validity { rest(validity, end: doc.dueDate) }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            // Hält den Platz frei: Der Knopf liegt über der Zeile, nicht in ihr (kein Knopf im Knopf).
-                            if asks, !isLarge { answerLabel.modifier(AnswerPillShape()).padding(.top, 3).hidden() }
-                        }
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .padding(.vertical, rowPadding)
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .combine)
-            }
-            .buttonStyle(.plain)
-            .contextMenu { answers(doc) }
-            .accessibilityActions { answers(doc) }
-            .overlay(alignment: .bottomTrailing) {
-                if asks, !isLarge { answerButton(doc).padding(.bottom, rowPadding) }
-            }
-            if asks, isLarge {
-                Button { answering = doc } label: { Text(T("offers.answer")).frame(maxWidth: .infinity) }
-                    .buttonStyle(OutlinePillStyle(inset: 13))
-                    .accessibilityHint(name(doc))
-                    .padding(.bottom, 16)
-            }
-        }
-    }
-
-    private var answerLabel: some View { Text(T("offers.answer.short")).lineLimit(1) }
-
-    private func answerButton(_ doc: BillingDocument) -> some View {
-        Button { answering = doc } label: { answerLabel }
-            .buttonStyle(OutlinePillStyle(inset: AnswerPillShape.inset))
-            .accessibilityLabel(T("offers.answer"))
-            .accessibilityHint(name(doc))
-    }
-
-    /// Die Restzeit in Worten.
-    @ViewBuilder
-    private func rest(_ validity: OfferValidity, end: Date?) -> some View {
-        if validity.isExpired {
-            Text(end.map(expired) ?? validity.text)
-                .font(.app(.subheadline, .semibold))
-                .foregroundStyle(Palette.alert)
-        } else {
-            Text(validity.text)
-                .font(.app(.subheadline, validity.isSoon ? .semibold : .regular))
-                .foregroundStyle(validity.isSoon ? Palette.ink : Palette.muted)
-        }
-    }
-
-    /// Zugesagt, aber es bleibt nichts zu berechnen (der Rechnungsentwurf ist schon bezahlt): weiter erreichbar, zählt oben nicht mit.
-    @ViewBuilder
-    private func paidJobs(_ jobs: [OfferBoard.Job], isFirst: Bool) -> some View {
-        if !jobs.isEmpty {
-            groupTitle(T("offers.group.accepted"), isFirst: isFirst)
-            ForEach(jobs) { jobRow($0, hasLine: $0.id != jobs.first?.id) }
-        }
-    }
-
-    @ViewBuilder
-    private func plain(_ group: OfferListView.Group, _ docs: [BillingDocument], isFirst: Bool) -> some View {
-        if !docs.isEmpty {
-            groupTitle(group.title, isFirst: isFirst)
-            ForEach(docs) { doc in
-                NavigationLink(value: DocRoute(id: doc.id)) {
-                    LedgerRow(title: name(doc), subtitle: group == .drafts ? work(doc) : doneText(doc), amount: doc.totals.grossCents.euro,
-                              amountColor: Palette.muted, showsDivider: doc.id != docs.last?.id)
-                        .accessibilityElement(children: .combine)
-                }
-                .buttonStyle(.plain)
-            }
-        }
+        .font(.app(.body, .semibold))
     }
 
     // MARK: Worte und Wege
@@ -340,10 +310,10 @@ struct OfferBoardView: View {
     /// Abgesagt oder abgerechnet.
     private func doneText(_ doc: BillingDocument) -> String {
         let status = store.status(of: doc)
-        return work(doc) + " · " + (status == .declined ? status.title : T("offer.state.billed"))
+        return status == .declined ? status.title : T("offer.state.billed")
     }
 
-    private func route(_ job: OfferBoard.Job) -> DocRoute { DocRoute(id: job.id, isJob: job.hasPartials || job.hasDraft) }
+    static func route(_ job: OfferBoard.Job) -> DocRoute { DocRoute(id: job.id, isJob: job.hasPartials || job.hasDraft) }
 
     private func writeTitle(_ job: OfferBoard.Job) -> String {
         if job.hasDraft { return T("offer.openInvoice") }
@@ -366,18 +336,88 @@ struct OfferBoardView: View {
     }
 }
 
-/// Maße der Kapsel „Antwort“, damit der freigehaltene Platz genau so groß ist wie der Knopf darüber.
-private struct AnswerPillShape: ViewModifier {
-    static let inset: CGFloat = 16
+/// Gemessene Höhen unter dem Bild: der Text mit dem Hauptknopf und die untere Kante jeder Zeile.
+struct OfferMeasures: Equatable {
+    var text: CGFloat = 0
+    var rowEnds: [UUID: CGFloat] = [:]
+}
 
-    func body(content: Content) -> some View {
-        content.font(.app(.subheadline, .semibold)).padding(.horizontal, Self.inset).frame(minHeight: 44)
+private extension View {
+    /// Ganze Breite, linksbündig, jede Zeile ausgeschrieben, ein Ziel zum Tippen.
+    func leadText() -> some View {
+        multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
     }
 }
 
-/// Das Bild des großen Auftrags: das eigene Foto in voller Höhe. Ohne Foto nur ein flacher Streifen mit der gemessenen Wand und ihrer
-/// Fläche oder dem Zeichen der Leistung, damit die Liste früher beginnt. Alles steht auch in den Dokumenten, darum liest VoiceOver es
-/// nicht vor.
+/// Oben auf „Angebote“, randlos bis unter die Uhr: das Foto der Baustelle mit einem dunklen Verlauf für Titel und Uhr. Ohne Foto in
+/// derselben Fläche die gemessene Wand im Maß, sonst ruhig das Zeichen der Leistung. Alles steht auch in den Dokumenten, darum liest
+/// VoiceOver es nicht vor.
+struct OfferHero: View {
+    let picture: WorkPicture
+    let height: CGFloat
+    /// Platz für Uhr und Titel.
+    let top: CGFloat
+    /// Das Foto, das gerade wirklich zu sehen ist: Danach richten sich Titel und Uhr.
+    @Binding var shownPhoto: String?
+    /// Die Datei dieses Fotos fehlt.
+    @State private var missingPhoto: String?
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .background(Palette.soft)
+            .clipped()
+            .contentShape(Rectangle())
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch picture {
+        case .photo(let name):
+            if missingPhoto == name { sign(WorkDrawing.tool.symbol) } else { photo(name) }
+        case .sketch(let measurement): WallSketch(measurement).padding(.top, top)
+        case .drawing(let drawing): sign(drawing.symbol)
+        case .none: sign("doc.text")
+        }
+    }
+
+    private func photo(_ name: String) -> some View {
+        WorkPhoto(name: name, height: height, maxSide: 1600) { isLoaded in
+            shownPhoto = isLoaded ? name : nil
+            missingPhoto = isLoaded ? nil : name
+        }
+        .allowsHitTesting(false)
+        .overlay(alignment: .top) { shade.opacity(shownPhoto == name ? 1 : 0) }
+    }
+
+    /// Dunkel genug für weiße Schrift, auch vor einer hellen Wand; darunter läuft er aus.
+    private var shade: some View {
+        LinearGradient(stops: [Gradient.Stop(color: .black.opacity(0.6), location: 0),
+                               Gradient.Stop(color: .black.opacity(0.48), location: 0.55),
+                               Gradient.Stop(color: .black.opacity(0), location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: min(height, top + 52))
+            .allowsHitTesting(false)
+    }
+
+    private func sign(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 52, weight: .light))
+            .foregroundStyle(Palette.muted)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.top, top)
+    }
+}
+
+/// Das Bild des großen Auftrags bei sehr großer Schrift, unter dem Knopf: das eigene Foto in voller Höhe. Ohne Foto nur ein flacher
+/// Streifen mit der gemessenen Wand und ihrer Fläche oder dem Zeichen der Leistung. Alles steht auch in den Dokumenten, darum liest
+/// VoiceOver es nicht vor.
 struct LeadPicture: View {
     let picture: WorkPicture
     /// Höhe eines Fotos; der Streifen ist immer gleich flach.
@@ -431,47 +471,5 @@ struct LeadPicture: View {
         Palette.band
             .frame(height: shownHeight)
             .overlay { Image(systemName: symbol).font(.system(size: 32, weight: .light)).foregroundStyle(Palette.ink) }
-    }
-}
-
-/// Schlichter Balken ohne Striche für Anteile und Zeit; Striche gehören auf dieser Seite nur zum echten Maß.
-struct PlainBar: View {
-    struct Part {
-        let share: Double
-        let color: Color
-    }
-
-    let parts: [Part]
-    /// Farbe der Strecke, die kein Teil füllt.
-    var ground: Color = Palette.term
-    /// Der gefüllte Teil endet am rechten Rand (was noch bleibt) statt am linken zu beginnen.
-    var endsRight = false
-
-    nonisolated static let height: CGFloat = 8
-
-    /// Breiten im Maß der Anteile; zusammen nie mehr als der ganze Balken.
-    nonisolated static func widths(_ shares: [Double], in width: CGFloat) -> [CGFloat] {
-        var free = max(0, width)
-        return shares.map { share in
-            let part = min(free, max(0, width) * CGFloat(max(0, share)))
-            free -= part
-            return part
-        }
-    }
-
-    var body: some View {
-        Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ground))
-            let widths = Self.widths(parts.map(\.share), in: size.width)
-            var x: CGFloat = endsRight ? size.width - widths.reduce(0, +) : 0
-            for (part, width) in zip(parts, widths) {
-                context.fill(Path(CGRect(x: x, y: 0, width: width, height: size.height)), with: .color(part.color))
-                x += width
-            }
-        }
-        .frame(height: Self.height)
-        .clipShape(Capsule())
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
     }
 }

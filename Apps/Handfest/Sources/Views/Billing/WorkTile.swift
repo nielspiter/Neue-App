@@ -31,6 +31,7 @@ struct WorkTile: View {
 struct WorkFigure: View {
     let picture: WorkPicture
     var size = CGSize(width: 72, height: 56)
+    var radius: CGFloat = 6
 
     var body: some View {
         content.frame(width: size.width, height: size.height).accessibilityHidden(true)
@@ -48,15 +49,15 @@ struct WorkFigure: View {
                 }
             }
             .frame(width: size.width, height: size.height)
-            .background(Palette.band, in: RoundedRectangle(cornerRadius: 6))
-        case .photo(let name): WorkPhoto(name: name, width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: 6))
+            .background(Palette.band, in: RoundedRectangle(cornerRadius: radius))
+        case .photo(let name): WorkPhoto(name: name, width: size.width, height: size.height).clipShape(RoundedRectangle(cornerRadius: radius))
         case .drawing(let drawing): field(drawing.symbol)
         case .none: field("doc.text")
         }
     }
 
     private func field(_ symbol: String) -> some View {
-        RoundedRectangle(cornerRadius: 6)
+        RoundedRectangle(cornerRadius: radius)
             .fill(Palette.band)
             .overlay { Image(systemName: symbol).font(.system(size: 24)).foregroundStyle(Palette.ink) }
     }
@@ -94,6 +95,8 @@ struct WorkPhoto: View {
     var width: CGFloat?
     let height: CGFloat
     var maxSide: CGFloat = 400
+    /// Meldet, ob das Foto jetzt zu sehen ist oder seine Datei fehlt.
+    var onLoad: ((Bool) -> Void)?
     @State private var image: UIImage?
     @State private var isMissing = false
 
@@ -119,6 +122,7 @@ struct WorkPhoto: View {
         let key = (name + "@\(Int(side))") as NSString
         if let known = Self.cache.object(forKey: key) {
             image = known
+            onLoad?(true)
             return
         }
         image = nil
@@ -128,5 +132,6 @@ struct WorkPhoto: View {
         if let small { Self.cache.setObject(small, forKey: key) }
         image = small
         isMissing = small == nil
+        onLoad?(small != nil)
     }
 }

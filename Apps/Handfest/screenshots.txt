@@ -42,6 +42,8 @@ light
 35-angebote-wenig -shotStage 2 -seedDemo YES -seedSet oneOffer -startTab offers
 35-angebote-wenig-neu -shotStage 2 -seedDemo YES -seedSet oneOffer -startTab offers -lookVariant bold
 35-angebote-gemischt-neu -shotStage 2 -seedDemo YES -seedSet offerMix -startTab offers -lookVariant bold
+35-angebote-nur-wartend-neu -shotStage 2 -seedDemo YES -seedSet offersWaiting -startTab offers -lookVariant bold
+35-angebote-leer-neu -shotStage 2 -seedDemo YES -seedSet empty -startTab offers -lookVariant bold
 35-angebote-pl-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold -AppleLanguages (pl) -AppleLocale pl_PL
 35-angebote-groesste-schrift-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 35-angebote-groesste-schrift-gerollt-neu -shotStage 2 -seedDemo YES -startTab offers -lookVariant bold -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
