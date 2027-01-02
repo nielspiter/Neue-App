@@ -213,7 +213,7 @@ struct GarageView: View {
         } else {
             Group { stopFile(car, inspection) }.environment(\.quietFindings, true)
         }
-        carRows(car)
+        carRows(car, isStop: !inspection.driveStops.isEmpty)
     }
 
     @ViewBuilder
@@ -261,8 +261,8 @@ struct GarageView: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
     }
 
-    /// „Nicht weiterfahren“: rote Fläche als einziges Rot, direkt darunter die Taste „Was jetzt zu tun ist“, dann jede weitere Warnung als eine Zeile
-    /// mit „nicht fahren“, aufklappbar. Kein Schadenfoto: Die Schäden stehen als Zeilen darunter, Frage und Beträge nur im Prüfbericht.
+    /// „Nicht weiterfahren“: rote Fläche als einziges Rot, direkt darunter die Taste „Was jetzt zu tun ist“, dann jede weitere fahrverbietende
+    /// Warnung offen mit ganzem Wortlaut. Kein Schadenfoto und höchstens zwei Zeilen unten: Alles Weitere steht im Prüfbericht.
     @ViewBuilder
     private func stopFile(_ car: Car, _ inspection: Inspection) -> some View {
         let isShort: Bool = GarageFit.isShort(screen)
@@ -275,18 +275,16 @@ struct GarageView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topHeight = $0 }
         VStack(alignment: .leading, spacing: 0) {
             stepsButton(inspection).padding(.top, StopFit.gap)
-            stopWarnings(inspection)
+            stopWarnings(inspection, isShort: isShort)
             stopHints(inspection)
-            nextButton(car, inspection).lupeWholeLine().padding(.top, 6)
+            nextButton(car, inspection).lupeWholeLine().padding(.top, 14)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stopHeight = $0 }
-        if isLarge {
-            foundRows(car, inspection, showsAmount: false).padding(.top, 10)
-        } else if !isDamage(inspection) {
+        if !isLarge, !isDamage(inspection) {
             hero(car, inspection, height: fit.height).lupeWholeLine().padding(.top, StopFit.gap)
         }
         stopFacts(car, inspection).padding(.top, 14)
-        walkRows(car, inspection).padding(.top, 6)
+        stopRows(car, inspection).padding(.top, 6)
     }
 
     /// Die Hauptaktion bei Gefahr. Eine Nummer zum Anrufen hat die App nicht, darum verspricht sie auch keine.
@@ -302,7 +300,7 @@ struct GarageView: View {
     /// Bericht oder weiterer Rundgang bleibt erreichbar, tritt aber zurück.
     private func nextButton(_ car: Car, _ inspection: Inspection) -> some View {
         Button { goOn(car, inspection) } label: { Text(mainTitle(inspection)) }
-            .buttonStyle(QuietButtonStyle())
+            .buttonStyle(OutlineButtonStyle())
     }
 
     private func isDamage(_ inspection: Inspection) -> Bool { inspection.isComplete && !inspection.counted.isEmpty }
@@ -337,15 +335,14 @@ struct GarageView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Jede weitere Warnung, die das Fahren verbietet oder davon abhängig macht: zugeklappt mit „nicht fahren“, aufgeklappt mit vollem Wortlaut.
-    private func stopWarnings(_ inspection: Inspection) -> some View {
+    /// Jede weitere Warnung, die das Fahren verbietet oder davon abhängig macht: immer offen mit vollem Wortlaut.
+    private func stopWarnings(_ inspection: Inspection, isShort: Bool) -> some View {
         let warnings: [StationIssue] = inspection.issuesBesideStop.filter(\.limitsDriving)
         return VStack(alignment: .leading, spacing: 0) {
             ForEach(warnings, id: \.self) { issue in
-                NoticeFold(short: issue.driveShort ?? issue.text, full: issue.text).lupeWholeLine()
+                noteRow(issue, isRed: false, isShort: isShort).lupeWholeLine().padding(.top, StopFit.gap)
             }
         }
-        .padding(.top, warnings.isEmpty ? 0 : 8)
         .lupeWholeWords()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -474,17 +471,21 @@ struct GarageView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Ein Betrag, ein Satz: „500–900 €“, darunter „weniger bieten als die verlangten 12.900 €“.
+    /// Ein ganzer Satz mit großem Betrag: „Biete 500–900 € weniger“, darunter „Verlangt: 12.900 €“ und rechts „Beispiel“.
     @ViewBuilder
     private func amounts(_ sums: CarSums, isSample: Bool) -> some View {
         if sums.hasRange {
             VStack(alignment: .leading, spacing: 2) {
-                LupeStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(sums.rangeText).font(.title2.weight(.semibold).monospacedDigit())
-                    LupeSpacer()
-                    if isSample { Text(T("demo.tag")).lupe(.body) }
+                Text(roomLine(sums.rangeText))
+                if sums.askingText != nil || isSample {
+                    LupeStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if let asking = sums.askingText {
+                            Text(T("garage.room.of", asking)).font(.body.monospacedDigit())
+                        }
+                        LupeSpacer()
+                        if isSample { Text(T("demo.tag")).lupe(.body) }
+                    }
                 }
-                Text(roomLine(sums.askingText)).font(.subheadline.monospacedDigit())
             }
             .foregroundStyle(Lupe.fg)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -494,12 +495,12 @@ struct GarageView: View {
         }
     }
 
-    /// Der Angebotspreis steht halbfett im Satz.
-    private func roomLine(_ asking: String?) -> AttributedString {
-        guard let asking else { return AttributedString(T("garage.room")) }
-        var line = AttributedString(T("garage.room.of", asking))
-        let bold: Font = .subheadline.weight(.semibold).monospacedDigit()
-        if let range = line.range(of: asking) { line[range].font = bold }
+    /// Der Betrag steht groß im Satz.
+    private func roomLine(_ amount: String) -> AttributedString {
+        var line = AttributedString(T("garage.room", amount))
+        line.font = Font.body.weight(.semibold)
+        let big: Font = .title2.weight(.semibold).monospacedDigit()
+        if let range = line.range(of: amount) { line[range].font = big }
         return line
     }
 
@@ -527,14 +528,13 @@ struct GarageView: View {
 
     /// Weitere Schäden, der Stand der Stationen, neuer Rundgang.
     private func walkRows(_ car: Car, _ inspection: Inspection) -> some View {
-        let isStop: Bool = !inspection.driveStops.isEmpty
-        // Was das Bild und seine Liste schon nennen, steht hier nicht noch einmal. Ohne Bild stehen hier alle, dann ohne Nummer.
-        let told: Int = isStop ? 0 : 1 + DamageHero.named(others: inspection.counted.count - 1)
+        // Was das Bild und seine Liste schon nennen, steht hier nicht noch einmal.
+        let told: Int = 1 + DamageHero.named(others: inspection.counted.count - 1)
         let others: [Finding] = isLarge ? [] : Array(inspection.counted.dropFirst(told))
         return VStack(alignment: .leading, spacing: 0) {
             if inspection.isComplete {
                 ForEach(Array(others.enumerated()), id: \.element.id) { index, finding in
-                    boldRow(finding.title, number: isStop ? nil : index + told + 1) { openReport(inspection.id) }
+                    boldRow(finding.title, number: index + told + 1) { openReport(inspection.id) }
                 }
                 if inspection.clearCount > 0 { boldRow(Fmt.clear(inspection.clearCount)) { openReport(inspection.id) } }
                 boldRow(T("garage.newWalk")) { newWalk(car.id) }
@@ -544,11 +544,26 @@ struct GarageView: View {
         }
     }
 
-    /// Fahrgestellnummer und Angaben zum Auto.
-    private func carRows(_ car: Car) -> some View {
+    /// „Nicht weiterfahren“: höchstens zwei Zeilen. Die gefundenen Schäden in einer, dann der neue Rundgang, unterwegs der Bericht.
+    /// Angaben und Fahrgestellnummer liegen hinter dem Namen im Kopf.
+    private func stopRows(_ car: Car, _ inspection: Inspection) -> some View {
+        // Unterwegs nennt die Tafel die Funde; bei sehr großer Schrift gibt es sie nicht.
+        let found: String? = inspection.isComplete || isLarge ? StationText.found(inspection.counted.map(\.title)) : nil
+        return VStack(alignment: .leading, spacing: 0) {
+            if let found { boldRow(found) { openReport(inspection.id) } }
+            if inspection.isComplete {
+                boldRow(T("garage.newWalk")) { newWalk(car.id) }
+            } else {
+                boldRow(T("garage.report"), StationText.count(inspection)) { openReport(inspection.id) }
+            }
+        }
+    }
+
+    /// Fahrgestellnummer und Angaben zum Auto. Bei „Nicht weiterfahren“ nur Name und Angaben, ohne Zeilen zum Antippen.
+    private func carRows(_ car: Car, isStop: Bool) -> some View {
         let vin: String? = car.vin.isEmpty ? nil : "…" + String(car.vin.suffix(6))
         return VStack(alignment: .leading, spacing: 0) {
-            boldRow(T("garage.vin"), vin) { sheet = .vin }
+            if !isStop { boldRow(T("garage.vin"), vin) { sheet = .vin } }
             VStack(alignment: .leading, spacing: 2) {
                 Text(car.displayName).lupe(.rowTitle).foregroundStyle(Lupe.fg)
                 if !subline(car).isEmpty {
@@ -559,7 +574,7 @@ struct GarageView: View {
             .accessibilityElement(children: .combine)
             .lupeWholeLine()
             .padding(.top, 14)
-            LinkRow(title: T("garage.edit"), height: Self.row) { sheet = .editCar(car) }.lupeWholeLine()
+            if !isStop { LinkRow(title: T("garage.edit"), height: Self.row) { sheet = .editCar(car) }.lupeWholeLine() }
         }
     }
 
@@ -756,12 +771,12 @@ struct GarageView: View {
             .padding(.top, 12)
     }
 
-    private func foundRows(_ car: Car, _ inspection: Inspection, showsAmount: Bool = true) -> some View {
+    private func foundRows(_ car: Car, _ inspection: Inspection) -> some View {
         let places: [LensItem] = items(inspection, car.form)
         return VStack(spacing: 0) {
             ForEach(inspection.counted) { finding in
                 FindingRow(finding: finding, image: store.image(of: finding, in: inspection),
-                           place: place(places.filter { $0.id == finding.id }, car), showsAmount: showsAmount) { openReport(inspection.id) }
+                           place: place(places.filter { $0.id == finding.id }, car)) { openReport(inspection.id) }
                 LupeRule()
             }
         }

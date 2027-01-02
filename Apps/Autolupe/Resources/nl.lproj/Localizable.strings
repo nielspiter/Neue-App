@@ -472,7 +472,6 @@
 "stop.brake" = "Remmen: %@. Niet rijden, ook geen proefrit. Rijd je al: stop veilig, motor uit. Eerst moet een garage ernaar kijken.";
 "stop.tire" = "Band: %@. Zo geen proefrit. Eerst moet een garage ernaar kijken.";
 "stop.handbrake" = "Staat de handrem erop? Dan brandt het ook. Gaat het niet uit als je hem lost, rijd dan niet.";
-"stop.until" = "%@: niet rijden tot het is uitgezocht";
 "stop.now" = "Wat je nu moet doen";
 "stop.step.stand" = "Laat de auto staan, ook geen proefrit.";
 "stop.step.moving" = "Rijd je nu: stop veilig, alarmlichten aan, motor uit.";
@@ -568,6 +567,6 @@
 "lamp.name.steering" = "Stuurinrichting";
 "tile.breaks" = "Achter|scherm Bevin|ding Carros|serie Kilo|meter|teller Rechter|zijde Waar|schu|wings|lamp gecon|tro|leerd op|vallend";
 "garage.quote" = "“%@”";
-"garage.room" = "minder bieden dan gevraagd";
-"garage.room.of" = "minder bieden dan de gevraagde %@";
+"garage.room" = "Bied %@ minder";
+"garage.room.of" = "Vraagprijs: %@";
 "report.pdf.failed" = "De pdf kon niet worden gemaakt. Maak wat ruimte vrij op je iPhone en probeer het opnieuw.";

@@ -472,7 +472,6 @@
 "stop.brake" = "Travões: %@. Não conduza, nem para experimentar. Se já estiver a conduzir: pare em segurança e desligue o motor. Primeiro tem de ser visto por uma oficina.";
 "stop.tire" = "Pneu: %@. Assim não faça o test drive. Primeiro tem de ser visto por uma oficina.";
 "stop.handbrake" = "O travão de mão está puxado? Então também acende. Se não apagar ao soltá-lo, não conduza.";
-"stop.until" = "%@: não conduza até esclarecer";
 "stop.now" = "O que fazer agora";
 "stop.step.stand" = "Deixe o carro parado, também sem test drive.";
 "stop.step.moving" = "Se estiver a conduzir: pare em segurança, ligue os quatro piscas, desligue o motor.";
@@ -568,6 +567,6 @@
 "lamp.name.steering" = "Direção";
 "tile.breaks" = "Carro|çaria Compar|timento Consta|tação quiló|metros verifi|cado Ferru|gem";
 "garage.quote" = "“%@”";
-"garage.room" = "a oferecer abaixo do preço pedido";
-"garage.room.of" = "a oferecer abaixo dos %@ pedidos";
+"garage.room" = "Ofereça %@ a menos";
+"garage.room.of" = "Preço pedido: %@";
 "report.pdf.failed" = "Não foi possível criar o PDF. Liberte algum espaço no iPhone e tente novamente.";

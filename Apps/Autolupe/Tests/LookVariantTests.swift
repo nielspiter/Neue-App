@@ -182,24 +182,35 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(StopFit(screen: 590, texts: 420).isWhole)
     }
 
-    /// Zugeklappt nennt jede fahrverbietende Warnung ihre Leuchte und „nicht fahren“; alles andere hat keine Kurzform.
-    func testFoldedWarningsStillSayDoNotDrive() {
+    /// Jede fahrverbietende Warnung steht offen da und nennt ihre Leuchte und „nicht fahren“, in jeder Sprache.
+    func testOpenWarningsSayDoNotDrive() {
         let defaults = UserDefaults.standard
         let before = LupeLanguage.current
         defer { defaults.set(before, forKey: LupeLanguage.key) }
-        let words: [String: String] = ["de": "nicht fahren", "en": "do not drive", "es": "no conduzcas", "fr": "ne roulez pas", "it": "non guidare",
-                                       "nl": "niet rijden", "pl": "nie jedź", "pt": "não conduza"]
-        let issues: [StationIssue] = [.stopLights(["X"]), .blinkingLights(["X"]), .handbrakeLights(["X"]), .manualLights(["X"]), .unknownLights(["X"]),
-                                      .warningLights(["X"]), .lowTread]
+        let words: [String: [String]] = ["de": ["nicht fahren", "nicht weiterfahren"], "en": ["do not drive"], "es": ["no conduzcas", "no sigas"],
+                                         "fr": ["ne roulez pas", "ne repartez pas"], "it": ["non guidare", "non proseguire"],
+                                         "nl": ["niet rijden", "rijd dan niet", "niet verder"], "pl": ["nie jedź"],
+                                         "pt": ["não conduza", "não continue"]]
+        let limits: [StationIssue] = [.stopLights(["X"]), .blinkingLights(["X"]), .handbrakeLights(["X"]), .manualLights(["X"]), .unknownLights(["X"])]
         for language in languages {
             defaults.set(language, forKey: LupeLanguage.key)
-            for issue in issues {
-                XCTAssertEqual(issue.driveShort != nil, issue.limitsDriving, language)
-                guard let short = issue.driveShort else { continue }
-                XCTAssertTrue(short.contains("X"), language)
-                XCTAssertTrue(short.contains(words[language] ?? "?"), "\(language): \(short)")
+            let accepted: [String] = words[language] ?? []
+            for issue in limits {
+                XCTAssertTrue(issue.limitsDriving, language)
+                let text: String = issue.text
+                XCTAssertTrue(text.contains("X"), language)
+                XCTAssertTrue(accepted.contains { text.contains($0) }, "\(language): \(text)")
             }
         }
+        for issue in [StationIssue.warningLights(["X"]), .lowTread] { XCTAssertFalse(issue.limitsDriving) }
+    }
+
+    /// Unter „Nicht weiterfahren“ stehen alle Schäden in einer Zeile; keiner fällt still weg.
+    func testFoundLineCountsEveryDamage() {
+        XCTAssertNil(StationText.found([]))
+        XCTAssertEqual(StationText.found(["A"]), "A")
+        XCTAssertEqual(StationText.found(["A", "B"]), "A, B")
+        XCTAssertEqual(StationText.found(["A", "B", "C", "D"]), "A, B " + T("garage.more", 2))
     }
 
     /// „Was jetzt zu tun ist“: in jeder Sprache vollständig, zuerst stehen lassen; die Frage zur Handbremse nur bei der Bremsleuchte.
@@ -219,7 +230,7 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Was „nicht fahren“ sagt, hat seine aufklappbare Zeile, alles andere auch. Zusammen fehlt nichts.
+    /// Was „nicht fahren“ sagt, steht ganz da, alles andere hat seine Zeile. Zusammen fehlt nichts.
     func testStopKeepsEveryWarning() throws {
         let garage = store()
         DemoData.seed(into: garage, doubt: true, now: fixedNow)
@@ -235,7 +246,7 @@ final class LookVariantTests: XCTestCase {
         for stop in [DriveStop.light("X"), .brakeLight("X"), .brake("X"), .tire("X")] { XCTAssertTrue(stop.namesWorkshop) }
     }
 
-    /// „Weniger bieten“ und das Angebot stehen in einem Satz, in jeder Sprache mit dem Preis.
+    /// „Biete … weniger“ nennt den Betrag, die Zeile darunter den verlangten Preis, in jeder Sprache.
     func testRoomNamesTheAskingPrice() {
         let defaults = UserDefaults.standard
         let before = LupeLanguage.current
@@ -243,6 +254,7 @@ final class LookVariantTests: XCTestCase {
         for language in languages {
             defaults.set(language, forKey: LupeLanguage.key)
             XCTAssertTrue(T("garage.room.of", "12.900 €").contains("12.900 €"), language)
+            XCTAssertTrue(T("garage.room", "500–900 €").contains("500–900 €"), language)
         }
     }
 

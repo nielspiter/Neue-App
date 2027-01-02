@@ -205,6 +205,24 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
+/// Umrandeter Knopf: zweite Wahl unter dem Hauptknopf, deutlich als Knopf zu erkennen.
+struct OutlineButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 25, style: .continuous)
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Lupe.fg)
+            .multilineTextAlignment(.center)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .overlay(shape.strokeBorder(Lupe.fg, lineWidth: 1.5))
+            .contentShape(shape)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
 // MARK: - Fund
 
 /// Ein Fund als Zeile: rundes Foto, Name, was der Betrag bezahlt, Betrag. Bei großer Schrift alles untereinander.
@@ -562,8 +580,8 @@ struct StopLead: View {
     }
 }
 
-/// Hinweis in der neuen Garage: Zeichen, ein kurzer fetter Satz, darunter in dunkler Schrift der Rat. Unter „Nicht weiterfahren“ steht
-/// stattdessen `NoticeFold`.
+/// Hinweis in der neuen Garage: Zeichen, ein kurzer fetter Satz, darunter in dunkler Schrift der Rat. Immer der ganze
+/// Wortlaut. Unter „Nicht weiterfahren“ (`quietFindings`) ist auch das Zeichen dunkel: Rot bleibt allein die Fläche darüber.
 struct NoticeRow: View {
     let sign: String
     let head: String
@@ -571,10 +589,11 @@ struct NoticeRow: View {
     /// Nur ohne rote Fläche darüber: Dann ist diese Zeile das Wichtigste und ihr erster Satz rot.
     var isRed = false
     let isShort: Bool
+    @Environment(\.quietFindings) private var isQuiet
 
     var body: some View {
         LupeStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.warn)
+            Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(isQuiet ? Lupe.fg : Lupe.warn)
                 .frame(minWidth: 24)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
@@ -586,49 +605,6 @@ struct NoticeRow: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Weitere Warnung unter „Nicht weiterfahren“: eine Zeile, die „nicht fahren“ immer nennt. Ein Tipp klappt den ganzen Wortlaut auf;
-/// VoiceOver liest ihn sofort.
-struct NoticeFold: View {
-    let short: String
-    let full: String
-    @State private var isOpen = false
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private func clean(_ text: String) -> String {
-        typeSize.isAccessibilitySize ? text : text.replacingOccurrences(of: "\u{00AD}", with: "")
-    }
-
-    var body: some View {
-        Button {
-            Haptics.tick()
-            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { isOpen.toggle() }
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "exclamationmark.triangle").font(.body.weight(.semibold)).foregroundStyle(Lupe.fg)
-                    .frame(minWidth: 24)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(clean(short)).font(.body.weight(.semibold))
-                    if isOpen { Text(clean(full)).font(.body) }
-                }
-                .foregroundStyle(Lupe.fg)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Image(systemName: isOpen ? "chevron.up" : "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(Lupe.mute)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .padding(.vertical, 6)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(full)
     }
 }
 

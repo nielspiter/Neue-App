@@ -472,7 +472,6 @@
 "stop.brake" = "Freins : %@. Ne roulez pas, même pour un essai. Si vous roulez : arrêtez-vous en sécurité, moteur coupé. Un garage doit d'abord vérifier.";
 "stop.tire" = "Pneu : %@. Pas d'essai dans cet état. Un garage doit d'abord vérifier.";
 "stop.handbrake" = "Le frein à main est serré ? Le voyant s'allume aussi. S'il ne s'éteint pas en le desserrant, ne roulez pas.";
-"stop.until" = "%@ : ne roulez pas avant vérification";
 "stop.now" = "Que faire maintenant";
 "stop.step.stand" = "Laissez la voiture à l’arrêt, pas d’essai non plus.";
 "stop.step.moving" = "Si vous roulez : arrêtez-vous en sécurité, feux de détresse allumés, moteur coupé.";
@@ -568,6 +567,6 @@
 "lamp.name.steering" = "Direction";
 "tile.breaks" = "Compar|timent carros|serie Comp|teur Habi|tacle Struc|ture";
 "garage.quote" = "« %@ »";
-"garage.room" = "à proposer en dessous du prix demandé";
-"garage.room.of" = "à proposer en dessous des %@ demandés";
+"garage.room" = "Proposez %@ de moins";
+"garage.room.of" = "Prix demandé : %@";
 "report.pdf.failed" = "Le PDF n’a pas pu être créé. Libérez un peu d’espace sur votre iPhone et réessayez.";

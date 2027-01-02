@@ -22,6 +22,13 @@ enum StationText {
         return parts.joined(separator: " · ")
     }
 
+    /// Alle Schäden in einer Zeile: „Riss, Delle und 1 weitere“. `nil` ohne Schaden.
+    static func found(_ titles: [String]) -> String? {
+        guard !titles.isEmpty else { return nil }
+        let named: String = titles.prefix(2).joined(separator: ", ")
+        return titles.count > 2 ? named + " " + T("garage.more", titles.count - 2) : named
+    }
+
     /// Rundgang: was die letzte Auswertung dieser Station ergab.
     static func lastResult(_ inspection: Inspection, _ station: StationID) -> String? {
         let record = inspection.record(station)
