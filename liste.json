@@ -1,65 +1,107 @@
 [
  {
-  "app": "Startbahn",
-  "zweig": "claude/pruef2-startbahn",
+  "app": "GainPlate",
+  "zweig": "claude/pruef2-gainplate",
   "fotos": true,
   "tests": "ja",
-  "namen": "10-verspaetet-umstieg-zu-kurz-neu,14-umstieg-knapp-neu,110-zwei-umstiege-neu"
+  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl"
  },
  {
-  "app": "Farbsaison",
-  "zweig": "claude/pruef2-farbsaison",
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-typ-neu,04n-typ-mehrheit-neu,02n-typ-neu-ohne-teile,08n-typ-dunkel-neu"
+  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-immer-unsicher,02n-heute-neu-arzthinweis"
  },
  {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
+  "app": "Bauchgefuehl",
+  "zweig": "claude/pruef2-bauchgefuehl",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-neu,02-heute-konjunktion-neu,02-heute-konjunktion-neu-dunkel,02-heute-ohne-winkel-neu"
+  "namen": "04n-ergebnis-neu-passt,04n-ergebnis-neu-lieber-nicht,04n-ergebnis-neu-passt-pl,04n-ergebnis-neu-passt-dunkel"
  },
  {
-  "app": "Zutatenklar",
-  "zweig": "claude/pruef2-zutatenklar",
+  "app": "Notenpult",
+  "zweig": "claude/pruef2-notenpult",
   "fotos": true,
   "tests": "ja",
-  "namen": "n-04-ergebnis-foto,n-04-ein-treffer,n-04-nichts-fragliches,n-04-ergebnis-pl"
+  "namen": "n01-pult-neu,n18-pult-neu-sechs,n24-pult-neu-neun,n03-pult-neu-alles-sauber"
  },
  {
-  "app": "Heimtunnel",
-  "zweig": "claude/pruef2-heimtunnel",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": true,
   "tests": "ja",
-  "namen": "1-start-neu,1b-verbunden-neu,1d-gescheitert-neu,1f-unterbrochen-neu"
+  "namen": "02n-start-neu,02n-neu-schmaler,08n-start-neu-dunkel"
  },
  {
-  "app": "Menuewahl",
-  "zweig": "claude/pruef2-menuewahl",
+  "app": "Rezeptheft",
+  "zweig": "claude/pruef2-rezeptheft",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-am-tisch-neu,02-am-tisch-leer-neu,08-am-tisch-neu-dunkel"
+  "namen": "02n-start-neu,02n-start-fehlt-neu,pl-start-fehlt-neu,dunkel-start-fehlt-neu"
  },
  {
-  "app": "Zeilenweise",
-  "zweig": "claude/pruef2-zeilenweise",
+  "app": "Ketoblick",
+  "zweig": "claude/pruef2-ketoblick",
   "fotos": true,
   "tests": "ja",
-  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung,04-seite-neu-rueckfall-zeilen,04-ergebnis-neu-pl"
+  "namen": "02n-heute-neu,05n-verlauf-neu"
  },
  {
-  "app": "Hausakte",
-  "zweig": "claude/pruef2-hausakte",
+  "app": "Wiederwert",
+  "zweig": "claude/pruef2-wiederwert",
   "fotos": true,
   "tests": "ja",
-  "namen": "66-neu-akte,67-neu-akte-abgelaufen,68-neu-akte-mehrere-abgelaufen,71-neu-pl-akte-abgelaufen"
+  "namen": "privat-w01n-start-neu,privat-w02n-teil-groesse-fehlt-neu,privat-w01n-start-polnisch-neu"
  },
  {
-  "app": "Laechelcheck",
-  "zweig": "claude/pruef2-laechelcheck",
+  "app": "Pfotencheck",
+  "zweig": "claude/pruef2-pfotencheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-nach-foto,02n-heute-neu-nicht-dran,08n-heute-dunkel-neu-nach-foto"
+  "namen": "ergebnis-neu,ergebnis-sofort-neu,ergebnis-unsicher-neu,ergebnis-neu-dunkel"
+ },
+ {
+  "app": "Vorfahrt",
+  "zweig": "claude/pruef2-vorfahrt",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "04-rueckmeldung,22-falsch-gewaehlt"
+ },
+ {
+  "app": "Fundwert",
+  "zweig": "claude/pruef2-fundwert",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "70-ergebnis-neu,78-ergebnis-neu-klaeren,79-ergebnis-neu-dunkel"
+ },
+ {
+  "app": "Rasenrat",
+  "zweig": "claude/pruef2-rasenrat",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "n-rasen,n-gift-rasen,n-d-gift-rasen,n-pl-rasen"
+ },
+ {
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "v1-unsicher-neu,v3-giftig-neu"
+ },
+ {
+  "app": "Kartenwert",
+  "zweig": "claude/pruef2-kartenwert",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
+ },
+ {
+  "app": "Monatsrest",
+  "zweig": "claude/pruef2-monatsrest",
+  "fotos": false,
+  "tests": "ja",
+  "namen": ""
  }
 ]
