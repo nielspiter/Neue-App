@@ -432,7 +432,5 @@
 "summary.alsoOpen" = "Also open";
 "summary.allDone" = "All done";
 "summary.check" = "Mark as done";
-"summary.place" = "%1$@ of %2$@";
+"summary.show" = "Show in transcript";
 "summary.none" = "No summary yet";
-"summary.more" = "read all";
-"summary.less" = "less";

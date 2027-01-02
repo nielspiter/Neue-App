@@ -432,7 +432,5 @@
 "summary.alsoOpen" = "Außerdem offen";
 "summary.allDone" = "Alles erledigt";
 "summary.check" = "Als erledigt abhaken";
-"summary.place" = "%1$@ von %2$@";
+"summary.show" = "In der Abschrift zeigen";
 "summary.none" = "Noch keine Zusammenfassung";
-"summary.more" = "ganz lesen";
-"summary.less" = "weniger";

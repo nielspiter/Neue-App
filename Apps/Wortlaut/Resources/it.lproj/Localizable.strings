@@ -432,7 +432,5 @@
 "summary.alsoOpen" = "Altro da fare";
 "summary.allDone" = "Tutto fatto";
 "summary.check" = "Segna come fatto";
-"summary.place" = "%1$@ di %2$@";
+"summary.show" = "Mostra nella trascrizione";
 "summary.none" = "Ancora nessun riepilogo";
-"summary.more" = "leggi tutto";
-"summary.less" = "meno";

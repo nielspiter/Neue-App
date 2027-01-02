@@ -1,3 +1,5 @@
+import SwiftUI
+import UIKit
 import XCTest
 import PhotoCore
 @testable import Wortlaut
@@ -319,7 +321,7 @@ final class LookVariantTests: XCTestCase {
             UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
             var segments: [Segment] = DemoData.appointment()
             let wanted: String = segments[26].text
-            segments[26].text = [20, 22, 26, 32].map { segments[$0].text }.joined(separator: " ")
+            segments[26].text = [20, 22, 26].map { segments[$0].text }.joined(separator: " ")
             let task: String = try XCTUnwrap(SummaryLine.parse(T("demo.1.summary")).first(where: \.isTask)?.text, code)
             for limit in [SummaryQuote.limit, SummaryQuote.narrowLimit] {
                 let quote: SummaryQuote = try XCTUnwrap(SummaryQuote.find(task, in: segments, limit: limit), code)
@@ -329,6 +331,50 @@ final class LookVariantTests: XCTestCase {
                 XCTAssertEqual(quote.whole, segments[26].text, code)
             }
         }
+    }
+
+    /// Unter einem Namen steht nie ein Wort einer anderen Person: weder der Absatz danach noch, was beim Abschreiben in denselben Absatz geriet.
+    func testQuoteHoldsOnlyTheWordsOfItsSpeaker() throws {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let segments: [Segment] = DemoData.appointment()
+            for line in SummaryLine.parse(T("demo.1.summary")) {
+                for limit in [SummaryQuote.limit, SummaryQuote.narrowLimit] {
+                    guard let quote = SummaryQuote.find(line.text, in: segments, limit: limit) else { continue }
+                    XCTAssertTrue(quote.segment.text.contains(quote.text.replacingOccurrences(of: " …", with: "")), "\(code): \(quote.text)")
+                    for other in segments where other.speaker != quote.segment.speaker {
+                        XCTAssertFalse(quote.text.contains(other.text), "\(code): \(quote.text)")
+                    }
+                }
+            }
+        }
+        // Mehrere Stimmen in einem Absatz: Nur der passende Satz steht da, nicht die Antwort dahinter.
+        let wanted = "Machen Sie vorn bitte einen Termin in drei Monaten."
+        let mixed: String = "Das Blut braucht seine Zeit und ein wenig Geduld. " + wanted + " Gern, das mache ich gleich. Dann sehen wir uns im März."
+        let place = Segment(start: 9, end: 40, text: mixed, speaker: "Dr. Brandt")
+        let quote: SummaryQuote = try XCTUnwrap(SummaryQuote.find("Termin in drei Monaten vereinbaren", in: [place]))
+        XCTAssertEqual(quote.text, wanted + " …")
+    }
+
+    /// Kleine Zeilen: mindestens 7 : 1 auf dem Seitengrund, hell und dunkel.
+    @MainActor
+    func testSmallLinesAreEasyToRead() {
+        for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let text: CGFloat = luminance(UIColor(AppRecipe.Palette.small).resolvedColor(with: traits))
+            let ground: CGFloat = luminance(UIColor(AppRecipe.Palette.paper).resolvedColor(with: traits))
+            XCTAssertGreaterThanOrEqual((max(text, ground) + 0.05) / (min(text, ground) + 0.05), 7)
+        }
+    }
+
+    private func luminance(_ color: UIColor) -> CGFloat {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        func linear(_ value: CGFloat) -> CGFloat { value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4) }
+        let r: CGFloat = 0.2126 * linear(red)
+        let g: CGFloat = 0.7152 * linear(green)
+        let b: CGFloat = 0.0722 * linear(blue)
+        return r + g + b
     }
 
     /// Ohne jedes Satzende bleibt ein Stück um die Stelle, an Wortgrenzen.

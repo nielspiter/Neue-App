@@ -432,7 +432,5 @@
 "summary.alsoOpen" = "Également à faire";
 "summary.allDone" = "Tout est fait";
 "summary.check" = "Marquer comme fait";
-"summary.place" = "%1$@ sur %2$@";
+"summary.show" = "Voir dans la transcription";
 "summary.none" = "Pas encore de résumé";
-"summary.more" = "tout lire";
-"summary.less" = "réduire";

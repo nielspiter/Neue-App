@@ -30,6 +30,8 @@ enum AppRecipe {
         static let ink = AppRecipe.dynamic(0x111827, 0xF3F4F6)
         /// Nebensächliche Schrift (mindestens 4,5 : 1 auf dem Grund).
         static let muted = AppRecipe.dynamic(0x5B6270, 0xA1A6B0)
+        /// Kleine Zeilen der neuen Gestaltung: deutlich dunkler als `muted` (rund 8 : 1).
+        static let small = AppRecipe.dynamic(0x414855, 0xC3C7CF)
         /// Feine Linien und Ränder (Haarlinie statt Schatten).
         static let line = AppRecipe.dynamic(0xE6E7EB, 0x2A2D35)
         /// Kopiertinte: was andere sagen, dazu Ring und Faden. Nie ein Knopf.

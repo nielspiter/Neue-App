@@ -432,7 +432,5 @@
 "summary.alsoOpen" = "Ook nog open";
 "summary.allDone" = "Alles gedaan";
 "summary.check" = "Markeren als gedaan";
-"summary.place" = "%1$@ van %2$@";
+"summary.show" = "Toon in transcript";
 "summary.none" = "Nog geen samenvatting";
-"summary.more" = "alles lezen";
-"summary.less" = "minder";

@@ -102,8 +102,8 @@ enum DemoData {
             first.summary = nil
             first.doneTasks = []
         case "long" where segments.count > 30:
-            // Nur, was Dr. Brandt von sich aus sagt: Antworten auf Fragen, die fehlen, klangen wie zwei Personen.
-            segments[26].text = [20, 22, 26, 32].map { segments[$0].text }.joined(separator: " ")
+            // Nur, was Dr. Brandt von sich aus sagt: Antworten („Gern. …“) klangen wie eine zweite Person.
+            segments[26].text = [20, 22, 26].map { segments[$0].text }.joined(separator: " ")
         case "one":
             let name: String? = segments.first?.speaker
             for index in segments.indices { segments[index].speaker = name }

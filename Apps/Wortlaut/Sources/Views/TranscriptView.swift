@@ -219,7 +219,7 @@ struct TranscriptView: View {
     private func titleOverDetails(_ details: String, size: CGFloat, small: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(conversation.title).typo(size, .semibold, relativeTo: .headline).foregroundStyle(P.ink).lineLimit(1)
-            Text(details).typo(small, relativeTo: .subheadline).foregroundStyle(P.muted).lineLimit(1)
+            Text(details).typo(small, relativeTo: .subheadline).foregroundStyle(P.small).lineLimit(1)
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
@@ -610,7 +610,7 @@ struct TranscriptView: View {
         } label: {
             Text(title)
                 .typo(16, .semibold, relativeTo: .subheadline)
-                .foregroundStyle(selected ? P.ink : P.muted)
+                .foregroundStyle(selected ? P.ink : isBold ? P.small : P.muted)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.vertical, 12)
@@ -623,7 +623,9 @@ struct TranscriptView: View {
 
     private var markedTitle: String {
         let count = segments.filter(\.marked).count
-        return count > 0 ? T("transcript.tab.marked.n", count) : T("transcript.tab.marked")
+        guard count > 0 else { return T("transcript.tab.marked") }
+        // „Markiert 2“ las sich wie ein zweiter Reiter desselben Namens.
+        return isBold ? T("transcript.tab.marked") + " (\(count))" : T("transcript.tab.marked.n", count)
     }
 
     @ViewBuilder
@@ -829,7 +831,7 @@ struct TranscriptView: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 summaryState.pageText()
-                SummaryPage(plan: SummaryPlan(lines, done: conversation.doneTasks), segments: segments, duration: BandCache.band(for: conversation).duration,
+                SummaryPage(plan: SummaryPlan(lines, done: conversation.doneTasks), segments: segments,
                             people: BandCache.people(for: conversation), player: player, onToggle: { toggleTask($0) }, onJump: { summaryJump = $0 })
                     .padding(.top, 16)
                 gapsNote

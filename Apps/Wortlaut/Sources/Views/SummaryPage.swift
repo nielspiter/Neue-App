@@ -31,8 +31,8 @@ struct SummaryPlan: Equatable {
 /// Der Wortlaut der Abschrift zu einer Zeile der Zusammenfassung. Ohne eindeutige Stelle gibt es kein Zitat (`SummaryLine.source`).
 struct SummaryQuote: Equatable {
     let segment: Segment
-    /// Der ganze Absatz; aus einem langen der passende Satz und was danach noch in etwa vier Zeilen passt. Er beginnt an einem Satzanfang,
-    /// fehlt dahinter etwas, steht „…“ da. Nie umformuliert.
+    /// Der ganze Absatz; aus einem langen nur der passende Satz. Kein Satz danach: Die App erkennt Stimmen nicht, und eine Antwort, die
+    /// beim Abschreiben in denselben Absatz geriet, stünde sonst unter dem falschen Namen. Fehlt dahinter etwas, steht „…“ da. Nie umformuliert.
     let text: String
     /// Auf großen iPhones etwa vier Zeilen.
     static let limit = 130
@@ -69,11 +69,6 @@ struct SummaryQuote: Equatable {
         if isEndless {
             // Die Erkennung hat kein Satzende gesetzt: ein Stück um das erste passende Wort, an Wortgrenzen.
             (from, to) = piece(of: text, in: parts[best], around: wanted, limit: limit)
-        } else {
-            for part in parts.dropFirst(best + 1) {
-                guard text.distance(from: from, to: part.upperBound) <= limit else { break }
-                to = part.upperBound
-            }
         }
         // Nur wer mitten im Satz beginnt, zeigt das mit „…“.
         let before: String = from > parts[best].lowerBound ? "… " : ""
@@ -119,8 +114,6 @@ struct SummaryQuote: Equatable {
 struct SummaryPage: View {
     let plan: SummaryPlan
     let segments: [Segment]
-    /// Länge des ganzen Gesprächs.
-    let duration: Double
     let people: [Band.Person]
     let player: Player
     /// Abhaken oder wieder öffnen.
@@ -154,10 +147,10 @@ struct SummaryPage: View {
                         }
                     }
                 }
-                .padding(.top, plan.lead == nil ? 10 : isNarrow ? 14 : 22)
+                .padding(.top, plan.lead == nil ? 10 : isNarrow ? 8 : 16)
             }
-            if showsNote && noteFollowsTasks { CheckNote().padding(.top, isNarrow ? 6 : 12) }
-            if !plan.points.isEmpty { points.padding(.top, isNarrow ? 20 : 30) }
+            if showsNote && noteFollowsTasks { CheckNote().padding(.top, isNarrow ? 2 : 10) }
+            if !plan.points.isEmpty { points.padding(.top, isNarrow ? 12 : 22) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -174,7 +167,7 @@ struct SummaryPage: View {
     /// Kleine Zeile über dem, was sie benennt: „Noch zu erledigen“, „Erledigt“.
     private func kicker(_ text: String) -> some View {
         Text(text)
-            .font(.subheadline.weight(.semibold)).foregroundStyle(P.muted)
+            .font(.subheadline.weight(.semibold)).foregroundStyle(P.small)
             .fixedSize(horizontal: false, vertical: true)
             .quietText()
     }
@@ -185,15 +178,15 @@ struct SummaryPage: View {
         if let text = plan.lead {
             VStack(alignment: .leading, spacing: 0) {
                 kicker(plan.leadIsTask ? T("summary.open") : T("summary.talked"))
-                    .padding(.bottom, 4)
+                    .padding(.bottom, 2)
                 SummaryTitle(text: text, size: SummaryTitle.size(text.count, isNarrow: isNarrow))
                 // Bei sehr großer Schrift füllt der Satz den Bildschirm: Dann steht der Rat davor, sonst unter dem Knopf.
                 if typeSize.isAccessibilitySize { CheckNote().padding(.top, 12) }
                 if let quote = SummaryQuote.find(text, in: segments, limit: isNarrow ? SummaryQuote.narrowLimit : SummaryQuote.limit) {
-                    SpokenQuote(quote: quote, duration: duration, people: people, player: player, isNarrow: isNarrow) { onJump(quote.segment.start) }
-                        .padding(.top, isNarrow ? 12 : 16)
+                    SpokenQuote(quote: quote, people: people, player: player, isNarrow: isNarrow) { onJump(quote.segment.start) }
+                        .padding(.top, isNarrow ? 8 : 12)
                 }
-                if plan.leadIsTask { checkKey(text).padding(.top, isNarrow ? 12 : 18) }
+                if plan.leadIsTask { checkKey(text).padding(.top, isNarrow ? 8 : 14) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         } else {
@@ -262,7 +255,7 @@ struct SummaryPage: View {
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .foregroundStyle(P.muted)
+            .foregroundStyle(P.small)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -285,6 +278,7 @@ struct SummaryPage: View {
                     placeKey(text)
                 }
                 .padding(.vertical, 14)
+                .modifier(WholeLines(isOn: !typeSize.isAccessibilitySize))
             }
         }
     }
@@ -300,6 +294,18 @@ struct SummaryPage: View {
     @ViewBuilder private func placeKey(_ text: String) -> some View {
         if let segment = SummaryLine.source(of: text, in: segments) {
             PassageKey(segment: segment, player: player) { onJump(segment.start) }
+        }
+    }
+}
+
+/// Eine Zeile, die unten über den Bildschirmrand ragt, blendet ganz aus, statt mitten im Satz abgeschnitten zu sein (`TalkEdge`).
+struct WholeLines: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        let limit: CGFloat = isOn ? UIScreen.main.bounds.height : .infinity
+        return content.visualEffect { effect, geo in
+            effect.opacity(TalkEdge.opacity(bottom: geo.frame(in: .global).maxY, height: geo.size.height, limit: limit))
         }
     }
 }
@@ -386,7 +392,7 @@ struct DoneQuote: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 PassageKey(segment: quote.segment, player: player, onJump: onJump)
                 if let name {
-                    Text(name).font(.subheadline).foregroundStyle(P.muted).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(name).font(.subheadline).foregroundStyle(P.small).lineLimit(1).minimumScaleFactor(0.8)
                         .quietText()
                         .accessibilityHidden(true)
                 }
@@ -449,21 +455,18 @@ struct CheckNote: View {
     }
 }
 
-/// Der gesprochene Satz in seiner Blase, mit Abspielen, Name und Zeit: das einzige Bild der Seite. Die Spitze steht wie in der Abschrift
-/// auf der Seite der Person: „Ich“ rechts, alle anderen links.
+/// Der gesprochene Satz in seiner Blase: das einzige Bild der Seite. Zum Tippen gibt es genau zwei Dinge, Abspielen und „In der Abschrift
+/// zeigen“. Die Spitze steht wie in der Abschrift auf der Seite der Person: „Ich“ rechts, alle anderen links.
 struct SpokenQuote: View {
     let quote: SummaryQuote
-    let duration: Double
     let people: [Band.Person]
     let player: Player
     let isNarrow: Bool
     let onJump: () -> Void
 
-    /// Ein Auszug ist auf Tipp ganz zu lesen.
-    @State private var showsWhole = false
     private typealias P = AppRecipe.Palette
     /// Wie weit die Spitze unter die Blase reicht.
-    nonisolated static let tail: CGFloat = 12
+    nonisolated static let tail: CGFloat = 11
 
     private var clock: String { TimeText.clock(quote.segment.start) }
     private var voice: Band.Voice { people.first { $0.name == quote.segment.speaker }?.voice ?? .unknown }
@@ -474,31 +477,13 @@ struct SpokenQuote: View {
 
     var body: some View { bubble.padding(.bottom, Self.tail) }
 
-    private var size: CGFloat {
-        if isNarrow { return 17.5 }
-        return quote.text.count <= 90 && !showsWhole ? 22 : 19
-    }
-
-    private var shown: String { showsWhole ? quote.whole : quote.text }
-    private var tail: String? {
-        guard quote.isExcerpt else { return nil }
-        return showsWhole ? T("summary.less") : T("summary.more")
-    }
-
     private var bubble: some View {
-        VStack(alignment: .leading, spacing: isNarrow ? 4 : 12) {
-            Button {
-                if quote.isExcerpt { showsWhole.toggle() } else { onJump() }
-            } label: {
-                FitText(text: shown, size: size, weight: .medium, style: .title3, inset: SpeechBubble.inset * 2, tail: tail)
-                    .lineSpacing(2)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(name.map { $0 + ": " + shown } ?? shown)
-            .accessibilityHint(tail ?? T("summary.jump", clock))
+        VStack(alignment: .leading, spacing: isNarrow ? 4 : 9) {
+            FitText(text: quote.text, size: isNarrow ? 17 : 19, weight: .medium, style: .title3, inset: SpeechBubble.inset * 2)
+                .lineSpacing(2)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(name.map { $0 + ": " + quote.text } ?? quote.text)
             HStack(spacing: 12) {
                 if player.hasAudio { playKey }
                 placeKey
@@ -507,7 +492,7 @@ struct SpokenQuote: View {
         }
         .foregroundStyle(Color.white)
         .padding(.horizontal, SpeechBubble.inset)
-        .padding(.top, isNarrow ? 10 : 15).padding(.bottom, isNarrow ? 7 : 14)
+        .padding(.top, isNarrow ? 9 : 12).padding(.bottom, isNarrow ? 7 : 11)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             GeometryReader { geo in
@@ -546,27 +531,30 @@ struct SpokenQuote: View {
         .accessibilityIdentifier("summary.listen")
     }
 
-    /// „Dr. Brandt“, darunter „06:06 von 08:24“; führt zur Stelle in der Abschrift.
+    /// „Dr. Brandt, 06:06“, darunter das eine Ziel der Blase: „In der Abschrift zeigen“.
     private var placeKey: some View {
         Button(action: onJump) {
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let name { Text(name).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
-                    Text(T("summary.place", clock, TimeText.clock(duration))).font(.subheadline).monospacedDigit()
+            VStack(alignment: .leading, spacing: 1) {
+                Text([name, clock].compactMap { $0 }.joined(separator: ", "))
+                    .font(.subheadline.weight(.semibold)).monospacedDigit()
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                    Text(T("summary.show")).underline()
                         .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold)).iconSize()
                 }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).iconSize()
+                .font(.subheadline)
             }
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement()
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(T("summary.jump", clock))
+        .accessibilityLabel(T("summary.show") + ", " + clock)
         .accessibilityAction { onJump() }
+        .accessibilityIdentifier("summary.show")
     }
 }
 

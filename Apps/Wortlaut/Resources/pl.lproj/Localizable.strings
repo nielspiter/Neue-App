@@ -432,7 +432,5 @@
 "summary.alsoOpen" = "Również do zrobienia";
 "summary.allDone" = "Wszystko zrobione";
 "summary.check" = "Oznacz jako zrobione";
-"summary.place" = "%1$@ z %2$@";
+"summary.show" = "Pokaż w transkrypcji";
 "summary.none" = "Nie ma jeszcze podsumowania";
-"summary.more" = "czytaj całość";
-"summary.less" = "mniej";
