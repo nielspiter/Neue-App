@@ -100,9 +100,12 @@ Startargument `-lookVariant bold` oder Profil, „Gestaltung zum Testen“; im A
 das Ergebnis nach so vielen Tagen wert ist). Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.
 Dazu die Startseite „Heute“ (Runde 21, `AngleStage`, neu gezeichnet am 1.1.2027, weil zwei Prüfer den gefüllten Winkel mit „Du“ und den Planeten auf dem Mond nicht
 verstanden): eine Skizze des Himmels mit Bogen über dem Horizont. Links der Himmelskörper von heute („Mond heute“), rechts der Planet „bei deiner Geburt“, dazwischen eine
-Linie mit „günstig“ (durchgezogen) oder „angespannt“ (gestrichelt), unter dem Horizont der ganze Satz. Bei „gleiche Stelle“ stehen beide dicht nebeneinander, ohne Linie;
-am Tag ohne Winkel steht der Mond allein. Die Abstände sind nicht maßstäblich, darum steht „Skizze“ im Bild; nur die Reihenfolge stimmt (`SkySketch`, Tests `StageTests`).
-Die gerechneten Winkel zeigt „So gerechnet“. Das Bild ist in allen Zuständen gleich hoch (`TodayRoom.stage`). Darunter für jeden Tag dasselbe: die Aussage groß
+Linie mit „günstig“ (durchgezogen) oder „angespannt“ (gestrichelt), unter dem Horizont der ganze Satz.
+Die Abstände sind nicht maßstäblich, darum steht „Skizze“ im Bild; nur die Reihenfolge stimmt (`SkySketch`, Tests `StageTests`).
+Die gerechneten Winkel zeigt „So gerechnet“. Zwei Tage haben keine Linie und zeigen `MoonBlock` (als Skizze
+verloren sie am 2.1.2027 im Blindvergleich 0:3 und 1:2): „Gleiche Stelle“ mit großem Mond, davor der Geburtsplanet als Kugel, Name in der Legende, so hoch wie die Skizze
+(`TodayRoom.stage`); der ruhige Tag flach mit „Ruhiger Mond“ und dem Grund, dort steht das Tagebuch im ersten Ausschnitt, wenn es ganz hineinpasst (`QuietScreen`).
+Darunter für jeden Tag dasselbe: die Aussage groß
 („Gut für Ausdauer“), „Eher tun“ und „Eher lassen“, leise die Zeile „Warum, und alle Tipps für heute“ (ohne Winkel „Mehr Tipps“), der Knopf „Wie war dein Tag?“ (Wahl Foto
 oder nur Text) und der Schutzhinweis. Tagebuch, Ausblick, „Tiefer schauen“ und Teilen beginnen erst unter der Menüleiste. Bei Bedienungshilfen-Schriftgrößen stehen die
 Tipps unter dem Knopf. Ohne Ort gibt es kein Bild, nur den Satz.

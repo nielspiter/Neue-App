@@ -541,9 +541,9 @@
 "stage.atbirth" = "bei deiner Geburt";
 "stage.line.good" = "%1$@ und %2$@ stehen günstig zueinander.";
 "stage.line.opposite" = "%1$@ und %2$@ stehen sich gegenüber.";
-"stage.line.same" = "%1$@ steht heute dort, wo bei deiner Geburt %2$@ stand.";
 "stage.line.tense" = "%1$@ und %2$@ stehen angespannt zueinander.";
-"stage.quiet.why" = "Der Mond trifft heute keinen deiner Geburtsplaneten.";
+"stage.quiet" = "Ruhiger Mond";
+"stage.quiet.why" = "Er trifft heute keinen deiner Geburtsplaneten.";
 "stage.sketch" = "Skizze";
 "stage.tense" = "angespannt";
 "stage.today" = "%@ heute";

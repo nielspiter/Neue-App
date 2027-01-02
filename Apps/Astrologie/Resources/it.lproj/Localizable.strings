@@ -541,9 +541,9 @@
 "stage.atbirth" = "alla tua nascita";
 "stage.line.good" = "%1$@ e %2$@ formano un angolo favorevole.";
 "stage.line.opposite" = "%1$@ e %2$@ si trovano di fronte.";
-"stage.line.same" = "Oggi %1$@ è dove si trovava %2$@ alla tua nascita.";
 "stage.line.tense" = "%1$@ e %2$@ formano un angolo teso.";
-"stage.quiet.why" = "Oggi la Luna non incontra nessuno dei tuoi pianeti di nascita.";
+"stage.quiet" = "Luna tranquilla";
+"stage.quiet.why" = "Oggi non incontra nessuno dei tuoi pianeti di nascita.";
 "stage.sketch" = "Schizzo";
 "stage.tense" = "teso";
 "stage.today" = "%@ oggi";

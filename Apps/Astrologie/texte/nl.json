@@ -646,8 +646,8 @@
  "stage.line.good": "%1$@ en %2$@ staan gunstig ten opzichte van elkaar.",
  "stage.line.tense": "%1$@ en %2$@ vormen een gespannen hoek.",
  "stage.line.opposite": "%1$@ en %2$@ staan tegenover elkaar.",
- "stage.line.same": "%1$@ staat vandaag waar %2$@ stond bij je geboorte.",
- "stage.quiet.why": "De Maan raakt vandaag geen van je geboorteplaneten.",
+ "stage.quiet": "Rustige maan",
+ "stage.quiet.why": "Hij raakt vandaag geen van je geboorteplaneten.",
  "stage.atbirth": "bij je geboorte",
  "today.whyall": "Waarom, en alle tips voor vandaag"
 }

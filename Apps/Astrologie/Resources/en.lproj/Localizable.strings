@@ -541,9 +541,9 @@
 "stage.atbirth" = "at your birth";
 "stage.line.good" = "%1$@ and %2$@ form a favourable angle.";
 "stage.line.opposite" = "%1$@ and %2$@ stand opposite each other.";
-"stage.line.same" = "Today %1$@ is where %2$@ was when you were born.";
 "stage.line.tense" = "%1$@ and %2$@ form a tense angle.";
-"stage.quiet.why" = "The Moon doesn't meet any of your birth planets today.";
+"stage.quiet" = "Quiet Moon";
+"stage.quiet.why" = "It doesn't meet any of your birth planets today.";
 "stage.sketch" = "Sketch";
 "stage.tense" = "tense";
 "stage.today" = "%@ today";

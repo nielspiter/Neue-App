@@ -646,8 +646,8 @@ T = {
 "stage.line.good": ("%1$@ und %2$@ stehen günstig zueinander.", "%1$@ and %2$@ form a favourable angle."),
 "stage.line.tense": ("%1$@ und %2$@ stehen angespannt zueinander.", "%1$@ and %2$@ form a tense angle."),
 "stage.line.opposite": ("%1$@ und %2$@ stehen sich gegenüber.", "%1$@ and %2$@ stand opposite each other."),
-"stage.line.same": ("%1$@ steht heute dort, wo bei deiner Geburt %2$@ stand.", "Today %1$@ is where %2$@ was when you were born."),
-"stage.quiet.why": ("Der Mond trifft heute keinen deiner Geburtsplaneten.", "The Moon doesn't meet any of your birth planets today."),
+"stage.quiet": ("Ruhiger Mond", "Quiet Moon"),
+"stage.quiet.why": ("Er trifft heute keinen deiner Geburtsplaneten.", "It doesn't meet any of your birth planets today."),
 "stage.atbirth": ("bei deiner Geburt", "at your birth"),
 "today.whyall": ("Warum, und alle Tipps für heute", "Why, and all tips for today"),
 }

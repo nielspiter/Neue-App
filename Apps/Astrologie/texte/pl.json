@@ -646,8 +646,8 @@
  "stage.line.good": "%1$@ i %2$@ są w korzystnym układzie.",
  "stage.line.tense": "%1$@ i %2$@ są w napiętym układzie.",
  "stage.line.opposite": "%1$@ i %2$@ stoją naprzeciw siebie.",
- "stage.line.same": "%1$@ jest dziś tam, gdzie %2$@ w chwili twoich narodzin.",
- "stage.quiet.why": "Księżyc nie spotyka dziś żadnej z planet z chwili twoich narodzin.",
+ "stage.quiet": "Spokojny Księżyc",
+ "stage.quiet.why": "Dziś nie spotyka żadnej z planet z chwili twoich narodzin.",
  "stage.atbirth": "w chwili twoich narodzin",
  "today.whyall": "Dlaczego i wszystkie wskazówki na dziś"
 }

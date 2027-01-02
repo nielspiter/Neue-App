@@ -105,15 +105,32 @@ struct TodayView: View {
     @ViewBuilder private func newDay(_ reading: DailyReading, birth: BirthData, natal: [Planet: EclipticPosition], now: Date, room: TodayRoom) -> some View {
         let place = SkyPlace.current(birth: birth)
         let headline = T(reading.headlineKey)
-        FirstScreen(room: room) {
-            newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
-            if let place { stage(reading, natal: natal, now: now, place: place, room: room) }
-            firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: place != nil)
+        let isQuiet: Bool = reading.lead == nil
+        // Am ruhigen Tag ist das Bild flach, und das Tagebuch rückt nach oben.
+        let showsDiaryFirst: Bool = isQuiet && place != nil && !big
+        if isQuiet, let place {
+            QuietScreen(room: room, id: "\(headline) \(typeSize)") {
+                newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
+                MoonBlock.quiet(at: now, place: place, room: room)
+                VStack(alignment: .leading, spacing: 0) {
+                    firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if showsDiaryFirst {
+                    DiaryTeaser(onOpen: onOpenDiary).padding(.top, room.isCompact ? 14 : 24).padding(.horizontal, Ink.gutter)
+                }
+            }
+        } else {
+            FirstScreen(room: room) {
+                newTitle(headline, now: now, room: room).padding(.bottom, room.isCompact ? 10 : 18)
+                if let place { stage(reading, natal: natal, place: place, room: room) }
+                firstBlock(reading, natal: natal, isCompact: room.isCompact, hasPicture: place != nil)
+            }
         }
         VStack(alignment: .leading, spacing: 0) {
             if big { tipsBlock(reading, natal: natal, isCompact: false).padding(.top, 20) }
-            DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24)
-            outlook(natal: natal, now: now).padding(.top, 16)
+            if !showsDiaryFirst { DiaryTeaser(onOpen: onOpenDiary).padding(.top, 24) }
+            outlook(natal: natal, now: now).padding(.top, showsDiaryFirst ? 26 : 16)
             transits(reading, natal: natal)
             share(reading, now: now, place: place).padding(.top, 8)
             if let note = place?.note {
@@ -133,7 +150,7 @@ struct TodayView: View {
     }
 
     /// Die Aussage groß, dann die Tipps mit der Zeile zum Warum, unten Knopf und Schutzhinweis. Bei großer Schrift kommt der Knopf vor den Tipps.
-    /// Jeder Tag ist gleich aufgebaut, auch der ohne Winkel.
+    /// Das gilt auch am Tag ohne Winkel.
     @ViewBuilder private func firstBlock(_ reading: DailyReading, natal: [Planet: EclipticPosition], isCompact: Bool, hasPicture: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             // Woher sie kommt, steht im Bild; nur ohne Ort gibt es keins.
@@ -171,14 +188,18 @@ struct TodayView: View {
     }
 
     /// Antippen öffnet wie die Zeile darunter „So gerechnet“ mit Grad und Jahr.
-    @ViewBuilder private func stage(_ reading: DailyReading, natal: [Planet: EclipticPosition], now: Date, place: SkyPlace, room: TodayRoom) -> some View {
+    @ViewBuilder private func stage(_ reading: DailyReading, natal: [Planet: EclipticPosition], place: SkyPlace, room: TodayRoom) -> some View {
         if let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
             let scene = AngleScene(proof: proof, place: place)
-            AngleStage(scene: StageScene(scene), words: StageWords(scene), room: room)
-                .contentShape(Rectangle())
-                .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
-        } else {
-            AngleStage(scene: .quiet(at: now, place: place), words: .quiet, room: room)
+            Group {
+                if lead.kind == .conjunction {
+                    MoonBlock.same(scene, room: room).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    AngleStage(scene: StageScene(scene), words: StageWords(scene), room: room)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { show(lead, natal: natal, reference: reading.reference, tips: reading) }
         }
     }
 
