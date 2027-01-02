@@ -316,6 +316,7 @@ struct MapScreen: View {
         .onChange(of: cardHeight) { _, _ in reframe() }
         .onChange(of: headBottom) { _, _ in reframe() }
         .onChange(of: creditRoom) { _, _ in if isNew { reframe() } }
+        .onChange(of: showsSigns) { _, _ in if isShortScreen { reframe() } }
         // Der Ring steht fest: Das Revier rückt hinein, sobald er erscheint, und danach zurück.
         .onChange(of: askLayout) { old, new in
             if new != nil, old == nil || !position.positionedByUser { frameCamera() } else { reframe() }
@@ -599,7 +600,8 @@ struct MapScreen: View {
         var result = Marks(), items: [NameLayout.Item] = [], short: [UUID: CGSize] = [:], reaches: [UUID: CGVector] = [:]
         let isDark = self.isDark
         // Nur wo die Karte frei liegt: nicht unter dem Kopf mit seinem Verlauf und nicht unter dem Blatt.
-        let top: CGFloat = headBottom + (big ? 30 : isNew ? (isShortScreen ? MapField.smallHeadGap : MapField.headGap) : 0)
+        let usualTop: CGFloat = big ? 30 : isNew ? (isShortScreen ? MapField.smallHeadGap : MapField.headGap) : 0
+        let top: CGFloat = headBottom + (showsSigns ? max(usualTop, MapSigns.height(isSmall: isShortScreen) + 2) : usualTop)
         // Neu läuft auch kein Name durch die Quellen über dem Blatt. Bei sehr großer Schrift steht Apples Angabe höher.
         let sources: CGFloat = big ? (isBold ? 60 : 44) : isNew ? creditRoom - 6 : 0
         let open: CGRect = MapField.open(size: mapSize, top: top, bottom: mapBottom + sources, shift: isBold ? fieldShift(proxy) : .zero)
@@ -760,6 +762,12 @@ struct MapScreen: View {
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY.rounded() } action: { headBottom = $0 }
+            // Zählt nicht zur Höhe des Kopfs: Die Zeile steht in der Luft über der Grenze, die Karte bleibt so groß wie ohne sie.
+            .overlay(alignment: .bottomLeading) {
+                if showsSigns {
+                    MapSigns(isSmall: isShortScreen, hasChoice: best != nil).alignmentGuide(.bottom) { $0[.top] }
+                }
+            }
             if !big, !isNew {
                 Spacer(minLength: 0)
                 VStack(spacing: 8) {
@@ -786,12 +794,16 @@ struct MapScreen: View {
 
     /// Neue Gestaltung: Unter Namen und Aussage liegt die Seite ganz deckend, erst darunter läuft sie kurz in die Karte aus.
     private var calmGround: some View {
-        let fade: CGFloat = kind == .standard ? (isShortScreen ? 10 : 20) : 40
-        let solid = headBottom / (headBottom + fade)
+        let usual: CGFloat = kind == .standard ? (isShortScreen ? 10 : 20) : 40
+        // Auch unter der Zeile mit den Zeichen ruhig, und trotzdem zu Ende, bevor die Grenze beginnt.
+        let signs: CGFloat = showsSigns ? (isShortScreen ? 11 : 16) : 0
+        let fade: CGFloat = showsSigns && kind == .standard ? (isShortScreen ? 5 : 12) : usual
+        let end: CGFloat = headBottom + signs
+        let solid: CGFloat = end / (end + fade)
         let stops: [Gradient.Stop] = [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page, location: solid),
                                       .init(color: AppRecipe.page.opacity(0), location: 1)]
         return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
-            .frame(height: headBottom + fade)
+            .frame(height: end + fade)
             .ignoresSafeArea(edges: .top)
             .allowsHitTesting(false)
     }
@@ -799,6 +811,8 @@ struct MapScreen: View {
     /// Neue Gestaltung: Der Name des Reviers tritt zurück, groß steht die Antwort. Ohne Sitze gibt es noch keine.
     private var hasSmallHead: Bool { isNew && !revierSeats.isEmpty }
     private var hasHeadline: Bool { isNew && (leadsWithBest || nearest != nil) }
+    /// Haken, halber Kreis und Kreuz erklärt, sobald sie auf der Karte stehen.
+    private var showsSigns: Bool { hasHeadline && slot != nil && askLayout == nil && !isAiming }
     private var isShortScreen: Bool { mapSize.height > 0 && mapSize.height < 700 }
 
     /// „Eichenkanzel / passt bis 16:59“ oder „Jetzt passt kein Sitz“. Darunter steht der Wind, wenn es kein Band mit ihm gibt, sonst nur, was vom
@@ -1620,8 +1634,11 @@ struct MapScreen: View {
         // Unten mehr Rand: Dort stehen Apples Zeichen, „Rechtliche Informationen“ und die Wetterquelle, die Grenze läuft nicht hindurch.
         // Bei sehr großer Schrift sind es zwei Zeilen über einem kleineren Bild.
         let usual = big ? 0.16 : 0.145, free: CGFloat = mapSize.height - mapTop - mapBottom
-        let above = isNew ? MapField.above(map: free, room: creditRoom, least: 0.025, top: isShortScreen ? MapField.smallTopRoom : MapField.topRoom) : 0.025
-        let below = isNew ? CreditRoom.below(map: free, room: creditRoom, above: above, least: usual) : usual
+        let least = isNew ? MapField.above(map: free, room: creditRoom, least: 0.025, top: isShortScreen ? MapField.smallTopRoom : MapField.topRoom) : 0.025
+        let most = isNew ? CreditRoom.below(map: free, room: creditRoom, above: least, least: usual) : usual
+        // Kleines iPhone: Das Revier rückt für die Zeile mit den Zeichen etwas nach unten, gleich groß.
+        let raise: Double = showsSigns && isShortScreen ? MapField.raise(map: free, room: creditRoom, above: least, below: most) : 0
+        let above: Double = least + raise, below: Double = most - raise
         let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * (below - above) / 2, longitude: (west + east) / 2)
         // Mindestens etwa 200 m, falls die Ecken aus Versehen fast aufeinander liegen.
         let span = MKCoordinateSpan(latitudeDelta: max(tall * (1 + above + below), 0.002), longitudeDelta: max(wide * 1.03, 0.002))

@@ -279,6 +279,42 @@ final class LookVariantTests: XCTestCase {
         XCTAssertLessThan(slim, MapField.above(map: 270, room: 34, least: 0.025), "kleines iPhone: mehr Höhe für das Revier")
     }
 
+    /// Für die Zeile mit den Zeichen rückt das Revier nur, es wird nie kleiner, und unten bleiben die Quellen frei.
+    func testRoomForTheSigns() {
+        for map in [150, 229, 270, 300] as [CGFloat] {
+            for credit in [14, 38] as [CGFloat] {
+                let room: CGFloat = CreditRoom.height(credit: credit, isSmall: true)
+                let above: Double = MapField.above(map: map, room: room, least: 0.025, top: MapField.smallTopRoom)
+                let below: Double = CreditRoom.below(map: map, room: room, above: above, least: 0.145)
+                let raise: Double = MapField.raise(map: map, room: room, above: above, below: below)
+                let tall: Double = Double(map) / (1 + above + below)
+                XCTAssertGreaterThanOrEqual(raise, 0)
+                XCTAssertLessThanOrEqual(raise * tall, 6.01)
+                if raise > 0 { XCTAssertGreaterThanOrEqual((below - raise) * tall, Double(room) - 0.01, "\(map) \(credit)") }
+            }
+        }
+        XCTAssertEqual(MapField.raise(map: 0, room: 29, above: 0.025, below: 0.145), 0, "noch nicht gemessen")
+        // Großes iPhone: Die Zeile passt in die Luft, die über dem Revier ohnehin frei ist.
+        XCTAssertLessThanOrEqual(MapSigns.height(isSmall: false), 14 + MapField.topRoom - 8)
+    }
+
+    /// Die Zeile steht in jeder Sprache ganz da, auch auf 320 Punkten.
+    func testSignsFitOnOneLine() throws {
+        let font = UIFont.systemFont(ofSize: MapSigns.size(isSmall: true))
+        for language in ["de", "en", "es", "fr", "it", "nl", "pl", "pt"] {
+            let path: String = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle: Bundle = try XCTUnwrap(Bundle(path: path))
+            var width: CGFloat = 2 * MapSigns.gap
+            for key in ["fit.good", "fit.borderline", "fit.bad"] {
+                let word: String = bundle.localizedString(forKey: key, value: "FEHLT", table: nil)
+                XCTAssertNotEqual(word, "FEHLT", language)
+                width += MapSigns.size(isSmall: true) + MapSigns.inner + (word as NSString).size(withAttributes: [.font: font]).width
+            }
+            XCTAssertLessThanOrEqual(width, 280, language)
+        }
+        for fit in MapSigns.fits { XCTAssertNotNil(fit.symbol) }
+    }
+
     /// Rechnet die Karte um die Ränder versetzt, wandert das Feld für die Namen mit.
     func testFieldFollowsTheMapOffset() {
         let size = CGSize(width: 375, height: 667)

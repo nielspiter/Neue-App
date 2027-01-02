@@ -94,6 +94,45 @@ struct MapHeadline: View {
     }
 }
 
+/// Was Haken, halber Kreis und Kreuz auf der Karte heißen: eine leise Zeile unter der Antwort, mit den Wörtern aus der App. Vorgelesen wird sie
+/// nicht, denn jeder Sitz nennt sein Urteil selbst.
+struct MapSigns: View {
+    var isSmall = false
+    /// Neben einer Empfehlung ist das Kreuz ein heller Kreis mit rotem Rand (`FaintCross`), sonst ein gefüllter.
+    var hasChoice = true
+
+    static let fits: [WindFit] = [.good, .borderline, .bad]
+    static let gap: CGFloat = 14
+    static let inner: CGFloat = 5
+    static func size(isSmall: Bool) -> CGFloat { isSmall ? 13 : 14 }
+    /// Die Zeile wächst nicht mit, sonst liefe sie in die Grenze. Bei sehr großer Schrift gilt ein anderer Aufbau ohne sie.
+    static func height(isSmall: Bool) -> CGFloat { ceil(UIFont.systemFont(ofSize: size(isSmall: isSmall)).lineHeight) }
+
+    var body: some View {
+        let size: CGFloat = Self.size(isSmall: isSmall)
+        HStack(spacing: Self.gap) {
+            ForEach(Self.fits, id: \.rawValue) { fit in
+                HStack(spacing: Self.inner) {
+                    sign(fit, size)
+                    Text(fit.title).font(.system(size: size)).foregroundStyle(AppRecipe.caption).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+        }
+        .frame(height: Self.height(isSmall: isSmall))
+        .modifier(Halo())
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func sign(_ fit: WindFit, _ size: CGFloat) -> some View {
+        if fit == .bad, hasChoice {
+            FaintCross(radius: size / 2)
+        } else if let symbol = fit.symbol {
+            Image(systemName: symbol).resizable().scaledToFit().foregroundStyle(AppRecipe.color(fit)).frame(width: size, height: size)
+        }
+    }
+}
+
 /// „Büchsenlicht noch 7 Std. 18 Min. (Richtwert)“ über dem Lichtband. Uhrzeit und Wort für das Ende stehen im Band selbst.
 struct LightLeft: View {
     let remaining: String
@@ -497,6 +536,15 @@ enum MapField {
     static func above(map: CGFloat, room: CGFloat, least: Double, top: CGFloat = topRoom) -> Double {
         guard map > 0 else { return least }
         return max(least, Double(top / max(map - top - room, room * 2)))
+    }
+
+    /// Um so viel (Anteil der Revierhöhe) rückt das Revier nach unten, damit `MapSigns` darüber Platz hat: höchstens sechs Punkte und nur, was unten
+    /// über `room` hinaus frei ist. Oben kommt dazu, was unten wegfällt; das Revier bleibt gleich groß.
+    static func raise(map: CGFloat, room: CGFloat, above: Double, below: Double) -> Double {
+        guard map > 0 else { return 0 }
+        let tall: Double = Double(map) / (1 + above + below)
+        let spare: Double = below - Double(room) / tall
+        return max(0, min(spare, 6 / tall))
     }
 }
 
