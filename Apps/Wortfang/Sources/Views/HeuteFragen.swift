@@ -42,7 +42,6 @@ struct HeuteFragen<Knopf: View>: View {
                 // Ein einziger Ort: Zahl und Foto sagen schon alles.
                 if orte.count > 1 {
                     HeuteOrte(orte: orte, gewaehlt: vorn?.id, alle: $alleOrte, onWahl: waehle)
-                        .padding(.horizontal, Stil.rand)
                         .padding(.top, eng ? 10 : 14)
                 }
                 if !gross {
@@ -192,7 +191,8 @@ enum HeuteAuswahl {
     }
 }
 
-/// Die Orte der Runde als Tasten: „Im Park 3“, „Im Garten 2“. Was nicht in eine Zeile passt, steht ganz in der nächsten.
+/// Die Orte der Runde als Tasten: „Im Park 3“, „Im Garten 2“. Immer eine Zeile: Was nicht hineinpasst, steht angeschnitten am Rand und lässt sich
+/// herbeiwischen. So behält das Foto die Höhe.
 struct HeuteOrte: View {
     let orte: [HeuteOrt]
     /// Gewähltes Wort; sein Ort trägt den Rahmen.
@@ -202,16 +202,27 @@ struct HeuteOrte: View {
 
     var body: some View {
         let teil = HeuteAuswahl.gekuerzt(orte, alle: alle)
-        FlowLayout(spacing: 8) {
-            ForEach(teil.sichtbar) { ort in
-                let aktiv: Bool = ort.woerter.contains { $0.id == gewaehlt }
-                taste(ort.titel, zahl: ort.woerter.count, aktiv: aktiv) {
-                    if !aktiv, let erstes = ort.woerter.first { onWahl(erstes) }
+        ScrollViewReader { rolle in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(teil.sichtbar) { ort in
+                        let aktiv: Bool = ort.woerter.contains { $0.id == gewaehlt }
+                        taste(ort.titel, zahl: ort.woerter.count, aktiv: aktiv) {
+                            guard !aktiv, let erstes = ort.woerter.first else { return }
+                            onWahl(erstes)
+                            // Ein angeschnittener Ort rückt ganz ins Bild.
+                            withAnimation(.easeInOut(duration: 0.2)) { rolle.scrollTo(ort.id) }
+                        }
+                        .id(ort.id)
+                    }
+                    if teil.rest > 0 {
+                        taste(T("today.places.more"), zahl: teil.rest, aktiv: false) { alle = true }
+                    }
                 }
+                .padding(.horizontal, Stil.rand)
             }
-            if teil.rest > 0 {
-                taste(T("today.places.more"), zahl: teil.rest, aktiv: false) { alle = true }
-            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
@@ -220,7 +231,7 @@ struct HeuteOrte: View {
         let form = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(titel).schrift(.notizStark).multilineTextAlignment(.leading)
+                Text(titel).schrift(.notizStark).lineLimit(1).fixedSize()
                 Text(verbatim: "\(zahl)").schrift(.notiz).monospacedDigit().fixedSize()
             }
             .foregroundStyle(Stil.tinte)

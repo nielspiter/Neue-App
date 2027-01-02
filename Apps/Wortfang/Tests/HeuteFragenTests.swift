@@ -46,6 +46,18 @@ final class HeuteFragenTests: XCTestCase {
     }
 
     /// Wie im Entwurf: rechts unter dem Halsband, neben Gesicht und Anhänger.
+    /// Die Dauer folgt der Wortzahl, der Knopf sagt „alle“, die Orte stehen in einer Zeile.
+    func testRoundSaysWhatItPractises() throws {
+        XCTAssertEqual([1, 3, 8, 12].map { Tagesziel.minuten(woerter: $0) }, [1, 2, 5, 8])
+        XCTAssertNotEqual(T("today.round.all"), T("today.round.start"))
+        let ordner = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/Views")
+        let heute = try String(contentsOf: ordner.appendingPathComponent("TodayView.swift"), encoding: .utf8)
+        XCTAssertTrue(heute.contains("HeuteAuswahl.orte(stand.runde, in: probe.szenen).count > 1"))
+        let fragen = try String(contentsOf: ordner.appendingPathComponent("HeuteFragen.swift"), encoding: .utf8)
+        XCTAssertTrue(fragen.contains("ScrollView(.horizontal, showsIndicators: false)"))
+        XCTAssertFalse(fragen.contains("FlowLayout("), "eine zweite Zeile nähme dem Foto Höhe")
+    }
+
     func testQuestionStandsBelowTheCollar() throws {
         let rahmen = CGSize(width: 420, height: 533)
         let feld = Bildfeld.feld(bild: CGSize(width: 716, height: 884), rahmen: rahmen, mitte: CGPoint(x: 0.56, y: 0.349))

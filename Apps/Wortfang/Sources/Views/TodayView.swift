@@ -29,18 +29,20 @@ struct TodayView: View {
         let probe = HeuteProbe.lies(store.sceneList(language: target), store.stand(language: target, minuten: minuten))
         let stand: Tagesstand = probe.stand
         let geschafft: [GeuebtesFoto] = stand.genug && stand.fertig ? GeuebtesFoto.heute(probe.szenen, tag: store.tag) : []
+        // Die Runde übt alle Orte zusammen, nicht nur das gezeigte Foto: Bei mehreren Orten sagt das der Knopf.
+        let mehrere: Bool = HeuteAuswahl.orte(stand.runde, in: probe.szenen).count > 1
         return GeometryReader { geo in
             if !geschafft.isEmpty {
                 fertigeSeite(geschafft, stand: stand, platz: geo.size)
             } else {
                 HeuteFragen(titel: neuerSatz(stand), neben: nebensatz(stand), szenen: probe.szenen, runde: stand.runde, vorgabe: probe.vorgabe,
                             platz: geo.size, onRound: { onRound(false) }, onCatch: onCatch, onOpenScene: onOpenScene) {
-                    knopf(stand)
+                    knopf(stand, alle: mehrere)
                 }
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if gross { knopf(stand).festerFuss() }
+            if gross { knopf(stand, alle: mehrere).festerFuss() }
         }
         .wortGrund()
         .unterUhr()
@@ -194,7 +196,7 @@ struct TodayView: View {
 
     /// „Runde 1 von 2 · etwa 5 Minuten“
     private func rundenText(_ stand: Tagesstand) -> String {
-        let dauer = TN("today.round.minutes", Tagesziel.dauer(woerter: stand.zahl))
+        let dauer = TN("today.round.minutes", istNeu ? Tagesziel.minuten(woerter: stand.zahl) : Tagesziel.dauer(woerter: stand.zahl))
         return stand.ziel > 1 ? T("today.round.of", stand.gemacht + 1, stand.ziel) + " · " + dauer : dauer
     }
 
@@ -399,13 +401,13 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private func knopf(_ stand: Tagesstand) -> some View {
+    private func knopf(_ stand: Tagesstand, alle: Bool = false) -> some View {
         if !stand.genug {
             Button(T("today.catch.title"), action: onCatch).buttonStyle(WortTaste())
         } else if stand.fertig {
             Button(T("today.round.again")) { onRound(true) }.buttonStyle(WortRandTaste())
         } else {
-            Button(T("today.round.start")) { onRound(false) }.buttonStyle(WortTaste())
+            Button(T(alle ? "today.round.all" : "today.round.start")) { onRound(false) }.buttonStyle(WortTaste())
         }
     }
 }

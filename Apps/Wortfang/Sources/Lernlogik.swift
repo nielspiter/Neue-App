@@ -125,6 +125,11 @@ enum Tagesziel {
         min(max((woerter * minutenJeRunde + RundenPlan.auffuellenBis - 1) / RundenPlan.auffuellenBis, 1), minutenJeRunde)
     }
 
+    /// Neue Gestaltung: aus der Wortzahl gerechnet und nach oben offen. Zwölf Wörter dauern länger als acht.
+    static func minuten(woerter: Int) -> Int {
+        max((woerter * minutenJeRunde + RundenPlan.auffuellenBis - 1) / RundenPlan.auffuellenBis, 1)
+    }
+
     /// Fertig für heute: Ziel erreicht oder nichts mehr zu tun.
     static func erreicht(gemacht: Int, ziel: Int, offen: Int) -> Bool {
         gemacht >= ziel || offen == 0

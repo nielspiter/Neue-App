@@ -62,6 +62,7 @@
 "plan.step3.body" = "From a 7-day break on, you know the word. A mistake only brings the word back sooner.";
 "plan.start" = "Let's go";
 "today.streak" = "%d days in a row";
+"today.round.all" = "Practise all";
 "today.round.start" = "Start round";
 "today.round.again" = "Another round";
 "today.catch.title" = "Take a new photo";

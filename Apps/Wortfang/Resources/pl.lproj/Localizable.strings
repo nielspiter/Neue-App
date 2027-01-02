@@ -62,6 +62,7 @@
 "plan.step3.body" = "Od 7 dni przerwy znasz słowo. Błąd sprawia tylko, że słowo wraca wcześniej.";
 "plan.start" = "Zaczynamy";
 "today.streak" = "%d dni z rzędu";
+"today.round.all" = "Przećwicz wszystkie";
 "today.round.start" = "Zacznij rundę";
 "today.round.again" = "Jeszcze jedna runda";
 "today.catch.title" = "Zrób nowe zdjęcie";
