@@ -61,8 +61,8 @@ final class BoldLiftPageTests: XCTestCase {
 
     /// Die Vorlage: 60, 60, 65, 70 kg.
     func testHeightsMatchTheDesign() {
-        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 1), [86, 86, 108, 130])
-        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 0), [72, 72, 88, 104])
+        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 1), [72, 72, 101, 130])
+        XCTAssertEqual(BoldStairs.heights([60, 60, 65, 70], share: 0), [64, 64, 84, 104])
         XCTAssertEqual(BoldStairs.heights([60], share: 1), [130])
     }
 
@@ -72,7 +72,7 @@ final class BoldLiftPageTests: XCTestCase {
             let lead: [CGFloat?] = [[60, 60, 65, 70], [60, 60, 65, 60], [60, 60], [60]].map { BoldStairs.heights($0, share: share).last }
             XCTAssertEqual(Set(lead).count, 1)
             let heights = BoldStairs.heights([60, 60, 65, 70], share: share)
-            XCTAssertLessThan(heights[3] / heights[0], 1.6)
+            XCTAssertLessThan(heights[3] / heights[0], 1.85)
             XCTAssertGreaterThan(heights[2] - heights[1], 12, "der Anstieg bleibt sichtbar")
         }
     }

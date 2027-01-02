@@ -170,7 +170,7 @@ struct BoldStairs: Equatable {
     /// `room`: höher dürfen die Stufen links nicht werden, darüber steht Text.
     static func heights(_ values: [Double], share: CGFloat, room: CGFloat = .infinity) -> [CGFloat] {
         let top: CGFloat = 104 + 26 * share
-        let span: CGFloat = 32 + 12 * share
+        let span: CGFloat = 40 + 18 * share
         /// So viel braucht die Beschriftung der letzten Stufe.
         let least: CGFloat = 76 + 6 * share
         guard let low = values.min(), let high = values.max(), let last = values.last else { return [] }
