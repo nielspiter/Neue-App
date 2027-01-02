@@ -8,8 +8,8 @@ enum ResultAction {
     case choose(SpeciesChoice)
 }
 
-/// Die Fangkarte der neuen Gestaltung (`LookVariant.bold`), in jedem Zustand derselbe Aufbau: das Foto randlos, darunter eine große Aussage und
-/// rechts die Länge, dann Hinweise, die Regel mit ihrer Quelle, leise Gewässer, Köder und Verbleib, unten der nächste Schritt.
+/// Die Fangkarte der neuen Gestaltung (`LookVariant.bold`): das Foto randlos, darunter eine große Aussage und rechts die Länge; muss der Fisch
+/// zurück, steht das rot über dem Foto (im Blindvergleich am Gerät 3:0 klarer). Dann Hinweise, die Regel mit ihrer Quelle, leise Gewässer, Köder und Verbleib, unten der nächste Schritt.
 /// Nur Bild und Worte; gerechnet und gespeichert wird in `CatchResultView`.
 struct BoldResult<When: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -25,6 +25,10 @@ struct BoldResult<When: View>: View {
     let source: String
     /// Die Art unter der Aussage; `nil`, wenn die Überschrift sie schon nennt oder Arten zur Wahl stehen.
     let name: String?
+    /// Nur der Name der Art, für das Verbot: Dort steht sie groß unter dem Foto.
+    let speciesName: String
+    /// So weit unter dem Fisch liegt die Linie, die Maul und Schwanzende verbindet.
+    let join: CGFloat
     /// Vorschlag der Auswertung für „Ja, Bachforelle“.
     let suggestion: String
     let choices: [SpeciesChoice]
@@ -47,16 +51,99 @@ struct BoldResult<When: View>: View {
 
     private var large: Bool { typeSize.isAccessibilitySize }
     private var isSmall: Bool { FangScreen.bounds.height < 700 }
+    /// Muss der Fisch zurück, steht das als Erstes oben auf ruhiger Fläche, erst darunter das Foto.
+    private var isStop: Bool { answer.isBan && !large }
     private var gap: CGFloat { isSmall ? 8 : 14 }
     private var textSize: CGFloat { isSmall ? 15 : 16 }
 
     var body: some View {
-        GeometryReader { geo in
-            page(top: geo.safeAreaInsets.top)
+        Group {
+            if isStop {
+                stopPage
+            } else {
+                GeometryReader { geo in
+                    page(top: geo.safeAreaInsets.top)
+                }
+                .overlay(alignment: .top) { clockGround }
+            }
         }
-        .overlay(alignment: .top) { clockGround }
         .overlay(alignment: .topTrailing) { closeButton }
-        .statusBarTone(isRolled ? .eigen : .hell)
+        .statusBarTone(isRolled || isStop ? .eigen : .hell)
+    }
+
+    // MARK: Verbot
+
+    /// Das Verbot bleibt stehen, auch wenn die Seite rollt.
+    private var stopPage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            stopHead
+            FangActionPage(holds: true) {
+                VStack(alignment: .leading, spacing: 0) {
+                    BoldHero(image: image, ends: ends, info: info, minSize: minSize, top: 0, below: wordsHeight, join: join, isGone: $isRolled)
+                    words
+                }
+            } actions: {
+                actions
+            } more: {
+                EmptyView()
+            }
+        }
+    }
+
+    private var stopHead: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: VerdictText.Mark.stop.rawValue)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(tint)
+                .frame(width: isSmall ? 24 : 27, height: isSmall ? 24 : 27)
+                .padding(.top, 4)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                title.padding(.trailing, 48)
+                if let strong = answer.strong { line(strong, textSize, FangStyle.ink, .semibold) }
+                if let rule = answer.rule { line(rule, textSize, FangStyle.ink) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, FangStyle.gutter)
+        .padding(.top, isSmall ? 4 : 8)
+        .padding(.bottom, isSmall ? 8 : 14)
+    }
+
+    /// Art groß, darunter leise, wenn sie noch nicht bestätigt ist. Antippen ändert sie.
+    private var stopName: some View {
+        Button { act(.species) } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                ViewThatFits(in: .horizontal) {
+                    bigName(isSmall ? 24 : 27).lineLimit(1)
+                    bigName(22).lineLimit(1)
+                    bigName(19).lineLimit(1)
+                    bigName(19)
+                }
+                if name != speciesName {
+                    Text(T("species.unconfirmed.group"))
+                        .font(FangStyle.font(14))
+                        .foregroundStyle(FangStyle.sub)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(minHeight: 44, alignment: .topLeading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(CatchTable.list(T("result.species.change"), name ?? speciesName))
+    }
+
+    private func bigName(_ size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(speciesName)
+                .font(FangStyle.font(size, .semibold))
+                .foregroundStyle(FangStyle.ink)
+                .multilineTextAlignment(.leading)
+            EditMark()
+        }
     }
 
     private func page(top: CGFloat) -> some View {
@@ -89,9 +176,9 @@ struct BoldResult<When: View>: View {
         Button { act(.close) } label: {
             Image(systemName: "xmark")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.black)
+                .foregroundStyle(isStop ? FangStyle.ink : Color.black)
                 .frame(width: 40, height: 40)
-                .background(Circle().fill(Color.white))
+                .background(Circle().fill(isStop ? FangStyle.shade : Color.white))
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
@@ -136,7 +223,10 @@ struct BoldResult<When: View>: View {
                 if info.best != nil { lengthBlock(.leading).padding(.top, 4) }
             } else {
                 HStack(alignment: .top, spacing: 12) {
-                    statement.frame(minWidth: 140, maxWidth: .infinity, alignment: .leading)
+                    Group {
+                        if isStop { stopName } else { statement }
+                    }
+                    .frame(minWidth: 140, maxWidth: .infinity, alignment: .leading)
                     if info.best != nil {
                         lengthBlock(.trailing)
                             .fixedSize()
@@ -214,9 +304,15 @@ struct BoldResult<When: View>: View {
         .accessibilityLabel(CatchTable.list(T("result.species.change"), name))
     }
 
+    private var numberSize: CGFloat {
+        if large { return 40 }
+        if isStop { return isSmall ? 32 : 38 }
+        return isSmall ? 28 : 30
+    }
+
     private func lengthBlock(_ side: HorizontalAlignment) -> some View {
         VStack(alignment: side, spacing: 0) {
-            BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: large ? 40 : (isSmall ? 28 : 30))
+            BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: numberSize)
             Text(lengthNote)
                 .font(FangStyle.font(13))
                 .foregroundStyle(FangStyle.sub)
@@ -315,8 +411,8 @@ struct BoldResult<When: View>: View {
     private var ruleBlock: some View {
         Button { act(.rule) } label: {
             VStack(alignment: .leading, spacing: isSmall ? 3 : 6) {
-                if let strong = answer.strong { line(strong, textSize, FangStyle.ink, .semibold) }
-                if let rule = answer.rule { line(rule, textSize, FangStyle.ink) }
+                if !isStop, let strong = answer.strong { line(strong, textSize, FangStyle.ink, .semibold) }
+                if !isStop, let rule = answer.rule { line(rule, textSize, FangStyle.ink) }
                 sourceText
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)

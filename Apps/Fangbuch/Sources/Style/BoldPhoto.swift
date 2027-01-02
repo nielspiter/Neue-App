@@ -68,7 +68,7 @@ enum BoldPhotoMath {
     }
 }
 
-/// Das Foto der Fangkarte, ohne Linien darauf, oben mit sanftem dunklen Verlauf für Uhr und Knopf. Es ist so hoch, dass die Worte darunter
+/// Das Foto der Fangkarte, oben mit sanftem dunklen Verlauf für Uhr und Knopf. Es ist so hoch, dass die Worte darunter
 /// (`below`) ganz über den festen Knöpfen stehen.
 struct BoldHero: View {
     @Environment(\.fangFold) private var fold
@@ -79,6 +79,8 @@ struct BoldHero: View {
     /// Höhe der Statusleiste, unter die das Foto reicht.
     let top: CGFloat
     let below: CGFloat
+    /// Striche an Maul und Schwanzende, verbunden durch eine feine Linie; `nil` = keine.
+    var join: CGFloat? = nil
     /// Ist das Foto oben aus dem Bild gerollt?
     @Binding var isGone: Bool
 
@@ -90,8 +92,11 @@ struct BoldHero: View {
         let box = CGSize(width: screen.width, height: height)
         ZStack(alignment: .topLeading) {
             if let fish { close(fish, box) } else { whole(box) }
-            LinearGradient(colors: [Color.black.opacity(0.5), Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
-                .frame(width: box.width, height: max(top + 36, 64))
+            // Nur unter Uhr und Knopf; steht das Foto unter den Worten, braucht es keinen Verlauf.
+            if top > 0 {
+                LinearGradient(colors: [Color.black.opacity(0.5), Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(width: box.width, height: max(top + 36, 64))
+            }
         }
         .frame(width: box.width, height: box.height, alignment: .topLeading)
         .clipped()
@@ -113,11 +118,17 @@ struct BoldHero: View {
 
     private func close(_ fish: FishEnds, _ box: CGSize) -> some View {
         let frame: CGRect = BoldPhotoMath.frame(image: image.size, ends: fish, box: box, top: top)
-        return Image(uiImage: image)
-            .resizable()
-            .interpolation(.high)
-            .frame(width: frame.width, height: frame.height)
-            .offset(x: frame.minX, y: frame.minY)
+        return ZStack(alignment: .topLeading) {
+            Image(uiImage: image)
+                .resizable()
+                .interpolation(.high)
+                .frame(width: frame.width, height: frame.height)
+                .offset(x: frame.minX, y: frame.minY)
+            if let join {
+                EndMarks(ends: fish, rect: frame, join: join).frame(width: box.width, height: box.height)
+            }
+        }
+        .frame(width: box.width, height: box.height, alignment: .topLeading)
     }
 
     /// Wo der Fisch im Foto liegt, ist nicht bekannt: Dann ist das ganze Foto zu sehen, daneben füllt es sich selbst unscharf auf.

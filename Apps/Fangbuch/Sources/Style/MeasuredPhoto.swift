@@ -56,6 +56,35 @@ enum PhotoFrame {
     }
 }
 
+/// Neue Gestaltung: Beide Striche reichen unter den Fisch, dort verbindet sie eine feine Linie. So gehören sie sichtbar zusammen. Wo das Maßband
+/// liegt, nennt die Auswertung nicht; darum behauptet die Linie auch nicht, daran anzuliegen.
+extension PhotoFrame {
+    /// Abstand der Linie von der Achse des Fischs als Anteil seiner Länge: unter Bauch und Flossen, bei hohen Arten weiter unten (getestet).
+    static func joinShare(_ species: FishSpecies) -> CGFloat { max(0.135, FishFigure.of(species).ratio * 0.34) }
+
+    struct Bracket {
+        let marks: [(from: CGPoint, to: CGPoint)]
+        let line: (from: CGPoint, to: CGPoint)
+    }
+
+    /// `nil`, wenn die Linie nicht ganz im Bild läge: Dann bleiben die beiden kurzen Striche.
+    static func bracket(_ ends: FishEnds, share: CGFloat, in rect: CGRect, box: CGSize) -> Bracket? {
+        guard let mouth = spot(ends, share: 0, in: rect), let tail = spot(ends, share: 1, in: rect) else { return nil }
+        let up: CGFloat = reach(ends, in: rect)
+        let low: CGFloat = mouth.long * share
+        func point(_ start: CGPoint, _ way: CGFloat) -> CGPoint {
+            CGPoint(x: start.x + mouth.down.x * way, y: start.y + mouth.down.y * way)
+        }
+        let from = point(mouth.middle, low), to = point(tail.middle, low)
+        let area = CGRect(origin: .zero, size: box).insetBy(dx: 2, dy: 4)
+        guard area.contains(from), area.contains(to) else { return nil }
+        // Die Striche stehen ein kleines Stück über die Linie hinaus, wie bei einem Maßpfeil.
+        let past: CGFloat = low + 4
+        let marks = [(from: point(mouth.middle, -up), to: point(mouth.middle, past)), (from: point(tail.middle, -up), to: point(tail.middle, past))]
+        return Bracket(marks: marks, line: (from: from, to: to))
+    }
+}
+
 /// Das Schonmaß im Foto: an welcher Stelle des Fischs es liegt, Maul ist 0, Schwanzende 1. Reine Rechnung, getestet.
 struct PhotoMinimum: Equatable {
     let cm: Double
@@ -226,12 +255,21 @@ struct EndMarks: View {
     let ends: FishEnds
     /// Lage des ganzen Bilds; `nil` = es füllt die Fläche genau.
     var rect: CGRect? = nil
+    var join: CGFloat? = nil
 
     var body: some View {
         Canvas { context, size in
             let frame = rect ?? CGRect(origin: .zero, size: size)
             let reach = PhotoFrame.reach(ends, in: frame)
-            for mark in PhotoFrame.marks(ends, in: frame, reach: reach) {
+            let bracket = join.flatMap { PhotoFrame.bracket(ends, share: $0, in: frame, box: size) }
+            if let bracket {
+                var thin = Path()
+                thin.move(to: bracket.line.from)
+                thin.addLine(to: bracket.line.to)
+                context.stroke(thin, with: .color(.black.opacity(0.35)), lineWidth: 3)
+                context.stroke(thin, with: .color(.white), lineWidth: 1)
+            }
+            for mark in bracket?.marks ?? PhotoFrame.marks(ends, in: frame, reach: reach) {
                 var line = Path()
                 line.move(to: mark.from)
                 line.addLine(to: mark.to)

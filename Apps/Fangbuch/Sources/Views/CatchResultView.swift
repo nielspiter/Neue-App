@@ -188,7 +188,8 @@ struct CatchResultView: View {
                                  isDoubtful: isDoubtful)
         let isBoth: Bool = CatchAnswer.offersBoth(outcome, length: lengthInfo)
         return BoldResult(image: image, ends: analysis.ends?.checked, info: lengthInfo, minSize: minSize, lengthNote: lengthNote, answer: answer,
-                          tint: text.color, source: text.sourceShort, name: boldName(answer, outcome), suggestion: analysis.speciesName,
+                          tint: text.color, source: text.sourceShort, name: boldName(answer, outcome),
+                          speciesName: speciesName, join: PhotoFrame.joinShare(species), suggestion: analysis.speciesName,
                           choices: isDoubtful ? SpeciesChoice.list(for: analysis) : [], isDemo: isDemo,
                           step: CatchAnswer.step(outcome, length: lengthInfo, isDoubtful: isDoubtful),
                           asksSpecies: Self.asksForSpecies(outcome) && !isDoubtful,

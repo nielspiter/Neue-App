@@ -233,6 +233,31 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(BoldPhotoMath.usual(image: .zero, ends: nil, screen: phones[0]), BoldPhotoMath.leastSmall, "ohne Bild keine Division durch 0")
     }
 
+    /// Die Linie zwischen den Strichen liegt auf jedem Beispielfoto unter der tiefsten Flosse und vor den Ziffern des Maßbands, auch beim
+    /// niedrigsten Foto ganz im Bild.
+    func testJoiningLineRunsBelowTheFish() throws {
+        // Am Bild gemessen (1536 × 1024): tiefste Flosse und Oberkante der Ziffern.
+        let photos: [(name: String, species: FishSpecies, fin: CGFloat, digits: CGFloat)] = [
+            ("demo-forelle", .brown_trout, 639, 738), ("demo-forelle-klein", .brown_trout, 560, 690), ("demo-barsch", .perch, 729, 797),
+            ("demo-hecht", .pike, 692, 718), ("demo-zander", .zander, 701, 742)
+        ]
+        let size = CGSize(width: 1536, height: 1024)
+        for photo in photos {
+            let fish = try XCTUnwrap(DemoPhoto.ends[photo.name])
+            let share = PhotoFrame.joinShare(photo.species)
+            let bracket = try XCTUnwrap(PhotoFrame.bracket(fish, share: share, in: CGRect(origin: .zero, size: size), box: size))
+            XCTAssertGreaterThan(bracket.line.from.y, photo.fin, photo.name)
+            XCTAssertLessThan(bracket.line.from.y, photo.digits, photo.name)
+            for screen in phones {
+                let box = CGSize(width: screen.width, height: BoldPhotoMath.lowest(screen))
+                let frame = BoldPhotoMath.frame(image: size, ends: fish, box: box)
+                XCTAssertNotNil(PhotoFrame.bracket(fish, share: share, in: frame, box: box), photo.name)
+            }
+        }
+        let low = FishEnds(mouthX: 0.1, mouthY: 0.95, tailX: 0.9, tailY: 0.95)
+        XCTAssertNil(PhotoFrame.bracket(low, share: 0.135, in: CGRect(origin: .zero, size: size), box: size), "außerhalb des Bilds keine Linie")
+    }
+
     /// Ein stehender Fisch passt nicht in die Breite: Dann ist das ganze Foto zu sehen.
     func testStandingFishShowsTheWholePhoto() {
         let long = FishEnds(mouthX: 0.5, mouthY: 0.01, tailX: 0.5, tailY: 0.99)
