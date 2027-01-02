@@ -176,7 +176,7 @@
 "home.empty.title" = "Nessun compito nel piano";
 "home.empty.sub" = "Puoi aggiungere un compito tuo o fare una foto del dopo.";
 "home.left.one" = "Manca solo: %@";
-"home.left.last" = "Resta un angolo";
+"home.left.last" = "Ancora un angolo e hai finito";
 "home.now" = "Ora: %@";
 "home.open" = "Apri lo spazio";
 "home.open.hint" = "Apre lo spazio";

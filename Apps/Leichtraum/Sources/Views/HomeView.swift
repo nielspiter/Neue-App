@@ -128,7 +128,7 @@ struct HomeView: View {
     private func today(_ space: Space, _ task: PlanTask) -> some View {
         let isKnown = shownSpace == space.persistentModelID
         let done: Set<String> = isKnown ? gone.union(fading) : space.goneZones
-        return TodayPage(space: space, task: task, title: todayTitle(space, task), done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
+        return TodayPage(space: space, task: task, line: todayLine(space, task), done: done, minutes: AppRecipe.blockMinutes(task, limit: limit),
                          ready: readyForAfter, onScan: onScan, onStart: onStart, onAfter: onAfter)
             .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
     }
@@ -162,9 +162,9 @@ struct HomeView: View {
         return openZones.count == 1 && space.tasks.contains { $0.isDone } ? T("home.left.one", zone) : T("home.now", zone)
     }
 
-    /// Neue Gestaltung: „Noch eine Ecke“, wenn es die letzte offene Aufgabe überhaupt ist, sonst „Jetzt: Stuhl“. Was zu tun ist, steht unter dem Bild.
+    /// Neue Gestaltung, unter der Aufgabe: „Noch eine Ecke, dann fertig“, wenn es die letzte offene überhaupt ist, sonst „Jetzt: Stuhl“.
     /// „Letzte Aufgabe“ hieße auch „zuletzt erledigt“.
-    private func todayTitle(_ space: Space, _ task: PlanTask) -> String {
+    private func todayLine(_ space: Space, _ task: PlanTask) -> String {
         let id: PersistentIdentifier = space.persistentModelID
         let othersOpen: Bool = openSpaces.contains { $0.persistentModelID != id && $0.nextTask != nil }
         if TodayRoom.isLast(space.tasks, othersOpen: othersOpen) { return T("home.left.last") }

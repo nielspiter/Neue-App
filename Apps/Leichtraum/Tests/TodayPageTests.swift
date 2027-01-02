@@ -90,6 +90,48 @@ final class TodayPageTests: XCTestCase {
         XCTAssertNil(TodayRoom.marked("A", zones: [Zone(name: "A", box: PhotoBox(left: 0, top: 0, width: 1, height: 1))]), "das ganze Foto")
     }
 
+    /// Das Schild zeigt auf die Zone, liegt ganz im Bild und verdeckt die Stelle nicht, auch am Rand und auf dem kleinsten iPhone.
+    func testFlagPointsAtTheSpotAndStaysInside() throws {
+        let box = CGSize(width: 140, height: 30)
+        for frame in [CGSize(width: 393, height: 360), CGSize(width: 375, height: 150)] {
+            let inside = CGRect(origin: .zero, size: frame)
+            for x in [CGFloat(0.02), 0.3, 0.5, 0.85, 0.98] {
+                for y in [CGFloat(0.35), 0.5, 0.95] {
+                    let spot = CGPoint(x: frame.width * x, y: frame.height * y)
+                    let flag = TodayRoom.flag(spot, size: box, frame: frame)
+                    XCTAssertTrue(inside.contains(flag), "\(spot)")
+                    XCTAssertFalse(flag.insetBy(dx: -8, dy: -8).contains(spot), "\(spot)")
+                }
+            }
+        }
+        let shelf = try XCTUnwrap(TodayRoom.spot(CGRect(x: 300, y: -50, width: 200, height: 250), frame: CGSize(width: 400, height: 300)))
+        XCTAssertEqual(shelf, CGPoint(x: 350, y: 100), "Mitte des sichtbaren Teils")
+        XCTAssertNil(TodayRoom.spot(CGRect(x: 500, y: 0, width: 50, height: 50), frame: CGSize(width: 400, height: 300)))
+    }
+
+    func testLongTaskGetsASmallerTitle() {
+        XCTAssertEqual(TodayRoom.titleSize("Den Kleiderstuhl leeren"), 34)
+        XCTAssertEqual(TodayRoom.titleSize("Bücher und Kleidung vom Boden auf vier Stapel legen"), 28)
+    }
+
+    /// Der Schatten liegt dort, wo das Ding aufsteht, nicht darüber.
+    func testShadowLiesAtTheFeet() throws {
+        let size = CGSize(width: 264, height: 400)
+        XCTAssertEqual(GroundShadow.wide(size, feet: []).midY, 400, accuracy: 0.01)
+        let feet = GroundShadow.feet("zone-stuhl")
+        XCTAssertEqual(feet.count, 3)
+        XCTAssertTrue(GroundShadow.feet("anderes").isEmpty)
+        for foot in feet {
+            let spot = GroundShadow.contact(size, foot: foot)
+            XCTAssertEqual(spot.midX, foot.x * 264, accuracy: 0.01)
+            XCTAssertEqual(spot.midY, foot.y * 400, accuracy: 0.01)
+        }
+        let wide = GroundShadow.wide(size, feet: feet)
+        let front = try XCTUnwrap(feet.map(\.y).max()), back = try XCTUnwrap(feet.map(\.y).min())
+        XCTAssertGreaterThan(wide.maxY, front * 400, "bis vor die vorderen Füße")
+        XCTAssertGreaterThan(wide.midY, back * 400)
+    }
+
     /// Der freigestellte Stuhl gehört nur zum Beispiel und übersteht das Speichern.
     func testExampleChairInEveryLanguage() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {

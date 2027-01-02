@@ -176,7 +176,7 @@
 "home.empty.title" = "W planie nie ma już zadań";
 "home.empty.sub" = "Możesz dodać własne zadanie albo zrobić zdjęcie „po”.";
 "home.left.one" = "Zostało tylko: %@";
-"home.left.last" = "Został jeden kąt";
+"home.left.last" = "Jeszcze jeden kąt i gotowe";
 "home.now" = "Teraz: %@";
 "home.open" = "Otwórz miejsce";
 "home.open.hint" = "Otwiera miejsce";

@@ -176,7 +176,7 @@
 "home.empty.title" = "Plus aucune tâche dans le plan";
 "home.empty.sub" = "Vous pouvez ajouter une tâche ou prendre une photo « après ».";
 "home.left.one" = "Il ne reste que : %@";
-"home.left.last" = "Plus qu’un coin";
+"home.left.last" = "Plus qu’un coin et c’est fini";
 "home.now" = "Maintenant : %@";
 "home.open" = "Ouvrir la pièce";
 "home.open.hint" = "Ouvre la pièce";

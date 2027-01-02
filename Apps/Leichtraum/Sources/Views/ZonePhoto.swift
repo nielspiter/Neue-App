@@ -670,6 +670,49 @@ extension View {
     }
 }
 
+/// Gelbes Schild mit dem Namen der Zone, die jetzt dran ist. Eine Linie führt zu einem Punkt genau auf ihr. Es ist kein Knopf.
+struct SpotFlag: View {
+    let text: String
+    let spot: CGPoint
+    let frame: CGSize
+    @ScaledMetric(relativeTo: .subheadline) private var unit: CGFloat = 15
+
+    var body: some View {
+        let size: CGFloat = min(unit, 20)
+        let font: UIFont = .systemFont(ofSize: size, weight: .semibold)
+        let words: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
+        let box = CGSize(width: min((words + 26).rounded(.up), frame.width * 0.6), height: (size + 15).rounded(.up))
+        let place: CGRect = TodayRoom.flag(spot, size: box, frame: frame)
+        ZStack {
+            line(to: place).stroke(Style.onYellow, lineWidth: 4)
+            line(to: place).stroke(Color.white, lineWidth: 2)
+            Circle().fill(Style.yellow)
+                .overlay { Circle().strokeBorder(Style.onYellow, lineWidth: 2) }
+                .frame(width: 14, height: 14)
+                .position(spot)
+            Text(text).font(.system(size: size, weight: .semibold)).foregroundStyle(Style.onYellow)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 12)
+                .frame(width: place.width, height: place.height)
+                .background(Style.yellow, in: Capsule())
+                .position(x: place.midX, y: place.midY)
+        }
+        .frame(width: frame.width, height: frame.height)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func line(to place: CGRect) -> Path {
+        let inner: CGRect = place.insetBy(dx: place.height / 2, dy: place.height / 2)
+        let end = CGPoint(x: min(max(spot.x, inner.minX), inner.maxX), y: place.midY)
+        var path = Path()
+        path.move(to: spot)
+        path.addLine(to: end)
+        return path
+    }
+}
+
 /// Ausschnitt um eine Zone oder ein Ding. `highlights` hellt alles daneben auf, mit Freisteller genau entlang der Kontur.
 struct FocusPhoto: View {
     @Environment(\.colorScheme) private var scheme
@@ -682,7 +725,7 @@ struct FocusPhoto: View {
     var veils: [Zone] = []
     /// Im Beispiel statt der leeren Flächen das aufgeräumte Foto.
     var tidy: TidyPhoto?
-    /// Diese Zone bleibt klar, alles daneben tritt zurück. `nil` = das Foto wie aufgenommen.
+    /// Diese Zone bleibt klar und trägt ein Schild mit ihrem Namen, alles daneben tritt zurück. `nil` = das Foto wie aufgenommen.
     var marked: Zone?
     /// Die Zone ist von oben bis unten zu sehen, auch wenn sie schmal ist.
     var showsAll = false
@@ -712,7 +755,7 @@ struct FocusPhoto: View {
                         }
                         if let marked {
                             let whole = CGRect(origin: crop.offset, size: crop.size)
-                            FocusVeil(shape: ZoneShape(zone: marked, whole: whole, reachesOut: true), strength: 0.6)
+                            FocusVeil(shape: ZoneShape(zone: marked, whole: whole, reachesOut: true), strength: 0.5)
                                 .frame(width: geo.size.width, height: geo.size.height)
                         }
                         if highlights, let cutout {
@@ -726,6 +769,9 @@ struct FocusPhoto: View {
                                 .photoTone(scheme)
                         } else if highlights, box != nil {
                             Veil(hole: crop.rect(of: area)).frame(width: geo.size.width, height: geo.size.height)
+                        }
+                        if let marked, let place = marked.box, let spot = TodayRoom.spot(crop.rect(of: place), frame: geo.size) {
+                            SpotFlag(text: marked.name, spot: spot, frame: geo.size)
                         }
                     }
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)

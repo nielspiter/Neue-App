@@ -176,7 +176,7 @@
 "home.empty.title" = "Keine Aufgaben mehr im Plan";
 "home.empty.sub" = "Du kannst eine eigene Aufgabe hinzufügen oder ein Nachher-Foto machen.";
 "home.left.one" = "Nur noch: %@";
-"home.left.last" = "Noch eine Ecke";
+"home.left.last" = "Noch eine Ecke, dann fertig";
 "home.now" = "Jetzt: %@";
 "home.open" = "Raum öffnen";
 "home.open.hint" = "Öffnet den Raum";

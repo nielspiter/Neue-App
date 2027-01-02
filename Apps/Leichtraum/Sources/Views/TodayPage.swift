@@ -3,12 +3,13 @@ import SwiftData
 import PhotoCore
 
 /// Neue Gestaltung (`LookVariant.bold`) von „Heute“, solange eine Aufgabe offen ist: Was gerade dran ist, liegt freigestellt und groß auf der
-/// Seite. Geschaffte Zonen stehen in einer Zeile darunter. Ein Tipp auf das Bild öffnet den Raum mit Grund und Schritten aller Aufgaben.
+/// Seite. Oben steht, was zu tun ist, darunter klein, wie weit es noch ist. Geschaffte Zonen stehen in einer Zeile unter dem Bild. Ein Tipp auf das Bild öffnet den Raum mit Grund und Schritten aller Aufgaben.
 struct TodayPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let space: Space
     let task: PlanTask
-    let title: String
+    /// Unter der Aufgabe: „Noch eine Ecke, dann fertig“ oder „Jetzt: Regal“.
+    let line: String
     /// Geschaffte Zonen, die schon genannt werden: Eine neue erscheint erst, wenn der Block darüber zu ist.
     let done: Set<String>
     /// Länge des nächsten Blocks.
@@ -26,8 +27,8 @@ struct TodayPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     head
-                    // In größter Schrift kommen Aufgabe und Knopf vor dem Bild und rollen mit.
-                    if isLarge { largeTask }
+                    // In größter Schrift kommt auch der Knopf vor dem Bild und rollt mit.
+                    if isLarge { largeStart }
                     hero
                     facts
                 }
@@ -61,11 +62,19 @@ struct TodayPage: View {
         .zIndex(-1)
     }
 
-    @ViewBuilder private var head: some View {
-        if isLarge {
-            PageTitle(text: title).padding(.horizontal, Style.gutter).padding(.top, 8)
-        } else {
-            PageHeader(title: title) { RoundButton(symbol: "camera", label: T("home.camera.new"), action: onScan) }
+    /// Die Aufgabe ist die Überschrift: Sie sagt, was zu tun ist.
+    private var head: some View {
+        let size: CGFloat = TodayRoom.titleSize(task.title)
+        return VStack(alignment: .leading, spacing: 4) {
+            if isLarge {
+                PageTitle(text: task.title, size: size, tallest: 44).padding(.horizontal, Style.gutter).padding(.top, 8)
+            } else {
+                PageHeader(title: task.title, size: size, tallest: 44) { RoundButton(symbol: "camera", label: T("home.camera.new"), action: onScan) }
+            }
+            Text(line).font(.body).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.horizontal, Style.gutter)
         }
     }
 
@@ -74,13 +83,10 @@ struct TodayPage: View {
             .buttonStyle(.yellow)
     }
 
-    private var largeTask: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SectionTitle(task.title)
-            VStack(spacing: 4) {
-                startButton
-                LimitMenu(namesMost: true) { _ in LimitLink() }
-            }
+    private var largeStart: some View {
+        VStack(spacing: 4) {
+            startButton
+            LimitMenu(namesMost: true) { _ in LimitLink() }
         }
         .padding(.horizontal, Style.gutter)
         .padding(.vertical, 12)
@@ -90,7 +96,6 @@ struct TodayPage: View {
 
     private var facts: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !isLarge { TaskTitle(text: task.title) }
             freeAgain
             if space.openTasks > 1 { allTasks }
             if let ready {
@@ -108,7 +113,7 @@ struct TodayPage: View {
         .padding(.top, isLarge ? 16 : 8)
     }
 
-    /// „Schon geschafft: Regal, Boden“, ohne Haken: Der stünde direkt unter der offenen Aufgabe und hakte scheinbar sie ab.
+    /// „Schon geschafft: Regal, Boden“, ohne Haken: Der stünde direkt unter dem Bild der offenen Aufgabe und hakte scheinbar sie ab.
     /// Der Platz der Zeile ist schon frei, bevor sie erscheint: So rückt nichts.
     @ViewBuilder private var freeAgain: some View {
         let reached: Set<String> = space.goneZones
@@ -143,25 +148,6 @@ struct TodayPage: View {
     }
 }
 
-/// Die Aufgabe als Hauptaussage unter dem Bild: größer als ein Abschnitt, kräftiger als die Überschrift. Ein langes Wort wird kleiner statt zerbrochen.
-private struct TaskTitle: View {
-    let text: String
-    @ScaledMetric(relativeTo: .title) private var wanted: CGFloat = 28
-
-    var body: some View {
-        // `TitleFit` misst in normaler Stärke; halbfett ist etwas breiter.
-        let width: CGFloat = 0.92 * (UIScreen.main.bounds.width - 2 * Style.gutter)
-        let size: CGFloat = TitleFit.size(text, wanted: wanted, width: width)
-        Text(text)
-            .font(.system(size: size, weight: .semibold))
-            .tracking(-0.02 * size)
-            .foregroundStyle(Style.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
 /// Maße der Seite. Reine Rechnung (getestet).
 enum TodayRoom {
     static let gap: CGFloat = 8
@@ -178,7 +164,10 @@ enum TodayRoom {
         return names.prefix(3).joined(separator: ", ") + " +\(names.count - 3)"
     }
 
-    /// „Noch eine Ecke“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
+    /// Eine lange Aufgabe steht kleiner, damit dem Bild genug Platz bleibt.
+    static func titleSize(_ title: String) -> CGFloat { title.count > 34 ? 28 : 34 }
+
+    /// „Noch eine Ecke, dann fertig“ steht nur da, wenn es stimmt: eine offene hier, schon etwas geschafft und auch in keinem anderen Raum eine offene.
     static func isLast(_ tasks: [PlanTask], othersOpen: Bool) -> Bool {
         let open: Int = tasks.filter { !$0.isDone }.count
         return open == 1 && tasks.count > 1 && !othersOpen
@@ -188,6 +177,24 @@ enum TodayRoom {
     static func marked(_ name: String, zones: [Zone]) -> Zone? {
         guard ZoneLayout.of(zones) != .whole, let zone = zones.first(where: { $0.name == name }), let box = zone.box else { return nil }
         return box.width > 0.9 && box.height > 0.9 ? nil : zone
+    }
+
+    /// Die Mitte dessen, was von der Zone im Ausschnitt zu sehen ist. `nil`, wenn sie ganz außerhalb liegt.
+    static func spot(_ zone: CGRect, frame: CGSize) -> CGPoint? {
+        let seen: CGRect = zone.intersection(CGRect(origin: .zero, size: frame))
+        guard !seen.isNull, seen.width > 1, seen.height > 1 else { return nil }
+        return CGPoint(x: seen.midX, y: seen.midY)
+    }
+
+    /// Platz des Schilds: neben der Stelle zur freieren Seite und etwas darunter, unten am Rand darüber. Es liegt ganz im Bild und nie auf der Stelle.
+    static func flag(_ spot: CGPoint, size: CGSize, frame: CGSize) -> CGRect {
+        let edge: CGFloat = 12, away: CGFloat = 30
+        let drop: CGFloat = size.height / 2 + 22
+        let wanted: CGFloat = spot.x > frame.width / 2 ? spot.x - away - size.width : spot.x + away
+        let x: CGFloat = max(edge, min(wanted, frame.width - edge - size.width))
+        let isLow: Bool = spot.y + drop + size.height / 2 > frame.height - edge
+        let middle: CGFloat = isLow ? spot.y - drop : spot.y + drop
+        return CGRect(x: x, y: middle - size.height / 2, width: size.width, height: size.height)
     }
 }
 
@@ -266,7 +273,7 @@ struct ZoneHero: View {
         let free = CGSize(width: wide - 2 * Style.gutter, height: height - 2 * edge)
         ZStack {
             if let picture, let size = HeroFit.size(pixels: Self.pixels(picture), room: free, display: displayScale) {
-                FreeThing(image: picture, size: size)
+                FreeThing(image: picture, size: size, feet: own == nil ? [] : GroundShadow.feet(zone?.cutout))
                     .frame(width: wide, height: height)
                     .background { if scheme == .dark { Glow(thing: size, room: CGSize(width: wide, height: height)) } }
                     .transition(.opacity)
@@ -323,8 +330,8 @@ struct ZoneHero: View {
             let near: PhotoBox? = space.tileCloseUps[zoneName] ?? zone?.box
             let veils: [Zone] = space.goneAreas.filter { $0.name != zoneName }.map(\.closed)
             let tidy: TidyPhoto? = space.tidy()
-            // Der Rest des Zimmers tritt zurück: So ist zu sehen, wo die Aufgabe liegt. Im aufgeräumten Beispiel ist es ohnehin klar.
-            let marked: Zone? = tidy == nil ? TodayRoom.marked(zoneName, zones: space.zones) : nil
+            // Der Rest des Zimmers tritt zurück, ein Schild zeigt auf die Zone: So ist zu sehen, welche Stelle gemeint ist.
+            let marked: Zone? = TodayRoom.marked(zoneName, zones: space.zones)
             FocusPhoto(image: image, box: near, veils: veils, tidy: tidy, marked: marked, showsAll: true,
                        height: HeroFit.cropHeight(photo: image.size, zone: near, room: room))
         } else {
@@ -386,26 +393,60 @@ private struct FreeThing: View {
     @Environment(\.colorScheme) private var scheme
     let image: UIImage
     let size: CGSize
+    let feet: [CGPoint]
 
     var body: some View {
         Image(uiImage: image)
             .resizable()
             .frame(width: size.width, height: size.height)
             .photoTone(scheme)
-            .background(alignment: .bottom) { ground }
+            .background { ground }
             .accessibilityHidden(true)
     }
 
+    /// Ein weicher Schatten auf dem Boden und je Fuß ein kleiner genau dort, wo er aufsteht.
     private var ground: some View {
-        let side: CGFloat = size.width * 0.9
-        return disc(side: side, color: Style.onYellow.opacity(0.16))
-            .scaleEffect(x: 1, y: 0.13)
-            .frame(width: side, height: side * 0.13)
+        let wide: CGRect = GroundShadow.wide(size, feet: feet)
+        return ZStack {
+            disc(wide, opacity: 0.18)
+            ForEach(feet.indices, id: \.self) { index in
+                disc(GroundShadow.contact(size, foot: feet[index]), opacity: 0.45)
+            }
+        }
+        .frame(width: size.width, height: size.height)
     }
 
-    private func disc(side: CGFloat, color: Color) -> some View {
-        Circle()
-            .fill(RadialGradient(colors: [color, color.opacity(0)], center: .center, startRadius: 0, endRadius: side / 2))
-            .frame(width: side, height: side)
+    private func disc(_ place: CGRect, opacity: Double) -> some View {
+        let color: Color = Style.onYellow
+        let light = EllipticalGradient(colors: [color.opacity(opacity), color.opacity(0)], center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5)
+        return Rectangle().fill(light)
+            .frame(width: place.width, height: place.height)
+            .position(x: place.midX, y: place.midY)
+    }
+}
+
+/// Wo der Schatten liegt. Reine Rechnung (getestet).
+enum GroundShadow {
+    /// Wo die Füße des mitgelieferten Stuhls aufstehen, als Anteil von Breite und Höhe des Bildes.
+    static func feet(_ cutout: String?) -> [CGPoint] {
+        guard cutout == "zone-stuhl" else { return [] }
+        return [CGPoint(x: 0.07, y: 0.999), CGPoint(x: 0.184, y: 0.821), CGPoint(x: 0.761, y: 0.992)]
+    }
+
+    /// Der weiche Schatten: bei bekannten Füßen zwischen ihnen, sonst genau auf der Unterkante des Dings.
+    static func wide(_ size: CGSize, feet: [CGPoint]) -> CGRect {
+        let width: CGFloat = size.width * (feet.isEmpty ? 0.9 : 1)
+        let height: CGFloat = feet.isEmpty ? min(width * 0.1, 24) : size.height * 0.17
+        let left: CGFloat = feet.map(\.x).min() ?? 0.5
+        let right: CGFloat = feet.map(\.x).max() ?? 0.5
+        let x: CGFloat = size.width * (left + right) / 2
+        let y: CGFloat = size.height * (feet.isEmpty ? 1 : 0.945)
+        return CGRect(x: x - width / 2, y: y - height / 2, width: width, height: height)
+    }
+
+    static func contact(_ size: CGSize, foot: CGPoint) -> CGRect {
+        let width: CGFloat = size.width * 0.15
+        let height: CGFloat = size.height * 0.024
+        return CGRect(x: size.width * foot.x - width / 2, y: size.height * foot.y - height / 2, width: width, height: height)
     }
 }

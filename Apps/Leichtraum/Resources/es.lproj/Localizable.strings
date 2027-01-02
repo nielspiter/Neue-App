@@ -176,7 +176,7 @@
 "home.empty.title" = "Ya no hay tareas en el plan";
 "home.empty.sub" = "Puedes añadir una tarea propia o hacer una foto del después.";
 "home.left.one" = "Solo queda: %@";
-"home.left.last" = "Queda un rincón";
+"home.left.last" = "Un rincón más y listo";
 "home.now" = "Ahora: %@";
 "home.open" = "Abrir espacio";
 "home.open.hint" = "Abre el espacio";

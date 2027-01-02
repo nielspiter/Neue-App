@@ -176,7 +176,7 @@
 "home.empty.title" = "No tasks left in the plan";
 "home.empty.sub" = "You can add your own task or take an after photo.";
 "home.left.one" = "Only left: %@";
-"home.left.last" = "One spot left";
+"home.left.last" = "One spot left, then you’re done";
 "home.now" = "Now: %@";
 "home.open" = "Open space";
 "home.open.hint" = "Opens the space";
