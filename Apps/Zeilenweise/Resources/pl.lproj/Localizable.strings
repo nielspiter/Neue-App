@@ -124,7 +124,7 @@
 "line.number" = "Wiersz %d";
 "line.of" = "Wiersz %1$d z %2$d";
 "line.of.page" = "Wiersz %1$d z %2$d, strona %3$d";
-"lines.of" = "Wiersze %1$d–%2$d z %3$d";
+"lines.of" = "Oryginał: wiersze %1$d–%2$d z %3$d";
 "lines.of.page" = "Wiersze %1$d–%2$d z %3$d, strona %4$d";
 "line.reset" = "Przywróć pierwszy odczyt";
 "line.reset.confirm" = "Zmiany w tym wierszu zostaną utracone.";

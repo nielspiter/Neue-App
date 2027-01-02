@@ -124,7 +124,7 @@
 "line.number" = "Riga %d";
 "line.of" = "Riga %1$d di %2$d";
 "line.of.page" = "Riga %1$d di %2$d, pagina %3$d";
-"lines.of" = "Righe da %1$d a %2$d di %3$d";
+"lines.of" = "Originale: righe %1$d–%2$d di %3$d";
 "lines.of.page" = "Righe da %1$d a %2$d di %3$d, pagina %4$d";
 "line.reset" = "Ripristina la prima lettura";
 "line.reset.confirm" = "Le Sue modifiche a questa riga andranno perse.";

@@ -124,7 +124,7 @@
 "line.number" = "Regel %d";
 "line.of" = "Regel %1$d van %2$d";
 "line.of.page" = "Regel %1$d van %2$d, pagina %3$d";
-"lines.of" = "Regel %1$d tot en met %2$d van %3$d";
+"lines.of" = "Origineel: regel %1$d–%2$d van %3$d";
 "lines.of.page" = "Regel %1$d tot en met %2$d van %3$d, pagina %4$d";
 "line.reset" = "Eerste lezing herstellen";
 "line.reset.confirm" = "Uw wijzigingen in deze regel gaan verloren.";
