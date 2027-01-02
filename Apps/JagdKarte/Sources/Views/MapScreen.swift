@@ -765,7 +765,8 @@ struct MapScreen: View {
             // Zählt nicht zur Höhe des Kopfs: Die Zeile steht in der Luft über der Grenze, die Karte bleibt so groß wie ohne sie.
             .overlay(alignment: .bottomLeading) {
                 if showsSigns {
-                    MapSigns(isSmall: isShortScreen, hasChoice: best != nil).alignmentGuide(.bottom) { $0[.top] }
+                    // Verschoben statt ausgerichtet: Eine Ausrichtung gilt hinter dem `if` nicht, die Zeile lag dann auf der Aussage.
+                    MapSigns(isSmall: isShortScreen, hasChoice: best != nil).offset(y: MapSigns.height(isSmall: isShortScreen))
                 }
             }
             if !big, !isNew {
