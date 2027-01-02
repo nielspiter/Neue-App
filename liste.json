@@ -1,65 +1,16 @@
 [
  {
-  "app": "Haarbild",
-  "zweig": "claude/pruef2-haarbild",
+  "app": "Haltungscheck",
+  "zweig": "claude/pruef2-haltungscheck",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-heute-neu,02n-heute-neu-deutlich-lichter,02n-heute-neu-arzthinweis"
+  "namen": "06-uebung-neu,06-uebung-leichter-neu,06-uebung-wenig-neu"
  },
  {
-  "app": "Notenpult",
-  "zweig": "claude/pruef2-notenpult",
+  "app": "Formwerk",
+  "zweig": "claude/pruef2-formwerk",
   "fotos": true,
   "tests": "ja",
-  "namen": "n01-pult-neu,n18-pult-neu-sechs,n03-pult-neu-alles-sauber"
- },
- {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "05-verlauf-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-wenig-neu"
- },
- {
-  "app": "Paketlotse",
-  "zweig": "claude/pruef2-paketlotse",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "170n-start-stapel-normal,172n-start-stapel-abholung,173n-start-stapel-zwei-tage,175n-start-stapel-drei-heute"
- },
- {
-  "app": "Monatsrest",
-  "zweig": "claude/pruef2-monatsrest",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04n-monat-mitte-neu,05n-monat-anfang-neu,01n-dunkel-monat-neu"
- },
- {
-  "app": "Wandklar",
-  "zweig": "claude/pruef2-wandklar",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-pruefen-neu,02n-pruefen-neu-gleich,02n-pruefen-neu-sonder"
- },
- {
-  "app": "GainPlate",
-  "zweig": "claude/pruef2-gainplate",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "93-mahlzeiten-neu,95-mahlzeiten-neu-wenig,98-mahlzeiten-neu-pl"
- },
- {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl"
- },
- {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,03-wache-neu-teurer,04-wache-treffer-neu"
+  "namen": "02n-start-neu,02n-neu-schmaler,08n-start-neu-dunkel"
  }
 ]
