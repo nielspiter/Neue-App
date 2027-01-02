@@ -1,37 +1,9 @@
 [
  {
-  "app": "Habgut",
-  "zweig": "claude/pruef2-habgut",
+  "app": "JagdKarte",
+  "zweig": "claude/pruef2-jagdkarte",
   "fotos": true,
   "tests": "ja",
-  "namen": "19-foto-neu,19-foto-neu-schon-da,19-foto-neu-fotos"
- },
- {
-  "app": "Lichtprobe",
-  "zweig": "claude/pruef2-lichtprobe",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "01n-start-neu-ergebnis,02n-befund-neu-ergebnis"
- },
- {
-  "app": "Zeilenweise",
-  "zweig": "claude/pruef2-zeilenweise",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "04-ergebnis-neu,04-ergebnis-neu-uebersetzung,04-seite-neu-rueckfall-zeilen"
- },
- {
-  "app": "Astrologie",
-  "zweig": "claude/pruef2-astrologie",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02-heute-neu,02-heute-ohne-winkel-neu,02-heute-konjunktion-neu"
- },
- {
-  "app": "BibelGlaube",
-  "zweig": "claude/pruef2-bibelglaube",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "36-plaene-fertig-neu"
+  "namen": "02-karte-viele-sitze-neu,02-karte-pl-neu,02-karte-dunkel-neu"
  }
 ]
