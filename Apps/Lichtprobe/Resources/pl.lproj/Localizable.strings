@@ -366,3 +366,5 @@
 "entzerren.knopf.kurz" = "Perspektywa";
 "start.vergleich" = "Przykładowe zdjęcie, porównanie oryginału i propozycji";
 "start.vergleich.eigen" = "Twoje ostatnie zdjęcie, porównanie przed i po";
+"start.beispiel.vorher" = "Za ciemne, krzywe";
+"start.beispiel.nachher" = "Jasne, proste";

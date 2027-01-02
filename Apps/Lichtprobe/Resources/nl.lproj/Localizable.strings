@@ -366,3 +366,5 @@
 "entzerren.knopf.kurz" = "Perspectief";
 "start.vergleich" = "Voorbeeldfoto, origineel en voorstel vergeleken";
 "start.vergleich.eigen" = "Je laatste foto, voor en na vergeleken";
+"start.beispiel.vorher" = "Te donker, scheef";
+"start.beispiel.nachher" = "Licht, recht";

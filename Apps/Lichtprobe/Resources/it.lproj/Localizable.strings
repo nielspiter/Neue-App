@@ -366,3 +366,5 @@
 "entzerren.knopf.kurz" = "Prospettiva";
 "start.vergleich" = "Foto di esempio, confronto tra originale e proposta";
 "start.vergleich.eigen" = "La tua ultima foto, confronto tra prima e dopo";
+"start.beispiel.vorher" = "Troppo scura, storta";
+"start.beispiel.nachher" = "Chiara, dritta";

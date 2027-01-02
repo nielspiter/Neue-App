@@ -23,17 +23,22 @@ final class LookVariantTests: XCTestCase {
         XCTAssertTrue(VergleichStart.rollt(.accessibility5, niedrig: false))
     }
 
-    /// Was unter dem Beispiel sofort steht, ist auch das, was die App dort misst.
+    /// Was im Beispiel steht („Zu dunkel, schief“, „Hell, gerade“), ist auch das, was die App dort misst und richtet.
     func testBeispielSagtWasDieAppMisst() throws {
         let anfang = VergleichStart.Stand.anfang, gemessen = VergleichStart.Stand.gemessen()
-        XCTAssertEqual(BefundText.satz(anfang.fehler), BefundText.satz(gemessen.fehler))
-        XCTAssertEqual(anfang.ergebnis, gemessen.ergebnis)
+        XCTAssertEqual(Set(anfang.fehler), [.horizont, .dunkel])
+        XCTAssertEqual(Set(gemessen.fehler), [.horizont, .dunkel])
         XCTAssertFalse(anfang.eigen, "trägt die Marke „Beispiel“")
+        let bild = Bildwerk.beispiel(AppRecipe.beispielFotoNeu)
+        let messung = Bildwerk.labor.messen(bild)
+        let befunde: [Befund] = BefundRegeln.befunde(aus: messung).filter { !$0.art.istFarbe }
+        let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
+        XCTAssertEqual(BefundText.ergebnisSatz(befunde, korrektur: k), T("jetzt.dunkel.horizont"))
         let vorher = try XCTUnwrap(anfang.vorher), nachher = try XCTUnwrap(anfang.nachher)
         XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, nachher.size), "sonst passen die Hälften nicht aneinander")
-        XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, Bildwerk.beispiel(AppRecipe.beispielFotoNeu).extent.size), "sonst liegt die Horizontlinie falsch")
-        let horizont = try XCTUnwrap(gemessen.horizont)
-        XCTAssertGreaterThan(abs(horizont.grad), 1.5, "links muss die Linie sichtbar schief sein")
+        XCTAssertTrue(VergleichFoto.gleicheForm(vorher.size, bild.extent.size), "sonst springt das Foto, wenn es scharf wird")
+        let horizont = try XCTUnwrap(messung.horizont)
+        XCTAssertGreaterThan(abs(horizont.grad), 1.5, "links muss das Foto sichtbar schief sein")
     }
 
     /// Das Beispiel der neuen Gestaltung ist dunkel, aber nicht grau: gleicher Befund wie bisher, tiefere Schatten. Nach dem Richten ist alles weg.
@@ -55,16 +60,64 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Unter dem Foto stehen zwei verschiedene Sätze; beim eigenen Foto nur der linke.
-    func testUnterschriftSagtAlles() throws {
+    /// Je Hälfte genau eine Aussage; vom eigenen Foto wird rechts nichts behauptet.
+    func testAussageJeHaelfte() {
         var stand = VergleichStart.Stand.anfang
-        let ergebnis = try XCTUnwrap(stand.ergebnis)
-        XCTAssertFalse(stand.fehler.isEmpty)
-        XCTAssertFalse(ergebnis.isEmpty)
-        XCTAssertNotEqual(BefundText.satz(stand.fehler), ergebnis)
+        XCTAssertEqual(stand.links, T("start.beispiel.vorher"))
+        XCTAssertEqual(stand.rechts, T("start.beispiel.nachher"))
+        XCTAssertNotEqual(stand.links, "start.beispiel.vorher", "Text fehlt")
+        XCTAssertNotEqual(stand.links, stand.rechts)
         stand.eigen = true
-        XCTAssertNil(stand.ergebnis, "die Restneigung ist nicht gespeichert")
-        XCTAssertFalse(BefundText.satz(stand.fehler).isEmpty)
+        XCTAssertEqual(stand.links, BefundText.satz([.horizont, .dunkel]))
+        XCTAssertEqual(stand.rechts, T("ergebnis.nachher"), "die Restneigung ist nicht gespeichert")
+        stand.fehler = []
+        XCTAssertEqual(stand.links, T("ergebnis.vorher"), "nur von Hand geändert: nicht „Alles gut“")
+    }
+
+    /// Linie unter der Uhr, Griff mittig zwischen Uhr und weißer Fläche, Aussagen in ihrer Hälfte.
+    func testPlatzImTitelbild() {
+        let t = Titelbild(links: "a", rechts: "b", uhr: 59, verdeckt: 28)
+        XCTAssertGreaterThan(t.linieAb, 59)
+        XCTAssertEqual(t.griffMitte(489), 260, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(t.griffMitte(0), 59, "auch ohne Platz nicht über der Uhr")
+        XCTAssertEqual(Titelbild.hoechstens(0), 0)
+        let hoechstens: CGFloat = Titelbild.hoechstens(375)
+        let lang: CGFloat = Titelbild.breite("Person im Schatten, Horizont schief", hoechstens: hoechstens)
+        XCTAssertLessThanOrEqual(lang, hoechstens)
+        XCTAssertTrue(Titelbild.sichtbar(platz: 375 / 2, text: hoechstens), "in der Mitte steht jede Aussage da")
+        XCTAssertFalse(Titelbild.sichtbar(platz: 375 * 0.15, text: lang))
+    }
+
+    /// Auf dem kleinen iPhone bleibt über der weißen Fläche in jeder Sprache genug Foto, auch mit dem Satz zum Wochen-Rest.
+    @MainActor
+    func testWeisseFlaechePasstAufsKleineIPhone() {
+        let alt = UserDefaults.standard.string(forKey: AppSprache.key)
+        defer { UserDefaults.standard.set(alt, forKey: AppSprache.key) }
+        let reste: [Int?] = [nil, 0, 2]
+        for sprache in AppSprache.supported {
+            UserDefaults.standard.set(sprache, forKey: AppSprache.key)
+            for rest in reste {
+                let blatt = StartBlatt(niedrig: true, rest: rest, pruefen: {}, beispiel: {})
+                let host = UIHostingController(rootView: blatt.environment(\.dynamicTypeSize, .large))
+                let hoehe: CGFloat = host.sizeThatFits(in: CGSize(width: 375, height: 2000)).height
+                XCTAssertGreaterThan(hoehe, 180, sprache)
+                // 667 hoch, davon 83 Menüleiste.
+                let foto: CGFloat = 667 - 83 - hoehe
+                XCTAssertGreaterThan(foto, 290, sprache)
+            }
+        }
+    }
+
+    /// Rollt die Seite, bleibt neben dem Foto Platz für die Frage.
+    func testRollendesFotoLaesstPlatz() {
+        for ganz in [CGFloat(667), 812, 956] {
+            let niedrig = FotoMass.niedrig(ganz)
+            let normal: CGFloat = VergleichStart.rollHoehe(ganz, niedrig: niedrig, gross: false)
+            let gross: CGFloat = VergleichStart.rollHoehe(ganz, niedrig: niedrig, gross: true)
+            XCTAssertLessThan(gross, normal)
+            XCTAssertLessThan(normal, ganz * 0.5)
+            XCTAssertGreaterThan(gross, 150)
+        }
     }
 
     /// Die Horizontlinie läuft an beiden Enden weich aus, sonst sieht sie aus wie ein Kratzer.

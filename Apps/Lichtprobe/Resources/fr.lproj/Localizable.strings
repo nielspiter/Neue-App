@@ -366,3 +366,5 @@
 "entzerren.knopf.kurz" = "Perspective";
 "start.vergleich" = "Photo d’exemple, comparaison de l’original et de la version proposée";
 "start.vergleich.eigen" = "Ta dernière photo, comparaison avant et après";
+"start.beispiel.vorher" = "Trop sombre, penchée";
+"start.beispiel.nachher" = "Claire, droite";

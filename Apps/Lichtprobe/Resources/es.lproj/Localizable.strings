@@ -366,3 +366,5 @@
 "entzerren.knopf.kurz" = "Perspectiva";
 "start.vergleich" = "Foto de ejemplo, comparación de original y propuesta";
 "start.vergleich.eigen" = "Tu última foto, comparación de antes y después";
+"start.beispiel.vorher" = "Demasiado oscura, torcida";
+"start.beispiel.nachher" = "Clara, recta";

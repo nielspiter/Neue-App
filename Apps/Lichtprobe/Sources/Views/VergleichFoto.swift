@@ -22,6 +22,8 @@ struct VergleichFoto: View {
     var fuellt = false
     /// Welcher Teil bleibt, wenn `fuellt` oben und unten beschneidet: 0 = oberer, 0,5 = Mitte, 1 = unterer.
     var lage: CGFloat = 0.5
+    /// Nur neuer Start: Das Foto liegt unter der Uhr, unten überlappt von der weißen Fläche, und trägt die Aussagen statt der Marken.
+    var titelbild: Titelbild?
     /// Neue Gestaltung: runder weißer Schieber statt des Griffs mit den fünf Balken.
     var schieber = false
     /// Nur der Griff bewegt die Linie: für Seiten und Listen, auf denen das Foto beim Rollen nicht stören darf.
@@ -55,6 +57,7 @@ struct VergleichFoto: View {
                     bild(vorschlag, geo.size)
                         .mask(alignment: .trailing) { Rectangle().frame(width: max(0, w - x)) }
                 }
+                if let titelbild { aussagen(titelbild, geo.size) }
                 zeichnungen(rahmen, geo.size)
                 Rectangle()
                     .fill(.white)
@@ -62,13 +65,13 @@ struct VergleichFoto: View {
                     .weicherAnfang(ab: obenFrei)
                     .offset(x: x - 1)
                     .opacity(ruhig ? 0 : 1)
-                if !grosseSchrift {
+                if !grosseSchrift, titelbild == nil {
                     marke(marken.links, platz: x, .bottomLeading, geo.size)
                     marke(marken.rechts, platz: w - x, .bottomTrailing, geo.size)
                 }
                 Group { if schieber { Schieber() } else { Griff() } }
                     .gesture(ziehen(w))
-                    .position(x: x, y: fuellt ? h * 0.6 : griffHoehe(rahmen))
+                    .position(x: x, y: griffLage(h, rahmen))
                     .opacity(ruhig ? 0 : 1)
             }
             .frame(width: w, height: h, alignment: .topLeading)
@@ -88,7 +91,15 @@ struct VergleichFoto: View {
     }
 
     private var grosseSchrift: Bool { schrift.isAccessibilitySize }
-    private var obenFrei: CGFloat { unterUhr ? 58 : 0 }
+    private var obenFrei: CGFloat {
+        if let titelbild { return titelbild.linieAb }
+        return unterUhr ? 58 : 0
+    }
+
+    private func griffLage(_ h: CGFloat, _ rahmen: CGRect) -> CGFloat {
+        if let titelbild { return titelbild.griffMitte(h) }
+        return fuellt ? h * 0.6 : griffHoehe(rahmen)
+    }
 
     private func gefuellt(_ b: UIImage, _ groesse: CGSize) -> CGRect {
         var r = FotoMass.gefuellt(b.size, in: groesse)
@@ -204,6 +215,99 @@ extension VergleichFoto {
 
     /// Deckung der Linie entlang ihrer Länge: an beiden Enden läuft sie aus.
     nonisolated static let weicheEnden: [(ort: CGFloat, deckung: Double)] = [(0, 0), (0.3, 1), (0.7, 1), (1, 0)]
+}
+
+/// Maße und Aussagen des Fotos auf dem neuen Start.
+struct Titelbild {
+    /// Aussage je Hälfte; nil = steht nicht im Foto (sehr große Schrift).
+    var links: String?
+    var rechts: String?
+    /// Höhe der Statusleiste.
+    let uhr: CGFloat
+    /// So viel verdeckt die weiße Fläche unten.
+    let verdeckt: CGFloat
+
+    /// Abstand der Aussagen zum Bildschirmrand.
+    static let rand: CGFloat = 20
+    /// Mindestabstand einer Aussage zur Trennlinie.
+    static let abstand: CGFloat = 10
+    /// Höhe, in der der dunkle Verlauf über den Aussagen ausläuft.
+    static let auslauf: CGFloat = 64
+
+    /// Die Trennlinie beginnt erst unter Uhr und Insel.
+    var linieAb: CGFloat { uhr + 4 }
+
+    /// Mitte zwischen Uhr und weißer Fläche.
+    func griffMitte(_ h: CGFloat) -> CGFloat { max(uhr, (uhr + h - verdeckt) / 2) }
+
+    /// So breit darf eine Aussage höchstens werden: eine halbe Bildbreite mit ihren Rändern.
+    static func hoechstens(_ breite: CGFloat) -> CGFloat { max(0, breite / 2 - rand - abstand) }
+
+    /// Wird die eigene Seite schmaler als die Aussage, verschwindet sie.
+    static func sichtbar(platz: CGFloat, text: CGFloat) -> Bool { platz + 1 >= rand + text + abstand }
+
+    /// Breite des umbrochenen Textes in `Schrift.textStark`.
+    static func breite(_ text: String, hoechstens: CGFloat) -> CGFloat {
+        let groesse: CGFloat = min(UIFontMetrics(forTextStyle: .body).scaledValue(for: Schrift.textStark.groesse), Schrift.textStark.hoechstens)
+        let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
+        let feld = CGSize(width: hoechstens, height: .greatestFiniteMagnitude)
+        let mass = (text as NSString).boundingRect(with: feld, options: [.usesLineFragmentOrigin], attributes: [.font: schrift], context: nil)
+        return min(hoechstens, mass.width.rounded(.up))
+    }
+
+    /// Hinter den Aussagen so dicht wie hinter der Uhr, darüber läuft er ohne Kante aus.
+    static let stufen: [Gradient.Stop] = (0...8).map { i in
+        let t: Double = Double(i) / 8
+        let weich: Double = t * t * (3 - 2 * t)
+        return Gradient.Stop(color: Color.black.opacity(UhrVerlauf.dicht * weich), location: CGFloat(t))
+    }
+}
+
+extension VergleichFoto {
+    /// Dunkle Verläufe hinter Uhr und Aussagen, darauf weiß je Hälfte ihre Aussage. Vorgelesen werden sie mit dem Vergleich.
+    private func aussagen(_ t: Titelbild, _ groesse: CGSize) -> some View {
+        let x: CGFloat = kante * groesse.width
+        return ZStack(alignment: .top) {
+            UhrVerlauf(uhr: t.uhr)
+            if t.links != nil || t.rechts != nil {
+                HStack(alignment: .bottom, spacing: 0) {
+                    aussage(t.links, platz: x, .leading, groesse.width)
+                    Spacer(minLength: 0)
+                    aussage(t.rechts, platz: groesse.width - x, .trailing, groesse.width)
+                }
+                .padding(.horizontal, Titelbild.rand)
+                .padding(.top, Titelbild.auslauf)
+                .padding(.bottom, t.verdeckt + 16)
+                .background { aussagenVerlauf }
+                .frame(width: groesse.width, height: groesse.height, alignment: .bottom)
+            }
+        }
+        .frame(width: groesse.width, height: groesse.height, alignment: .top)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var aussagenVerlauf: some View {
+        VStack(spacing: 0) {
+            LinearGradient(stops: Titelbild.stufen, startPoint: .top, endPoint: .bottom).frame(height: Titelbild.auslauf)
+            Color.black.opacity(UhrVerlauf.dicht)
+        }
+    }
+
+    @ViewBuilder
+    private func aussage(_ text: String?, platz: CGFloat, _ seite: HorizontalAlignment, _ breite: CGFloat) -> some View {
+        if let text {
+            let hoechstens: CGFloat = Titelbild.hoechstens(breite)
+            let da: Bool = Titelbild.sichtbar(platz: platz, text: Titelbild.breite(text, hoechstens: hoechstens))
+            Text(text)
+                .schrift(.textStark)
+                .foregroundStyle(Color.white)
+                .multilineTextAlignment(seite == .leading ? .leading : .trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(width: hoechstens, alignment: Alignment(horizontal: seite, vertical: .bottom))
+                .opacity(da ? 1 : 0)
+        }
+    }
 }
 
 /// Der Horizont als Linie zwischen zwei Stellen, nur dort, wo er wirklich zu sehen ist (vor Personen und Dingen bleibt eine Lücke).

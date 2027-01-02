@@ -366,3 +366,5 @@
 "entzerren.knopf.kurz" = "Perspective";
 "start.vergleich" = "Sample photo, original and suggested compared";
 "start.vergleich.eigen" = "Your last photo, before and after compared";
+"start.beispiel.vorher" = "Too dark, tilted";
+"start.beispiel.nachher" = "Bright, straight";
