@@ -1,16 +1,1 @@
-[
- {
-  "app": "Wiederwert",
-  "zweig": "claude/pruef2-wiederwert",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "privat-w01n-start-neu,privat-w01n-start-polnisch-neu,privat-w02n-teil-groesse-fehlt-neu"
- },
- {
-  "app": "Lichtung",
-  "zweig": "claude/pruef2-lichtung",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "02n-start-neu,02n-start-neu-dunkel,02n-start-neu-polnisch"
- }
-]
+[{"app": "Gruenteller", "zweig": "claude/pruef2-gruenteller", "fotos": false, "tests": "ja", "namen": ""}, {"app": "Stilfaden", "zweig": "claude/pruef-stilfaden-end", "fotos": true, "tests": "ja", "namen": "80n-heute,80n-heute-getragen,80n-heute-drei"}]
