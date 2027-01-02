@@ -394,7 +394,9 @@ struct SeatNames {
 
     private func air(_ i: Int) -> CGSize {
         if items[i].isSpare { return CGSize(width: 8, height: 6) }
-        return strict && !items[i].isSeat ? CGSize(width: 14, height: 10) : CGSize(width: 4, height: 2)
+        if strict { return items[i].isSeat ? CGSize(width: 4, height: 2) : CGSize(width: 14, height: 10) }
+        // Zwei Namen dicht übereinander läsen sich wie einer.
+        return CGSize(width: 6, height: 6)
     }
 
     private func blocks(_ box: CGRect, _ other: CGRect, for i: Int) -> Bool {

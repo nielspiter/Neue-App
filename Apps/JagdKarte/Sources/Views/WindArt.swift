@@ -214,10 +214,19 @@ enum MapTone {
     static let night = Look(saturation: 1.2, brightness: 0.12, contrast: 1.5, hue: -20)
 
     /// Luftbilder bleiben, wie sie sind.
-    static func look(_ kind: MapKind, dark: Bool, isCalm: Bool = false) -> Look { kind != .standard || isCalm ? Look() : dark ? night : day }
+    static func look(_ kind: MapKind, dark: Bool, isCalm: Bool = false, isBold: Bool = false) -> Look {
+        guard kind == .standard, !isCalm else { return Look() }
+        return dark ? (isBold ? boldNight : night) : day
+    }
+
+    /// Neue Gestaltung bei Nacht: weniger Farbe. Mit `night` fiel das Rot im Wald auf null, Wald und Feld wurden zu derselben grünen Fläche.
+    /// Helligkeit und Kontrast bleiben wie in `night`, der Schleier außerhalb rechnet damit.
+    static let boldNight = Look(saturation: 0.85, brightness: night.brightness, contrast: night.contrast, hue: night.hue)
 
     /// Nur nachts: dämpft das Grün. So schwach, dass Wasser blau bleibt.
     static let nightTint = Color(red: 0.28, green: 0.18, blue: 0.12).opacity(0.2)
+    /// Dasselbe in der neuen Gestaltung, durchsichtiger: Das Gelände bleibt zu sehen.
+    static let boldNightTint = Color(red: 0.28, green: 0.18, blue: 0.12).opacity(0.08)
 
     /// Der blasse Ton auf einem fertigen Kartenbild. Am Tag ein heller Schleier, der auch fremde Ortsnamen zurücknimmt; nachts wird der Farbton
     /// getauscht und das Bild abgedunkelt.
@@ -991,7 +1000,8 @@ struct LightBand: View {
             func dot(_ x: CGFloat, _ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: x - r, y: mid - r, width: 2 * r, height: 2 * r)) }
             let x = scale.x(chosen?.date ?? scale.start)
             // Neben dem Griff kein halber Punkt.
-            for s in timeline.slots where abs(scale.x(s.date) - x) >= 19 {
+            // In der neuen Gestaltung ohne Punkte: Niemand erklärte sie, die Stunden und der Wind, der dreht, stehen darunter.
+            for s in timeline.slots where !isLabeled && abs(scale.x(s.date) - x) >= 19 {
                 let place = scale.x(s.date)
                 ctx.fill(dot(place, s.id == timeline.turn?.id ? 5 : 3), with: .color(place < first ? .white : AppRecipe.onYellow))
             }

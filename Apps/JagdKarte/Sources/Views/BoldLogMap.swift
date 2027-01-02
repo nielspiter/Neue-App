@@ -289,7 +289,7 @@ struct BoldLogMap: View {
 
     /// Stehende Karte von Apple: Nur „Rechtliche Informationen“ lässt sich antippen, alles andere rollt mit der Seite.
     private func live(_ scene: LogScene) -> some View {
-        let look = MapTone.look(.standard, dark: isDark)
+        let look = MapTone.look(.standard, dark: isDark, isBold: true)
         return Map(position: $position, interactionModes: []) {
             backdrop(scene.ground)
             signs(scene, look)
@@ -305,7 +305,7 @@ struct BoldLogMap: View {
     @MapContentBuilder private func backdrop(_ ground: LogGround) -> some MapContent {
         let outer = MapScreen.surroundings(boundary[0])
         let shade = MKPolygon(coordinates: outer, count: outer.count)
-        MapPolygon(shade).foregroundStyle(isDark ? MapTone.nightTint : MapTone.dayTint).mapOverlayLevel(level: .aboveRoads)
+        MapPolygon(shade).foregroundStyle(isDark ? MapTone.boldNightTint : MapTone.dayTint).mapOverlayLevel(level: .aboveRoads)
         MapPolygon(veil(outer, ground)).foregroundStyle(veilColor).mapOverlayLevel(level: isDark ? .aboveRoads : .aboveLabels)
         MapPolyline(coordinates: (boundary + [boundary[0]]).map(\.clCoordinate))
             .stroke(AppRecipe.ink, style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))

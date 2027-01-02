@@ -349,12 +349,12 @@ struct MapScreen: View {
             let lead = best?.id, day = timeline.starting(at: hour)
             let chosen = lead ?? nearest?.id
             let drawn = marks(proxy, chosen: chosen, hasChoice: lead != nil, day: day)
-            let look = MapTone.look(kind, dark: scheme == .dark), isDark = self.isDark
+            let look = MapTone.look(kind, dark: scheme == .dark, isBold: isBold), isDark = self.isDark
             // Im Ring bleibt Norden oben, sonst stimmten seine Richtungen nicht mehr.
             Map(position: $position, interactionModes: asksWind ? [.pan, .zoom] : .all, scope: scope) {
                 UserAnnotation()
                 // Unter den Namen: nachts Waldgrün statt Apples Petrol, am Tag ein Hauch Weiß gegen das grelle Grün.
-                if let shade { MapPolygon(shade).foregroundStyle(scheme == .dark ? MapTone.nightTint : MapTone.dayTint).mapOverlayLevel(level: .aboveRoads) }
+                if let shade { MapPolygon(shade).foregroundStyle(scheme == .dark ? (isBold ? MapTone.boldNightTint : MapTone.nightTint) : MapTone.dayTint).mapOverlayLevel(level: .aboveRoads) }
                 if let veil { MapPolygon(veil).foregroundStyle(veilColor).mapOverlayLevel(level: veilLevel) }
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
@@ -651,13 +651,15 @@ struct MapScreen: View {
             let others = items.filter { $0.id != item.id }.map { (point: $0.point, radius: $0.radius) }
             if item.id == chosen {
                 reach = PlumeRoom.leading(reach, from: item.point, start: item.radius, others: others)
-                leadReach = reach
             } else if isBare {
                 reach = PlumeRoom.stub(reach, start: item.radius)
             } else {
                 if hasChoice { reach = PlumeRoom.quiet(reach, start: item.radius) }
                 reach = PlumeRoom.trimmed(reach, from: item.point, start: item.radius, others: others)
             }
+            // Nah herangezoomt zeigt die Fahne ihre echte Länge: Dort zählt, wen sie erreicht.
+            if isBold, !near { reach = PlumeRoom.clear(reach, from: item.point, others: others) }
+            if item.id == chosen, hypot(reach.dx, reach.dy) > item.radius + PlumeRoom.stubLength { leadReach = reach }
             // Beim Wechsel des Windes wächst die Fahne; die Namen richten sich gleich nach ihrer vollen Länge und springen nicht.
             flags.append(ScentPlumeView.outline(at: item.point, reach: reach))
             let grown = max(growth, 0.05)

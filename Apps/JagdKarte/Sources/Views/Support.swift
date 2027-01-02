@@ -651,6 +651,22 @@ enum PlumeRoom {
     static func trimmed(_ reach: CGVector, from seat: CGPoint, start: CGFloat, others: [(point: CGPoint, radius: CGFloat)]) -> CGVector {
         let whole = hypot(reach.dx, reach.dy)
         guard whole > 0.1 else { return reach }
+        let length: CGFloat = max(free(reach, from: seat, others: others), min(whole, start + least))
+        return CGVector(dx: reach.dx / whole * length, dy: reach.dy / whole * length)
+    }
+
+    /// Dasselbe ohne Mindestlänge (neue Gestaltung, Übersicht): Die Fahne liegt nie über einem anderen Zeichen. Steht eines direkt davor, bleibt
+    /// von ihr nichts übrig; die Richtung zeigen dann die übrigen Fahnen.
+    static func clear(_ reach: CGVector, from seat: CGPoint, others: [(point: CGPoint, radius: CGFloat)]) -> CGVector {
+        let whole = hypot(reach.dx, reach.dy)
+        guard whole > 0.1 else { return reach }
+        let length: CGFloat = max(free(reach, from: seat, others: others), 0)
+        return CGVector(dx: reach.dx / whole * length, dy: reach.dy / whole * length)
+    }
+
+    /// Länge bis vor das erste Zeichen im Weg, höchstens die ganze.
+    private static func free(_ reach: CGVector, from seat: CGPoint, others: [(point: CGPoint, radius: CGFloat)]) -> CGFloat {
+        let whole = hypot(reach.dx, reach.dy)
         let ux = reach.dx / whole, uy = reach.dy / whole
         let slope = CGFloat(tan(ScentFlag.halfAngle * .pi / 180))
         var length = whole
@@ -660,8 +676,7 @@ enum PlumeRoom {
             guard along > 0, across < along * slope + other.radius + 3 else { continue }
             length = min(length, along - other.radius - 4)
         }
-        length = max(length, min(whole, start + least))
-        return CGVector(dx: ux * length, dy: uy * length)
+        return length
     }
 }
 

@@ -354,6 +354,7 @@ final class LookVariantTests: XCTestCase {
                 } else {
                     reach = PlumeRoom.trimmed(PlumeRoom.quiet(reach, start: item.radius), from: item.point, start: item.radius, others: others)
                 }
+                reach = PlumeRoom.clear(reach, from: item.point, others: others)
                 plumes.append(ScentPlumeView.outline(at: item.point, reach: reach))
             }
         }
@@ -398,7 +399,7 @@ final class LookVariantTests: XCTestCase {
             XCTAssertGreaterThan(own, 0, name, file: file, line: line)
             for other in scene.items where other.id != item.id { XCTAssertGreaterThan(gap(box, other), own + (item.isMinor ? 7.9 : 2.9), name, file: file, line: line) }
             XCTAssertTrue(scene.field.insetBy(dx: -0.1, dy: -0.1).contains(box), name, file: file, line: line)
-            XCTAssertFalse(boxes.contains { $0.intersects(box) }, name, file: file, line: line)
+            XCTAssertFalse(boxes.contains { $0.intersects(box.insetBy(dx: -5.9, dy: -5.9)) }, name, file: file, line: line)
             let text: CGRect = box.insetBy(dx: 0, dy: 3.5)
             XCTAssertFalse(NameLayout.crosses(scene.border, text.insetBy(dx: -2, dy: -1.5)), name, file: file, line: line)
             if !loose.contains(name) { XCTAssertFalse(scene.plumes.contains { NameLayout.covers($0, text) }, name, file: file, line: line) }
@@ -413,7 +414,38 @@ final class LookVariantTests: XCTestCase {
         let scene = NameScene.air(), spots = scene.spots
         XCTAssertTrue(scene.list(spots).isSuperset(of: Self.named), "\(Self.named.subtracting(scene.list(spots)))")
         XCTAssertEqual(scene.list(spots), Self.named.union(Self.unfit))
-        check(scene, spots, loose: ["Hochsitz 1", "Hochsitz 8"])
+        check(scene, spots, loose: ["Hochsitz 8"])
+    }
+
+    /// Keine Fahne liegt über einem fremden Zeichen, auch nicht die des empfohlenen über Hochsitz 1 gleich daneben.
+    @MainActor
+    func testPlumesNeverCoverAnotherSign() {
+        for scene in [NameScene.air(), NameScene.small()] {
+            let flying: [NameLayout.Item] = scene.items.filter { !$0.isSpare }
+            XCTAssertEqual(flying.count, scene.plumes.count)
+            for (item, plume) in zip(flying, scene.plumes) {
+                for other in scene.items where other.id != item.id {
+                    let half: CGFloat = other.radius * 0.7
+                    let sign = CGRect(x: other.point.x - half, y: other.point.y - half, width: 2 * half, height: 2 * half)
+                    XCTAssertFalse(NameLayout.covers(plume, sign), "\(scene.names[item.id] ?? "") auf \(scene.names[other.id] ?? "")")
+                }
+            }
+        }
+        let seat = CGPoint(x: 100, y: 100), east = CGVector(dx: 80, dy: 0)
+        func length(_ x: CGFloat) -> CGFloat { PlumeRoom.clear(east, from: seat, others: [(point: CGPoint(x: x, y: 100), radius: 10)]).dx }
+        XCTAssertEqual(length(150), 36, accuracy: 0.001)
+        XCTAssertEqual(length(300), 80, accuracy: 0.001)
+        XCTAssertEqual(length(110), 0, accuracy: 0.001, "direkt davor: keine")
+    }
+
+    /// Nachts in der neuen Gestaltung bleibt das Gelände zu sehen, und die Farben der Sitze lassen sich weiter zurückrechnen.
+    func testDarkGroundKeepsItsRelief() {
+        let bold = MapTone.look(.standard, dark: true, isBold: true)
+        XCTAssertLessThan(bold.saturation, MapTone.night.saturation)
+        XCTAssertGreaterThan(bold.saturation * bold.contrast, 1)
+        XCTAssertEqual(bold.undone(0.045), MapTone.night.undone(0.045), accuracy: 0.0001)
+        XCTAssertEqual(MapTone.look(.standard, dark: true), MapTone.night, "bisherige Gestaltung")
+        XCTAssertEqual(MapTone.look(.hybrid, dark: true, isBold: true), MapTone.Look())
     }
 
     /// Ein paar Punkte weiter oben, unten oder zur Seite ändert daran nichts.
