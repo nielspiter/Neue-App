@@ -359,6 +359,7 @@
 "tab.profile" = "Profil";
 "tab.start" = "Start";
 "tox.band.help" = "Im Zweifel sofort Hilfe holen, nicht auf Anzeichen warten.";
+"tox.band.maybe" = "Vielleicht giftig für %@";
 "tox.band.mild" = "leicht giftig für %@";
 "tox.band.title" = "giftig für %@";
 "tox.cat" = "Katze";
@@ -371,7 +372,6 @@
 "tox.household.unknown" = "Unbekannt für %@ in Ihrem Haushalt. Bitte vorsichtig sein.";
 "tox.humans" = "Kinder";
 "tox.kids" = "Kinder";
-"tox.level.maybe" = "vielleicht giftig";
 "tox.level.mild" = "leicht giftig";
 "tox.level.mild.partly" = "leicht giftig, teils unbekannt";
 "tox.level.safe" = "ungiftig";
@@ -385,7 +385,7 @@
 "a11y.open" = "geöffnet";
 "unsure.away" = "Vorsichtshalber fernhalten";
 "unsure.counts" = "Zählt als neue Bestimmung.";
-"unsure.free" = "Zählt nicht als weitere Auswertung.";
+"unsure.free" = "Kostet keine Gratis-Bestimmung.";
 "unsure.likely" = "Wahrscheinlich %@";
 "unsure.maybe" = "Vielleicht %@";
 "unsure.photo.bark" = "Rinde fotografieren";
@@ -393,7 +393,7 @@
 "unsure.photo.fruit" = "Frucht fotografieren";
 "unsure.photo.leaf_underside" = "Blattunterseite fotografieren";
 "unsure.photo.whole_plant" = "Ganze Pflanze fotografieren";
-"unsure.save" = "Vermutung sichern";
+"unsure.save" = "Merken";
 "water.a11y" = "%@, Gießen: %@";
 "water.check" = "Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken. Ist sie noch feucht, warten Sie.";
 "water.check.winter" = "Im Winter rechnet die App mit größeren Abständen. Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken, bei trockener Heizungsluft früher. Ist sie noch feucht, warten Sie.";

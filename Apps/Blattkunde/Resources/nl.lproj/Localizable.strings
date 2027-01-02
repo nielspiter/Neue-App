@@ -359,6 +359,7 @@
 "tab.profile" = "Profiel";
 "tab.start" = "Start";
 "tox.band.help" = "Zoek bij twijfel meteen hulp en wacht niet op klachten.";
+"tox.band.maybe" = "Mogelijk giftig voor %@";
 "tox.band.mild" = "licht giftig voor %@";
 "tox.band.title" = "giftig voor %@";
 "tox.cat" = "katten";
@@ -371,7 +372,6 @@
 "tox.household.unknown" = "Onbekend voor %@ in uw huishouden. Wees voorzichtig.";
 "tox.humans" = "kinderen";
 "tox.kids" = "Kinderen";
-"tox.level.maybe" = "mogelijk giftig";
 "tox.level.mild" = "licht giftig";
 "tox.level.mild.partly" = "licht giftig, deels onbekend";
 "tox.level.safe" = "niet giftig";
@@ -385,7 +385,7 @@
 "a11y.open" = "open";
 "unsure.away" = "Voor de zekerheid weghouden";
 "unsure.counts" = "Telt als een nieuwe bepaling.";
-"unsure.free" = "Telt niet als extra analyse.";
+"unsure.free" = "Kost geen gratis herkenning.";
 "unsure.likely" = "Waarschijnlijk %@";
 "unsure.maybe" = "Misschien %@";
 "unsure.photo.bark" = "Schors fotograferen";
@@ -393,7 +393,7 @@
 "unsure.photo.fruit" = "Vrucht fotograferen";
 "unsure.photo.leaf_underside" = "Onderkant van een blad fotograferen";
 "unsure.photo.whole_plant" = "Hele plant fotograferen";
-"unsure.save" = "Als vermoeden bewaren";
+"unsure.save" = "Bewaren";
 "water.a11y" = "%@, water geven: %@";
 "water.check" = "Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.";
 "water.check.winter" = "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde, eerder bij droge verwarmingslucht. Is die nog vochtig, wacht dan.";

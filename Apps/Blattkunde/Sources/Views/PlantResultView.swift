@@ -135,7 +135,7 @@ struct PlantResultView: View {
     private var boldPage: some View {
         ScrollViewReader { reader in
             PhotoPage(headerHeight: isLarge ? 340 : 200, isScrolled: $isScrolled, firstBlock: isLarge ? 0 : blockHeight) { top in
-                hero(top: top, reader: reader)
+                hero(top: top)
             } content: {
                 VStack(alignment: .leading, spacing: 0) {
                     FirstBlock { boldFirst(reader) }
@@ -149,10 +149,10 @@ struct PlantResultView: View {
         }
     }
 
-    private func hero(top: CGFloat, reader: ScrollViewProxy) -> some View {
+    private func hero(top: CGFloat) -> some View {
         GeometryReader { proxy in
             WaterPhoto(image: image, level: nil, shade: 0)
-                .overlay(alignment: .bottom) { heroCaption(size: proxy.size, top: top, reader: reader) }
+                .overlay(alignment: .bottom) { heroCaption(size: proxy.size, top: top) }
         }
         .overlay(alignment: .topTrailing) {
             CloseCircle(onPhoto: true, strong: true) { close() }
@@ -162,13 +162,13 @@ struct PlantResultView: View {
     }
 
     /// Bleibt immer unter Uhr und Schließen-Knopf; ein langer Name wird dafür kleiner.
-    private func heroCaption(size: CGSize, top: CGFloat, reader: ScrollViewProxy) -> some View {
+    private func heroCaption(size: CGSize, top: CGFloat) -> some View {
         let room: CGFloat = max(130, size.height - top - 56)
         let wanted: CGFloat = size.height < 400 && !isLarge ? 38 : 46
         return VStack(alignment: .leading, spacing: 4) {
             if isDemo { ExamplePill().dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.bottom, 5) }
             HeroName(text: UnsurePlant.headline(analysis), wanted: wanted, width: size.width - 40)
-            heroLine(reader)
+            heroLine
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -189,7 +189,8 @@ struct PlantResultView: View {
         .init(color: Herb.shade.opacity(0.85), location: 1)
     ]
 
-    @ViewBuilder private func heroLine(_ reader: ScrollViewProxy) -> some View {
+    /// Gibt es weitere Kandidaten, stehen sie in einer eigenen Zeile unter der Warnung (`otherRow`), der botanische Name dann weiter unten.
+    @ViewBuilder private var heroLine: some View {
         let botanical = analysis.botanicalName
         if analysis.isCertain {
             let label = Certainty.label(analysis.confidenceLevel)
@@ -197,26 +198,36 @@ struct PlantResultView: View {
             let line = botanical.isEmpty ? Text(label) : name + Text(", " + label)
             heroText(line)
                 .accessibilityLabel((botanical.isEmpty ? "" : botanical + ". ") + T("conf.a11y", label))
-        } else if let others = UnsurePlant.others(analysis) {
-            otherRow(others, reader: reader)
-        } else if !botanical.isEmpty {
+        } else if UnsurePlant.others(analysis) == nil, !botanical.isEmpty {
             heroText(Text(botanical).italic())
         }
     }
 
-    /// „Auch möglich: Baumfreund“ in einer schlichten Zeile. Ein Tipp führt zu den Doppelgängern mit botanischem Namen und Unterschied.
+    /// „Auch möglich: Baumfreund“ als eigene Zeile unter der Warnung. Ein Tipp führt zu den Doppelgängern mit botanischem Namen und Unterschied.
     private func otherRow(_ others: String, reader: ScrollViewProxy) -> some View {
         Button { jump(reader, to: Self.lookalikesID) } label: {
-            HStack(spacing: 6) {
-                Text(others).font(HerbFont.scaled(17)).lineLimit(1).minimumScaleFactor(0.7)
-                Image(systemName: "chevron.down").font(HerbFont.scaled(12, weight: .semibold)).accessibilityHidden(true)
+            VStack(spacing: 0) {
+                HairLine()
+                HStack(spacing: 12) {
+                    Text(others)
+                        .font(HerbFont.scaled(17, weight: .medium))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down")
+                        .font(HerbFont.scaled(13, weight: .semibold))
+                        .foregroundStyle(Herb.mute)
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Herb.ink)
+                .padding(.vertical, 6)
+                .frame(minHeight: 46)
             }
-            // Tippfläche höher als die Zeile, ohne Platz zu nehmen.
-            .contentShape(Rectangle().inset(by: -10))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("result.lookalike"))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func heroText(_ text: Text) -> some View {
@@ -235,6 +246,9 @@ struct PlantResultView: View {
             }
             if let note {
                 quiet(note).padding(.horizontal, 20).padding(.top, 12)
+            }
+            if !analysis.isCertain, let others = UnsurePlant.others(analysis) {
+                otherRow(others, reader: reader).padding(.horizontal, 20).padding(.top, 12)
             }
             if isLarge {
                 boldActions(reader).padding(.horizontal, 20).padding(.top, 16)
@@ -270,8 +284,8 @@ struct PlantResultView: View {
         }
     }
 
-    /// Ein Hauptknopf: sicher bestimmt der Garten, sonst das Foto, das fehlt. Was er bedeutet, steht im Knopf selbst.
-    /// Darunter zwei gleich leise Knöpfe: Pflege ansehen und sichern.
+    /// Ein Hauptknopf: sicher bestimmt der Garten, sonst das Foto, das fehlt; ob es etwas kostet, steht direkt darunter.
+    /// Danach eine ruhige Textzeile: Pflege ansehen und merken.
     private func boldActions(_ reader: ScrollViewProxy) -> some View {
         VStack(spacing: 0) {
             if analysis.asksForMorePhotos {
@@ -279,6 +293,7 @@ struct PlantResultView: View {
                     .buttonStyle(BlockButtonStyle())
                 // „Neu aufnehmen“ nennt den fehlenden Teil nicht, also steht er hier.
                 if onAddPhoto == nil { barNote(T("more.title", partName(analysis.needMore))) }
+                barNote(onAddPhoto == nil ? T("unsure.counts") : T("unsure.free"))
             } else {
                 Button(action: addToGarden) { gardenLabel }
                     .buttonStyle(BlockButtonStyle())
@@ -288,13 +303,13 @@ struct PlantResultView: View {
                 secondRow(reader, size: 17)
                 secondRow(reader, size: 16)
                 secondRow(reader, size: 15)
-                VStack(spacing: 8) {
+                VStack(spacing: 0) {
                     careJump(reader, size: 17)
                     saveLink(size: 17)
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 10)
+            .padding(.top, 4)
         }
     }
 
@@ -311,19 +326,15 @@ struct PlantResultView: View {
     }
 
     private var photoLabel: some View {
-        VStack(spacing: 1) {
-            Label(onAddPhoto == nil ? T("more.button") : UnsurePlant.photoButton(analysis.needMore), systemImage: "camera")
-            Text(onAddPhoto == nil ? T("unsure.counts") : T("unsure.free"))
-                .font(HerbFont.scaled(15))
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        Label(onAddPhoto == nil ? T("more.button") : UnsurePlant.photoButton(analysis.needMore), systemImage: "camera")
     }
 
-    /// Gleich breit; nur ein zu langes Wort bekommt mehr Platz.
+    /// Gleich breit, eine feine Linie dazwischen; nur ein zu langes Wort bekommt mehr Platz.
     private func secondRow(_ reader: ScrollViewProxy, size: CGFloat) -> some View {
         FairRow {
-            careJump(reader, size: size).lineLimit(1).padding(.trailing, 4)
-            saveLink(size: size).lineLimit(1).padding(.leading, 4)
+            careJump(reader, size: size).lineLimit(1)
+            saveLink(size: size).lineLimit(1)
+                .overlay(alignment: .leading) { Herb.line.frame(width: 1, height: 20).accessibilityHidden(true) }
         }
     }
 
@@ -334,7 +345,7 @@ struct PlantResultView: View {
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.top, 8)
+            .padding(.top, 6)
     }
 
     /// Sicher bestimmt: „Nur merken“ (Fund ohne Gießplan, im Herbar). Sonst öffnet sich die Wahl zwischen Garten und Herbar, je mit einem Satz zum Unterschied.
@@ -352,11 +363,11 @@ struct PlantResultView: View {
                     Image(systemName: "leaf")
                 }
             } label: {
-                pillLabel(T("unsure.save"), size: size)
+                quietLabel(T("unsure.save"), size: size)
             }
             .menuOrder(.fixed)
         } else {
-            Button { save(inGarden: false) } label: { pillLabel(T("result.only"), size: size) }
+            Button { save(inGarden: false) } label: { quietLabel(T("result.only"), size: size) }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("save.herbar.what"))
         }
@@ -364,7 +375,7 @@ struct PlantResultView: View {
 
     private func careJump(_ reader: ScrollViewProxy, size: CGFloat) -> some View {
         Button { jump(reader, to: Self.boldCareID) } label: {
-            pillLabel(T("result.more.care"), size: size, symbol: "chevron.down")
+            quietLabel(T("result.more.care"), size: size, symbol: "chevron.down")
         }
         .buttonStyle(.plain)
     }
@@ -374,20 +385,18 @@ struct PlantResultView: View {
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { reader.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.11)) }
     }
 
-    /// Zweitknopf unter dem Hauptknopf: helle Pille, etwas niedriger als er.
-    private func pillLabel(_ title: String, size: CGFloat, symbol: String? = nil) -> some View {
+    /// Nebenweg unter dem Hauptknopf: nur Text, ohne Fläche, mit voller Tipphöhe.
+    private func quietLabel(_ title: String, size: CGFloat, symbol: String? = nil) -> some View {
         HStack(spacing: 5) {
             Text(title)
-                .font(HerbFont.scaled(size, weight: .semibold))
+                .font(HerbFont.scaled(size, weight: .medium))
                 .multilineTextAlignment(.center)
             if let symbol { Image(systemName: symbol).font(HerbFont.scaled(12, weight: .semibold)).accessibilityHidden(true) }
         }
         .foregroundStyle(Herb.ink)
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, minHeight: 46)
-        .background(Capsule().fill(Herb.card))
-        .contentShape(Capsule())
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     /// Was früher im ersten Bild stand und hier keinen Platz hat, beginnt den unteren Teil: Gießabstand und botanischer Name der Vermutung.

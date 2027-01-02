@@ -26,7 +26,7 @@ struct PoisonHelpRow: View {
             .contentShape(Rectangle())
     }
 
-    /// Rand und Schrift in Warnfarbe.
+    /// Notfallweg: Rand, Schrift und ein Hauch Grund in Warnfarbe, so sieht kein anderer Knopf der Seite aus.
     private var pill: some View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         return ViewThatFits(in: .horizontal) {
@@ -39,6 +39,7 @@ struct PoisonHelpRow: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 48)
+        .background { shape.fill(Herb.warn.opacity(0.1)) }
         .overlay { shape.strokeBorder(Herb.warn, lineWidth: 1.5) }
         .contentShape(shape)
     }

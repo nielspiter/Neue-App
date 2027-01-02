@@ -359,6 +359,7 @@
 "tab.profile" = "Profile";
 "tab.start" = "Home";
 "tox.band.help" = "If in doubt, get help right away. Don't wait for symptoms.";
+"tox.band.maybe" = "Possibly toxic to %@";
 "tox.band.mild" = "mildly toxic to %@";
 "tox.band.title" = "toxic to %@";
 "tox.cat" = "cats";
@@ -371,7 +372,6 @@
 "tox.household.unknown" = "Unknown for %@ in your household. Please be careful.";
 "tox.humans" = "children";
 "tox.kids" = "Children";
-"tox.level.maybe" = "possibly toxic";
 "tox.level.mild" = "mildly toxic";
 "tox.level.mild.partly" = "mildly toxic, partly unknown";
 "tox.level.safe" = "non-toxic";
@@ -385,7 +385,7 @@
 "a11y.open" = "expanded";
 "unsure.away" = "Keep it away to be safe";
 "unsure.counts" = "Counts as a new identification.";
-"unsure.free" = "Doesn't count as another analysis.";
+"unsure.free" = "Doesn't use up a free identification.";
 "unsure.likely" = "Probably %@";
 "unsure.maybe" = "Possibly %@";
 "unsure.photo.bark" = "Photograph the bark";
@@ -393,7 +393,7 @@
 "unsure.photo.fruit" = "Photograph the fruit";
 "unsure.photo.leaf_underside" = "Photograph a leaf underside";
 "unsure.photo.whole_plant" = "Photograph the whole plant";
-"unsure.save" = "Save as a guess";
+"unsure.save" = "Save";
 "water.a11y" = "%@, watering: %@";
 "water.check" = "Only a rough guide: put a finger in the soil first. If it's still moist, wait.";
 "water.check.winter" = "In winter the app assumes longer gaps. Only a rough guide: put a finger in the soil first, sooner if heating dries the air. If it's still moist, wait.";

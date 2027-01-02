@@ -63,7 +63,7 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Der Balken hat immer drei Felder, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
+    /// Die Warnung nennt immer alle drei, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
     func testTheWarningNamesEveryone() {
         for members in [[], ["none"], ["cat"], ["dog", "kids"], ["cat", "dog", "kids"]] {
             let ids: [String] = UnsurePlant.everyone(members: members).map { $0.id }
@@ -75,7 +75,7 @@ final class LookVariantTests: XCTestCase {
         XCTAssertEqual(UnsurePlant.everyone(members: []).map { $0.name }, [T("tox.cat.short"), T("tox.dog.short"), T("tox.kids")])
         // Fernhalten, der Grund dafür, Hilfe holen und ob das Foto zählt: in jeder Sprache da.
         for key in ["unsure.away", "tox.unsure", "tox.band.help", "poison.open", "unsure.free", "unsure.counts", "save.difference",
-                    "save.garden.what", "save.herbar.what", "tox.level.maybe", "result.only", "unsure.save", "a11y.open", "a11y.closed"] {
+                    "save.garden.what", "save.herbar.what", "tox.band.maybe", "result.only", "unsure.save", "a11y.open", "a11y.closed"] {
             XCTAssertNotEqual(T(key), key)
             XCTAssertFalse(T(key).isEmpty)
         }
@@ -89,14 +89,29 @@ final class LookVariantTests: XCTestCase {
         XCTAssertFalse(UnsureWarning.below.contains(T("tox.band.help")))
     }
 
-    /// „vielleicht giftig“: in einer Zeile oder ein Wort je Zeile, nie leer und nie mehr als zwei Zeilen; das Urteil sagt mehr als „unbekannt“.
+    /// Ein Satz statt dreimal „vielleicht giftig“: In jeder Sprache stehen alle drei in der gebeugten Form darin, jeder genau einmal.
     @MainActor
-    func testTheUnsureFieldsSayMaybeToxic() {
-        let split: [String] = UnsureWarning.lines(splitsWords: true)
-        XCTAssertEqual(UnsureWarning.lines(splitsWords: false), [T("tox.level.maybe")])
-        XCTAssertEqual(split.joined(separator: " "), T("tox.level.maybe"))
-        XCTAssertLessThanOrEqual(split.count, 2)
-        XCTAssertNotEqual(T("tox.level.maybe"), ToxicLevel.unknown.label)
+    func testTheUnsureWarningIsOneSentence() {
+        let defaults = UserDefaults.standard
+        let before: String? = defaults.string(forKey: PlantLanguage.key)
+        defer { defaults.set(before, forKey: PlantLanguage.key) }
+        for language in PlantLanguage.options.map({ $0.id }) {
+            defaults.set(language, forKey: PlantLanguage.key)
+            for members in [[], ["dog"], ["cat", "dog", "kids"]] {
+                let text: String = UnsurePlant.warning(members: members)
+                XCTAssertFalse(text.contains("%"), language)
+                for word in [T("tox.cat"), T("tox.dog"), T("tox.humans")] {
+                    XCTAssertEqual(text.components(separatedBy: word).count, 2, language + ": " + text)
+                }
+            }
+        }
+        defaults.set("de", forKey: PlantLanguage.key)
+        XCTAssertEqual(UnsurePlant.warning(members: []), "Vielleicht giftig für Katze, Hund und Kinder")
+        XCTAssertEqual(UnsurePlant.warning(members: ["kids"]), "Vielleicht giftig für Kinder, Katze und Hund")
+        XCTAssertEqual(UnsurePlant.homeNote(members: []), "")
+        XCTAssertEqual(UnsurePlant.homeNote(members: ["dog"]), "in Ihrem Haushalt: Hund")
+        defaults.set("pl", forKey: PlantLanguage.key)
+        XCTAssertTrue(UnsurePlant.warning(members: []).hasSuffix("dla kotów, psów i dzieci"))
     }
 
     /// Kein Wort bricht: Ein langes Wort macht den ganzen Namen kleiner, ein kurzes behält die volle Größe.

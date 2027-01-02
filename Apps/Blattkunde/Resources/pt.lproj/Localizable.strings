@@ -359,6 +359,7 @@
 "tab.profile" = "Perfil";
 "tab.start" = "Início";
 "tox.band.help" = "Em caso de dúvida, peça ajuda de imediato, sem esperar pelos sintomas.";
+"tox.band.maybe" = "Talvez tóxica para %@";
 "tox.band.mild" = "ligeiramente tóxica para %@";
 "tox.band.title" = "tóxica para %@";
 "tox.cat" = "gatos";
@@ -371,7 +372,6 @@
 "tox.household.unknown" = "Desconhecido para %@ da sua casa. Tenha cuidado.";
 "tox.humans" = "crianças";
 "tox.kids" = "Crianças";
-"tox.level.maybe" = "talvez tóxica";
 "tox.level.mild" = "ligeiramente tóxica";
 "tox.level.mild.partly" = "ligeiramente tóxica, em parte desconhecida";
 "tox.level.safe" = "não tóxica";
@@ -385,7 +385,7 @@
 "a11y.open" = "aberto";
 "unsure.away" = "Por precaução, mantenha longe";
 "unsure.counts" = "Conta como uma nova identificação.";
-"unsure.free" = "Não conta como mais uma análise.";
+"unsure.free" = "Não gasta nenhuma identificação gratuita.";
 "unsure.likely" = "Provavelmente: %@";
 "unsure.maybe" = "Talvez %@";
 "unsure.photo.bark" = "Fotografar a casca";
@@ -393,7 +393,7 @@
 "unsure.photo.fruit" = "Fotografar o fruto";
 "unsure.photo.leaf_underside" = "Fotografar o verso de uma folha";
 "unsure.photo.whole_plant" = "Fotografar a planta inteira";
-"unsure.save" = "Guardar como incerta";
+"unsure.save" = "Guardar";
 "water.a11y" = "%@, rega: %@";
 "water.check" = "É só uma orientação: primeiro meta um dedo na terra. Se ainda estiver húmida, espere.";
 "water.check.winter" = "No inverno, a app conta com intervalos maiores. É só uma orientação: primeiro meta um dedo na terra, mais cedo se o aquecimento secar o ar. Se ainda estiver húmida, espere.";

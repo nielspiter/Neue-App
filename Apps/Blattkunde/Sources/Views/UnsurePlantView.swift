@@ -25,10 +25,24 @@ enum UnsurePlant {
         return !analysis.isCertain && ![tox.humans, tox.dogs, tox.cats].contains { $0.isHarmful }
     }
 
-    /// Die drei Felder des Balkens: immer alle drei, zuerst wer im Haushalt lebt.
-    static func everyone(members: [String] = Household.members) -> [(id: String, name: String)] {
-        let all: [(id: String, name: String)] = [("cat", T("tox.cat.short")), ("dog", T("tox.dog.short")), ("kids", T("tox.kids"))]
+    /// Wen die Warnung nennt: immer alle drei, zuerst wer im Haushalt lebt. `word` = Form im Satz („dla kotów“), `name` = allein stehend.
+    static func everyone(members: [String] = Household.members) -> [(id: String, name: String, word: String)] {
+        let all: [(id: String, name: String, word: String)] = [
+            ("cat", T("tox.cat.short"), T("tox.cat")), ("dog", T("tox.dog.short"), T("tox.dog")), ("kids", T("tox.kids"), T("tox.humans"))
+        ]
         return all.filter { members.contains($0.id) } + all.filter { !members.contains($0.id) }
+    }
+
+    /// „Vielleicht giftig für Katze, Hund und Kinder“: Alle drei Stufen sind hier gleich, also ein Satz statt dreimal dasselbe Wort.
+    static func warning(members: [String] = Household.members) -> String {
+        let words: [String] = everyone(members: members).map { $0.word }
+        return T("tox.band.maybe", PlantLanguage.list(words))
+    }
+
+    /// Nur vorgelesen: wer davon im Haushalt lebt; leer = niemand angegeben.
+    static func homeNote(members: [String] = Household.members) -> String {
+        let names: [String] = everyone(members: members).filter { members.contains($0.id) }.map { $0.name }
+        return names.isEmpty ? "" : T("tox.household.mark") + ": " + names.joined(separator: ", ")
     }
 
     /// Der Hauptknopf nennt gleich den Teil, der fehlt; ohne Angabe hilft die ganze Pflanze.
@@ -43,9 +57,8 @@ enum UnsurePlant {
     }
 }
 
-/// Unsicher bestimmt, in derselben Form wie das Giftfeld einer sicher bestimmten Pflanze: Katze, Hund und Kinder je „vielleicht giftig“, alle
-/// drei im vollen Orangerot von „giftig“, damit die Warnung nicht schwächer wirkt. Darunter „fernhalten“, „sofort Hilfe holen“ und der
-/// umrandete Anruf-Knopf. „Wie giftig behandeln“ beginnt offen den Text darunter, in sehr großer Schrift steht es hier.
+/// Unsicher bestimmt: ein Satz für Katze, Hund und Kinder im vollen Orangerot von „giftig“, damit die Warnung nicht schwächer wirkt. Darunter
+/// „fernhalten“, „sofort Hilfe holen“ und der Anruf-Knopf. „Wie giftig behandeln“ beginnt offen den Text darunter, in sehr großer Schrift steht es hier.
 /// Steht nur da, wenn keine Stufe bekannt ist (`showsOneWarning`); sonst das Giftfeld.
 struct UnsureWarning: View {
     /// Haushalt im Profil geändert: sofort neu zeichnen.
@@ -58,12 +71,6 @@ struct UnsureWarning: View {
     private static var help: String { T("tox.band.help") }
     /// Steht offen unter dem Warnfeld, nie zugeklappt.
     static var below: String { T("tox.unsure") }
-
-    /// Das Urteil im Balken: erst in einer Zeile, sonst ein Wort je Zeile. Ein geschütztes Leerzeichen hält zusammen.
-    static func lines(splitsWords: Bool) -> [String] {
-        let label: String = T("tox.level.maybe")
-        return splitsWords ? label.split(separator: " ").map { String($0) } : [label]
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -92,72 +99,16 @@ struct UnsureWarning: View {
         .id(householdRevision)
     }
 
-    @ViewBuilder private var band: some View {
-        if typeSize.isAccessibilitySize {
-            stacked
-        } else {
-            ViewThatFits(in: .horizontal) {
-                row(splitsWords: false)
-                row(splitsWords: true)
-                stacked
-            }
-        }
-    }
-
-    private var stacked: some View {
-        VStack(spacing: 2) {
-            ForEach(UnsurePlant.everyone(), id: \.id) { item in
-                VStack(alignment: .leading, spacing: 2) {
-                    name(item)
-                    Text(T("tox.level.maybe"))
-                        .font(HerbFont.scaled(20, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Herb.toxic)
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    private func row(splitsWords: Bool) -> some View {
-        let shown = UnsurePlant.everyone()
-        let first: String? = shown.first?.id
-        return FairRow {
-            ForEach(shown, id: \.id) { item in
-                cell(item, isFirst: item.id == first, lines: Self.lines(splitsWords: splitsWords))
-            }
-        }
-    }
-
-    /// Gleiche Maße wie im Giftfeld; eine feine Linie trennt die drei gleichfarbigen Felder.
-    private func cell(_ item: (id: String, name: String), isFirst: Bool, lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            name(item)
-            ForEach(lines, id: \.self) { Text($0).font(HerbFont.scaled(20, weight: .semibold)) }
-        }
-        .lineLimit(1)
-        .fixedSize()
-        .foregroundStyle(.white)
-        .padding(.leading, isFirst ? 20 : 12)
-        .padding(.trailing, 8)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Herb.toxic)
-        .overlay(alignment: .leading) {
-            Color.white.opacity(isFirst ? 0 : 0.4).frame(width: 1).padding(.vertical, 10).accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func name(_ item: (id: String, name: String)) -> some View {
-        let isHome: Bool = Household.members.contains(item.id)
-        return Text(item.name)
-            .font(HerbFont.scaled(15, weight: .medium))
-            .accessibilityLabel(isHome ? item.name + ", " + T("tox.household.mark") : item.name)
+    private var band: some View {
+        Text(UnsurePlant.warning())
+            .font(HerbFont.scaled(22, weight: .bold))
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Herb.toxic)
+            .accessibilityValue(UnsurePlant.homeNote())
     }
 
     /// Eine Zeile, wo es geht; sonst etwas kleiner, erst dann zwei Zeilen.
