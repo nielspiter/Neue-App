@@ -450,14 +450,12 @@
 "look.bold" = "Neu";
 "photo.number" = "Foto %d";
 "today.estimate" = "Schätzung aus Handyfotos, kein Messgerät. Ersetzt keine Zahnärztin und keinen Zahnarzt.";
-"today.shade" = "%@, Stufe %d bis %d";
-"today.shade.one" = "%@, Stufe %d";
 "today.shade.sub" = "Geschätzte Zahnfarbe auf diesem Foto.";
 "today.shade.new" = "Geschätzte Zahnfarbe im neuen Foto";
+"today.shade.both" = "Geschätzte Zahnfarbe auf beiden Fotos";
 "today.shade.noPaper" = "Ohne Blatt im Foto, darum ungenauer geschätzt.";
 "ladder.lightest" = "am hellsten";
 "ladder.darkest" = "am dunkelsten";
-"today.next.number" = "Heute ist Foto %d dran";
 "today.missing.one" = "Noch 1 gutes Foto bis zum Vergleich";
 "today.missing.many" = "Noch %d gute Fotos bis zum Vergleich";
 "today.poor.today" = "Das Foto von heute zählt nicht mit";

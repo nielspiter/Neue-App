@@ -137,23 +137,21 @@ struct LipOutline: Shape {
     }
 }
 
-/// Lage zweier Fotos im Schieberegler und untereinander auf „Heute“: das neue wie in jedem Streifen, das frühere so, dass beide Münder aufeinander liegen.
+/// Lage zweier Fotos im Schieberegler und nebeneinander auf „Heute“: das neue wie in jedem Streifen, das frühere so, dass beide Münder aufeinander liegen.
 struct PairPlacement {
     let oldSize: CGSize
     let newSize: CGSize
     let old: CGAffineTransform
     let new: CGAffineTransform
 
-    /// - Parameter isClose: Der Mund füllt den Streifen so weit, wie die Zähne ganz zu sehen bleiben (`StripCrop.pairShare`).
+    /// - Parameter isClose: Die Schneidezähne füllen das Bild (`StripCrop.pairShare`), bei beiden gleich groß.
     init(old before: SmilePicture, new after: SmilePicture, strip: CGSize, isClose: Bool = false) {
         let oldFrame: CGRect, newFrame: CGRect
         if isClose {
             let oldMouth: CGRect? = before.look.mouth ?? before.look.lips?.box
             let newMouth: CGRect? = after.look.mouth ?? after.look.lips?.box
-            let share: CGFloat = min(StripCrop.pairShare(image: before.image.size, mouth: oldMouth, strip: strip),
-                                     StripCrop.pairShare(image: after.image.size, mouth: newMouth, strip: strip))
-            oldFrame = StripCrop.closeFrame(image: before.image.size, mouth: oldMouth, strip: strip, share: share, lift: StripCrop.pairLift(strip))
-            newFrame = StripCrop.closeFrame(image: after.image.size, mouth: newMouth, strip: strip, share: share, lift: StripCrop.pairLift(strip))
+            oldFrame = StripCrop.closeFrame(image: before.image.size, mouth: oldMouth, strip: strip, share: StripCrop.pairShare, middleX: 0.5)
+            newFrame = StripCrop.closeFrame(image: after.image.size, mouth: newMouth, strip: strip, share: StripCrop.pairShare, middleX: 0.5)
         } else {
             oldFrame = StripCrop.frame(image: before.image.size, mouth: before.look.mouth, strip: strip)
             newFrame = StripCrop.frame(image: after.image.size, mouth: after.look.mouth, strip: strip)

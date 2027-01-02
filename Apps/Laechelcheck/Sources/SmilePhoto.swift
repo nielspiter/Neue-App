@@ -52,7 +52,8 @@ enum StripCrop {
 
     /// Ist der Streifen niedriger als der Mund, fehlt eher etwas von der Unterlippe als von den Schneidezähnen. Ist er höher,
     /// rückt der Mund etwas nach oben: lieber Kinn im Bild als Nase.
-    static func closeFrame(image: CGSize, mouth: CGRect?, strip: CGSize, share: CGFloat = StripCrop.closeShare, lift: CGFloat = 0) -> CGRect {
+    static func closeFrame(image: CGSize, mouth: CGRect?, strip: CGSize, share: CGFloat = StripCrop.closeShare,
+                           middleX: CGFloat = StripCrop.closeX) -> CGRect {
         var anchorY: CGFloat = 0.5
         if let mouth, mouth.width > 0.05, image.width > 0, strip.height > 0 {
             let ratio: CGFloat = (mouth.height * image.height) / (mouth.width * image.width)
@@ -60,20 +61,12 @@ enum StripCrop {
             let shift: CGFloat = hidden > 0 ? 0.15 : 0.1
             anchorY += shift * hidden / strip.height
         }
-        return frame(image: image, mouth: mouth, strip: strip, anchorY: anchorY - lift, share: share, middleX: closeX)
+        return frame(image: image, mouth: mouth, strip: strip, anchorY: anchorY, share: share, middleX: middleX)
     }
 
-    /// Zwei Streifen untereinander: Der Mund rückt etwas nach oben, damit das Schild mit Tag und Stufe unter den Zähnen liegt. Sehr niedrige
-    /// Streifen haben dafür keinen Platz.
-    static func pairLift(_ strip: CGSize) -> CGFloat { strip.height >= 90 ? 0.07 : 0 }
-
-    /// Mundbreite in zwei Streifen untereinander („Heute“, Vergleich): nah, aber höchstens so groß, dass die Zähne ganz zu sehen sind.
-    static func pairShare(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGFloat {
-        guard let mouth, mouth.width > 0.05, mouth.height > 0, image.width > 0, image.height > 0, strip.width > 0 else { return mouthShare }
-        let ratio: CGFloat = (mouth.height * image.height) / (mouth.width * image.width)
-        let fitting: CGFloat = strip.height * 1.3 / (strip.width * ratio)
-        return min(max(fitting, 0.5), closeShare)
-    }
+    /// Zwei Fotos nebeneinander („Heute“, Vergleich): Der Mund ist breiter als das Bild, die Schneidezähne füllen es. Mundwinkel und Blatt
+    /// fallen weg; ganz zu sehen sind beide Fotos im Verlauf.
+    static let pairShare: CGFloat = 1.7
 
     /// Wo der Mund im Streifen liegt. Wurde im Foto keiner gefunden: die übliche Lage eines Lächelns neben dem Blatt.
     static func mouthFrame(image: CGSize, mouth: CGRect?, strip: CGSize) -> CGRect {
@@ -346,19 +339,17 @@ struct SmileStrip: View {
 /// Datum als kleines Schild unten links im Foto. Dunkel, weil es halb auf dem weißen Blatt und halb auf der Haut liegt.
 struct CornerDate: View {
     let text: String
-    /// Auf niedrigen Streifen kleiner und näher am Rand, damit die Zähne frei bleiben.
-    var isSmall = false
 
     var body: some View {
         Text(text)
-            .font((isSmall ? Font.footnote : .subheadline).weight(.semibold))
+            .font(Font.subheadline.weight(.semibold))
             .lineLimit(1)
             .foregroundStyle(Color.white)
             .padding(.horizontal, 8)
-            .padding(.vertical, isSmall ? 2 : 4)
+            .padding(.vertical, 4)
             .background(Smile.paperInk, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .padding(.leading, Smile.margin)
-            .padding(.bottom, isSmall ? 5 : 10)
+            .padding(.bottom, 10)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

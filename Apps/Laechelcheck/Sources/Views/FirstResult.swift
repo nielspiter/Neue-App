@@ -80,7 +80,7 @@ struct BigLadder: View {
     let range: ClosedRange<Int>
     var bar: CGFloat = 40
     /// Jede Stufe der Spanne trägt ihre Zahl im eigenen Feld (7, 8, 9), feine Striche trennen alle 16 Felder. „Stufe 7 bis 9“ darüber
-    /// entfällt: Auf „Heute“ steht es schon im Titel.
+    /// entfällt: Die Zahlen sagen es schon.
     var isInside = false
 
     /// Obere Kante der Leiste: Platz für den Rahmen, sonst auch für den Text darüber.

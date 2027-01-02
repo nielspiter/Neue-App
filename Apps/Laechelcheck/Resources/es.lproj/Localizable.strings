@@ -450,14 +450,12 @@
 "look.bold" = "Nuevo";
 "photo.number" = "Foto %d";
 "today.estimate" = "Estimación a partir de fotos de móvil, no un instrumento de medida. No sustituye al dentista.";
-"today.shade" = "%@, nivel %d a %d";
-"today.shade.one" = "%@, nivel %d";
 "today.shade.sub" = "Color de dientes estimado en esta foto.";
 "today.shade.new" = "Color de dientes estimado en la foto nueva";
+"today.shade.both" = "Color de dientes estimado en ambas fotos";
 "today.shade.noPaper" = "Sin hoja en la foto, por eso la estimación es menos exacta.";
 "ladder.lightest" = "el más claro";
 "ladder.darkest" = "el más oscuro";
-"today.next.number" = "Hoy toca la foto %d";
 "today.missing.one" = "Falta 1 foto buena para comparar";
 "today.missing.many" = "Faltan %d fotos buenas para comparar";
 "today.poor.today" = "La foto de hoy no cuenta";
