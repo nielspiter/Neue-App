@@ -621,6 +621,13 @@ Keine App erreicht 8 oder 9. Zwischen 30.12. und 31.12. ist kein klarer Fortschr
 - **Strenge Noten (zwei Prüfer):** Quedo 7,55, Menuewahl 6,95, Aspekta 6,65. Habgut 5,65, aber nur für die Seite mit der Doppelfrage, zwei Bilder zeigten fast dasselbe Foto; die App-Note bleibt bis zur nächsten vollen Prüfung 6,75.
 - **Danach umgebaut, noch ohne Fotos:** Aspekta mit Himmelsbogen und einem ganzen Satz, Habgut mit eigener früherer Aufnahme, Menuewahl mit höher liegendem Kamera-Knopf.
 
+## Nachtrag 2.1.2027, 19:45 Uhr Wien
+- **153 verbesserte Stände** getestet und auf den App-Zweigen (neu: Lichtprobe, JagdKarte 250 Tests, MedizinWissen 148, GainPlate, Rezeptheft 247).
+- **Strenge Noten (zwei Prüfer, note14 bis note16):** Aspekta 7,25, Haarbild 6,9, Metriva 7,0, Etavo 6,95, Sepalio 7,1, Gradino 7,55, TintaTempo 6,85, VentoMap 6,9, Farbsaison 7,25, FotoSaldo 7,5, Grünteller 6,85, Restlos 7,4, Spurenfrei 7,25, Fonotinta 7,2, Kalorama 7,05. Schnitt aller 59: 7,42.
+- **Alle 15 danach nach den gemeinsamen Mängeln umgebaut und gegengelesen**, im Test: Runde 173 (Rezeptheft, Zutatenklar, Wortfang, Pulsbuch, Nachgefragt), 174 (Astrologie, Lichtprobe, Haarbild, Handfest, Vorfahrt, Blattkunde), 175 (Menuewahl, Habgut neu gestartet), 176 (MedizinWissen, JagdKarte, Gruenteller, Farbsaison, Wortlaut, Spurenfrei, Lichtung, Restlos), 177 (GainPlate, Fundwert).
+- **Blindvergleich r103 am Gerät, neu gegen alt:** Pulsbuch Verlauf 3:0, Pulsbuch sehr hoher Wert 3:0, Gradino 3:0.
+- **Lehren:** (1) Was ein Bild steuert, steht direkt am Bild, nicht unter der Überschrift. (2) Leerzustände nie mit Zahlen zeigen, die wie echte Daten aussehen. (3) Auflösung zeigt auch das Richtige mit Wort, nicht nur die Fehler. (4) Nur die gefragte Lücke aufdecken (TintaTempo zeigte nicht fällige Karten offen). (5) Pulsbuch: ein Tagesstrich nennt die höchste sehr hohe Messung, nicht die letzte.
+
 ## Nachtrag 2.1.2027, 1 Uhr Wien
 - **Tests:** 55 von 59 Apps mit allen Korrekturen fehlerfrei und auf dem App-Zweig. Offen: Aspekta, Zapuno, VentoMap, Habgut (Läufe von GitHub verworfen, Runde 119).
 - **Blindvergleich (drei Prüfer), 3:0 gewonnen:** Habgut mit eigener früherer Aufnahme, LimitBell mit gleich breiten Balken, Lächelcheck (zwei Zustände), Menuewahl leer. VentoMap auf dem großen iPhone 0:3 knapp verloren, weil knappe Sitze so groß waren wie passende; kleiner gemacht.
