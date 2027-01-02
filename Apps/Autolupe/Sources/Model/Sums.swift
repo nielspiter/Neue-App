@@ -8,10 +8,13 @@ struct CarSums: Equatable, Sendable {
     let asking: Double?
     let afterLow: Double?
     let afterHigh: Double?
+    /// So viele Schäden mit Betrag stecken in der Spanne.
+    let damages: Int
 
     init(findings: [Finding], asking price: Double?, answers: [String: Bool] = [:]) {
         let range = Rules.negotiation(findings, askingPrice: price, answers: answers)
         let after = Rules.realisticPrice(askingPrice: price, range: range)
+        damages = Damage.groups(findings, answers: answers).filter { Damage.range($0).high > 0 }.count
         low = range.low
         high = range.high
         asking = after == nil ? nil : price
@@ -27,6 +30,8 @@ struct CarSums: Equatable, Sendable {
     var hasRange: Bool { high > 0 }
     /// „450–850 €“
     var rangeText: String { Fmt.euroRange(low, high) }
+    /// „Für 3 Schäden zusammen“; bei nur einem Schaden `nil`.
+    var togetherText: String? { damages > 1 ? T("garage.room.together", damages) : nil }
     /// „12.900 €“
     var askingText: String? { asking.map { Fmt.euro($0) } }
     /// „12.050–12.450 €“

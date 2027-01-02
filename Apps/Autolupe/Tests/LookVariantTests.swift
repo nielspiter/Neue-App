@@ -254,6 +254,7 @@ final class LookVariantTests: XCTestCase {
         for language in languages {
             defaults.set(language, forKey: LupeLanguage.key)
             XCTAssertTrue(T("garage.room.of", "12.900 €").contains("12.900 €"), language)
+            XCTAssertTrue(T("garage.room.together", 3).contains("3"), language)
             XCTAssertTrue(T("garage.room", "500–900 €").contains("500–900 €"), language)
         }
     }
@@ -393,6 +394,13 @@ final class LookVariantTests: XCTestCase {
         let many = try first(.many).1
         XCTAssertEqual(many.counted.count, 3)
         XCTAssertEqual(many.counted.first?.station, .fenderFR)
+        // Der Betrag ist die Summe: Das steht dabei, sobald er mehr als einen Schaden umfasst.
+        let all = CarSums(findings: many.findings, asking: 12_900)
+        XCTAssertEqual(all.damages, 3)
+        XCTAssertEqual(all.togetherText, T("garage.room.together", 3))
+        let single = CarSums(findings: Array(many.counted.prefix(1)), asking: 12_900)
+        XCTAssertNil(single.togetherText)
+        XCTAssertGreaterThan(all.high, single.high)
         let left = try first(.left)
         let damage = try XCTUnwrap(left.1.counted.first)
         XCTAssertEqual(damage.station, .sideL)

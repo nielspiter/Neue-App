@@ -568,5 +568,6 @@
 "tile.breaks" = "Ammac|ca|tura Conta|chilo|metri Pneu|matico control|lato segna|lare verifi|care";
 "garage.quote" = "«%@»";
 "garage.room" = "Offri %@ in meno";
+"garage.room.together" = "Per %d danni in totale";
 "garage.room.of" = "Prezzo richiesto: %@";
 "report.pdf.failed" = "Impossibile creare il PDF. Libera un po’ di spazio sull’iPhone e riprova.";

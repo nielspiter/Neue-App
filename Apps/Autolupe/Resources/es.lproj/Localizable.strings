@@ -568,5 +568,6 @@
 "tile.breaks" = "Abolla|dura Carro|cería Cuenta|kiló|metros Neu|mático compro|bado";
 "garage.quote" = "«%@»";
 "garage.room" = "Ofrece %@ menos";
+"garage.room.together" = "Por %d daños en total";
 "garage.room.of" = "Precio pedido: %@";
 "report.pdf.failed" = "No se pudo crear el PDF. Libera algo de espacio en el iPhone e inténtalo de nuevo.";

@@ -568,5 +568,6 @@
 "tile.breaks" = "Odo|meter";
 "garage.quote" = "“%@”";
 "garage.room" = "Offer %@ less";
+"garage.room.together" = "For %d damages together";
 "garage.room.of" = "Asking price: %@";
 "report.pdf.failed" = "The PDF could not be created. Free up some space on your iPhone and try again.";

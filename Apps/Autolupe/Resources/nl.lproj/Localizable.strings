@@ -568,5 +568,6 @@
 "tile.breaks" = "Achter|scherm Bevin|ding Carros|serie Kilo|meter|teller Rechter|zijde Waar|schu|wings|lamp gecon|tro|leerd op|vallend";
 "garage.quote" = "“%@”";
 "garage.room" = "Bied %@ minder";
+"garage.room.together" = "Voor %d schades samen";
 "garage.room.of" = "Vraagprijs: %@";
 "report.pdf.failed" = "De pdf kon niet worden gemaakt. Maak wat ruimte vrij op je iPhone en probeer het opnieuw.";

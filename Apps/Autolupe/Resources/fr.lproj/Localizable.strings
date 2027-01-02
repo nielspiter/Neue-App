@@ -568,5 +568,6 @@
 "tile.breaks" = "Compar|timent carros|serie Comp|teur Habi|tacle Struc|ture";
 "garage.quote" = "« %@ »";
 "garage.room" = "Proposez %@ de moins";
+"garage.room.together" = "Pour %d dommages au total";
 "garage.room.of" = "Prix demandé : %@";
 "report.pdf.failed" = "Le PDF n’a pas pu être créé. Libérez un peu d’espace sur votre iPhone et réessayez.";

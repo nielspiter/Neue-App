@@ -568,5 +568,6 @@
 "tile.breaks" = "Innen|raum Karos|serie Warn|leuchte nach|sehen Spalt|maß";
 "garage.quote" = "„%@“";
 "garage.room" = "Biete %@ weniger";
+"garage.room.together" = "Für %d Schäden zusammen";
 "garage.room.of" = "Verlangt: %@";
 "report.pdf.failed" = "Das PDF ließ sich nicht erstellen. Mach auf dem iPhone etwas Speicher frei und versuch es noch einmal.";

@@ -205,24 +205,6 @@ struct QuietButtonStyle: ButtonStyle {
     }
 }
 
-/// Umrandeter Knopf: zweite Wahl unter dem Hauptknopf, deutlich als Knopf zu erkennen.
-struct OutlineButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 25, style: .continuous)
-        configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundStyle(Lupe.fg)
-            .multilineTextAlignment(.center)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .overlay(shape.strokeBorder(Lupe.fg, lineWidth: 1.5))
-            .contentShape(shape)
-            .opacity(configuration.isPressed ? 0.6 : 1)
-    }
-}
-
 // MARK: - Fund
 
 /// Ein Fund als Zeile: rundes Foto, Name, was der Betrag bezahlt, Betrag. Bei großer Schrift alles untereinander.
@@ -688,40 +670,6 @@ struct DamageList: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(number), " + item.name)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-/// Hinweis unter „Nicht weiterfahren“, der das Fahren nicht betrifft: eine Zeile, antippbar. Zu lange Namen brechen um statt abzuschneiden.
-struct NoticeLink: View {
-    let sign: String
-    let text: String
-    let action: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    /// Weiche Trennstellen nur bei sehr großer Schrift.
-    private var words: String { typeSize.isAccessibilitySize ? text : text.replacingOccurrences(of: "\u{00AD}", with: "") }
-
-    var body: some View {
-        Button {
-            Haptics.tick()
-            action()
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: sign).font(.body.weight(.semibold)).foregroundStyle(Lupe.fg)
-                    .frame(minWidth: 24)
-                    .accessibilityHidden(true)
-                Text(words).font(.body).foregroundStyle(Lupe.fg)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
     }
 }
 
