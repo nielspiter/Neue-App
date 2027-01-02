@@ -467,6 +467,6 @@ struct HeroWords<Head: View>: View {
         }
         .buttonStyle(.plain)
         // Der leere Teil der Tippfläche zählt nicht als Abstand zu den Worten darüber und darunter.
-        .padding(.vertical, isButton ? 0 : -12)
+        .padding(.vertical, isButton ? -4 : -12)
     }
 }

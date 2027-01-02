@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, stimato dalla foto. Non conta come record.";
 "records.none" = "non è un record";
 "verdict.window.d" = "Fascia di prelievo %@, %@";
+"verdict.day" = "Cattura: %@";
 "verdict.season.range" = "Divieto %@";
 "verdict.season.none" = "Nessun divieto nella tabella";
 "verdict.season.area" = "Divieto solo in certe acque";

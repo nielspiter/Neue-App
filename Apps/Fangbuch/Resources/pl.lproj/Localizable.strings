@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, oszacowane ze zdjęcia. Nie liczy się jako rekord.";
 "records.none" = "to nie rekord";
 "verdict.window.d" = "Przedział do zabrania %@, %@";
+"verdict.day" = "Dzień połowu: %@";
 "verdict.season.range" = "Okres ochronny %@";
 "verdict.season.none" = "Brak okresu ochronnego w tabeli";
 "verdict.season.area" = "Okres ochronny tylko na niektórych wodach";

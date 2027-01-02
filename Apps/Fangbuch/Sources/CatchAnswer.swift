@@ -12,8 +12,14 @@ struct CatchAnswer: Equatable {
     /// Schonzeit mit Datum für die Angaben unter dem Foto; `nil`, wenn die Antwort sie schon nennt oder nichts bekannt ist.
     let season: String?
 
+    /// Wo der Fangtag mit Datum steht: „Heute keine Schonzeit“ und „Schonzeit 1. Oktober bis 15. März“ gehören erst mit dem Datum zusammen.
+    enum Day { case hidden, lead, facts }
+
     init(text: VerdictText, outcome: RuleOutcome, species: FishSpecies, region: FishingRegion, length: LengthInfo, date: Date,
-         now: Date = FangClock.now) {
+         now: Date = FangClock.now, day: Day = .hidden) {
+        let dayText: String = MonthDay(date: date).text.glued
+        /// Steht das Datum schon oben?
+        var isDated: Bool = day == .hidden
         let isToday: Bool = RuleCheck.calendar.isDate(date, inSameDayAs: now)
         // Gilt die eigene Vereinsregel, wäre das Maß der Tabelle hier das falsche.
         let isClub: Bool = outcome.areaNote == "club.applied"
@@ -39,7 +45,9 @@ struct CatchAnswer: Equatable {
         case .confirmSpecies:
             let judged: FishSpecies = outcome.lookalike ?? species
             if outcome.mayBeClosed == nil, let free = Self.freeAs(outcome, species: judged, date: date, isToday: isToday) {
-                lines = [free, size]
+                let dated: Bool = day == .lead
+                lines = [dated ? free + " (" + dayText + ")" : free, size]
+                isDated = isDated || dated
             } else {
                 // Kann es eine geschonte Art sein, steht das zuerst und keine Auskunft, die nach Entwarnung klingt.
                 lines = [usual, size.map { $0 + " (" + judged.title + ")" }]
@@ -62,7 +70,13 @@ struct CatchAnswer: Equatable {
         self.lines = shown
         self.strong = strong
         if text.season != nil, let rule = outcome.rule {
-            season = VerdictText.seasonLine(rule, isFree: text.isFree, isToday: isToday)
+            let line: String = VerdictText.seasonLine(rule, isFree: text.isFree, isToday: isToday)
+            // Ohne Zeitraum in der Tabelle braucht es kein Datum dazu.
+            let hasRange: Bool = rule.seasons.contains { $0.area == nil }
+            season = isDated || !hasRange ? line : T("verdict.day", dayText) + ". " + line
+        } else if outcome.verdict == .closedSeason, !isDated {
+            // „Heute Schonzeit, bis 15. März“ steht schon oben.
+            season = T("verdict.day", dayText)
         } else {
             season = text.season
         }

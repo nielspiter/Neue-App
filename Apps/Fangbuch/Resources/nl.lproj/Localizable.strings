@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, geschat uit de foto. Telt niet als record.";
 "records.none" = "geen record";
 "verdict.window.d" = "Vangstvenster %@, %@";
+"verdict.day" = "Vangstdag: %@";
 "verdict.season.range" = "Gesloten tijd %@";
 "verdict.season.none" = "Geen gesloten tijd in de tabel";
 "verdict.season.area" = "Gesloten tijd alleen in bepaalde wateren";

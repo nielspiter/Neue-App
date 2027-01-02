@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, estimated from the photo. Does not count as a record.";
 "records.none" = "not a record";
 "verdict.window.d" = "Harvest slot %@, %@";
+"verdict.day" = "Catch date: %@";
 "verdict.season.range" = "Closed season %@";
 "verdict.season.none" = "No closed season in the table";
 "verdict.season.area" = "Closed season only in certain waters";

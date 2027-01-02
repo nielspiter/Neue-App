@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, estimado pela foto. Não conta como recorde.";
 "records.none" = "não é recorde";
 "verdict.window.d" = "Janela de captura %@, %@";
+"verdict.day" = "Captura: %@";
 "verdict.season.range" = "Defeso %@";
 "verdict.season.none" = "Sem defeso na tabela";
 "verdict.season.area" = "Defeso só em certas águas";

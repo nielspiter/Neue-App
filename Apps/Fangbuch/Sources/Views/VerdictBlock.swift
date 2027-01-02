@@ -284,7 +284,7 @@ struct VerdictBlock: View {
 
     private var factsSpacing: CGFloat {
         guard part == .facts, !large else { return 2 }
-        if lead != nil { return FangScreen.bounds.height >= 700 ? 12 : 6 }
+        if lead != nil { return FangScreen.bounds.height >= 700 ? 8 : 5 }
         return FangScreen.bounds.height >= 700 ? 8 : 2
     }
 
@@ -525,8 +525,25 @@ struct VerdictBlock: View {
     @ViewBuilder private func rankedFacts(_ lead: CatchAnswer) -> some View {
         ForEach(text.notes.filter { !lead.lines.contains($0) }, id: \.self) { warning($0) }
         if namesSize { line(text.detail, 15) }
-        if let season = lead.season { line(season, 15, weight: .semibold) }
-        if large { sourceAndLink } else { shortSourceLine }
+        if large {
+            if let season = lead.season { line(season, 15, weight: .semibold) }
+            sourceAndLink
+        } else if let season = lead.season {
+            seasonAndSource(season)
+        } else {
+            shortSourceLine
+        }
+    }
+
+    /// Schonzeit, Quelle und Weg zum Amt als ein Absatz: die Schonzeit fett, der Rest klein. Nichts davon fällt weg.
+    private func seasonAndSource(_ season: String) -> some View {
+        let end: String = season.hasSuffix(".") ? " " : ". "
+        let first: Text = Text(verbatim: season + end).font(FangStyle.font(15, .semibold)).foregroundColor(FangStyle.ink)
+        let whole: Text = first + sourceText(13)
+        return whole
+            .lineSpacing(2)
+            .fixedSize(horizontal: false, vertical: true)
+            .wholeLines(15, always: true)
     }
 
     /// Quelle und Weg zum Amt in einer Zeile; reicht die Breite nicht, einen Punkt kleiner, sonst bricht sie um.
@@ -556,7 +573,7 @@ struct VerdictBlock: View {
                     .foregroundStyle(FangStyle.warn)
                     .accessibilityHidden(true)
             }
-            line(words, 15)
+            line(words, FangScreen.bounds.height < 700 && !large ? 14 : 15)
         }
     }
 

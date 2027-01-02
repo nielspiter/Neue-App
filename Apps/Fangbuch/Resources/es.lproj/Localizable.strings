@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, estimado a partir de la foto. No cuenta como récord.";
 "records.none" = "no es récord";
 "verdict.window.d" = "Ventana de captura %@, %@";
+"verdict.day" = "Captura: %@";
 "verdict.season.range" = "Veda %@";
 "verdict.season.none" = "Sin veda en la tabla";
 "verdict.season.area" = "Veda solo en ciertas aguas";

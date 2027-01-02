@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, estimé d'après la photo. Ne compte pas comme record.";
 "records.none" = "pas un record";
 "verdict.window.d" = "Fenêtre de prélèvement %@, %@";
+"verdict.day" = "Prise : %@";
 "verdict.season.range" = "Fermeture du %@";
 "verdict.season.none" = "Pas de fermeture dans le tableau";
 "verdict.season.area" = "Fermeture seulement dans certains plans d'eau";

@@ -14,10 +14,10 @@ final class CatchAnswerTests: XCTestCase {
     }
 
     private func answer(_ date: Date, _ length: LengthInfo, of species: FishSpecies = .brown_trout, confidence: String = "confirmed",
-                        now: Date? = nil) -> CatchAnswer {
+                        now: Date? = nil, spot: CatchAnswer.Day = .hidden) -> CatchAnswer {
         let outcome = RuleCheck.evaluate(species: species, confidence: confidence, alternatives: [], region: .by, date: date, length: length)
         let text = VerdictText(outcome: outcome, species: species, region: .by, length: length, date: date, now: now ?? date)
-        return CatchAnswer(text: text, outcome: outcome, species: species, region: .by, length: length, date: date, now: now ?? date)
+        return CatchAnswer(text: text, outcome: outcome, species: species, region: .by, length: length, date: date, now: now ?? date, day: spot)
     }
 
     private var least: String { T("verdict.size.d", CatchInsights.cm(26).glued, FishingRegion.by.title) }
@@ -73,6 +73,42 @@ final class CatchAnswerTests: XCTestCase {
         XCTAssertEqual(closed.lines, [least, T("verdict.as.open", trout)])
         XCTAssertEqual(answer(june, .estimated(low: 18, mid: 20, high: 22), confidence: "high").lines, [least, T("verdict.as.open", trout)])
         XCTAssertFalse(answer(november, guess).lines.contains(T("verdict.as.open", trout)), "bestätigt")
+    }
+
+    /// Dasselbe Foto am 13. Juni und am 10. November: einmal keine Schonzeit, einmal Schonzeit. Der Fangtag steht genau einmal dabei, damit
+    /// der Zeitraum einen Bezug hat. Oben und unten sagen dasselbe.
+    func testTheDayOfTheCatchIsNamedOnce() throws {
+        let june = day(13, 6), november = day(10, 11)
+        let juneText = MonthDay(13, 6).text.glued, novemberText = MonthDay(10, 11).text.glued
+        let guess = LengthInfo.estimated(low: 49, mid: 52, high: 55)
+        for spot in [CatchAnswer.Day.lead, .facts] {
+            let open = answer(june, guess, confidence: "high", spot: spot)
+            let all: String = (open.lines + [open.season ?? ""]).joined(separator: " | ")
+            XCTAssertEqual(all.components(separatedBy: juneText).count, 2, all)
+            XCTAssertTrue(try XCTUnwrap(open.lines.first).hasPrefix(T("verdict.as.free.today", FishSpecies.brown_trout.title)))
+            XCTAssertTrue(try XCTUnwrap(open.season).contains(MonthDay(15, 3).text), "der ganze Zeitraum bleibt")
+            let short = answer(june, .measured(23), spot: spot)
+            XCTAssertTrue(try XCTUnwrap(short.season).hasPrefix(T("verdict.day", juneText)))
+            let closed = answer(november, guess, confidence: "high", spot: spot)
+            XCTAssertEqual(closed.title, T("verdict.season.today", MonthDay(15, 3).text.glued))
+            XCTAssertEqual(closed.season, T("verdict.day", novemberText))
+        }
+        XCTAssertNil(answer(november, guess, confidence: "high").season, "Foto aus der Mediathek: Der Tag steht schon in seiner eigenen Zeile")
+    }
+
+    /// Kopf und Zeitraum widersprechen sich an keinem Tag des Jahres.
+    func testTheAnswerMatchesTheSeasonOnEveryDay() throws {
+        let guess = LengthInfo.estimated(low: 49, mid: 52, high: 55)
+        for month in 1...12 {
+            for number in [1, 15, 16, 28] {
+                let date = day(number, month), own = MonthDay(number, month)
+                let isClosed: Bool = own >= MonthDay(1, 10) || own <= MonthDay(15, 3)
+                let found = answer(date, guess, confidence: "high")
+                let isFree: Bool = found.lines.first == T("verdict.as.free.today", FishSpecies.brown_trout.title)
+                XCTAssertEqual(isFree, !isClosed, "\(number).\(month).")
+                XCTAssertEqual(found.title == T("verdict.season.today", MonthDay(15, 3).text.glued), isClosed, "\(number).\(month).")
+            }
+        }
     }
 
     /// Gilt schon ein Verbot, führt der Hauptknopf zum Zurücksetzen, sonst zur Art.

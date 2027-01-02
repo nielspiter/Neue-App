@@ -192,7 +192,14 @@ struct CatchResultView: View {
     /// Die eine Urteilszeile der neuen Gestaltung, auch wo sonst die bisherige Karte bleibt.
     private var boldAnswer: CatchAnswer? {
         guard isBoldLook else { return nil }
-        return CatchAnswer(text: verdictText, outcome: outcome, species: species, region: region, length: lengthInfo, date: now)
+        return CatchAnswer(text: verdictText, outcome: outcome, species: species, region: region, length: lengthInfo, date: now, day: daySpot)
+    }
+
+    /// Steht Tag und Uhrzeit schon als eigene Zeile da (Foto aus der Mediathek), wiederholt ihn das Urteil nicht. Auf dem kleinsten iPhone
+    /// passt er oben in die zweite Zeile, sonst steht er bei der Schonzeit.
+    private var daySpot: CatchAnswer.Day {
+        guard origin == .camera, moment.isHere else { return .hidden }
+        return FangScreen.bounds.height < 700 && !large ? .lead : .facts
     }
 
     /// Ohne Umschalter sagt in der neuen Gestaltung der Knopf, was eingetragen wird. Gespeichert wird genau wie sonst.
@@ -280,7 +287,7 @@ struct CatchResultView: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
-                if large { nameButton.padding(.trailing, 56) } else { answer(inset: 56).padding(.top, 12).padding(.bottom, 16) }
+                if large { nameButton.padding(.trailing, 56) } else { answer(inset: 56).padding(.top, 12).padding(.bottom, answerGap) }
             }
             .overlay(alignment: .topTrailing) {
                 FangCircleButton(symbol: "xmark", label: T("common.close")) { if hasInput { asksDiscard = true } else { onDone(false) } }
@@ -304,6 +311,9 @@ struct CatchResultView: View {
             }
         }
     }
+
+    /// Neue Gestaltung, kleinstes iPhone: Der Platz kommt den Angaben unter dem Foto zugute.
+    private var answerGap: CGFloat { isBoldLook && FangScreen.bounds.height < 700 ? 8 : 16 }
 
     /// Maul und Schwanzende, wenn das Foto selbst misst: beide bekannt, beide im Ausschnitt, und eine Länge steht fest.
     private var measuredEnds: FishEnds? {
@@ -531,14 +541,14 @@ struct CatchResultView: View {
         let isBold: Bool = boldEnds != nil
         // Auf dem kleinsten iPhone rückt alles etwas zusammen, damit es über den beiden Knöpfen steht.
         let isSmall: Bool = FangScreen.bounds.height < 700
-        let boldGap: CGFloat = isSmall ? 10 : 16
+        let boldGap: CGFloat = isSmall ? 6 : 16
         return VStack(alignment: .leading, spacing: 0) {
             if isDoubtful { speciesChoices }
             VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, lead: boldAnswer) { showsRule = true }
                 .padding(.top, large ? 0 : (isBold ? boldGap : 8))
             // Neue Gestaltung: Die Warnung steht über der Zeile, in der man es ändert, nie unter dem Knopf.
             if isBoldLook { keepWarning }
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, isBold ? (isSmall ? 8 : boldGap) : 4)
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, isBold ? (isSmall ? 4 : boldGap) : 4)
             // Wer gerade „Doch entnommen?“ gewählt hat, behält den Weg zurück im Blick, auch wenn die Warnung ihn nach unten schiebt.
             if isBold { boldEntry.padding(.top, isSmall ? 0 : 6).wholeRow(released || clear) } else { entryRow }
             if origin != .camera || !moment.isHere { whenRow }

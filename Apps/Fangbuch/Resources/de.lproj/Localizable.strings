@@ -562,6 +562,7 @@
 "saved.estimated" = "%@, aus dem Foto geschätzt. Zählt nicht als Rekord.";
 "records.none" = "kein Rekord";
 "verdict.window.d" = "Entnahmefenster %@ in %@";
+"verdict.day" = "Fangtag: %@";
 "verdict.season.range" = "Schonzeit %@";
 "verdict.season.none" = "Keine Schonzeit in der Tabelle";
 "verdict.season.area" = "Schonzeit nur in bestimmten Gewässern";
