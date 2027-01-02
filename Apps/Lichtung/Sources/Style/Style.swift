@@ -52,7 +52,7 @@ enum LStyle {
     /// Neue Gestaltung: nur zwei Töne. Der Bereich, um den es gerade geht, ist rot, alle anderen sind grau; welcher welcher ist, sagt die
     /// Zeile darunter. In Hell und Dunkel gleich zu lesen: je 3:1 zum Grund, 1,5:1 zueinander.
     static func clearTone(isPicked: Bool) -> Color {
-        isPicked ? dynamic(0xC62828, 0xFF6B60) : dynamic(0x8D95A3, 0x5F6673)
+        isPicked ? dynamic(0xC62828, 0xFF6B60) : dynamic(0x7C8799, 0x6E798B)
     }
 
     /// Farbe je Fläche des Balkens. Ohne Auswahl („Gelöscht“) ist jeder gezählte Bereich rot, das Gelöschte liegt dort grau darüber.
@@ -302,27 +302,17 @@ struct Sign: View {
     }
 }
 
-/// Neue Gestaltung, nur auf dem Start: ein Wort statt eines roten Papierkorbs. „bleibt“ mit Haken, „kann weg“ auf abgedunkeltem Bild. Das ist ein
+/// Neue Gestaltung, nur auf dem Start: ein Wort statt eines roten Papierkorbs. „bleibt“ mit Haken, „kann weg“ ohne, beide auf
+/// einem kleinen dunklen Schild. Das Foto bleibt hell, sonst lässt sich der Vorschlag nicht beurteilen. Das ist ein
 /// Vorschlag und keine Taste; gelöscht wird erst nach der Durchsicht.
 private struct Proposal: ViewModifier {
     let kind: Sign.Kind?
-    /// Rundung des Bildes darunter.
-    let radius: CGFloat
-
-    private var isGoing: Bool { kind == .goes }
 
     func body(content: Content) -> some View {
         content
-            .overlay {
-                if isGoing {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.black.opacity(0.5))
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
-            .overlay(alignment: isGoing ? .center : .bottomLeading) {
+            .overlay(alignment: .bottomLeading) {
                 Group {
-                    if isGoing { word(T("start.goes")) } else if kind == .stays { stays }
+                    if kind == .goes { goes } else if kind == .stays { stays }
                 }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -341,17 +331,25 @@ private struct Proposal: ViewModifier {
         .padding(8)
     }
 
+    /// Knapper als „bleibt“: Diese Bilder sind nur halb so hoch, auf kleinen iPhones 30 Punkt.
+    private var goes: some View {
+        word(T("start.goes"))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 1)
+            .background(LStyle.stay.opacity(0.88), in: Capsule())
+            .padding(3)
+    }
+
     private func word(_ text: String) -> some View {
         Text(text).lFont(.smallStrong).foregroundStyle(Color.white)
             .lineLimit(1).minimumScaleFactor(0.7)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.horizontal, isGoing ? 6 : 0)
     }
 }
 
 extension View {
     /// Vorschlag als Wort auf dem Bild, siehe `Proposal`.
-    func proposal(_ kind: Sign.Kind?, radius: CGFloat) -> some View { modifier(Proposal(kind: kind, radius: radius)) }
+    func proposal(_ kind: Sign.Kind?) -> some View { modifier(Proposal(kind: kind)) }
 }
 
 /// Zeichen oben rechts auf einem Bild, siehe `verdict`. Auf sehr kleinen Bildern gibt es nach, damit das Motiv zu erkennen bleibt.

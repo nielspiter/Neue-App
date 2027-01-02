@@ -186,7 +186,7 @@ struct NextPicture: View {
     private func tile(_ part: Part, radius: CGFloat, sign: CGFloat, whole: Bool = false) -> some View {
         let picture = Tile(item: part.item, radius: radius, whole: whole)
             .overlay { if part.item.isVideo { PlayMark(size: 22) } }
-        if hasWords { picture.proposal(part.sign, radius: radius) } else { picture.verdict(part.sign, size: sign) }
+        if hasWords { picture.proposal(part.sign) } else { picture.verdict(part.sign, size: sign) }
     }
 }
 
