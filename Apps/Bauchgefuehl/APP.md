@@ -33,6 +33,12 @@
 >   Noch etwas prüfen, „Quellen“ als ruhige Zeilen mit Linie und Pfeil (`ResultLinkStyle`). „Stimmt etwas nicht?“ (berichtigen) steht rechts neben „Zutaten im Blick“, auch auf dem SE ohne Rollen sichtbar. Jede Zeile ist ein Block von `WholeBlocks`: Im ersten Bild schneidet der Knopf nichts an.
 >   „Rohes gut waschen“ steht beim Rat, bei „Lieber nicht“ bei den Zutaten. „Ohne Antwort speichern“ steht unter den Zutaten.
 >   Stufen zum Ansehen: `-shotResult ok|avoid|ask|many`.
+> - **Foto-Ergebnis, Fassung vom 2.1.2027** (Entwurf im Blindvergleich 3:0; geht dem vorigen Punkt vor): Foto randlos bis unter die Uhr, Schließen links und Teilen rechts als weiße
+>   Kreise, weißes Schild „Name, Beispiel“ unten links; darüber schiebt sich eine weiße Fläche mit runden Ecken (`PhotoHeader`, `PlateSize.overlap`).
+>   **Platz:** Urteil, Grund, Rat, Hinweise und der Anfang der Zutaten gehören zum ersten Blick; das Foto bekommt, was übrig bleibt (`PhotoBlocks`, Grenzen `PlateSize.photo`).
+>   **Zutaten:** Nur wenn gar nichts zu bedenken und nichts beantwortet ist (`ResultCalm.isCalm`), stehen sie hinter „Zutaten und Quellen“ (Blatt), darunter „Stimmt etwas nicht?“.
+>   Was selbst zu prüfen ist, bleibt offen darüber. Bei jeder anderen Stufe bleibt die Liste offen, und die betroffene Zutat steht fett vor dem Grund.
+>   **Uhr:** schwarz auf hellem Foto, sonst weiß auf dunklem Verlauf; gemessen wird das Stück Foto unter Uhr und Akku (`PhotoTop`, `ClockTone`). Beim Rollen wieder gewöhnlich.
 > - **Foto ohne Urteil:** erst „nicht essen“, dann drei Schritte zum besseren Foto, dazu „Ohne Foto nachschlagen“. Beispiel: `-shotScan YES -shotUnreadable YES`.
 > - **Bisheriger Aufbau:** ohne Termin und in den Bedienungshilfen-Schriftgrößen.
 

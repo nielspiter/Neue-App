@@ -39,6 +39,7 @@
 
 /* Ergebnis */
 "result.items.title" = "Ingredientes em foco";
+"result.items.sources" = "Ingredientes e fontes";
 "result.safe.title" = "Como reduzir o risco";
 "result.check.title" = "Verifica tu";
 "result.good.title" = "Bom para ti";
@@ -797,7 +798,7 @@
 "act.little" = "Só um pouco";
 "act.caffeine" = "Contar a cafeína";
 "result.ok.answered" = "Com as tuas respostas, nada a assinalar. O que a foto não mostra está em baixo, nos ingredientes.";
-"result.ok.found" = "De resto, nada a assinalar nesta imagem.";
+"result.ok.found" = "De resto, nada a assinalar aqui.";
 "result.ok.found.answered" = "Com as tuas respostas, nada mais a assinalar.";
 "result.check.done" = "Cozinhados e fritos: estão bem passados por dentro? Uma foto não mostra isso.";
 "result.cooked.look" = "Vê por dentro, uma foto não mostra isso.";

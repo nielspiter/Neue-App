@@ -57,6 +57,10 @@ struct FoodResultView: View {
         isBold && !analysis.isUsable && !analysis.isRemedy
     }
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
+    /// Nichts zu bedenken: Die Zutaten stehen einen Tipp tiefer.
+    private var isCalm: Bool { ResultCalm.isCalm(analysis, verdict: verdict, answers: answers) }
+    /// Die Tasten oben liegen auf dem Foto.
+    private var isOnPhoto: Bool { showsResult && !isLarge && shownPhoto != nil }
     private var isOpen: Bool { verdict != .avoid && SafetyRules.openQuestion(analysis, answers: answers) != nil }
     /// Neue Gestaltung: Solange die Frage offen ist, gehört das ganze Bild ihr. „Ohne Antwort speichern“ steht weiter unten, Schließen oben.
     private var hidesBar: Bool { isBold && showsResult && isOpen }
@@ -77,7 +81,7 @@ struct FoodResultView: View {
                     if showsResult {
                         CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers,
                                            topInset: inset, clock: top, isSmall: isSmall,
-                                           photoHeight: PlateSize.photo(page: page, isSmall: isSmall),
+                                           photoRange: PlateSize.photo(page: page, width: proxy.size.width, clock: top, isCalm: isCalm),
                                            viewport: showsBar ? page - barHeight - Self.edge : page,
                                            next: showsBar ? page - barHeight : page + proxy.safeAreaInsets.bottom,
                                            isDemo: isDemo, tail: tail, onCorrect: correct)
@@ -100,7 +104,10 @@ struct FoodResultView: View {
             .scrollIndicatorsFlash(onAppear: isBold)
             .clearTop()
             .ignoresSafeArea(edges: .top)
-            .overlay(alignment: .topTrailing) { topButtons.padding(.trailing, Pass.side).padding(.top, 2 + air) }
+            .overlay(alignment: .topTrailing) {
+                Group { if isBold { boldButtons } else { topButtons } }
+                    .padding(.horizontal, Pass.side).padding(.top, 2 + air)
+            }
             .safeAreaInset(edge: .bottom) {
                 if showsBar {
                     bar.background(Pass.background).overlay(alignment: .top) { softEdge }
@@ -155,10 +162,9 @@ struct FoodResultView: View {
 
     private var topButtons: some View {
         HStack(spacing: 8) {
-            // In der neuen Gestaltung steht „Beispiel“ beim Namen des Gerichts, dort verdeckt das Schild das Foto nicht.
-            if isDemo, !(isBold && showsResult) { DemoPill() }
+            if isDemo { DemoPill() }
             if showsResult {
-                ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers, namesCondition: isBold)) { PassRound(symbol: "square.and.arrow.up") }
+                ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers, namesCondition: false)) { PassRound(symbol: "square.and.arrow.up") }
                     .accessibilityLabel(T("share.button"))
             }
             Button { onDone(false) } label: { PassRound(symbol: "xmark") }
@@ -166,6 +172,24 @@ struct FoodResultView: View {
         }
         .buttonStyle(.plain)
         // Das Beispiel-Schild wüchse sonst über das Urteil.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    /// Neue Gestaltung: Schließen links, Teilen rechts. „Beispiel“ steht dort beim Namen des Gerichts.
+    private var boldButtons: some View {
+        HStack(spacing: 8) {
+            Button { onDone(false) } label: { PassRound(symbol: "xmark", isOnPhoto: isOnPhoto) }
+                .accessibilityLabel(T("common.close"))
+            Spacer(minLength: 0)
+            if isDemo, !showsResult { DemoPill() }
+            if showsResult {
+                ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers, namesCondition: true)) {
+                    PassRound(symbol: "square.and.arrow.up", isOnPhoto: isOnPhoto)
+                }
+                .accessibilityLabel(T("share.button"))
+            }
+        }
+        .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
@@ -185,7 +209,8 @@ struct FoodResultView: View {
     }
 
     /// Neue Gestaltung: derselbe Inhalt in einzelnen Blöcken. Im ersten Bild endet die Seite so immer mit einem ganzen Block.
-    /// Der Schutz steht fest am unteren Rand, „Stimmt etwas nicht?“ an der Überschrift der Zutaten. Hier die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin).
+    /// Der Schutz steht fest am unteren Rand, „Stimmt etwas nicht?“ bei den Zutaten. Hier die Wege weiter, zuletzt die Quellen einen Tipp tiefer (bei jeder Zutat stehen sie ohnehin;
+    /// ohne Bedenken stehen sie mit den Zutaten in „Zutaten und Quellen“).
     private var tail: [AnyView] {
         guard isBold, !isLarge else { return [] }
         var blocks: [AnyView] = []
@@ -193,18 +218,18 @@ struct FoodResultView: View {
         if hidesBar, canSave {
             blocks.append(AnyView(Button(T("result.save.open"), action: save).buttonStyle(PassOutlineStyle()).padding(.top, 20)))
         }
-        blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(ResultLinkStyle(isRow: isBold)).padding(.top, 12)))
+        blocks.append(AnyView(Button(T("result.another")) { onRetake() }.buttonStyle(ResultLinkStyle(isRow: isBold)).padding(.top, isCalm ? 0 : 12)))
         if verdict >= .avoid, let support = core.config.legal.support {
             blocks.append(AnyView(Link(T("result.report"), destination: support).buttonStyle(ResultLinkStyle(isRow: isBold))))
         }
-        blocks.append(AnyView(sources))
+        if !isCalm { blocks.append(AnyView(sources)) }
         return blocks
     }
 
     @ViewBuilder
     private var sources: some View {
         if showsSources {
-            Text(([T("disclaimer.sources")] + FittingCondition.sources(analysis)).joined(separator: "\n")).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+            Text(FittingCondition.allSources(analysis)).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         } else {
@@ -336,20 +361,22 @@ struct CheckDetailContent: View {
     var clock: CGFloat = 0
     /// Nur neue Gestaltung: kleine iPhones bekommen kleinere Abstände, damit Frage, Antworten und Rat im ersten Bild stehen.
     var isSmall = false
-    /// Nur neue Gestaltung: Unterkante des Fotos.
-    var photoHeight: CGFloat = 220
+    /// Nur neue Gestaltung: wie hoch das Foto sichtbar sein darf; der Text darunter entscheidet (`PhotoBlocks`).
+    var photoRange: ClosedRange<CGFloat> = 220...220
     /// Unterkante des ersten Bildes; was dort nicht mehr ganz hinpasst, beginnt darunter.
     var viewport: CGFloat = .infinity
-    /// Siehe `WholeBlocks`.
+    /// Siehe `PhotoBlocks`.
     var next: CGFloat = 0
     var isDemo = false
     /// Nur neue Gestaltung: was nach den Zutaten kommt, als einzelne Blöcke.
     var tail: [AnyView] = []
-    /// Nur neue Gestaltung: „Stimmt etwas nicht?“ neben „Zutaten im Blick“; im Verlauf `nil`.
+    /// Nur neue Gestaltung: „Stimmt etwas nicht?“ bei den Zutaten; im Verlauf `nil`.
     var onCorrect: (() -> Void)?
     @AppStorage(LookVariant.storageKey) private var lookRaw = LookVariant.classic.rawValue
     /// „4 Zutaten passen“ ist eine Zeile in der Liste; antippen zeigt sie einzeln.
     @State private var showsFitting = false
+    /// „Zutaten und Quellen“ ist offen.
+    @State private var showsItems = false
     /// Die offene Frage, die die Nutzerin nicht beantworten kann: Dann heißt es „nicht essen, nachfragen“.
     @State private var unknownKey: String?
 
@@ -401,20 +428,15 @@ struct CheckDetailContent: View {
         return [unsure, analysis.note].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
-    /// Neue Gestaltung: Foto, Urteil, Frage und Rat im ersten Bild, jede Zutat darunter.
+    /// Neue Gestaltung: Foto, Urteil, Frage, Rat und der Anfang der Zutaten im ersten Bild. Ist nichts zu bedenken, stehen die Zutaten einen Tipp tiefer.
     private var wideBody: some View {
         VStack(alignment: .leading, spacing: 0) {
-            WholeBlocks(viewport: viewport, next: next) {
-                wideHeader
+            PhotoBlocks(photo: photo == nil ? 0...0 : photoRange, overlap: PlateSize.overlap, viewport: viewport, next: next) {
+                photoTop
+                wideHeader.firstLook()
                 // Eigene Blöcke: Der Satz, was zu tun ist, rutscht nie wegen der Hinweise darunter aus dem ersten Bild.
-                if hasAdviceBelow { wideBlock(isSmall ? 10 : 16) { wideAdvice } }
-                if hasChecks, verdict == .caution || verdict == .unclear { wideBlock(isSmall ? 12 : 20) { checks } }
-                if !photoNote.isEmpty {
-                    wideBlock(isSmall ? 10 : 16) { Text(photoNote).font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true) }
-                }
-                // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
-                wideBlock(24) { itemStart }
-                Group { itemRest }.padding(.horizontal, Pass.side)
+                Group { wideNotes }
+                if isCalm { calmRows } else { openItems }
                 // „Lieber nicht“: „Blüten nur essen, wenn …“ gleich unter „nicht essen“ klänge, als ginge es doch. Darum bei den Zutaten.
                 if hasChecks, verdict == .avoid { wideBlock(20) { checks } }
                 // Je Abschnitt, damit ohne Abschnitte keine Lücke bleibt.
@@ -422,11 +444,71 @@ struct CheckDetailContent: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Pass.side)
                     .padding(.top, 20)
-                ForEach(Array(tail.enumerated()), id: \.offset) { _, block in
+                ForEach(Array(tail.enumerated()), id: \.offset) { index, block in
+                    // Koffein wird ab Werk mitgezählt: Das soll auch ohne Rollen zu sehen sein.
                     block.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Pass.side)
+                        .firstLook(isCalm && index == 0 && analysis.caffeineMg > 0)
                 }
             }
         }
+    }
+
+    /// Immer genau ein Kind von `PhotoBlocks`, auch ohne Foto.
+    @ViewBuilder
+    private var photoTop: some View {
+        if let photo {
+            PhotoHeader(photo: photo, clock: clock, name: analysis.dishName, note: isDemo ? T("paywall.example") : "")
+        } else {
+            Color.clear
+        }
+    }
+
+    @ViewBuilder
+    private var wideNotes: some View {
+        if hasAdviceBelow { wideBlock(isSmall ? 10 : 16) { wideAdvice }.firstLook() }
+        if hasChecks, verdict == .caution || verdict == .unclear { wideBlock(isSmall ? 12 : 20) { checks }.firstLook() }
+        if !photoNote.isEmpty {
+            wideBlock(isSmall ? 10 : 16) { Text(photoNote).font(plain()).foregroundStyle(Pass.ink).fixedSize(horizontal: false, vertical: true) }
+                .firstLook()
+        }
+    }
+
+    @ViewBuilder
+    private var openItems: some View {
+        // Überschrift und erste Zutat gehören zusammen: Unten steht nie eine Überschrift allein.
+        wideBlock(isSmall ? 16 : 24) { itemStart }.firstLook()
+        Group { itemRest }.padding(.horizontal, Pass.side)
+    }
+
+    private var isCalm: Bool { ResultCalm.isCalm(analysis, verdict: verdict, answers: answers) }
+
+    /// Nichts zu bedenken: zwei ruhige Zeilen. Was selbst zu prüfen ist, steht offen darüber.
+    @ViewBuilder
+    private var calmRows: some View {
+        wideBlock(isSmall ? 12 : 18) { itemsRow }.firstLook()
+        if let onCorrect {
+            wideBlock(0) {
+                Button(T("result.correct.short"), action: onCorrect).buttonStyle(ResultLinkStyle(isRow: true, isBold: true))
+                    .accessibilityLabel(T("result.correct"))
+                    .accessibilityIdentifier("result.correct")
+            }
+            .firstLook()
+        }
+    }
+
+    private var itemsRow: some View {
+        Button(T("result.items.sources")) { showsItems = true }
+            .buttonStyle(ResultLinkStyle(isRow: true, isBold: true))
+            // VoiceOver liest die Namen gleich mit vor.
+            .accessibilityValue(items.map(\.name).joined(separator: ", "))
+            .accessibilityIdentifier("result.ingredients")
+            .sheet(isPresented: $showsItems) {
+                IngredientsSheet {
+                    itemList
+                    Text(FittingCondition.allSources(analysis)).font(Pass.body(14, relativeTo: .footnote)).foregroundStyle(Pass.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
     }
 
     private func wideBlock<Block: View>(_ gap: CGFloat, @ViewBuilder _ block: () -> Block) -> some View {
@@ -516,10 +598,12 @@ struct CheckDetailContent: View {
 
     private var cookedCheck: some View {
         let words: String = T("result.cooked.look") + " " + reason
-        return VStack(alignment: .leading, spacing: isSmall ? 4 : 8) {
-            checkRow(words, symbol: Pass.checkSymbol, color: Pass.check)
-            if raisesWash { checkRow(T("result.wash"), symbol: "drop") }
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(words)
+            if raisesWash { Text(T("result.wash")) }
         }
+        .font(isWide ? plain() : Pass.body(16)).foregroundStyle(Pass.ink)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Was jetzt zu tun ist: der bessere Weg zur strengsten Zutat, dann was das Foto nicht zeigen kann.
@@ -610,13 +694,16 @@ struct CheckDetailContent: View {
 
     // MARK: Kopf
 
-    /// Neue Gestaltung: Foto mit Name, darunter Urteil, Frage und Antworten über die ganze Breite. Bei jeder Stufe gleich.
+    /// Neue Gestaltung: die weiße Fläche unter dem Foto mit Urteil, Frage und Antworten über die ganze Breite. Bei jeder Stufe gleich.
     private var isBold: Bool { LookVariant.shown(lookRaw) == .bold }
 
     private var wideHeader: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PhotoHeader(photo: photo, height: photoHeight, clock: clock, topInset: topInset, name: analysis.dishName,
-                        note: isDemo ? T("paywall.example") : "")
+            if photo == nil {
+                DishName(name: analysis.dishName, note: isDemo ? T("paywall.example") : "")
+                    .padding(.horizontal, Pass.side)
+                    .padding(.top, topInset)
+            }
             VStack(alignment: .leading, spacing: isSmall ? 8 : 12) {
                 VStack(alignment: .leading, spacing: isSmall ? 2 : 4) {
                     BigVerdict(text: headlineText, sizes: verdictSizes, color: headlineColor)
@@ -626,8 +713,16 @@ struct CheckDetailContent: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Pass.side)
-            .padding(.top, PlateSize.gap)
+            .padding(.top, photo == nil ? PlateSize.gap : (isSmall ? 14 : 20))
         }
+        .background(alignment: .top) { if photo != nil { sheetEdge } }
+    }
+
+    /// Nur die runden Ecken: Darunter hat die Seite dieselbe Farbe.
+    private var sheetEdge: some View {
+        UnevenRoundedRectangle(topLeadingRadius: PlateSize.overlap, topTrailingRadius: PlateSize.overlap, style: .continuous)
+            .fill(Pass.background)
+            .accessibilityHidden(true)
     }
 
     /// „Passt, wenn …“ ist länger und steht ruhiger da als die Warnungen.
@@ -680,7 +775,7 @@ struct CheckDetailContent: View {
                 if words.namesRisk {
                     Image(systemName: verdict.symbol).font(Pass.body(20)).foregroundStyle(verdict.color).accessibilityHidden(true)
                 }
-                Text(words.reason).font(plain()).foregroundStyle(Pass.ink)
+                named(words.reason).font(plain()).foregroundStyle(Pass.ink)
             }
             VStack(alignment: .leading, spacing: 2) {
                 rule.foregroundStyle(Pass.ink)
@@ -688,6 +783,14 @@ struct CheckDetailContent: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Neue Gestaltung: Vor dem Grund steht, um welche Zutat es geht. Sagt der Grund etwas über die Liste statt über eine Zutat, bleibt er allein.
+    private func named(_ why: String) -> Text {
+        let isAboutList: Bool = [T("result.cut"), T("result.incomplete"), SafetyRules.unknownLabelReason(analysis) ?? ""].contains(why)
+        let names: String = isBold && !isAboutList ? ResultCalm.affected(analysis, verdict: verdict, answers: answers, reason: why) : ""
+        guard !names.isEmpty, !why.isEmpty else { return Text(verbatim: names + why) }
+        return Text(verbatim: names + ": ").fontWeight(.semibold) + Text(verbatim: why)
     }
 
     /// Das Zeichen des Urteils und daneben in derselben Farbe das Risiko beim Namen, direkt unter der Überschrift.
@@ -733,7 +836,7 @@ struct CheckDetailContent: View {
                     Image(systemName: verdict.symbol).font(Pass.body(20)).foregroundStyle(verdict.color).accessibilityHidden(true)
                 }
                 // Der Befund steht ohne Haken und leiser unter der Anweisung, an der das Urteil hängt.
-                Text(reason).font(isWide ? plain() : Pass.body(verdict == .ok && !isBold ? 15 : 16)).foregroundStyle(checksFirst ? Pass.mute : Pass.ink).fixedSize(horizontal: false, vertical: true)
+                named(reason).font(isWide ? plain() : Pass.body(verdict == .ok && !isBold ? 15 : 16)).foregroundStyle(checksFirst ? Pass.mute : Pass.ink).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

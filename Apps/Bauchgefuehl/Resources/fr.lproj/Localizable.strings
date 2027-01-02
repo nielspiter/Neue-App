@@ -39,6 +39,7 @@
 
 /* Résultat */
 "result.items.title" = "Les ingrédients en un coup d'œil";
+"result.items.sources" = "Ingrédients et sources";
 "result.safe.title" = "Pour réduire le risque";
 "result.check.title" = "À vérifier toi-même";
 "result.good.title" = "Bien pour toi";
@@ -797,7 +798,7 @@
 "act.little" = "Seulement un peu";
 "act.caffeine" = "Compter la caféine";
 "result.ok.answered" = "Avec tes réponses, rien de particulier. Ce que la photo ne montre pas figure plus bas, avec les ingrédients.";
-"result.ok.found" = "Sinon, rien de particulier sur cette image.";
+"result.ok.found" = "Sinon, rien de particulier ici.";
 "result.ok.found.answered" = "Avec tes réponses, rien d’autre de particulier.";
 "result.check.done" = "Plats cuits ou frits : bien cuits à cœur ? Une photo ne le montre pas.";
 "result.cooked.look" = "Regarde à l’intérieur, une photo ne le montre pas.";

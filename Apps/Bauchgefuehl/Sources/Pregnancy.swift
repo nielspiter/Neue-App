@@ -691,6 +691,34 @@ enum ResultHeadline {
     }
 }
 
+/// Neue Gestaltung: Nur wenn gar nichts zu bedenken und nichts zu beantworten ist, stehen die Zutaten einen Tipp tiefer.
+/// Speisekarten nicht: Dort hat jedes Gericht seinen eigenen Satz. Beantwortete Fragen bleiben offen sichtbar und änderbar.
+enum ResultCalm {
+    static func isCalm(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> Bool {
+        guard verdict == .ok, analysis.photoKind != "menu", answers.isEmpty else { return false }
+        return SafetyRules.sortedItems(analysis).allSatisfy { item in
+            guard SafetyRules.itemVerdict(item) == .ok, SafetyRules.questions(item).isEmpty else { return false }
+            return hasNoCondition(item)
+        }
+    }
+
+    /// Ein Rat oder eine Bedingung („nur aus pasteurisierter Milch“) gehört in den ersten Blick. Nur „ganz durchgegart“ steht dort schon groß.
+    private static func hasNoCondition(_ item: FoodItem) -> Bool {
+        guard item.saferOption.isEmpty else { return false }
+        return !FittingCondition.isNamed(in: item.reason) || FittingCondition.isOnlyCooked(item.reason)
+    }
+
+    /// Die Zutat, um die es bei einer Warnung geht, vor dem Grund. Nur wenn es genau eine ist: Bei mehreren nennt der Grund nicht sicher die erste,
+    /// dann steht jede mit ihrem eigenen Grund offen in der Liste. Leer auch, wenn der Grund sie schon nennt.
+    static func affected(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:], reason: String) -> String {
+        guard verdict == .avoid || verdict == .caution, analysis.photoKind != "menu" else { return "" }
+        let found: [FoodItem] = SafetyRules.sortedItems(analysis, answers: answers)
+            .filter { SafetyRules.itemVerdict($0, answers: answers) == verdict }
+        guard found.count == 1, let name = found.first?.name, !name.isEmpty else { return "" }
+        return reason.localizedCaseInsensitiveContains(name) ? "" : name
+    }
+}
+
 /// Neue Gestaltung: woran ein „Passt“ bei einer einzelnen Zutat hängt. Wählt nur das Zeichen, nie eine Stufe; die Begründung steht immer bei der Zutat.
 enum FittingCondition {
     /// „nur“, „wenn“ in den acht Sprachen. Ein Wort zu viel macht das Zeichen höchstens vorsichtiger.
@@ -712,6 +740,11 @@ enum FittingCondition {
     static func isOnlyCooked(_ text: String) -> Bool {
         let sentences: [String] = text.components(separatedBy: CharacterSet(charactersIn: ".!?;:")).filter { $0.contains { $0.isLetter } }
         return sentences.count == 1 && text.count <= 60 && FoodText.has(text, cooked) && !FoodText.has(text, further)
+    }
+
+    /// Worauf die Tabelle beruht, dann jede Quelle zu diesem Ergebnis.
+    static func allSources(_ analysis: FoodCheckAnalysis) -> String {
+        ([T("disclaimer.sources")] + sources(analysis)).joined(separator: "\n")
     }
 
     /// Die Tabellenquellen zu diesem Ergebnis, ganz mit Stand und Prüfvermerk, jede einmal.

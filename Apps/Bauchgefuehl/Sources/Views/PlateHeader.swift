@@ -1,18 +1,28 @@
 import SwiftUI
 import PhotoCore
 
-// Neue Gestaltung des Foto-Ergebnisses (`LookVariant.bold`): Das Foto führt über die ganze Breite, direkt darunter steht das Urteil.
+// Neue Gestaltung des Foto-Ergebnisses (`LookVariant.bold`): Das Foto führt randlos bis unter die Uhr,
+// darüber schiebt sich eine weiße Fläche mit dem Urteil.
 
 /// Maße des Kopfes.
 enum PlateSize {
     /// Sichtbare Höhe ohne Uhr und Home-Balken; darunter liegen iPhone SE und mini.
     static func isSmall(_ height: CGFloat) -> Bool { height > 0 && height < 740 }
 
-    /// Unterkante des Fotos über dem Urteil, gerechnet von der Oberkante der Seite (`page` mit Statusleiste). Auf kleinen iPhones niedriger,
-    /// damit Frage, Antworten und Hinweis im ersten Bild bleiben.
-    static func photo(page: CGFloat, isSmall: Bool) -> CGFloat {
-        let share: CGFloat = isSmall ? 0.3 : 0.345
-        return min(320, max(200, page * share))
+    /// So weit überlappt die weiße Fläche mit ihren runden Ecken das Foto.
+    static let overlap: CGFloat = 28
+
+    /// Sichtbare Höhe des Fotos, gerechnet von der Oberkante der Seite (`page` mit Statusleiste) bis zur weißen Fläche. Wie hoch es wirklich
+    /// wird, entscheidet der Text darunter (`PhotoBlocks`). Ohne Bedenken darf es so hoch sein, dass ein Teller ganz zu sehen ist;
+    /// sonst bleibt mehr Platz für Grund und Zutaten.
+    static func photo(page: CGFloat, width: CGFloat, clock: CGFloat, isCalm: Bool) -> ClosedRange<CGFloat> {
+        // Ohne Aussparung beginnt das Foto erst unter der Statusleiste.
+        let start: CGFloat = clock < 30 ? clock : 0
+        // Statusleiste, Tasten, Schild.
+        let smallest: CGFloat = max(clock + 130, page * 0.26)
+        let whole: CGFloat = start + width * 1.06 - overlap
+        let largest: CGFloat = isCalm ? whole : min(whole, page * 0.42)
+        return smallest...max(smallest, largest)
     }
 
     static func plate(_ height: CGFloat) -> CGFloat {
@@ -31,64 +41,138 @@ enum PlateSize {
     static func air(_ safeTop: CGFloat) -> CGFloat { safeTop > 0 && safeTop < 30 ? 10 : 0 }
 }
 
-/// Kopf des Ergebnisses: das Foto über die ganze Breite bis an den oberen Rand, unten darauf der Name des Gerichts. Direkt darunter steht das Urteil.
+/// Liegt die Uhr auf einem hellen oder einem dunklen Stück Foto? Gemessen wird nur, was links und rechts wirklich unter Uhr und Akku liegt.
+enum PhotoTop {
+    /// Dunkle Schrift hat selbst auf der dunkelsten Stelle noch 5:1. Sonst helle Uhr auf dunklem Verlauf.
+    static func isBright(_ levels: [CGFloat]) -> Bool { (levels.min() ?? 0) >= 0.2 }
+
+    /// Wo das ganze Bild liegt, wenn es den Rahmen mittig füllt.
+    static func placed(_ image: CGSize, in frame: CGSize) -> CGRect {
+        guard image.width > 0, image.height > 0 else { return CGRect(origin: .zero, size: frame) }
+        let scale: CGFloat = max(frame.width / image.width, frame.height / image.height)
+        let size = CGSize(width: image.width * scale, height: image.height * scale)
+        return CGRect(x: (frame.width - size.width) / 2, y: (frame.height - size.height) / 2, width: size.width, height: size.height)
+    }
+
+    static func patches(width: CGFloat, clock: CGFloat) -> [CGRect] {
+        let y: CGFloat = clock * 0.35
+        let height: CGFloat = clock * 0.6
+        return [CGRect(x: width * 0.08, y: y, width: width * 0.24, height: height),
+                CGRect(x: width * 0.68, y: y, width: width * 0.26, height: height)]
+    }
+
+    static func isBright(_ photo: UIImage, frame: CGSize, clock: CGFloat) -> Bool {
+        guard frame.width > 0, frame.height > 0, clock > 0 else { return true }
+        let place: CGRect = placed(photo.size, in: frame)
+        let found: [CGFloat] = patches(width: frame.width, clock: clock).flatMap { levels(photo, at: place, in: $0) }
+        return isBright(found)
+    }
+
+    /// Leuchtdichte (0 bis 1) in einem groben Raster über dieser Fläche.
+    private static func levels(_ photo: UIImage, at place: CGRect, in patch: CGRect) -> [CGFloat] {
+        let columns = 12
+        let rows = 4
+        var pixels = [UInt8](repeating: 0, count: columns * rows * 4)
+        let isDrawn: Bool = pixels.withUnsafeMutableBytes { raw -> Bool in
+            guard let context = CGContext(data: raw.baseAddress, width: columns, height: rows, bitsPerComponent: 8, bytesPerRow: columns * 4,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .high
+            context.translateBy(x: 0, y: CGFloat(rows))
+            context.scaleBy(x: CGFloat(columns) / patch.width, y: -CGFloat(rows) / patch.height)
+            context.translateBy(x: -patch.minX, y: -patch.minY)
+            UIGraphicsPushContext(context)
+            photo.draw(in: place)
+            UIGraphicsPopContext()
+            return true
+        }
+        guard isDrawn else { return [] }
+        return stride(from: 0, to: pixels.count, by: 4).map { index -> CGFloat in
+            let red: CGFloat = linear(pixels[index])
+            let green: CGFloat = linear(pixels[index + 1])
+            let blue: CGFloat = linear(pixels[index + 2])
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+        }
+    }
+
+    private static func linear(_ value: UInt8) -> CGFloat {
+        let share: CGFloat = CGFloat(value) / 255
+        return share <= 0.04045 ? share / 12.92 : pow((share + 0.055) / 1.055, 2.4)
+    }
+}
+
+/// Kopf des Ergebnisses: das Foto randlos bis unter die Uhr, unten links ein weißes Schild mit dem Namen des Gerichts.
+/// Die Höhe gibt `PhotoBlocks` vor; die letzten `PlateSize.overlap` Punkte liegen unter der weißen Fläche.
 struct PhotoHeader: View {
-    let photo: UIImage?
-    /// Unterkante des Fotos.
-    let height: CGFloat
+    let photo: UIImage
     /// Höhe der Statusleiste; 0 auf Seiten mit eigener Titelleiste.
     let clock: CGFloat
-    /// Abstand ohne Foto: Dann stehen nur Name und Urteil da.
-    let topInset: CGFloat
     let name: String
-    /// Zweite Zeile („Beispiel“).
+    /// „Beispiel“.
     var note: String = ""
+    /// `nil`, solange nicht gemessen ist.
+    @State private var isBright: Bool?
+    /// Beim Rollen schiebt sich die Seite unter die Uhr: Dann gilt wieder ihre gewöhnliche Farbe.
+    @State private var isUnderClock = true
 
     /// iPhones ohne Aussparung haben eine deckende Statusleiste: Dort beginnt das Foto darunter.
     private var start: CGFloat { clock < 30 ? clock : 0 }
 
-    var body: some View {
-        if let photo {
-            picture(photo)
-                .frame(height: max(height - start, 0))
-                .padding(.top, start)
-        } else {
-            DishName(name: name, note: note, onPhoto: false)
-                .padding(.horizontal, Pass.side)
-                .padding(.top, topInset)
-        }
+    private var tone: ClockTone.Tone {
+        guard start < clock, isUnderClock, let isBright else { return .system }
+        return isBright ? .dark : .light
     }
 
-    private func picture(_ photo: UIImage) -> some View {
+    var body: some View {
+        let limit: CGFloat = PlateSize.overlap + clock * 0.7
+        picture
+            .padding(.top, start)
+            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY > limit } action: { isUnderClock = $0 }
+            .clockTone(tone)
+    }
+
+    private var picture: some View {
         Color.clear
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                if start < clock { isBright = PhotoTop.isBright(photo, frame: size, clock: clock) }
+            }
             .overlay {
                 Image(uiImage: photo).resizable().interpolation(.high).scaledToFill().accessibilityHidden(true)
             }
-            .overlay(alignment: .top) { if start < clock { veil } }
-            .overlay(alignment: .bottom) { label }
+            .overlay(alignment: .top) { if isBright == false { veil } }
             .clipped()
+            .overlay(alignment: .bottomLeading) { label }
             // Das gefüllte Bild ragt unsichtbar über seinen Rahmen und finge sonst Tipps daneben ab.
             .allowsHitTesting(false)
     }
 
-    /// Uhr und Akku bleiben auch auf dunklen Fotos lesbar.
+    /// Nur auf dunklen oder unruhigen Fotos: Darauf steht die Uhr weiß.
     private var veil: some View {
-        LinearGradient(colors: [Pass.background.opacity(0.85), Pass.background.opacity(0)], startPoint: .top, endPoint: .bottom)
-            .frame(height: clock + 16)
+        LinearGradient(stops: [.init(color: Color.black.opacity(0.58), location: 0), .init(color: Color.black.opacity(0.48), location: 0.5),
+                               .init(color: Color.black.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+            .frame(height: clock + 56)
             .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private var label: some View {
         if !name.isEmpty || !note.isEmpty {
-            DishName(name: name, note: note, onPhoto: true)
-                .padding(.horizontal, Pass.side)
-                .padding(.top, 44)
-                .padding(.bottom, 12)
-                .background {
-                    LinearGradient(stops: [.init(color: Color.black.opacity(0), location: 0), .init(color: Color.black.opacity(0.62), location: 0.5),
-                                           .init(color: Color.black.opacity(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
+            ViewThatFits(in: .horizontal) {
+                Text([name, note].filter { !$0.isEmpty }.joined(separator: ", ")).lineLimit(1)
+                // Lange Namen enden mit „…“, „Beispiel“ bleibt immer stehen; jede Zutat steht unten einzeln.
+                VStack(alignment: .leading, spacing: 1) {
+                    if !name.isEmpty { Text(name).lineLimit(2) }
+                    if !note.isEmpty { Text(note).lineLimit(1) }
                 }
+            }
+            .font(Pass.body(15, bold: true))
+            .foregroundStyle(Pass.onWhite)
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .accessibilityElement(children: .combine)
+            .padding(.horizontal, Pass.side)
+            .padding(.bottom, PlateSize.overlap + 12)
         }
     }
 }
@@ -110,16 +194,14 @@ struct PlateHeader: View {
     }
 }
 
-/// Name des Gerichts, so groß, dass kein Wort mitten im Wort umbricht. Lange Namen enden mit „…“, jede Zutat steht unten einzeln.
-private struct DishName: View {
+/// Ohne Foto: Name des Gerichts über dem Urteil, so groß, dass kein Wort mitten im Wort umbricht. Lange Namen enden mit „…“, jede Zutat steht unten einzeln.
+struct DishName: View {
     let name: String
     let note: String
-    /// Weiß auf dem Verlauf des Fotos, sonst in Tinte.
-    let onPhoto: Bool
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            // Kurze Namen so groß wie die Frage darunter: Sie stehen als eigene Überschrift auf dem Foto.
+            // Kurze Namen so groß wie die Frage darunter: Sie stehen als eigene Überschrift da.
             if name.count <= 24 {
                 lines(22).frame(minWidth: widest(22), idealWidth: widest(22), maxWidth: .infinity, alignment: .leading)
             }
@@ -133,10 +215,10 @@ private struct DishName: View {
     private func lines(_ size: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if !name.isEmpty {
-                Text(name).font(Pass.body(size, bold: true)).foregroundStyle(onPhoto ? Color.white : Pass.ink).lineLimit(onPhoto ? 2 : 3)
+                Text(name).font(Pass.body(size, bold: true)).foregroundStyle(Pass.ink).lineLimit(3)
             }
             if !note.isEmpty {
-                Text(note).font(Pass.body(Self.noteSize(size))).foregroundStyle(onPhoto ? Color.white : Pass.mute)
+                Text(note).font(Pass.body(Self.noteSize(size))).foregroundStyle(Pass.mute)
             }
         }
         .multilineTextAlignment(.leading)
@@ -193,10 +275,10 @@ struct EstimateNotice: View {
     }
 
     var body: some View {
-        let more: Text = Text(verbatim: T("common.more")).fontWeight(.semibold).underline()
+        let more: Text = Text(verbatim: T("common.more")).fontWeight(.semibold).underline().foregroundColor(Pass.ink)
         let words: Text = Text(verbatim: T("result.note.short") + " ") + more
         Button { showsAll = true } label: {
-            words.font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.ink)
+            words.font(Pass.body(13, relativeTo: .footnote)).foregroundStyle(Pass.mute)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -205,6 +287,27 @@ struct EstimateNotice: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("result.notice")
         .sheet(isPresented: $showsAll) { EstimateSheet(text: Self.full(analysis, verdict: verdict)) }
+    }
+}
+
+/// „Zutaten und Quellen“: die ganze Liste einen Tipp entfernt. Nur, wenn nichts zu bedenken ist (`ResultCalm`).
+struct IngredientsSheet<Content: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) { content }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(Pass.side)
+            }
+            .passBackground()
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
+        }
+        .tint(Pass.ink)
+        .presentationDetents([.medium, .large])
     }
 }
 

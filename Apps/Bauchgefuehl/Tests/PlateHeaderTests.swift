@@ -17,18 +17,89 @@ final class PlateHeaderTests: XCTestCase {
         XCTAssertEqual(PlateSize.plate(2000), 180)
     }
 
-    /// Das Foto führt, lässt aber mindestens 60 % der Seite für Urteil, Frage und Hinweis und ist höher als Uhr, Tasten und Name zusammen.
+    /// Ein quadratischer Teller passt ohne Bedenken fast ganz ins Bild; bei jeder anderen Stufe bleibt über die Hälfte der Seite für Grund und Rat.
     func testPhotoLeadsAndLeavesRoomForTheVerdict() {
-        let phones: [(height: CGFloat, top: CGFloat)] = [(647, 20), (728, 50), (759, 59), (810, 68), (860, 62)]
+        let phones: [(width: CGFloat, height: CGFloat, top: CGFloat)] = [(375, 647, 20), (375, 728, 50), (393, 759, 59), (420, 810, 68), (440, 860, 62)]
         for phone in phones {
             let page: CGFloat = phone.height + phone.top
-            let photo: CGFloat = PlateSize.photo(page: page, isSmall: PlateSize.isSmall(phone.height))
-            XCTAssertLessThanOrEqual(photo, page * 0.4, "\(phone.height)")
-            XCTAssertGreaterThanOrEqual(photo - phone.top, 175, "\(phone.height)")
+            let calm = PlateSize.photo(page: page, width: phone.width, clock: phone.top, isCalm: true)
+            let other = PlateSize.photo(page: page, width: phone.width, clock: phone.top, isCalm: false)
+            XCTAssertGreaterThanOrEqual(calm.upperBound + PlateSize.overlap, phone.width, "\(phone.width)")
+            XCTAssertLessThanOrEqual(other.upperBound, page * 0.42 + 0.01, "\(phone.width)")
+            XCTAssertEqual(calm.lowerBound, other.lowerBound)
+            XCTAssertGreaterThanOrEqual(calm.lowerBound - phone.top, 130, "Tasten und Schild passen übereinander")
         }
-        XCTAssertLessThanOrEqual(PlateSize.photo(page: 667, isSmall: true), 201, "iPhone SE: Der Hinweis bleibt im ersten Bild")
-        XCTAssertEqual(PlateSize.photo(page: 2000, isSmall: false), 320)
+        let none = PlateSize.photo(page: 0, width: 0, clock: 0, isCalm: true)
+        XCTAssertLessThanOrEqual(none.lowerBound, none.upperBound, "noch nicht gemessen")
         XCTAssertEqual(PlateSize.air(0), 0, "noch nicht gemessen")
+    }
+
+    /// Das Foto weicht dem ersten Blick, nie umgekehrt.
+    func testPhotoMakesRoomForTheFirstLook() {
+        let roomy = PhotoBlocks.plan([200, 60, 50, 90], lead: 3, photo: 180...420, viewport: 740, next: 756)
+        XCTAssertEqual(roomy.photo, 420)
+        XCTAssertEqual(roomy.tops, [420, 620, 680, 756], "Der Rest beginnt unter dem ersten Bild")
+        let tight = PhotoBlocks.plan([200, 60, 50, 90], lead: 3, photo: 180...420, viewport: 526, next: 542)
+        XCTAssertEqual(tight.photo, 216)
+        XCTAssertEqual(tight.tops, [216, 416, 476, 542])
+        // Passt der letzte Block nicht einmal beim kleinsten Foto, bleibt keine Lücke: Das Foto füllt sie.
+        let full = PhotoBlocks.plan([300, 200], lead: 2, photo: 180...420, viewport: 526, next: 542)
+        XCTAssertEqual(full.photo, 226)
+        XCTAssertEqual(full.tops, [226, 542])
+        // Schon das Urteil ist höher als der Platz: kleinstes Foto, der Text beginnt gleich darunter.
+        XCTAssertEqual(PhotoBlocks.plan([600], lead: 1, photo: 180...420, viewport: 526).photo, 180)
+        XCTAssertEqual(PhotoBlocks.plan([200], lead: 1, photo: 220...220, viewport: .infinity).tops, [220], "Verlauf")
+        XCTAssertEqual(PhotoBlocks.plan([200, 50], lead: 2, photo: 0...0, viewport: 526).tops, [0, 200], "ohne Foto")
+    }
+
+    /// Nur ohne jedes Bedenken wandern die Zutaten in eine Zeile.
+    func testIngredientsStayOpenWheneverSomethingMatters() throws {
+        let falafel = try XCTUnwrap(DemoCheck.result("ok"))
+        XCTAssertTrue(ResultCalm.isCalm(falafel, verdict: .ok))
+        XCTAssertFalse(ResultCalm.isCalm(falafel, verdict: .ok, answers: ["Falafel": true]), "Eine Antwort bleibt sichtbar und änderbar")
+        var menu = falafel
+        menu.photoKind = "menu"
+        XCTAssertFalse(ResultCalm.isCalm(menu, verdict: .ok))
+        var milk = falafel
+        milk.items[0].saferOption = "Pasteurisierte Milch"
+        XCTAssertFalse(ResultCalm.isCalm(milk, verdict: .ok), "Ein Rat zu einer Zutat bleibt offen")
+        for stage in ["avoid", "ask", "many"] {
+            let analysis = try XCTUnwrap(DemoCheck.result(stage))
+            XCTAssertFalse(ResultCalm.isCalm(analysis, verdict: SafetyRules.finalVerdict(analysis)), stage)
+            XCTAssertFalse(ResultCalm.isCalm(analysis, verdict: .ok), "\(stage): Die Zutaten selbst zählen auch")
+        }
+    }
+
+    /// Bei einer Warnung steht die betroffene Zutat beim Grund, einmal.
+    func testWarningNamesTheIngredient() throws {
+        let toast = try XCTUnwrap(DemoCheck.result("avoid"))
+        let egg: String = toast.items[0].name
+        XCTAssertEqual(ResultCalm.affected(toast, verdict: .avoid, reason: "Salmonellen sind möglich."), egg)
+        XCTAssertEqual(ResultCalm.affected(toast, verdict: .avoid, reason: "\(egg): Salmonellen sind möglich."), "")
+        let falafel = try XCTUnwrap(DemoCheck.result("ok"))
+        XCTAssertEqual(ResultCalm.affected(falafel, verdict: .ok, reason: "Passt."), "")
+    }
+
+    /// Helle Fotos tragen eine schwarze Uhr, dunkle und unruhige eine weiße auf dem Verlauf.
+    func testClockFollowsThePhoto() {
+        let frame = CGSize(width: 400, height: 420)
+        XCTAssertTrue(PhotoTop.isBright(Self.plain(.white), frame: frame, clock: 62))
+        XCTAssertFalse(PhotoTop.isBright(Self.plain(.black), frame: frame, clock: 62))
+        XCTAssertFalse(PhotoTop.isBright(Self.plain(.white, right: .black), frame: frame, clock: 62))
+        XCTAssertFalse(PhotoTop.isBright([]), "nicht messbar: weiße Uhr auf Verlauf")
+        XCTAssertTrue(PhotoTop.isBright(Self.plain(.white), frame: .zero, clock: 62))
+        let wide: CGRect = PhotoTop.placed(CGSize(width: 200, height: 100), in: CGSize(width: 100, height: 100))
+        XCTAssertEqual(wide, CGRect(x: -50, y: 0, width: 200, height: 100))
+    }
+
+    private static func plain(_ left: UIColor, right: UIColor? = nil) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 100, height: 100)).image { context in
+            left.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 100, height: 100))
+            guard let right else { return }
+            right.setFill()
+            context.fill(CGRect(x: 50, y: 0, width: 50, height: 100))
+        }
     }
 
     /// Tofu, Curry und Haferbrei sind Vermutungen aus dem Foto, keine Feststellungen.
@@ -82,7 +153,7 @@ final class PlateHeaderTests: XCTestCase {
         for code in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: "Localizable", ofType: "strings", inDirectory: nil, forLocalization: code))
             let texts = try XCTUnwrap(NSDictionary(contentsOfFile: path) as? [String: String])
-            for key in ["result.ok.found", "result.ok.found.answered", "result.cooked.look", "result.correct.short", "result.check.title", "result.check.done", "result.note.limit",
+            for key in ["result.items.sources", "result.ok.found", "result.ok.found.answered", "result.cooked.look", "result.correct.short", "result.check.title", "result.check.done", "result.note.limit",
                         "result.note.doubt", "result.note.limits", "result.note.all", "disclaimer.noMedication"] {
                 XCTAssertFalse((texts[key] ?? "").isEmpty, "\(code): \(key)")
             }

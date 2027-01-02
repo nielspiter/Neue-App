@@ -25,6 +25,8 @@ enum Pass {
     static let check = Color.dynamic(light: 0x1F5FA8, dark: 0x8DBDF5)
     static let checkSymbol = "eye.circle.fill"
     static let background = Color.dynamic(light: 0xFFFFFF, dark: 0x0B0B0F)
+    /// Schrift und Zeichen auf weißen Schildern und Tasten über einem Foto, hell und dunkel gleich.
+    static let onWhite = Color(hex: 0x111827)
 
     /// Rand links und rechts.
     static let side: CGFloat = 20
@@ -167,13 +169,14 @@ struct PassLinkStyle: ButtonStyle {
 struct ResultLinkStyle: ButtonStyle {
     let isRow: Bool
     var symbol = "chevron.right"
+    var isBold = false
 
     func makeBody(configuration: Configuration) -> some View {
         if isRow {
             VStack(spacing: 0) {
                 PassRule()
                 HStack(spacing: 12) {
-                    configuration.label.font(Pass.body(16)).multilineTextAlignment(.leading)
+                    configuration.label.font(Pass.body(16, bold: isBold)).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Pass.mute)
@@ -194,13 +197,19 @@ struct ResultLinkStyle: ButtonStyle {
 /// Runde Taste oben rechts (Schließen, Teilen, Mehr).
 struct PassRound: View {
     let symbol: String
+    /// Auf einem Foto: immer weiß mit dunklem Zeichen, auch im Dunkelmodus.
+    var isOnPhoto = false
 
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(Pass.ink)
+            .foregroundStyle(isOnPhoto ? Pass.onWhite : Pass.ink)
             .frame(width: 44, height: 44)
-            .background(Pass.field, in: Circle())
+            .background {
+                // Der Schatten hält die weiße Taste sichtbar, wenn beim Rollen die weiße Fläche darunter liegt.
+                Circle().fill(isOnPhoto ? Color.white : Pass.field)
+                    .shadow(color: Color.black.opacity(isOnPhoto ? 0.16 : 0), radius: 5, y: 1)
+            }
             .contentShape(Circle())
     }
 }
@@ -433,6 +442,70 @@ struct WholeBlocks: Layout {
         let tops = Self.tops(heights(subviews, width: bounds.width), viewport: viewport, next: next).tops
         for (index, subview) in subviews.enumerated() {
             subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}
+
+/// Gehört zum ersten Blick: Für diese Blöcke macht das Foto darüber Platz.
+private struct FirstLook: LayoutValueKey {
+    static let defaultValue = false
+}
+
+extension View {
+    func firstLook(_ isFirst: Bool = true) -> some View { layoutValue(key: FirstLook.self, value: isFirst) }
+}
+
+/// Wie `WholeBlocks`, mit einem Foto als erstem Kind: Es ist so hoch, wie die Blöcke des ersten Blicks (`firstLook()`) Platz lassen,
+/// und reicht um `overlap` unter den ersten Block, dessen runde Ecken es überlappen.
+struct PhotoBlocks: Layout {
+    /// Sichtbare Höhe des Fotos bis zur Kante des ersten Blocks.
+    let photo: ClosedRange<CGFloat>
+    let overlap: CGFloat
+    let viewport: CGFloat
+    var next: CGFloat = 0
+
+    /// - Parameter lead: So viele Blöcke vom Anfang an gehören zum ersten Blick. Passen selbst beim kleinsten Foto nicht alle,
+    ///   zählen die, die passen; der Rest beginnt darunter.
+    static func plan(_ heights: [CGFloat], lead: Int, photo: ClosedRange<CGFloat>, viewport: CGFloat, next: CGFloat = 0)
+        -> (photo: CGFloat, tops: [CGFloat], total: CGFloat) {
+        var height: CGFloat = photo.upperBound
+        if viewport.isFinite {
+            var used: CGFloat = 0
+            var fitting: CGFloat = 0
+            for block in heights.prefix(lead) {
+                used += block
+                if used + photo.lowerBound > viewport + 0.5 { break }
+                fitting = used
+            }
+            let room: CGFloat = fitting > 0 ? (viewport - fitting).rounded(.down) : photo.lowerBound
+            height = min(max(room, photo.lowerBound), photo.upperBound)
+        }
+        let all = WholeBlocks.tops([height] + heights, viewport: viewport, next: next)
+        return (height, Array(all.tops.dropFirst()), all.total)
+    }
+
+    private func arranged(_ subviews: Subviews, width: CGFloat?) -> (photo: CGFloat, tops: [CGFloat], total: CGFloat) {
+        let blocks = subviews.dropFirst()
+        let heights: [CGFloat] = blocks.map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+        let lead: Int = blocks.prefix(while: { $0[FirstLook.self] }).count
+        return Self.plan(heights, lead: lead, photo: photo, viewport: viewport, next: next)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let width: CGFloat = proposal.width ?? ideal
+        return CGSize(width: width, height: arranged(subviews, width: width).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let top = subviews.first else { return }
+        let plan = arranged(subviews, width: bounds.width)
+        let under: CGFloat = plan.photo > 0 ? overlap : 0
+        top.place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
+                  proposal: ProposedViewSize(width: bounds.width, height: plan.photo + under))
+        for (index, subview) in subviews.dropFirst().enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + plan.tops[index]), anchor: .topLeading,
                           proposal: ProposedViewSize(width: bounds.width, height: nil))
         }
     }

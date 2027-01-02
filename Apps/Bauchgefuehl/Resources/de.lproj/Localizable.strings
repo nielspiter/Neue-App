@@ -39,6 +39,7 @@
 
 /* Ergebnis */
 "result.items.title" = "Zutaten im Blick";
+"result.items.sources" = "Zutaten und Quellen";
 "result.safe.title" = "So sinkt das Risiko";
 "result.check.title" = "Selbst prüfen";
 "result.good.title" = "Gut für dich";
@@ -797,10 +798,10 @@
 "act.little" = "Nur wenig davon";
 "act.caffeine" = "Koffein mitzählen";
 "result.ok.answered" = "Mit deinen Antworten bleibt nichts Auffälliges. Was das Foto nicht zeigt, steht unten bei den Zutaten.";
-"result.ok.found" = "Sonst fällt auf diesem Bild nichts auf.";
+"result.ok.found" = "Sonst fällt hier nichts auf.";
 "result.ok.found.answered" = "Mit deinen Antworten fällt sonst nichts auf.";
 "result.check.done" = "Gekochtes und Gebratenes: ganz durchgegart? Das zeigt ein Foto nicht.";
-"result.cooked.look" = "Schau innen nach, ein Foto zeigt das nicht.";
+"result.cooked.look" = "Schau innen nach, das zeigt kein Foto.";
 "result.note.limit" = "Ein Foto zeigt nicht alles.";
 "result.note.doubt" = "Schätzung aus dem Foto, kann sich irren. Im Zweifel und bei Gesundheitsfragen Hebamme oder Praxis fragen.";
 "result.note.limits" = "Keine Garantie, keine medizinische Beratung.";

@@ -39,6 +39,7 @@
 
 /* Ergebnis */
 "result.items.title" = "Składniki w skrócie";
+"result.items.sources" = "Składniki i źródła";
 "result.safe.title" = "Jak zmniejszyć ryzyko";
 "result.check.title" = "Sprawdź sama";
 "result.good.title" = "Dobre dla ciebie";
@@ -797,7 +798,7 @@
 "act.little" = "Tylko trochę";
 "act.caffeine" = "Policz kofeinę";
 "result.ok.answered" = "Po twoich odpowiedziach nic nie budzi wątpliwości. Czego zdjęcie nie pokazuje, znajdziesz niżej przy składnikach.";
-"result.ok.found" = "Poza tym na tym zdjęciu nic nie zwraca uwagi.";
+"result.ok.found" = "Poza tym nic tu nie zwraca uwagi.";
 "result.ok.found.answered" = "Po twoich odpowiedziach nic więcej nie zwraca uwagi.";
 "result.check.done" = "Gotowane i smażone: czy w środku nie jest surowe? Zdjęcie tego nie pokazuje.";
 "result.cooked.look" = "Sprawdź w środku, zdjęcie tego nie pokazuje.";
