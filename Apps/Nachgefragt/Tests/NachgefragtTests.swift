@@ -978,7 +978,8 @@ final class NachgefragtTests: XCTestCase {
     /// Eine gekürzte Nachricht endet nie mitten im Wort, passt samt „ganz lesen“ in ihre Zeilen und hört lieber am Satzende auf.
     @MainActor
     func testCutMessageEndsBetweenWords() {
-        let message = "„Die Arztpraxis hat angerufen und meinen Termin auf Donnerstag verschoben, bitte kurz bestätigen.“"
+        // Länger als drei Zeilen, damit in jedem Durchlauf wirklich gekürzt wird.
+        let message = "„Die Arztpraxis hat angerufen und meinen Termin auf Donnerstag verschoben, bitte kurz bestätigen und die Karte mitbringen, weil sich die Nummer geändert hat.“"
         let words: [String] = message.components(separatedBy: " ")
         func cut(_ text: String, _ lines: Int, _ link: String) -> MessageCut {
             MessageCut.of(text, lines: lines, link: link, style: .subheadline, width: 335, typeSize: .xxxLarge)
