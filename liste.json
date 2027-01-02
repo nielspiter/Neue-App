@@ -1,37 +1,44 @@
 [
  {
-  "app": "Rezeptheft",
-  "zweig": "claude/pruef2-rezeptheft",
+  "app": "Astrologie",
+  "zweig": "claude/pruef2-astrologie",
   "fotos": true,
   "tests": "ja",
-  "namen": "02n-start-fehlt-neu,02n-start-neu,dunkel-start-fehlt-neu,fr-start-fehlt-neu,pl-start-fehlt-neu,gross-start-fehlt-neu"
+  "namen": "02-heute-konjunktion-neu,02-heute-neu,02-heute-opposition-neu,02-heute-quadrat-neu,02-heute-konjunktion-neu-dunkel,02-heute-konjunktion-neu-pl"
  },
  {
-  "app": "Zutatenklar",
-  "zweig": "claude/pruef2-zutatenklar",
+  "app": "Lichtprobe",
+  "zweig": "claude/pruef2-lichtprobe",
   "fotos": true,
   "tests": "ja",
-  "namen": "n-04-ein-treffer,n-04-nichts-fragliches,n-04-ergebnis-foto,n-04-ohne-foto,n-04-geklaert,n-d-ergebnis-foto,n-04-ergebnis-pl"
+  "namen": "01n-start-neu-ergebnis,01n-start-neu-original-ergebnis,02n-befund-neu-ergebnis,04n-gerichtet-neu-ergebnis,02n-befund-neu-groesste-schrift-ergebnis,36h-befund-neu-dunkel-ergebnis,02n-befund-neu-pl-ergebnis"
  },
  {
-  "app": "Wortfang",
-  "zweig": "claude/pruef2-wortfang",
+  "app": "Haarbild",
+  "zweig": "claude/pruef2-haarbild",
   "fotos": true,
   "tests": "ja",
-  "namen": "02-heute-neu,02-heute-neu-ort,02-heute-neu-ort-geschafft,02-heute-neu-fertig,02-heute-neu-ort-dunkel,02-heute-neu-ort-pl,02-heute-neu-pl"
+  "namen": "02n-heute-neu,02n-heute-neu-leer,02n-heute-neu-ein-check,02n-heute-neu-deutlich-lichter,02n-heute-neu-pl,09n-dunkel-heute-neu-leer,02n-heute-neu-groesste-schrift"
  },
  {
-  "app": "Pulsbuch",
-  "zweig": "claude/pruef2-pulsbuch",
+  "app": "Handfest",
+  "zweig": "claude/pruef2-handfest",
   "fotos": true,
   "tests": "ja",
-  "namen": "05-verlauf-30-tage-neu,05-verlauf-30-tage-sehr-hoher-wert-neu,05-verlauf-30-tage-abends-neu,05-verlauf-sehr-hoher-wert-neu,05-verlauf-30-tage-dunkel-neu,05-verlauf-30-tage-polnisch-neu,05-verlauf-neu"
+  "namen": "35-angebote-neu,35-angebote-gemischt-neu,35-angebote-leer-neu,35-angebote-wenig-neu,35-angebote-nur-wartend-neu,35-angebote-dunkel-neu,35-angebote-pl-neu"
  },
  {
-  "app": "Nachgefragt",
-  "zweig": "claude/pruef2-nachgefragt",
+  "app": "Vorfahrt",
+  "zweig": "claude/pruef2-vorfahrt",
   "fotos": true,
   "tests": "ja",
-  "namen": "04n-vorsicht-neu,04n-unklar-neu,04n-kein-klares-zeichen-neu,04n-kein-klares-zeichen-neu-pl"
+  "namen": "22-falsch-gewaehlt,26-alles-richtig,24-schild-falsch,25-kreuzung-falsch,03-frage-kreuzung,falsch-dunkel,gross-falsch,pl-falsch"
+ },
+ {
+  "app": "Blattkunde",
+  "zweig": "claude/pruef2-blattkunde",
+  "fotos": true,
+  "tests": "ja",
+  "namen": "v1-unsicher-neu,v1-unsicher-giftig-neu,v1-unsicher-lang-neu,v1-unsicher-ohne-tiere-neu,v1-unsicher-dunkel-neu,v1-unsicher-pl-neu,v3-giftig-neu"
  }
 ]
