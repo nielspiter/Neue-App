@@ -4,7 +4,7 @@ import PhotoCore
 
 /// Neue Startseite (`LookVariant.bold`): oben die jetzige Arbeit mit Ort und Befund, darunter groß das Foto der Stelle; darauf liegen nur
 /// die Fundstellen. Es füllt die Seite, darunter eine Arbeit danach und eine Zeile mit „alle Arbeiten“, dem Stand und „Neues Foto“. Fest unten der Knopf mit dem Namen der Arbeit. Ohne passendes eigenes Foto steht dort ein Beispielfoto
-/// zur Arbeit (`MowExample`), beim Mähen und Laub der Mäher. In der Winterruhe steht das eigene Foto unter seinem Datum, nie ohne.
+/// zur Arbeit (`MowExample`), bei einer Giftwarnung das eigene Foto der genannten Pflanze; beim Mähen und Laub der Mäher. In der Winterruhe steht das eigene Foto unter seinem Datum, nie ohne.
 struct MowHomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
@@ -25,6 +25,9 @@ struct MowHomeView: View {
     private struct Hero {
         let image: UIImage
         let marks: [PhotoMark]
+        let check: LawnCheck
+        /// Steht das Foto für die Pflanze, vor der gewarnt wird: „Hahnenfuß · Foto vom 4. September“.
+        var plantLine: String?
     }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -36,7 +39,7 @@ struct MowHomeView: View {
 
     var body: some View {
         let page = MowPage.make(book, wholeLawn: wholeLawn)
-        let hero = self.hero(page)
+        let hero = self.hero(page) ?? plantHero(page)
         let example = hero == nil ? self.example(page) : nil
         return GeometryReader { proxy in
             let isSmall = max(tallest, proxy.size.height) < 560
@@ -78,16 +81,16 @@ struct MowHomeView: View {
                 findingLink(size: nil)
                     .layoutValue(key: MowPartKey.self, value: .fixed)
             }
-            work(page, caption: hero != nil && !page.showsPhoto ? findingLine : nil, isSmall: isSmall)
+            work(page, caption: hero.flatMap { $0.plantLine ?? (page.showsPhoto ? nil : findingLine) }, isSmall: isSmall)
                 .layoutValue(key: MowPartKey.self, value: .fixed)
-            rest(page, showsFinding: hero == nil, photoStandsAbove: resting != nil, bottom: isLast ? 0 : (endsPage ? 8 : 28))
+            rest(page, showsFinding: hero == nil || hero?.plantLine != nil, photoStandsAbove: resting != nil, bottom: isLast ? 0 : (endsPage ? 8 : 28))
                 .layoutValue(key: MowPartKey.self, value: endsPage ? .fixed : .below)
         }
     }
 
     private func endsWithWork(_ page: MowPage, _ hero: Hero?) -> Bool {
         guard !isLarge, !page.isResting, page.next == nil else { return false }
-        return hero != nil || book.latest?.analysis == nil
+        return (hero != nil && hero?.plantLine == nil) || book.latest?.analysis == nil
     }
 
     /// Das Foto führt, wenn es zur Arbeit gehört oder alles gemacht ist. Dann ohne Schilder: Sie würden wie offene Arbeit aussehen.
@@ -95,7 +98,16 @@ struct MowHomeView: View {
     private func hero(_ page: MowPage) -> Hero? {
         guard !page.isResting, page.showsPhoto || page.isQuiet, let check = book.latest, let analysis = check.analysis else { return nil }
         guard let data = check.photo, let image = UIImage(data: data) else { return nil }
-        return Hero(image: image, marks: page.isQuiet ? [] : MowMarks.shown(analysis))
+        return Hero(image: image, marks: page.isQuiet ? [] : MowMarks.shown(analysis), check: check)
+    }
+
+    /// Die Warnung nennt eine Pflanze, und kein Foto führt: dann das eigene Foto genau dieser Pflanze, nie das Beispiel einer anderen.
+    private func plantHero(_ page: MowPage) -> Hero? {
+        guard page.current?.isAlarm == true, let plant = book.warnedPlant, let check = book.warnedPlantCheck,
+              let image = check.photo.flatMap({ UIImage(data: $0) }) else { return nil }
+        // Pilze haben keinen Namen.
+        let line = [plant.name, MowPhotoDay.title(check.date, year: book.year)].filter { !$0.isEmpty }.joined(separator: " · ")
+        return Hero(image: image, marks: [], check: check, plantLine: line)
     }
 
     /// Winterruhe: das letzte eigene Foto, groß unter seinem Datum. Bei größter Schrift bleibt es klein neben dem Befund.
@@ -105,7 +117,7 @@ struct MowHomeView: View {
     }
 
     private func example(_ page: MowPage) -> UIImage? {
-        MowExample.photo(page).flatMap { DemoPhoto.data($0) }.flatMap { UIImage(data: $0) }
+        MowExample.photo(page, plant: page.current?.isAlarm == true ? book.warnedPlant : nil).flatMap { DemoPhoto.data($0) }.flatMap { UIImage(data: $0) }
     }
 
     // MARK: Kopf
@@ -114,7 +126,7 @@ struct MowHomeView: View {
         let room: CGFloat = width - 2 * Rasen.margin
         return VStack(alignment: .leading, spacing: 6) {
             if let current = page.current {
-                let finding = hero != nil && page.showsPhoto ? placedVerdict(page) : nil
+                let finding = hero != nil && hero?.plantLine == nil && page.showsPhoto ? placedVerdict(page) : nil
                 NavigationLink(value: route(current)) {
                     headLink(current, finding: finding, room: room, isSmall: isSmall)
                 }
@@ -155,7 +167,7 @@ struct MowHomeView: View {
             } else if let hint = current.hint {
                 withGuide { headLine(hint, font: .subheadline) }
             } else {
-                guideLabel
+                guideLabel.frame(maxWidth: .infinity, alignment: isLarge ? .leading : .trailing)
             }
         }
         .multilineTextAlignment(.leading)
@@ -170,17 +182,17 @@ struct MowHomeView: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// „So geht’s“ rechts in derselben Zeile; passt das nicht, steht es darunter.
-    private func withGuide<Line: View>(@ViewBuilder _ line: () -> Line) -> some View {
-        let text = line()
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                text.lineLimit(1)
-                Spacer(minLength: 12)
+    /// „So geht’s“ steht immer rechts in der ersten Zeile unter der Überschrift; ein längerer Satz bricht links daneben um.
+    /// Nur bei größter Schrift steht es darunter.
+    @ViewBuilder private func withGuide<Line: View>(@ViewBuilder _ line: () -> Line) -> some View {
+        if isLarge {
+            VStack(alignment: .leading, spacing: 4) {
+                line()
                 guideLabel
             }
-            VStack(alignment: .leading, spacing: 4) {
-                text
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 14) {
+                line().frame(maxWidth: .infinity, alignment: .leading)
                 guideLabel
             }
         }
@@ -233,8 +245,20 @@ struct MowHomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
-        StepNoteList(notes: row.notes, showsSign: true, isCalm: isLater && row.isCalm).fontWeight(row.isAlarm ? .semibold : .regular)
+        if row.isAlarm, !row.notes.isEmpty {
+            // Die Giftwarnung steht abgesetzt in ihrem eigenen Kasten, immer im vollen Wortlaut.
+            StepNoteList(notes: row.notes, showsSign: true).fontWeight(.semibold)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Self.warnGround, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .padding(.top, 6)
+        } else {
+            StepNoteList(notes: row.notes, showsSign: true, isCalm: isLater && row.isCalm).fontWeight(row.isAlarm ? .semibold : .regular)
+        }
     }
+
+    private static let warnGround = Rasen.dynamic(0xFDF0EA, 0x2C1B15)
 
     @ViewBuilder private func holdBlock(_ hold: MowPage.Hold) -> some View {
         switch hold {
@@ -261,8 +285,11 @@ struct MowHomeView: View {
     private func photo(_ hero: Hero) -> some View {
         let tag: CGSize? = DemoPhoto.isSeeded ? CGSize(width: MowPill.width(T("example"), size: tagFont), height: Self.tagHeight) : nil
         return ZStack {
-            if let check = book.latest {
-                NavigationLink(value: spotRoute(check)) {
+            let check = hero.check
+            // Ein Foto der Pflanze führt zu seinem eigenen Befund.
+            let target: Route = hero.plantLine == nil ? spotRoute(check) : Route.check(check.id)
+            Group {
+                NavigationLink(value: target) {
                     MowPhoto(image: hero.image, marks: hero.marks, fontSize: isLarge ? 17 : pillFont, tag: tag)
                 }
                 .buttonStyle(.plain)
@@ -287,7 +314,7 @@ struct MowHomeView: View {
     }
 
     private func photoLabel(_ hero: Hero) -> String {
-        let place = findingLine ?? ""
+        let place = hero.plantLine ?? findingLine ?? ""
         guard !hero.marks.isEmpty else { return place }
         return "\(place). \(T("mark.label", hero.marks.map(\.title).joined(separator: ", ")))"
     }
@@ -701,6 +728,8 @@ private struct MowPhoto: View {
                 Image(uiImage: image).resizable()
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
+                // Alle Ringe unter allen Schildern, damit keiner ein Wort überdeckt.
+                ForEach(placed, id: \.mark) { item in ring.position(item.spot) }
                 ForEach(placed, id: \.mark) { item in
                     label(item)
                         .frame(width: item.frame.width, height: item.frame.height)
@@ -729,6 +758,15 @@ private struct MowPhoto: View {
         }
         .padding(item.isDotFirst ? .leading : .trailing, pill / 2 - 6)
         .frame(maxWidth: .infinity, alignment: item.isDotFirst ? .leading : .trailing)
+    }
+
+    /// Weicher Umriss um die gemeinte Stelle.
+    private var ring: some View {
+        let size = MowMarks.ring(pill: pill)
+        return Circle().fill(Color(hex: 0xD97A00).opacity(0.22))
+            .overlay { Circle().strokeBorder(Color.white.opacity(0.95), lineWidth: 2.5) }
+            .shadow(color: .black.opacity(0.35), radius: 3)
+            .frame(width: size, height: size)
     }
 
     private var dot: some View { Circle().fill(Color(hex: 0xD97A00)).frame(width: 12, height: 12) }

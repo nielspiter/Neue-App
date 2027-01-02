@@ -318,7 +318,9 @@ enum DemoYear {
             let item = courseDays[index]
             add(analysis, spot: T("demo.spot.back"), photo: "demo-verlauf-\(index + 1)", date: day(year, item.month, item.day), mode: .lawn, to: context)
         }
-        for (index, sample) in [(photo: "demo-klee", month: 8, day: 21), (photo: "demo-loewenzahn", month: 9, day: 4)].enumerated()
+        // Mit Giftpflanze ist die erste der Hahnenfuß, sonst der Klee.
+        let first = UserDefaults.standard.bool(forKey: "shotToxic") ? "demo-hahnenfuss" : "demo-klee"
+        for (index, sample) in [(photo: first, month: 8, day: 21), (photo: "demo-loewenzahn", month: 9, day: 4)].enumerated()
         // Ohne echtes Foto kein Beispiel.
         where demo.weeds.indices.contains(index) && DemoPhoto.data(sample.photo) != nil {
             var analysis = demo

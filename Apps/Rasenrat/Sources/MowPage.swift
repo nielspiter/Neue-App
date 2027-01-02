@@ -215,23 +215,44 @@ extension LawnBook {
         guard asksPack(task) == nil, let plan = self.plan(task, wholeLawn: wholeLawn) else { return nil }
         return T(plan.material.isWater ? "amount.week" : "home.amountFor", plan.text, Int(plan.area))
     }
+
+    /// Die Pflanze, die der Schutzhinweis zuerst nennt (`StepNotes.plants`): giftig vor vielleicht giftig vor unsicher.
+    var warnedPlant: Weed? {
+        plants.first { $0.warning == .toxic } ?? plants.first { [.possible, .fungus].contains($0.warning) } ?? plants.first
+    }
+
+    /// Das jüngste eigene Foto, auf dem genau diese Pflanze gefunden wurde.
+    var warnedPlantCheck: LawnCheck? {
+        guard let plant = warnedPlant else { return nil }
+        let recent = checks.filter { now.timeIntervalSince($0.date) < Double(Self.findingDays) * 86_400 && $0.photo != nil }
+        return recent.sorted { $0.date > $1.date }.first { check in
+            (check.analysis?.weeds ?? []).contains { $0.needsCare && $0.name == plant.name }
+        }
+    }
 }
 
 /// Mitgeliefertes Foto, das zur Arbeit passt, wenn es kein eigenes dazu gibt. In der App immer mit „Beispiel“.
 enum MowExample {
     /// `nil`: Zur Arbeit passt keines (Mähen, Laub, Winterruhe).
-    static func photo(_ page: MowPage) -> String? {
+    static func photo(_ page: MowPage, plant: Weed? = nil) -> String? {
         if page.isResting { return nil }
         guard let step = page.step else { return "demo-verlauf-3" }
-        return photo(task: step.task.id)
+        return photo(task: step.task.id, plant: plant)
     }
 
-    static func photo(task id: String) -> String? {
+    /// - Parameter plant: die Pflanze, vor der daneben gewarnt wird. Ein Foto einer anderen Pflanze steht nie neben ihrem Namen.
+    static func photo(task id: String, plant: Weed? = nil) -> String? {
         switch CareTask.textID(id) {
         // Lückiger, müder Rasen.
         case "overseed", "scarify", "aerate", "soil_test", "feed_spring", "feed_summer", "feed_autumn", "water", "rinse", "nematodes":
             return "demo-verlauf-1"
-        case "weeds_dig": return "demo-loewenzahn"
+        case "weeds_dig":
+            guard let plant else { return "demo-loewenzahn" }
+            switch plant.guide?.id {
+            case "buttercup": return "demo-hahnenfuss"
+            case "dandelion": return "demo-loewenzahn"
+            default: return nil
+            }
         default: return nil
         }
     }
@@ -253,10 +274,18 @@ enum MowMarks {
         let frame: CGRect
         /// Der Punkt steht links vom Wort, sonst rechts.
         let isDotFirst: Bool
+
+        /// Die Fundstelle selbst: Mitte des Punktes und des Rings darum.
+        var spot: CGPoint {
+            let half: CGFloat = frame.height / 2
+            return CGPoint(x: isDotFirst ? frame.minX + half : frame.maxX - half, y: frame.midY)
+        }
     }
 
     /// Abstand der Schilder zum Rand des Fotos.
     static let inset: CGFloat = 8
+    /// Ring um die Fundstelle, so groß, dass er über und unter dem Schild zu sehen ist.
+    static func ring(pill: CGFloat) -> CGFloat { pill * 2.1 }
     /// Abstand von „Beispiel“ und Mäher zum Rand.
     static let edge: CGFloat = 12
 

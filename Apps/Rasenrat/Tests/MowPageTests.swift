@@ -248,6 +248,13 @@ final class MowPageTests: XCTestCase {
     func testExamplePhotoFitsTheWork() throws {
         XCTAssertEqual(MowExample.photo(task: "overseed"), "demo-verlauf-1", "lückiger Rasen zum Nachsäen")
         XCTAssertEqual(MowExample.photo(task: "weeds_dig_now"), "demo-loewenzahn")
+        // Neben dem Namen einer giftigen Pflanze steht nie das Foto einer anderen.
+        func weed(_ name: String, _ botanical: String) -> Weed {
+            Weed(name: name, botanical: botanical, confidence: "sure", spread: "single", indicator: "", solutions: [], toxic: "yes")
+        }
+        XCTAssertEqual(MowExample.photo(task: "weeds_dig_now", plant: weed("Ranunculus repens", "Ranunculus repens")), "demo-hahnenfuss")
+        XCTAssertEqual(MowExample.photo(task: "weeds_dig_now", plant: weed("Taraxacum officinale", "Taraxacum officinale")), "demo-loewenzahn")
+        XCTAssertNil(MowExample.photo(task: "weeds_dig_now", plant: weed("Senecio jacobaea", "Senecio jacobaea")))
         XCTAssertNil(MowExample.photo(task: "first_mow"), "zum Mähen gehört der Mäher")
         for month in 1...12 {
             let page = MowPage.make(book(now: day(month, 11)), wholeLawn: false)
@@ -255,6 +262,26 @@ final class MowPageTests: XCTestCase {
             if page.isResting { XCTAssertNil(name, "\(month)") }
             if let name { XCTAssertNotNil(DemoPhoto.data(name), name) }
         }
+    }
+
+    /// Zur Warnung gehört das jüngste eigene Foto genau dieser Pflanze; Fotos ohne sie oder ohne Bild zählen nicht.
+    func testWarningShowsItsOwnPlant() throws {
+        func check(_ found: LawnAnalysis, _ date: Date, photo: Data?) -> LawnCheck {
+            let check = LawnCheck(analysis: found, mode: .weed, spot: "", photo: photo)
+            check.date = date
+            return check
+        }
+        let image = Data([1, 2, 3]), toxic = analysis(["weeds"], toxic: true)
+        let old = check(toxic, day(8, 1), photo: image), right = check(toxic, day(8, 20), photo: image)
+        let other = check(analysis([]), day(9, 5), photo: image), blank = check(toxic, day(9, 8), photo: nil)
+        let profile = LawnProfile(answers: OnboardingAnswers(values: ["sun": "sunny"]))
+        let book = LawnBook(checks: [old, other, blank, right], marks: [], entries: [], profile: profile, now: day(9, 10), southern: false,
+                            calendar: calendar)
+        XCTAssertEqual(try XCTUnwrap(book.warnedPlant).warning, .toxic)
+        XCTAssertEqual(book.warnedPlantCheck?.id, right.id)
+        let none = LawnBook(checks: [other], marks: [], entries: [], profile: profile, now: day(9, 10), southern: false, calendar: calendar)
+        XCTAssertNil(none.warnedPlant, "Ohne Fund keine Pflanze")
+        XCTAssertNil(none.warnedPlantCheck)
     }
 
     func testPhotoDayNamesTheYearOnlyWhenItIsAnother() {
@@ -297,6 +324,9 @@ final class MowPageTests: XCTestCase {
                     XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(item.frame))
                     let dot: CGFloat = item.isDotFirst ? item.frame.minX + pill / 2 : item.frame.maxX - pill / 2
                     XCTAssertEqual(dot, rect.minX + CGFloat(item.mark.x) * rect.width, accuracy: 0.01)
+                    XCTAssertEqual(item.spot.x, dot, accuracy: 0.01, "Der Ring liegt um dieselbe Stelle")
+                    XCTAssertEqual(item.spot.y, item.frame.midY, accuracy: 0.01)
+                    XCTAssertGreaterThan(MowMarks.ring(pill: pill), item.frame.height + 20, "Der Ring ist über und unter dem Schild zu sehen")
                     XCTAssertEqual(item.frame.midY, rect.minY + CGFloat(item.mark.y) * rect.height, accuracy: 0.01)
                 }
                 if image.width == image.height { XCTAssertEqual(placed.count, 2, "\(frame)") }
