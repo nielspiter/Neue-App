@@ -59,6 +59,36 @@ final class CatchAnswerTests: XCTestCase {
                           "aus einer Schätzung keine genaue Zahl")
     }
 
+    /// Art noch offen: Der Kopf sagt trotzdem, was für sie heute gälte, aber nie als Entwarnung. Kann es eine geschonte sein, steht das zuerst.
+    func testOpenSpeciesSaysWhatWouldApply() {
+        let june = day(13, 6), november = day(10, 11)
+        let guess = LengthInfo.estimated(low: 49, mid: 52, high: 55)
+        let trout = FishSpecies.brown_trout.title
+        let open = answer(june, guess, confidence: "high")
+        XCTAssertEqual(open.title, Verdict.confirmSpecies.title)
+        XCTAssertEqual(open.lines, [T("verdict.as.free.today", trout), least])
+        XCTAssertEqual(answer(june, guess, confidence: "high", now: day(14, 6)).lines.first, T("verdict.as.free.day", trout))
+        let closed = answer(november, guess, confidence: "high")
+        XCTAssertEqual(closed.title, T("verdict.season.today", MonthDay(15, 3).text.glued), "das Strengere zuerst")
+        XCTAssertEqual(closed.lines, [least, T("verdict.as.open", trout)])
+        XCTAssertEqual(answer(june, .estimated(low: 18, mid: 20, high: 22), confidence: "high").lines, [least, T("verdict.as.open", trout)])
+        XCTAssertFalse(answer(november, guess).lines.contains(T("verdict.as.open", trout)), "bestätigt")
+    }
+
+    /// Gilt schon ein Verbot, führt der Hauptknopf zum Zurücksetzen, sonst zur Art.
+    func testMainButtonFollowsTheStricterRule() {
+        let guess = LengthInfo.estimated(low: 49, mid: 52, high: 55)
+        func outcome(_ date: Date, _ others: [FishSpecies]) -> RuleOutcome {
+            RuleCheck.evaluate(species: .brown_trout, confidence: "high", alternatives: others, region: .by, date: date, length: guess)
+        }
+        XCTAssertTrue(CatchAnswer.leadsWithSpecies(outcome(day(13, 6), [])))
+        XCTAssertFalse(CatchAnswer.leadsWithSpecies(outcome(day(10, 11), [])))
+        for month in 1...12 {
+            let one = outcome(day(5, month), [.huchen, .salmon])
+            if one.verdict.suggestsRelease { XCTAssertFalse(CatchAnswer.leadsWithSpecies(one), "\(month)") }
+        }
+    }
+
     func testButtonSaysWhatIsLogged() {
         XCTAssertEqual(CatchAnswer.saveTitle(offersBoth: false, released: true), T("result.save.released"))
         XCTAssertEqual(CatchAnswer.saveTitle(offersBoth: false, released: false), T("result.save.kept"), "entnommen heißt nie zurückgesetzt")

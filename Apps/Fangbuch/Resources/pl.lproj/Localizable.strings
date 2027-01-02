@@ -220,6 +220,9 @@
 "verdict.confirmSpecies" = "Potwierdź gatunek";
 "verdict.confirmSpecies.d" = "Przepis pasuje dopiero do właściwego gatunku. Stuknij nazwę gatunku i potwierdź go lub zmień.";
 "verdict.confirmSpecies.short" = "Dopiero wtedy reguła jest właściwa.";
+"verdict.as.free.today" = "Jako %@: dziś bez okresu ochronnego";
+"verdict.as.free.day" = "Jako %@: w dniu połowu bez okresu ochronnego";
+"verdict.as.open" = "Jako %@, potwierdź gatunek";
 "verdict.checkArea" = "Sprawdź swoje łowisko";
 "verdict.checkArea.d" = "Surowszy przepis obowiązuje tylko na niektórych wodach.";
 "verdict.notVerified" = "Przepisy niesprawdzone";

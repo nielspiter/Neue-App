@@ -21,20 +21,29 @@ struct CatchAnswer: Equatable {
         let missing: String? = isClub ? nil : Self.missing(outcome, length: length)
         let usual: String? = text.under ?? (text.explains && !text.detail.isEmpty ? text.detail : nil)
 
+        // Ein Verbot gilt auch für die unbestätigte Art; dass sie noch offen ist, steht darunter. Bei einer genannten Verwechslungsart sagt es
+        // schon deren Hinweis unter dem Foto.
+        let open: String? = outcome.needsSpecies && outcome.lookalike == nil ? T("verdict.as.open", species.title) : nil
+
         var title: String = text.headline
         var lines: [String?] = [usual]
         var strong: String? = text.caveat
         switch outcome.verdict {
         case .undersized:
             title = missing ?? title
-            lines = [size]
+            lines = [size, open]
         case .closedSeason:
             // Zu kurz und in der Schonzeit: beides steht da.
             strong = missing
-            lines = [missing, size]
+            lines = [missing, size, open]
         case .confirmSpecies:
             let judged: FishSpecies = outcome.lookalike ?? species
-            lines = [usual, size.map { $0 + " (" + judged.title + ")" }]
+            if outcome.mayBeClosed == nil, let free = Self.freeAs(outcome, species: judged, date: date, isToday: isToday) {
+                lines = [free, size]
+            } else {
+                // Kann es eine geschonte Art sein, steht das zuerst und keine Auskunft, die nach Entwarnung klingt.
+                lines = [usual, size.map { $0 + " (" + judged.title + ")" }]
+            }
         case .legal, .notVerified, .measure:
             if text.mark == .passes, size != nil {
                 title = isToday ? T("verdict.reached") : text.compact
@@ -42,7 +51,9 @@ struct CatchAnswer: Equatable {
             } else if outcome.rule != nil {
                 lines = [size, usual]
             }
-        case .borderline, .oversized, .protected, .checkArea:
+        case .oversized, .protected:
+            lines = [usual, open]
+        case .borderline, .checkArea:
             break
         }
         var shown: [String] = []
@@ -55,6 +66,20 @@ struct CatchAnswer: Equatable {
         } else {
             season = text.season
         }
+    }
+
+    /// „Als Bachforelle: heute keine Schonzeit“, solange die Art offen ist. Nur wenn die Tabelle es für diesen Tag im ganzen Land hergibt; es
+    /// bleibt bei „Art bestätigen“.
+    static func freeAs(_ outcome: RuleOutcome, species: FishSpecies, date: Date, isToday: Bool) -> String? {
+        guard let rule = outcome.rule, outcome.areaNote == nil, outcome.lookalike == nil else { return nil }
+        let day = MonthDay(date: date)
+        guard !rule.seasons.contains(where: { $0.contains(day) }) else { return nil }
+        return T(isToday ? "verdict.as.free.today" : "verdict.as.free.day", species.title)
+    }
+
+    /// Hauptknopf „Art bestätigen“? Nicht, wenn schon die strengere Regel gilt: Dann ist Zurücksetzen der nächste Schritt.
+    static func leadsWithSpecies(_ outcome: RuleOutcome) -> Bool {
+        CatchResultView.asksForSpecies(outcome) && !outcome.verdict.suggestsRelease
     }
 
     /// „3 cm zu kurz“. Nur bei eigener Messung und einem Schonmaß, das überall im Land gilt: Aus einer Schätzung wäre die Zahl zu genau.

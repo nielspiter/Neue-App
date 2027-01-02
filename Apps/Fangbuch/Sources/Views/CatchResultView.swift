@@ -657,7 +657,10 @@ struct CatchResultView: View {
 
     /// Ein voller Knopf für den nächsten Schritt; ist Nachmessen dran, bleibt Speichern der leise Weg.
     @ViewBuilder private var actions: some View {
-        if Self.asksForSpecies(outcome) {
+        if isBoldLook, Self.asksForSpecies(outcome), !CatchAnswer.leadsWithSpecies(outcome) {
+            Button(saveTitle, action: save).buttonStyle(FangPrimaryButtonStyle())
+            Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangTextButtonStyle())
+        } else if Self.asksForSpecies(outcome) {
             Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangPrimaryButtonStyle())
             Button(saveTitle, action: save).buttonStyle(FangTextButtonStyle())
         } else if !measuresAtLength, Self.asksForMeasure(outcome, length: lengthInfo) {

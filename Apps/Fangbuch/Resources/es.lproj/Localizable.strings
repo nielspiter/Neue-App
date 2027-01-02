@@ -220,6 +220,9 @@
 "verdict.confirmSpecies" = "Confirma la especie";
 "verdict.confirmSpecies.d" = "La norma solo encaja con la especie correcta. Toca el nombre de la especie y confírmala o cámbiala.";
 "verdict.confirmSpecies.short" = "Solo entonces vale la regla.";
+"verdict.as.free.today" = "Como %@: hoy sin veda";
+"verdict.as.free.day" = "Como %@: ese día sin veda";
+"verdict.as.open" = "Como %@, confirma la especie";
 "verdict.checkArea" = "Revisa tu agua";
 "verdict.checkArea.d" = "Una norma más estricta se aplica solo en ciertas aguas.";
 "verdict.notVerified" = "Normas sin comprobar";

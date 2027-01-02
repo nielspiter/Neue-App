@@ -414,10 +414,11 @@ struct HeroWords<Head: View>: View {
     let note: String
     var action: (() -> Void)? = nil
     var tapsNumber = false
-    /// „Nachmessen“ steht als Wort rechts unter der Länge statt als Stift oder Knopf.
+    /// „Nachmessen“ steht rechts unter der Länge: bei einer Schätzung als Knopf, nach eigener Messung nur als Wort.
     var saysMeasure = false
-    /// Nachmessen ist der nächste Schritt: dasselbe Wort an derselben Stelle auf voller Fläche.
+    /// Nachmessen ist der nächste Schritt: derselbe Knopf an derselben Stelle auf voller Fläche.
     var urgesMeasure = false
+    private var isButton: Bool { urgesMeasure || info.span != nil }
     var noteTint: Color = FangStyle.sub
     @ViewBuilder let head: Head
 
@@ -450,7 +451,7 @@ struct HeroWords<Head: View>: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
-    /// 44 Punkte Tippfläche; sichtbar ist nur das Wort, dicht unter der Herkunft der Länge.
+    /// 44 Punkte Tippfläche, dicht unter der Herkunft der Länge.
     private func measureWord(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(T("result.measure.action"))
@@ -458,14 +459,14 @@ struct HeroWords<Head: View>: View {
                 .foregroundStyle(urgesMeasure ? FangStyle.onChartreuse : FangStyle.chartreuse)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, urgesMeasure ? 16 : 0)
-                .frame(minHeight: urgesMeasure ? 36 : 20)
-                .background { if urgesMeasure { Capsule().fill(FangStyle.chartreuse) } }
+                .padding(.horizontal, isButton ? 16 : 0)
+                .frame(minHeight: isButton ? 36 : 20)
+                .background { if isButton { Capsule().fill(urgesMeasure ? FangStyle.chartreuse : FangStyle.petrolSoft) } }
                 .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // Der leere Teil der Tippfläche zählt nicht als Abstand zu den Worten darüber und darunter.
-        .padding(.vertical, urgesMeasure ? 0 : -12)
+        .padding(.vertical, isButton ? 0 : -12)
     }
 }

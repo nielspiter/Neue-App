@@ -220,6 +220,9 @@
 "verdict.confirmSpecies" = "Soort bevestigen";
 "verdict.confirmSpecies.d" = "De regel klopt pas met de juiste soort. Tik op de naam van de soort en bevestig of wijzig hem.";
 "verdict.confirmSpecies.short" = "Pas dan klopt de regel.";
+"verdict.as.free.today" = "Als %@: vandaag geen gesloten tijd";
+"verdict.as.free.day" = "Als %@: op de vangdag geen gesloten tijd";
+"verdict.as.open" = "Als %@, bevestig de soort";
 "verdict.checkArea" = "Controleer je water";
 "verdict.checkArea.d" = "Een strengere regel geldt alleen in bepaalde wateren.";
 "verdict.notVerified" = "Regels niet gecontroleerd";

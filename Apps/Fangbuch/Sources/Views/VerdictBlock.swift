@@ -335,6 +335,8 @@ struct VerdictBlock: View {
     @ViewBuilder private var signal: some View {
         if large {
             largeSignal
+        } else if lead != nil {
+            leadSignal
         } else {
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: text.mark.rawValue)
@@ -359,6 +361,32 @@ struct VerdictBlock: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    /// Neue Gestaltung: das Urteil groß und in jedem Zustand gleich groß gedacht; passt es nicht in eine Zeile, bricht es um, statt klein zu werden.
+    private var leadSignal: some View {
+        let isSmall: Bool = FangScreen.bounds.height < 700
+        let largest: CGFloat = isSmall ? 24 : 28
+        let least: CGFloat = isSmall ? 21 : 24
+        return HStack(alignment: .top, spacing: 10) {
+            Image(systemName: text.mark.rawValue)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(text.color)
+                .frame(width: isSmall ? 24 : 27, height: isSmall ? 24 : 27)
+                .padding(.top, 3)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                ViewThatFits(in: .horizontal) {
+                    headline(largest).lineLimit(1)
+                    headline(least).lineLimit(1)
+                    headline(least).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.trailing, inset)
+                signalLine
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -515,7 +543,7 @@ struct VerdictBlock: View {
         let end: String = text.sourceShort.hasSuffix(".") ? " " : ". "
         let origin: Text = Text(verbatim: text.sourceShort + end).foregroundColor(FangStyle.sub)
         let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
-            .foregroundColor(FangStyle.chartreuse).fontWeight(.semibold)
+            .foregroundColor(FangStyle.chartreuse)
         let whole: Text = origin + link
         return whole.font(FangStyle.font(size))
     }

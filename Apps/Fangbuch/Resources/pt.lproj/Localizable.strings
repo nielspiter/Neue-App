@@ -220,6 +220,9 @@
 "verdict.confirmSpecies" = "Confirma a espécie";
 "verdict.confirmSpecies.d" = "A regra só serve com a espécie certa. Toca no nome da espécie e confirma-a ou muda-a.";
 "verdict.confirmSpecies.short" = "Só depois a regra está certa.";
+"verdict.as.free.today" = "Como %@: hoje sem defeso";
+"verdict.as.free.day" = "Como %@: nesse dia sem defeso";
+"verdict.as.open" = "Como %@, confirma a espécie";
 "verdict.checkArea" = "Confirma o teu local";
 "verdict.checkArea.d" = "Uma regra mais exigente aplica-se apenas em certas águas.";
 "verdict.notVerified" = "Regras não verificadas";

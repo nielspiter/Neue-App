@@ -220,6 +220,9 @@
 "verdict.confirmSpecies" = "Art bestätigen";
 "verdict.confirmSpecies.d" = "Erst mit der richtigen Art stimmt die Regel. Tippe auf den Namen der Art und bestätige oder ändere sie.";
 "verdict.confirmSpecies.short" = "Erst dann stimmt die Regel.";
+"verdict.as.free.today" = "Als %@: heute keine Schonzeit";
+"verdict.as.free.day" = "Als %@: am Fangtag keine Schonzeit";
+"verdict.as.open" = "Als %@, Art bitte bestätigen";
 "verdict.checkArea" = "Bitte Gewässer prüfen";
 "verdict.checkArea.d" = "Eine strengere Regel gilt nur in bestimmten Gewässern.";
 "verdict.notVerified" = "Regeln nicht geprüft";

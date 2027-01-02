@@ -220,6 +220,9 @@
 "verdict.confirmSpecies" = "Conferma la specie";
 "verdict.confirmSpecies.d" = "La regola vale solo con la specie giusta. Tocca il nome della specie e confermala o cambiala.";
 "verdict.confirmSpecies.short" = "Solo allora vale la regola.";
+"verdict.as.free.today" = "Come %@: oggi nessun divieto";
+"verdict.as.free.day" = "Come %@: quel giorno nessun divieto";
+"verdict.as.open" = "Come %@, conferma la specie";
 "verdict.checkArea" = "Controlla la tua acqua";
 "verdict.checkArea.d" = "Una regola più severa vale solo in certe acque.";
 "verdict.notVerified" = "Regole non controllate";

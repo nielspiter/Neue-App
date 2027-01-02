@@ -220,6 +220,9 @@
 "verdict.confirmSpecies" = "Confirm species";
 "verdict.confirmSpecies.d" = "The rule only fits once the species is right. Tap the name of the species and confirm or change it.";
 "verdict.confirmSpecies.short" = "Only then is the rule right.";
+"verdict.as.free.today" = "As %@: no closed season today";
+"verdict.as.free.day" = "As %@: no closed season on that day";
+"verdict.as.open" = "As %@, please confirm the species";
 "verdict.checkArea" = "Please check your water";
 "verdict.checkArea.d" = "A stricter rule applies only in certain waters.";
 "verdict.notVerified" = "Rules not checked";
