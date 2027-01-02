@@ -6130,9 +6130,10 @@
 "z2b.code.step.amount" = "Wybierz ilość i dodaj do dziennika";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
-"z2b.meals.other" = "Inny posiłek";
-"z2b.meals.other.log" = "zapisz";
-"z2b.meals.hint" = "Posiłek zapisany raz możesz tu zapisać ponownie jednym stuknięciem.";
+"z2b.meals.hint" = "Zapisane posiłki czekają tutaj.";
+"z2b.meals.eaten" = "Zjedzone: %@";
+"z2b.meals.suggestions" = "Propozycje: %d";
+"z2b.meals.none" = "Jeszcze nic nie zapisano";
 "z2b.meals.dishes" = "Wybierz danie z listy";
 "z2b.meals.plan" = "Tydzień i zakupy";
 "z2b.meals.today" = "Zjedzone dziś";

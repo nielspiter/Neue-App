@@ -712,7 +712,9 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
   die anderen zugeklappt als Zeile. Auf- und Zugeklapptes gilt bis zum Tageswechsel (`Z2MealFolds`). Wochenplan, Einkaufsliste und feste
   Mahlzeiten stehen im Menü „Planen“. Suche, Reiter, Reihenfolge und das Plus bleiben.
   Auf jedem iPhone steht ein Gericht in einer Zeile: Foto links (64 pt, auf dem SE 48), Name mit höchstens zwei Zeilen und kcal, Plus rechts.
-  Bei wenigen Gerichten erklärt ein Hinweis die Seite (`Z2BoldMealsLayout.showsHint`), auf größeren iPhones als Karte mit dem Weg zu den
-  eingebauten Gerichten. Fotozeilen 92 bis 100.
+  Jede Tageszeit ist gleich gebaut, zu- wie aufgeklappt, leer wie gefüllt (E14): Name mit Pfeil, darunter der Stand („350 kcal gegessen“,
+  „Vorschläge: 3“, „Noch nichts eingetragen“), rechts immer „Eintragen“. „Planen“ ebenso, ohne „Eintragen“. Fotos stehen nur in der offenen
+  Gruppe. Im Blatt hinter „Eintragen“ führt „Gericht aus der Liste wählen“ zu den eingebauten Gerichten, für dieselbe Mahlzeit. „ca.“ steht nur an Schätzungen. Bei wenigen Gerichten und in jeder leeren offenen Gruppe
+  folgt ein kurzer Satz (`Z2BoldMealsLayout.showsHint`). Fotozeilen 92 bis 100.
   Oben rechts steht „Heute gegessen“ mit der Tageszahl (wie auf „Heute“, nie im Schutzfall oder zahlenarm). Eine zugeklappte Zeile steht ganz über der Menüleiste
   oder gar nicht da (`Z2BoldMealsLayout.rowOpacity`).

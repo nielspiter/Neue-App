@@ -13,6 +13,8 @@ struct NewSearchSheet: View {
     var initialTab: NewSearchTab = .all
     /// GP-0371 (P12): Tag, für den eingetragen wird (auf „Heute“ gewählt); nil = heute.
     var day: Date? = nil
+    /// Mahlzeit, für die eingetragen wird; nil = nach der Uhrzeit.
+    var slotID: String? = nil
     @State private var appliedInitialTab = false
     /// D79: eben entferntes Lesezeichen; erst nach einigen Sekunden oder beim Schließen wirklich gelöscht („Rückgängig“).
     @State private var pendingRemoval: FavoriteMeal?
@@ -174,12 +176,12 @@ struct NewSearchSheet: View {
         }
         .sheet(item: $selected, onDismiss: flushQueued) { product in
             PortionSheet(product: product) { grams in
-                queue(product.diaryMeal(amount: grams, date: Z2EntryDay.draft(day: day).date))
+                queue(product.diaryMeal(amount: grams, date: Z2EntryDay.draft(day: day, slotID: slotID).date))
             }
         }
         .sheet(item: $amountFood, onDismiss: flushQueued) { food in
             AmountSheet.food(food) { grams in
-                queue(food.meal(grams: grams, date: Z2EntryDay.draft(day: day).date))
+                queue(food.meal(grams: grams, date: Z2EntryDay.draft(day: day, slotID: slotID).date))
             }
         }
         .sheet(item: $portion, onDismiss: flushQueued) { item in
@@ -418,11 +420,11 @@ struct NewSearchSheet: View {
             VStack(spacing: 0) {
                 ForEach(Array(ownDishes.enumerated()), id: \.element.persistentModelID) { offset, dish in
                     if offset > 0 { Divider() }
-                    let meal: Meal = dish.portionMeal(date: Z2EntryDay.draft(day: day).date)
+                    let meal: Meal = dish.portionMeal(date: Z2EntryDay.draft(day: day, slotID: slotID).date)
                     foodRow(title: dish.name,
                             detail: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
                             isSaved: nil,
-                            onTap: { portion = PortionDraft(meal: dish.portionMeal(date: Z2EntryDay.draft(day: day).date)) },
+                            onTap: { portion = PortionDraft(meal: dish.portionMeal(date: Z2EntryDay.draft(day: day, slotID: slotID).date)) },
                             onBookmark: nil)
                 }
             }
@@ -455,7 +457,7 @@ struct NewSearchSheet: View {
         if Z2SavedCards.isOn(), !all.isEmpty || !savedFoods.isEmpty {
             // GP-0108 (D278): Stufe 2 zeigt Karten mit Werten; Löschen über die eine Leiste (UndoBar).
             Z2SavedCardsView(meals: all, foods: savedFoods,
-                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: Z2EntryDay.draft(day: day).date) },
+                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: Z2EntryDay.draft(day: day, slotID: slotID).date) },
                              onDeleteMeal: { removeLater($0) },
                              onChooseFood: { amountFood = $0 },
                              onEditFood: { editingSavedFood = $0 },
@@ -491,7 +493,7 @@ struct NewSearchSheet: View {
                     foodRow(title: favorite.name,
                             detail: "\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))",
                             isSaved: true,
-                            onTap: { portion = FavoriteTap.portion(for: favorite, date: Z2EntryDay.draft(day: day).date) },
+                            onTap: { portion = FavoriteTap.portion(for: favorite, date: Z2EntryDay.draft(day: day, slotID: slotID).date) },
                             onBookmark: { removeLater(favorite) })
                 }
             }
@@ -545,7 +547,7 @@ struct NewSearchSheet: View {
                                 values: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
                                 date: meal.date),
                             isSaved: isSaved(name: meal.name),
-                            onTap: { portion = PortionDraft(meal: meal.repeated(at: Z2EntryDay.draft(day: day).date)) },
+                            onTap: { portion = PortionDraft(meal: meal.repeated(at: Z2EntryDay.draft(day: day, slotID: slotID).date)) },
                             onBookmark: { Favorites.toggle(meal, favorites: favorites, in: context) })
                 }
             }
@@ -732,7 +734,7 @@ struct NewSearchSheet: View {
             if typing { note(T("gp355b.list.noMatch")) } else { chipEmptyState(.saved) }
         } else {
             Z2SavedCardsView(meals: Z2ShortList.shown(meals, expanded: isOpen), foods: [],
-                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: Z2EntryDay.draft(day: day).date) },
+                             onChooseMeal: { portion = FavoriteTap.portion(for: $0, date: Z2EntryDay.draft(day: day, slotID: slotID).date) },
                              onDeleteMeal: { removeLater($0) },
                              onChooseFood: { amountFood = $0 },
                              onEditFood: { editingSavedFood = $0 },
@@ -763,12 +765,12 @@ struct NewSearchSheet: View {
             VStack(spacing: 0) {
                 ForEach(Array(own.enumerated()), id: \.element.persistentModelID) { offset, dish in
                     if offset > 0 { Divider() }
-                    let meal: Meal = dish.portionMeal(date: Z2EntryDay.draft(day: day).date)
+                    let meal: Meal = dish.portionMeal(date: Z2EntryDay.draft(day: day, slotID: slotID).date)
                     foodRow(title: dish.name,
                             detail: rowsShowNumbers ? "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))"
                                 : T("gp355b.dishes.ownRow"),
                             isSaved: nil,
-                            onTap: { searchFocused = false; portion = PortionDraft(meal: dish.portionMeal(date: Z2EntryDay.draft(day: day).date)) },
+                            onTap: { searchFocused = false; portion = PortionDraft(meal: dish.portionMeal(date: Z2EntryDay.draft(day: day, slotID: slotID).date)) },
                             onBookmark: nil)
                 }
                 ForEach(Array(builtIn.enumerated()), id: \.element.id) { offset, dish in
@@ -783,12 +785,12 @@ struct NewSearchSheet: View {
     /// Ein eingebautes Gericht: Name, Werte des ganzen Rezepts (ohne Zahlen: die Zutaten). Antippen öffnet dieselbe
     /// Portions-Bestätigung wie bei eigenen Gerichten (ganze Portion, Hälfte oder Menge ändern).
     private func builtInRow(_ dish: BuiltInDish) -> some View {
-        let meal: Meal = dish.meal(date: Z2EntryDay.draft(day: day).date)
+        let meal: Meal = dish.meal(date: Z2EntryDay.draft(day: day, slotID: slotID).date)
         let detail: String = rowsShowNumbers
             ? "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))"
             : dish.ingredientLine()
         return foodRow(title: dish.name(), detail: detail, isSaved: nil,
-                       onTap: { searchFocused = false; portion = PortionDraft(meal: dish.meal(date: Z2EntryDay.draft(day: day).date)) },
+                       onTap: { searchFocused = false; portion = PortionDraft(meal: dish.meal(date: Z2EntryDay.draft(day: day, slotID: slotID).date)) },
                        onBookmark: nil)
     }
 
@@ -1036,7 +1038,7 @@ struct NewSearchSheet: View {
         let t = analysis.total
         let span: PlateSpan = MealEstimate.plateSpan(for: analysis)
         let name: String = analysis.mealName.isEmpty ? text : analysis.mealName
-        let meal = Meal(date: Z2EntryDay.draft(day: day).date, name: name, kcal: MealEstimate.rounded(t.kcal),
+        let meal = Meal(date: Z2EntryDay.draft(day: day, slotID: slotID).date, name: name, kcal: MealEstimate.rounded(t.kcal),
                         protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
                         origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: span.proteinLow,
                         proteinHigh: span.proteinHigh)
@@ -1060,7 +1062,7 @@ struct NewSearchSheet: View {
     /// Wie im Strichcode-Ablauf: Doppeltipp bucht einmal, Konfliktfälle am Zieltag zuerst klären.
     private func requestBooking(_ meal: Meal) {
         guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
-        let target = Z2EntryDay.draft(day: day)
+        let target = Z2EntryDay.draft(day: day, slotID: slotID)
         let kind: DayConflict = DayConflict.check(dayMeals: meals.on(target.day))
         if kind != .none {
             pendingMeal = meal
@@ -1073,7 +1075,7 @@ struct NewSearchSheet: View {
     /// GP-0124 (D286): Plus in der Trefferzeile. Gleicher Weg wie die Mengen-Auswahl (Doppeltipp-Schutz, Konfliktfälle,
     /// `Booking.commit`); ohne Konflikt bleibt das Blatt offen, Rückgängig steht in der einen Leiste.
     private func quickAdd(_ product: FoodProduct) {
-        let target = Z2EntryDay.draft(day: day)
+        let target = Z2EntryDay.draft(day: day, slotID: slotID)
         let meal: Meal = Z2SearchHit.quickMeal(product, date: target.date)
         guard DayConflict.check(dayMeals: meals.on(target.day)) == .none else {
             requestBooking(meal)
@@ -1087,7 +1089,7 @@ struct NewSearchSheet: View {
     }
 
     private func book(_ meal: Meal, resolution: Booking.Resolution) {
-        let draft = Z2EntryDay.draft(day: day)
+        let draft = Z2EntryDay.draft(day: day, slotID: slotID)
         let booked: [Meal] = Booking.commit([meal], day: draft.day, slotID: draft.slotID, date: draft.date,
                                             resolution: resolution, context: context)
         guard !booked.isEmpty else { return }

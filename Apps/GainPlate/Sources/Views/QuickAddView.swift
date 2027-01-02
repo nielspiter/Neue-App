@@ -113,6 +113,9 @@ struct QuickAddView: View {
     @State private var pending: PendingBooking?
     @State private var adjustSum: SheetDay?
     @State private var planningFuture = false
+    /// Neue Gestaltung „Mahlzeiten“: Weg zu den eingebauten Gerichten, für dieselbe Mahlzeit.
+    private let offersDishList: Bool
+    @State private var showDishList = false
     private var plate: PlateDraft { PlateDraft.shared }
 
     /// - Parameters:
@@ -122,7 +125,8 @@ struct QuickAddView: View {
     ///   - planItemID, planDay: Planposition, die mit dieser Buchung erledigt wird.
     init(start: Start = .all, rescueDate: Date? = nil, day: Date? = nil, slotID: String? = nil, time: Date? = nil,
          mode: BookingMode = .log, planItemID: UUID? = nil, planDay: Date? = nil, initialPortion: PortionDraft? = nil,
-         onPick: ((Meal) -> Void)? = nil) {
+         offersDishList: Bool = false, onPick: ((Meal) -> Void)? = nil) {
+        self.offersDishList = offersDishList
         self.start = start
         self.rescueDate = rescueDate
         self.onPick = onPick
@@ -157,7 +161,11 @@ struct QuickAddView: View {
                     .padding(.top, 4)
                 tabBar
                 Divider()
+                if offersDishList, !isPicking, tab == .search || tab == .library { dishListRow }
                 content
+            }
+            .sheet(isPresented: $showDishList) {
+                NewSearchSheet(onFinished: { dismiss() }, initialTab: .dishes, day: draft.day, slotID: draft.slotID)
             }
             .onChange(of: tab) { _, new in LogTab.remember(new) }
             .pageSteps()
@@ -317,6 +325,27 @@ struct QuickAddView: View {
             .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
             .overlay { Capsule().strokeBorder(GPNutrient.kcal.color.opacity(0.35), lineWidth: 1) }
             .accessibilityLabel(ApproxDisplay.counterA11y(eaten: eaten, target: target, estimate: estimate))
+    }
+
+    /// Zu den eingebauten Gerichten, für Tag und Mahlzeit dieses Blatts.
+    private var dishListRow: some View {
+        Button { showDishList = true } label: {
+            HStack(spacing: 8) {
+                Text(T("z2b.meals.dishes"))
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.surfaceSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Methodenleiste (G-44, Gegenlesen Aufgaben-2): alle fünf Wege auf einen Blick, ohne seitliches Rollen, jeder mit

@@ -6130,9 +6130,10 @@
 "z2b.code.step.amount" = "Menge wählen und eintragen";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
-"z2b.meals.other" = "Andere Mahlzeit";
-"z2b.meals.other.log" = "eintragen";
-"z2b.meals.hint" = "Was du einmal eingetragen hast, trägst du hier mit einem Tipp wieder ein.";
+"z2b.meals.hint" = "Was du einträgst, bleibt hier griffbereit.";
+"z2b.meals.eaten" = "%@ gegessen";
+"z2b.meals.suggestions" = "Vorschläge: %d";
+"z2b.meals.none" = "Noch nichts eingetragen";
 "z2b.meals.dishes" = "Gericht aus der Liste wählen";
 "z2b.meals.plan" = "Woche und Einkauf";
 "z2b.meals.today" = "Heute gegessen";

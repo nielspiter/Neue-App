@@ -50,8 +50,6 @@ struct Z2MealsTabView: View {
     private var isBold: Bool { usesListTabs && LookVariant.isBold(lookVariant) }
     @State private var listArea: CGSize = .zero
     @State private var scrollTarget: String?
-    /// Suchen-Blatt mit den eingebauten Gerichten (Hinweis bei wenigen Mahlzeiten).
-    @State private var showDishes = false
     /// Frühere Gerichte für „Passt noch“: in Platz 3 nur aus dem gewählten Reiter.
     private var fittingSource: [Meal] { mealsRank3 ? Z2MealsTab.inKind(shownRecent, kind: timeTab) : shownRecent }
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -225,10 +223,9 @@ struct Z2MealsTabView: View {
             .navigationTitle(T("gp294.tab"))
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showBarcode) { NewBarcodeFlowView(onFinished: { showBarcode = false }) }
-            .sheet(isPresented: $showDishes) { NewSearchSheet(onFinished: { showDishes = false }, initialTab: .dishes) }
             .pageSteps()
             .sheet(item: $mealAdd) { target in
-                QuickAddView(day: target.day, slotID: target.slotID)
+                QuickAddView(day: target.day, slotID: target.slotID, offersDishList: isBold)
             }
         }
         .environment(steps)
@@ -464,17 +461,19 @@ struct Z2MealsTabView: View {
                                mealAdd = Z2MealGroups.addTarget(for: kind, day: Calendar.app.startOfDay(for: .now),
                                                                 slots: MealSlots.decode(slotsRaw))
                            },
-                           onPlan: { page in steps.open(.settings(SettingsRoute(page: page))) },
-                           onDishes: { showDishes = true })
+                           onPlan: { page in steps.open(.settings(SettingsRoute(page: page))) })
     }
 
     /// Die Tageszeiten in ihrer Reihenfolge, danach Gemerktes, das noch nie gegessen wurde.
     private var boldTimeGroups: [Z2BoldDishGroup] {
         let now: TodayTimeGroups.Kind = ScreenshotSupport.mealsKind ?? TodayTimeGroups.kind(for: .now)
         let recent: [Meal] = shownRecent
+        let today: [TodayTimeGroups.Group] = TodayTimeGroups.groups(of: meals.on(.now))
         var out: [Z2BoldDishGroup] = overviewGroups([]).map { group in
             Z2BoldDishGroup(id: group.kind.rawValue, title: T(Z2MealsTab.overviewTitleKey(group.kind)), kind: group.kind,
-                            dishes: group.meals.map { boldDish($0) }, opensByItself: group.kind == now)
+                            dishes: group.meals.map { boldDish($0) },
+                            eaten: today.first { $0.kind == group.kind }.map { eatenText($0) },
+                            opensByItself: group.kind == now)
         }
         let eaten: Set<String> = Set(recent.map { Z2MealsTab.key($0.name) })
         let only: [FavoriteMeal] = shownFavorites.filter { !eaten.contains(Z2MealsTab.key($0.name)) }
@@ -483,6 +482,12 @@ struct Z2MealsTabView: View {
                                        dishes: only.map { boldDish($0) }, opensByItself: recent.isEmpty))
         }
         return out
+    }
+
+    /// „350 kcal gegessen“, mit einer Schätzung darin „ca. 950 kcal gegessen“; im Schutzfall und zahlenarm ohne Zahl.
+    private func eatenText(_ group: TodayTimeGroups.Group) -> String {
+        guard showsNumbers else { return T("z2b.meals.today") }
+        return T("z2b.meals.eaten", ApproxDisplay.kcalText(group.totalKcal, estimate: group.hasEstimate))
     }
 
     /// „Zuletzt“ und „Gemerkt“: eine Liste ohne Überschrift, der Reiter nennt sie schon.
@@ -500,27 +505,27 @@ struct Z2MealsTabView: View {
 
     private func boldDish(_ meal: Meal) -> Z2BoldDish {
         Z2BoldDish(id: Z2MealsTab.key(meal.name), name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                   picture: { isMini in boldPicture(meal.name, own: meal, isMini: isMini) },
+                   picture: { boldPicture(meal.name, own: meal) },
                    log: { again(meal.repeated()) })
     }
 
     private func boldDish(_ favorite: FavoriteMeal) -> Z2BoldDish {
         Z2BoldDish(id: Z2MealsTab.key(favorite.name), name: favorite.name,
                    detail: showsNumbers ? favorite.kcalText : nil,
-                   picture: { isMini in boldPicture(favorite.name, own: nil, isMini: isMini) },
+                   picture: { boldPicture(favorite.name, own: nil) },
                    log: { again(favorite.booking()) })
     }
 
     /// Dieselbe Wahl wie `photo(of:)`, aber verkleinert und zwischengespeichert. Das eigene Foto zuerst: So wird meistens
     /// kein anderer Eintrag gelesen.
-    private func boldPicture(_ name: String, own: Meal?, isMini: Bool) -> UIImage? {
-        if let own, let image = Z2PlateImages.dish(own.id.uuidString, isMini: isMini, load: { own.photo }) { return image }
+    private func boldPicture(_ name: String, own: Meal?) -> UIImage? {
+        if let own, let image = Z2PlateImages.dish(own.id.uuidString, isMini: false, load: { own.photo }) { return image }
         let key: String = Z2MealsTab.key(name)
         if let other = meals.first(where: { Z2MealsTab.key($0.name) == key && $0.photo != nil }) {
-            return Z2PlateImages.dish(other.id.uuidString, isMini: isMini, load: { other.photo })
+            return Z2PlateImages.dish(other.id.uuidString, isMini: false, load: { other.photo })
         }
         guard let saved = favorites.first(where: { Z2MealsTab.key($0.name) == key && $0.photo != nil }) else { return nil }
-        return Z2PlateImages.dish("saved-\(key)-\(saved.created.timeIntervalSince1970)", isMini: isMini, load: { saved.photo })
+        return Z2PlateImages.dish("saved-\(key)-\(saved.created.timeIntervalSince1970)", isMini: false, load: { saved.photo })
     }
 
     private var listEntries: [Z2MealsTab.Entry] {

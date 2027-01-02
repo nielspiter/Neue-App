@@ -7,16 +7,12 @@ enum Z2BoldMealsLayout {
     static let pageMargin: CGFloat = 20
     /// Der blaue Kreis des Plus; die Tippfläche ist 44 groß.
     static let plusDot: CGFloat = 38
-    /// Luft über und unter den Fotos einer zugeklappten Zeile.
-    static let miniInset: CGFloat = 2
-    /// Die Fotos einer zugeklappten Gruppe liegen nebeneinander, nie übereinander.
-    static let miniGap: CGFloat = 4
-
-    /// Fotos einer zugeklappten Gruppe; auf einem kurzen Bildschirm etwas kleiner, damit alle Tageszeiten darauf passen.
-    static func miniSide(_ screen: CGSize) -> CGFloat { isShort(screen) ? 44 : 46 }
-    static func foldedHeight(_ screen: CGSize) -> CGFloat { miniSide(screen) + miniInset * 2 }
-    /// Mit größerer Schrift braucht der Name der Gruppe den Platz.
-    static func miniLimit(isBigText: Bool) -> Int { isBigText ? 2 : 3 }
+    /// So weit darf der leere Rand einer Zeile hinter die Menüleiste reichen.
+    static let barOverlap: CGFloat = 2
+    /// Zugeklappte Zeile und Kopf der offenen Gruppe: Name und Stand untereinander. Auf einem kurzen Bildschirm niedriger, damit
+    /// alle Tageszeiten darauf passen.
+    static func foldedHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 50 : 56 }
+    static func headerHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 46 : 50 }
 
     /// Anteil des Fotos am Teller; ringsum bleibt das Porzellan.
     static let foodShare: CGFloat = 0.856
@@ -28,10 +24,6 @@ enum Z2BoldMealsLayout {
     /// niedriger, damit Abend und Sonstige Mahlzeit über der Menüleiste bleiben.
     static func dishPlate(_ screen: CGSize) -> CGFloat { isShort(screen) ? 48 : 64 }
     static func dishRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 58 : 76 }
-    /// Zeile „Andere Mahlzeit“ mit gestricheltem Kreis, leichter als ein Teller.
-    static func addRowHeight(_ screen: CGSize) -> CGFloat { isShort(screen) ? 44 : 52 }
-    static func addCircle(_ screen: CGSize) -> CGFloat { isShort(screen) ? 36 : 44 }
-
     /// Höhe der Menüleiste ohne den Rand für den Home-Strich (Kern, `TabShell`).
     static let barHeight: CGFloat = 72
 
@@ -41,7 +33,7 @@ enum Z2BoldMealsLayout {
     /// Eine zugeklappte Zeile steht ganz über der Menüleiste oder gar nicht da. Nie ganz 0, damit VoiceOver sie weiter findet.
     /// Höhere Zeilen (größte Schrift) bleiben stehen. `bottom`: Unterkante der Zeile auf dem Bildschirm.
     static func rowOpacity(bottom: CGFloat, height: CGFloat, barTop: CGFloat) -> Double {
-        max(Z2RowClear.opacity(bottom: bottom, height: height, inset: miniInset, barTop: barTop, fade: 0), 0.011)
+        max(Z2RowClear.opacity(bottom: bottom, height: height, inset: barOverlap, barTop: barTop, fade: 0), 0.011)
     }
 
     static func isShort(_ screen: CGSize) -> Bool { screen.height > 0 && screen.height < shortLimit }

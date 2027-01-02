@@ -48,7 +48,7 @@ final class Z2BoldMealsTests: XCTestCase {
         XCTAssertEqual(Layout.dishPlate(CGSize(width: 375, height: 647)), 48)
         XCTAssertGreaterThan(Layout.dishRowHeight(tall), Layout.dishPlate(tall))
         // Auf dem Foto vom iPhone Air endet der Reiter-Block bei 220 Punkt; die kräftigere Tageszahl ist rund 5 höher.
-        let open: CGFloat = 44 + Layout.dishRowHeight(tall) * 3 + Layout.addRowHeight(tall)
+        let open: CGFloat = Layout.headerHeight(tall) + Layout.dishRowHeight(tall) * 3
         XCTAssertLessThanOrEqual(225 + Layout.foldedHeight(tall) * 4 + open, Layout.barTop(screen: 912, homeInset: 34),
                                  "mit „Planen“")
     }
@@ -75,21 +75,43 @@ final class Z2BoldMealsTests: XCTestCase {
         // Die kräftigere Tageszahl ist rund 5 höher.
         let top: CGFloat = 184 - 8 + 5
         let folded: CGFloat = Layout.foldedHeight(small)
-        let open: CGFloat = 44 + Layout.dishRowHeight(small) * 3 + Layout.addRowHeight(small)
+        let open: CGFloat = Layout.headerHeight(small) + Layout.dishRowHeight(small) * 3
         XCTAssertLessThanOrEqual(top + folded * 3 + open, Layout.barTop(screen: 667, homeInset: 0),
                                  "Frühstück, Mittag mit drei Gerichten, Abend und Sonstige Mahlzeit")
     }
 
-    func testAddCircleIsLighterThanAPlateAndPhotosDoNotOverlap() {
+    func testRowsAreEasyToHit() {
         typealias Layout = Z2BoldMealsLayout
         let tall = CGSize(width: 420, height: 760)
-        XCTAssertGreaterThan(Layout.miniGap, 0)
         for screen in [tall, CGSize(width: 375, height: 647)] {
-            XCTAssertLessThan(Layout.addCircle(screen), Layout.dishPlate(screen))
-            XCTAssertGreaterThanOrEqual(Layout.miniSide(screen), 44)
-            XCTAssertLessThan(Layout.miniSide(screen), Layout.foldedHeight(screen))
+            XCTAssertGreaterThanOrEqual(Layout.foldedHeight(screen), 44)
+            XCTAssertGreaterThanOrEqual(Layout.headerHeight(screen), 44)
         }
-        XCTAssertLessThan(Layout.miniLimit(isBigText: true), Layout.miniLimit(isBigText: false))
+    }
+
+    /// E14 (Vorgabe des Inhabers): immer alle vier Tageszeiten, jede mit „Eintragen“, zu- wie aufgeklappt, leer wie gefüllt.
+    func testEveryTimeOfDayHasItsAddButton() throws {
+        XCTAssertEqual(Z2MealGroups.rows(of: []).map(\.kind), TodayTimeGroups.Kind.allCases)
+        let bold = try source("Sources/Views/Z2BoldMeals.swift")
+        XCTAssertTrue(bold.contains("        slotRow(group, isOpen: false)\n"), "zugeklappt")
+        XCTAssertTrue(bold.contains("slotRow(group, isOpen: true).id("), "aufgeklappt")
+        XCTAssertTrue(bold.contains("            if let kind = group.kind { addButton(kind) }\n"), "ohne weitere Bedingung")
+        XCTAssertFalse(bold.contains("dishes.isEmpty, let kind"), "leere Gruppen haben keine eigene Zeile")
+        XCTAssertEqual(bold.components(separatedBy: "T(\"gp355b.meals.add\")").count, 2, "ein Knopf für alle")
+        XCTAssertTrue(bold.contains("if showsHint || isBlank(group) { hint }"), "eine leere offene Gruppe zeigt einen Satz")
+    }
+
+    /// „Eintragen“ führt auch zu den eingebauten Gerichten, für dieselbe Mahlzeit. Andere Wege zum Blatt bleiben, wie sie sind.
+    func testAddSheetLeadsToTheBuiltInDishes() throws {
+        XCTAssertTrue(try source("Sources/Views/Z2MealsTabView.swift").contains("slotID: target.slotID, offersDishList: isBold)"))
+        let sheet = try source("Sources/Views/QuickAddView.swift")
+        XCTAssertTrue(sheet.contains("offersDishList: Bool = false"))
+        XCTAssertTrue(sheet.contains("initialTab: .dishes, day: draft.day, slotID: draft.slotID)"))
+        XCTAssertFalse(try source("Sources/Views/NewSearchSheet.swift").contains("Z2EntryDay.draft(day: day)"), "nie ohne die Mahlzeit")
+        for kind in TodayTimeGroups.Kind.allCases {
+            let slot: String = Z2MealGroups.slotID(for: kind, in: MealSlots.load())
+            XCTAssertEqual(Z2EntryDay.draft(day: .now, slotID: slot).slotID, slot)
+        }
     }
 
     func testFoldedRowsAreNeverCutByTheTabBar() {
@@ -121,6 +143,9 @@ final class Z2BoldMealsTests: XCTestCase {
         XCTAssertTrue(page.contains("if showsNumbers, !today.isEmpty {"), "Tageszahl nie im Schutzfall oder zahlenarm")
         let bold = try source("Sources/Views/Z2BoldMeals.swift")
         XCTAssertTrue(bold.contains("ForEach(Z2MealsTab.planPages"))
+        XCTAssertEqual(bold.components(separatedBy: "slotLabel(").count, 5, "ein Muster: Tageszeiten, Treffer der Suche, „Planen“ und die Zeile selbst")
+        XCTAssertTrue(page.contains("guard showsNumbers else { return T(\"z2b.meals.today\") }"), "gegessen ohne Zahl im Schutzfall")
+        XCTAssertTrue(page.contains("ApproxDisplay.kcalText(group.totalKcal, estimate: group.hasEstimate)"), "„ca.“ nur mit Schätzung")
         XCTAssertFalse(bold.contains("kcal"  + "Low"), "eine Zahl, keine Spanne")
         XCTAssertEqual(Z2MealsTab.listTabs, [.all, .recent, .saved])
     }
@@ -128,7 +153,7 @@ final class Z2BoldMealsTests: XCTestCase {
     func testTextsExistInEveryLanguage() throws {
         for language in ["de", "en", "fr", "es", "it", "pt", "nl", "pl"] {
             let words: [String: String] = try source("Resources/\(language).lproj/Localizable.strings").propertyListFromStringsFileFormat()
-            for key in ["other", "other.log", "hint", "dishes", "plan", "today"] {
+            for key in ["hint", "eaten", "suggestions", "none", "dishes", "plan", "today"] {
                 let text: String = try XCTUnwrap(words["z2b.meals." + key], "\(language) \(key)")
                 XCTAssertFalse(text.isEmpty)
                 XCTAssertFalse(text.contains("–") || text.contains("—"))

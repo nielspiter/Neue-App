@@ -6129,9 +6129,10 @@
 "z2b.code.step.amount" = "Choose the amount and log it";
 
 /* Neue Gestaltung zum Testen: Mahlzeiten */
-"z2b.meals.other" = "Another meal";
-"z2b.meals.other.log" = "log it";
-"z2b.meals.hint" = "Once you have logged a meal, you can log it again here with one tap.";
+"z2b.meals.hint" = "Whatever you log stays ready here.";
+"z2b.meals.eaten" = "%@ eaten";
+"z2b.meals.suggestions" = "Suggestions: %d";
+"z2b.meals.none" = "Nothing logged yet";
 "z2b.meals.dishes" = "Choose a dish from the list";
 "z2b.meals.plan" = "Week and shopping";
 "z2b.meals.today" = "Eaten today";
