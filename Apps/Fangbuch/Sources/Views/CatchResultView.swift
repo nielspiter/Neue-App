@@ -62,8 +62,6 @@ struct CatchResultView: View {
     @State private var editingEntry = false
     /// Große Schrift: Höhe von Zahl und Antwort unter dem Foto.
     @State private var answerHeight: CGFloat = 0
-    /// Neue Gestaltung: Höhe aller Worte unter dem Foto.
-    @State private var boldHeight: CGFloat = 0
     @State private var showsRule = false
     @State private var shareCard: Image?
     /// Zeitpunkt des Fangs: bleibt stehen, auch wenn die Karte über Mitternacht offen ist. Bei einem Foto aus der Mediathek die
@@ -99,6 +97,8 @@ struct CatchResultView: View {
                 nothingFound
             } else if measuring {
                 measurePage
+            } else if LookVariant.shown(lookRaw) == .bold {
+                boldCard
             } else {
                 card
             }
@@ -180,102 +180,49 @@ struct CatchResultView: View {
 
     // MARK: Neue Gestaltung
 
-    /// Derselbe Aufbau wie bisher, nur das Foto ist höher und der Fisch darin größer. Neu nur, wenn das Foto selbst misst: Länge bekannt,
-    /// Maul und Schwanzende im Bild. Sonst und bei sehr großer Schrift bleibt die bisherige Karte.
-    private var boldEnds: FishEnds? {
-        guard isBoldLook, !large, lengthInfo.best != nil, let ends = analysis.ends?.checked else { return nil }
-        return BoldPhotoMath.fits(image: image.size, ends: ends, screen: FangScreen.bounds.size) ? ends : nil
-    }
-
-    private var isBoldLook: Bool { LookVariant.shown(lookRaw) == .bold }
-
-    /// Die eine Urteilszeile der neuen Gestaltung, auch wo sonst die bisherige Karte bleibt.
-    private var boldAnswer: CatchAnswer? {
-        guard isBoldLook else { return nil }
-        return CatchAnswer(text: verdictText, outcome: outcome, species: species, region: region, length: lengthInfo, date: now, day: daySpot)
-    }
-
-    /// Steht Tag und Uhrzeit schon als eigene Zeile da (Foto aus der Mediathek), wiederholt ihn das Urteil nicht. Auf dem kleinsten iPhone
-    /// passt er oben in die zweite Zeile, sonst steht er bei der Schonzeit.
-    private var daySpot: CatchAnswer.Day {
-        guard origin == .camera, moment.isHere else { return .hidden }
-        return FangScreen.bounds.height < 700 && !large ? .lead : .facts
-    }
-
-    /// Ohne Umschalter sagt in der neuen Gestaltung der Knopf, was eingetragen wird. Gespeichert wird genau wie sonst.
-    private var saveTitle: String {
-        isBoldLook ? CatchAnswer.saveTitle(offersBoth: offersBoth, released: released) : T("result.save.short")
-    }
-
-    private var offersBoth: Bool { CatchAnswer.offersBoth(outcome, length: lengthInfo) }
-
-    /// Neue Gestaltung: „Nachmessen“ steht in jedem Zustand unter der Länge, nicht einmal dort und einmal unten. Nur ohne Länge und bei sehr
-    /// großer Schrift, wo die Länge wegrollt, bleibt es der Knopf unten.
-    private var measuresAtLength: Bool { isBoldLook && !large && lengthInfo.best != nil }
-
-    /// Ist Nachmessen der nächste Schritt, steht es dort auf voller Fläche.
-    private var urgesMeasure: Bool {
-        measuresAtLength && !Self.asksForSpecies(outcome) && Self.asksForMeasure(outcome, length: lengthInfo)
-    }
-
-    private var join: CGFloat? { isBoldLook ? PhotoFrame.joinShare(species) : nil }
-
-    /// Foto, dann Art und Länge, Regel, Gewässer und Verbleib. Das Foto gibt so weit nach, dass alles davon über den Knöpfen steht.
-    private func boldContent(_ ends: FishEnds) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            BoldHero(image: image, ends: ends, info: lengthInfo, minSize: minSize, join: PhotoFrame.joinShare(species), below: boldHeight)
-            VStack(alignment: .leading, spacing: 0) {
-                HeroWords(info: lengthInfo, note: lengthNote, action: { openMeasure() }, saysMeasure: true, urgesMeasure: urgesMeasure) { speciesHead }
-                facts.padding(.horizontal, FangStyle.gutter)
-            }
-            .readsHeight($boldHeight)
+    /// Ein Aufbau für alle Zustände und Schriftgrößen (`BoldResult`).
+    private var boldCard: some View {
+        let outcome: RuleOutcome = self.outcome
+        let text: VerdictText = verdictText
+        let answer = CatchAnswer(text: text, outcome: outcome, species: species, name: speciesName, region: region, length: lengthInfo, date: now,
+                                 isDoubtful: isDoubtful)
+        let isBoth: Bool = CatchAnswer.offersBoth(outcome, length: lengthInfo)
+        return BoldResult(image: image, ends: analysis.ends?.checked, info: lengthInfo, minSize: minSize, lengthNote: lengthNote, answer: answer,
+                          tint: text.color, source: text.sourceShort, name: boldName(answer, outcome), suggestion: analysis.speciesName,
+                          choices: isDoubtful ? SpeciesChoice.list(for: analysis) : [], isDemo: isDemo,
+                          step: CatchAnswer.step(outcome, length: lengthInfo, isDoubtful: isDoubtful),
+                          asksSpecies: Self.asksForSpecies(outcome) && !isDoubtful,
+                          saveTitle: CatchAnswer.saveTitle(offersBoth: isBoth, released: released), place: place, offersBoth: isBoth,
+                          warnsKeep: !released && !clear, released: fate, act: act) {
+            if origin != .camera || !moment.isHere { whenRow }
+        }
+        .onChange(of: clear) { _, new in
+            if !releaseTouched { released = !new }
         }
     }
 
-    /// Gewässer und Köder links; rechts der Umschalter „Zurückgesetzt / Entnommen“, wo beides erlaubt ist, sonst nur leise die Abweichung.
-    /// So bleibt darüber Platz für das Foto.
-    private var boldEntry: some View {
-        HStack(spacing: 10) {
-            Button { editingEntry = true } label: {
-                HStack(spacing: 4) {
-                    Text(place.isEmpty ? T("entry.empty") : place)
-                        .font(FangStyle.font(15))
-                        .foregroundStyle(FangStyle.ink)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.7)
-                        .multilineTextAlignment(.leading)
-                    FangChevron()
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, minHeight: offersBoth ? 50 : 44, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("water.at.change"))
-            if offersBoth { FateSwitch(released: fate).frame(width: 224) } else { otherFate }
+    /// Die Art unter der Aussage; solange sie nur ein Vorschlag ist, steht das dabei.
+    private func boldName(_ answer: CatchAnswer, _ outcome: RuleOutcome) -> String? {
+        if answer.isQuestion || isDoubtful { return nil }
+        return outcome.needsSpecies && chosenSpecies == nil ? T("species.unconfirmed", speciesName) : speciesName
+    }
+
+    private func act(_ action: ResultAction) {
+        switch action {
+        case .close: if hasInput { asksDiscard = true } else { onDone(false) }
+        case .confirm: setSpecies(analysis.fishSpecies)
+        case .species: checksSpecies = true
+        case .measure: openMeasure()
+        case .save: save()
+        case .rule: showsRule = true
+        case .entry: editingEntry = true
+        case .choose(let choice): choose(choice)
         }
     }
 
-    /// „Doch entnommen?“: leise, aber immer erreichbar. Danach nennt der Knopf die neue Wahl, und hier steht der Weg zurück.
-    private var otherFate: some View {
-        Button {
-            Haptics.tick()
-            withAnimation(FangMotion.quick) { fate.wrappedValue.toggle() }
-        } label: {
-            Text(T(released ? "result.fate.kept" : "result.fate.released"))
-                .font(FangStyle.font(15))
-                .foregroundStyle(FangStyle.sub)
-                .underline()
-                .lineLimit(large ? nil : 1)
-                .minimumScaleFactor(0.7)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .layoutPriority(1)
-        .accessibilityHint(T("result.log.fate"))
+    /// Eine Art außerhalb der Liste lässt sich nicht wählen; dafür das Blatt zur Art.
+    private func choose(_ choice: SpeciesChoice) {
+        if choice.species == .other, choice.name != analysis.speciesName { checksSpecies = true } else { setSpecies(choice.species) }
     }
 
     // MARK: Karte
@@ -287,7 +234,7 @@ struct CatchResultView: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
-                if large { nameButton.padding(.trailing, 56) } else { answer(inset: 56).padding(.top, 12).padding(.bottom, answerGap) }
+                if large { nameButton.padding(.trailing, 56) } else { answer(inset: 56).padding(.top, 12).padding(.bottom, 16) }
             }
             .overlay(alignment: .topTrailing) {
                 FangCircleButton(symbol: "xmark", label: T("common.close")) { if hasInput { asksDiscard = true } else { onDone(false) } }
@@ -295,14 +242,10 @@ struct CatchResultView: View {
                     .padding(.top, 4)
             }
             FangActionPage(holds: true) {
-                if let boldEnds {
-                    boldContent(boldEnds)
-                } else {
-                    VStack(alignment: .leading, spacing: 0) {
-                        picture
-                        if large { largeTop } else { top }
-                        facts.padding(.horizontal, FangStyle.gutter)
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    picture
+                    if large { largeTop } else { top }
+                    facts.padding(.horizontal, FangStyle.gutter)
                 }
             } actions: {
                 actions
@@ -311,9 +254,6 @@ struct CatchResultView: View {
             }
         }
     }
-
-    /// Neue Gestaltung, kleinstes iPhone: Der Platz kommt den Angaben unter dem Foto zugute.
-    private var answerGap: CGFloat { isBoldLook && FangScreen.bounds.height < 700 ? 8 : 16 }
 
     /// Maul und Schwanzende, wenn das Foto selbst misst: beide bekannt, beide im Ausschnitt, und eine Länge steht fest.
     private var measuredEnds: FishEnds? {
@@ -327,8 +267,7 @@ struct CatchResultView: View {
         if let ends = measuredEnds {
             if large {
                 FoldPhoto(image: image, ends: ends, usual: heroHeight, least: 110, below: answerHeight,
-                          minimum: isBoldLook ? nil : PhotoMinimum(info: lengthInfo, minSize: minSize),
-                          span: isBoldLook ? nil : PhotoFrame.spanShares(lengthInfo), join: join)
+                          minimum: PhotoMinimum(info: lengthInfo, minSize: minSize), span: PhotoFrame.spanShares(lengthInfo))
             }
         } else if large {
             FoldPhoto(image: image, ends: analysis.ends, usual: photoHeight, least: 72, below: answerHeight)
@@ -352,9 +291,9 @@ struct CatchResultView: View {
     private var figure: FishPicture { .drawing(.of(species)) }
     private var minSize: Double { outcome.rule?.minSizeCm ?? 0 }
 
-    /// Bisherige Gestaltung: Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
+    /// Das Schonmaß steht mit Worten am Lineal, dann braucht das Urteil es nicht zu wiederholen. Ein Entnahmefenster steht immer dabei.
     private var showsMinimum: Bool {
-        guard !isBoldLook, !large, lengthInfo.best != nil, minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
+        guard !large, lengthInfo.best != nil, minSize > 0, outcome.rule?.maxSizeCm == nil else { return false }
         if let ends = measuredEnds { return showsMinimumLine(ends) }
         return CardLayout(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight).plan.label != .none
     }
@@ -404,8 +343,7 @@ struct CatchResultView: View {
             .padding(.bottom, 8)
         } else if let ends = measuredEnds {
             MeasuredHero(image: image, ends: ends, info: lengthInfo, minSize: minSize, height: heroHeight, note: lengthNote,
-                         action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink, isPlain: isBoldLook, join: join,
-                         saysMeasure: isBoldLook, urgesMeasure: urgesMeasure) { speciesHead }
+                         action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink) { speciesHead }
         } else {
             HangingCard(picture: figure, info: lengthInfo, minSize: minSize, height: tapeHeight, note: lengthNote,
                         action: { openMeasure() }, tapsNumber: tapsNumber, noteTint: FangStyle.ink) { speciesHead }
@@ -464,13 +402,13 @@ struct CatchResultView: View {
 
     /// `inset`: Platz, den die erste Zeile rechts für das Kreuz lässt.
     private func answer(inset: CGFloat = 0) -> some View {
-        VerdictBlock(text: verdictText, part: .answer, inset: inset, lead: boldAnswer) { showsRule = true }
+        VerdictBlock(text: verdictText, part: .answer, inset: inset) { showsRule = true }
             .padding(.horizontal, FangStyle.gutter)
             .animation(reduceMotion ? nil : .easeInOut, value: outcome.verdict)
     }
 
     /// Nachmessen durch Tippen auf die Zahl. Nur eine Schätzung ohne vollen Knopf unten hat den Knopf unter der Zahl.
-    private var tapsNumber: Bool { !measuresAtLength && (lengthInfo.span == nil || !offersMeasure) }
+    private var tapsNumber: Bool { lengthInfo.span == nil || !offersMeasure }
 
     @ViewBuilder private var noLength: some View {
         quiet(T("length.none") + ". " + T("length.noReference"), 15)
@@ -500,16 +438,15 @@ struct CatchResultView: View {
     private var speciesChoices: some View {
         VStack(alignment: .leading, spacing: 0) {
             FangLabel(T("species.choice.title"), ruled: true)
-            ForEach(SpeciesChoice.list(for: analysis)) { choiceRow($0).wholeRow(isBoldLook) }
-            FangLink(title: T("result.species.edit")) { checksSpecies = true }.wholeRow(isBoldLook)
+            ForEach(SpeciesChoice.list(for: analysis)) { choiceRow($0) }
+            FangLink(title: T("result.species.edit")) { checksSpecies = true }
         }
         .padding(.top, 12)
     }
 
     private func choiceRow(_ choice: SpeciesChoice) -> some View {
         Button {
-            // Eine Art außerhalb der Liste lässt sich nicht wählen; dafür das Blatt zur Art.
-            if choice.species == .other, choice.name != analysis.speciesName { checksSpecies = true } else { setSpecies(choice.species) }
+            choose(choice)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 Text(choice.name).font(FangStyle.font(17, .semibold)).foregroundStyle(FangStyle.ink)
@@ -538,24 +475,15 @@ struct CatchResultView: View {
 
     /// Schonzeit mit Datum und der Weg zum Amt, darunter Gewässer, Köder und der Verbleib.
     private var facts: some View {
-        let isBold: Bool = boldEnds != nil
-        // Auf dem kleinsten iPhone rückt alles etwas zusammen, damit es über den beiden Knöpfen steht.
-        let isSmall: Bool = FangScreen.bounds.height < 700
-        let boldGap: CGFloat = isSmall ? 6 : 16
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             if isDoubtful { speciesChoices }
-            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts, lead: boldAnswer) { showsRule = true }
-                .padding(.top, large ? 0 : (isBold ? boldGap : 8))
-            // Neue Gestaltung: Die Warnung steht über der Zeile, in der man es ändert, nie unter dem Knopf.
-            if isBoldLook { keepWarning }
-            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, isBold ? (isSmall ? 4 : boldGap) : 4)
-            // Wer gerade „Doch entnommen?“ gewählt hat, behält den Weg zurück im Blick, auch wenn die Warnung ihn nach unten schiebt.
-            if isBold { boldEntry.padding(.top, isSmall ? 0 : 6).wholeRow(released || clear) } else { entryRow }
+            VerdictBlock(text: verdictText, hidesSize: showsMinimum, part: .facts) { showsRule = true }
+                .padding(.top, large ? 0 : 8)
+            Rectangle().fill(FangStyle.hairline).frame(height: 1).padding(.top, 4)
+            entryRow
             if origin != .camera || !moment.isHere { whenRow }
-            if !isBold {
-                if isBoldLook, !offersBoth { otherFate } else { FateSwitch(released: fate).padding(.top, 12) }
-            }
-            if !isBoldLook { keepWarning }
+            FateSwitch(released: fate).padding(.top, 12)
+            keepWarning
         }
         .onChange(of: clear) { _, new in
             if !releaseTouched { released = !new }
@@ -585,7 +513,7 @@ struct CatchResultView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("water.at.change"))
-            .wholeRow(isBoldLook)
+            .wholeRow(LookVariant.shown(lookRaw) == .bold && !large)
             if moment.source == .photo { quiet(photoPlace == nil ? T("when.photo") : T("when.photo.place"), 15, FangStyle.ink) }
             if origin == .camera, !moment.isOpen { quiet(T("when.placeUnknown"), 15, FangStyle.ink) }
             if editsWhen {
@@ -652,7 +580,7 @@ struct CatchResultView: View {
     }
 
     /// Ist „Nachmessen“ schon der volle Knopf unten, steht es am Fisch nicht noch einmal.
-    private var offersMeasure: Bool { measuresAtLength || !Self.asksForMeasure(outcome, length: lengthInfo) }
+    private var offersMeasure: Bool { !Self.asksForMeasure(outcome, length: lengthInfo) }
 
     private var entryRow: some View {
         Button { editingEntry = true } label: {
@@ -667,17 +595,14 @@ struct CatchResultView: View {
 
     /// Ein voller Knopf für den nächsten Schritt; ist Nachmessen dran, bleibt Speichern der leise Weg.
     @ViewBuilder private var actions: some View {
-        if isBoldLook, Self.asksForSpecies(outcome), !CatchAnswer.leadsWithSpecies(outcome) {
-            Button(saveTitle, action: save).buttonStyle(FangPrimaryButtonStyle())
-            Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangTextButtonStyle())
-        } else if Self.asksForSpecies(outcome) {
+        if Self.asksForSpecies(outcome) {
             Button(T("verdict.confirmSpecies")) { checksSpecies = true }.buttonStyle(FangPrimaryButtonStyle())
-            Button(saveTitle, action: save).buttonStyle(FangTextButtonStyle())
-        } else if !measuresAtLength, Self.asksForMeasure(outcome, length: lengthInfo) {
+            Button(T("result.save.short"), action: save).buttonStyle(FangTextButtonStyle())
+        } else if Self.asksForMeasure(outcome, length: lengthInfo) {
             Button(T("result.measure.action"), action: openMeasure).buttonStyle(FangPrimaryButtonStyle())
-            Button(saveTitle, action: save).buttonStyle(FangTextButtonStyle())
+            Button(T("result.save.short"), action: save).buttonStyle(FangTextButtonStyle())
         } else {
-            Button(saveTitle, action: save).buttonStyle(FangPrimaryButtonStyle())
+            Button(T("result.save.short"), action: save).buttonStyle(FangPrimaryButtonStyle())
         }
     }
 

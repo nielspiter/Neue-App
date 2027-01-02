@@ -56,35 +56,6 @@ enum PhotoFrame {
     }
 }
 
-/// Neue Gestaltung: Beide Striche reichen unter den Fisch, dort verbindet sie eine feine Linie. So gehören sie sichtbar zusammen. Wo das Maßband
-/// liegt, nennt die Auswertung nicht; darum behauptet die Linie auch nicht, daran anzuliegen.
-extension PhotoFrame {
-    /// Abstand der Linie von der Achse des Fischs als Anteil seiner Länge: unter Bauch und Flossen, bei hohen Arten weiter unten (getestet).
-    static func joinShare(_ species: FishSpecies) -> CGFloat { max(0.135, FishFigure.of(species).ratio * 0.34) }
-
-    struct Bracket {
-        let marks: [(from: CGPoint, to: CGPoint)]
-        let line: (from: CGPoint, to: CGPoint)
-    }
-
-    /// `nil`, wenn die Linie nicht ganz im Bild läge: Dann bleiben die beiden kurzen Striche.
-    static func bracket(_ ends: FishEnds, share: CGFloat, in rect: CGRect, box: CGSize) -> Bracket? {
-        guard let mouth = spot(ends, share: 0, in: rect), let tail = spot(ends, share: 1, in: rect) else { return nil }
-        let up: CGFloat = reach(ends, in: rect)
-        let low: CGFloat = mouth.long * share
-        func point(_ start: CGPoint, _ way: CGFloat) -> CGPoint {
-            CGPoint(x: start.x + mouth.down.x * way, y: start.y + mouth.down.y * way)
-        }
-        let from = point(mouth.middle, low), to = point(tail.middle, low)
-        let area = CGRect(origin: .zero, size: box).insetBy(dx: 2, dy: 4)
-        guard area.contains(from), area.contains(to) else { return nil }
-        // Die Striche stehen ein kleines Stück über die Linie hinaus, wie bei einem Maßpfeil.
-        let past: CGFloat = low + 4
-        let marks = [(from: point(mouth.middle, -up), to: point(mouth.middle, past)), (from: point(tail.middle, -up), to: point(tail.middle, past))]
-        return Bracket(marks: marks, line: (from: from, to: to))
-    }
-}
-
 /// Das Schonmaß im Foto: an welcher Stelle des Fischs es liegt, Maul ist 0, Schwanzende 1. Reine Rechnung, getestet.
 struct PhotoMinimum: Equatable {
     let cm: Double
@@ -203,14 +174,10 @@ struct MeasuredPhoto: View {
     let height: CGFloat
     var minimum: PhotoMinimum? = nil
     var span: ClosedRange<CGFloat>? = nil
-    /// Feste Lage des Bilds (neue Gestaltung); `nil` = es füllt die Fläche, der Fisch in der Mitte.
-    var frame: CGRect? = nil
-    /// Neue Gestaltung: Linie unter dem Fisch, die beide Striche verbindet; `nil` = keine.
-    var join: CGFloat? = nil
 
     var body: some View {
         GeometryReader { geo in
-            let rect = frame ?? PhotoFrame.rect(image: image.size, box: geo.size, ends: ends)
+            let rect = PhotoFrame.rect(image: image.size, box: geo.size, ends: ends)
             ZStack(alignment: .topLeading) {
                 Image(uiImage: image)
                     .resizable()
@@ -219,7 +186,7 @@ struct MeasuredPhoto: View {
                     .offset(x: rect.minX, y: rect.minY)
                 if let ends {
                     if let span { SpanBand(ends: ends, shares: span, rect: rect, box: geo.size) }
-                    EndMarks(ends: ends, rect: rect, join: join)
+                    EndMarks(ends: ends, rect: rect)
                     if let minimum {
                         MinimumMark(ends: ends, minimum: minimum, rect: rect, box: geo.size)
                     }
@@ -244,14 +211,13 @@ struct FoldPhoto: View {
     let below: CGFloat
     var minimum: PhotoMinimum? = nil
     var span: ClosedRange<CGFloat>? = nil
-    var join: CGFloat? = nil
 
     var body: some View {
         let height = FangFold.photo(usual: usual, least: least, below: below, fold: fold)
         let box = CGSize(width: FangScreen.bounds.width, height: height)
         let isWhole = ends.map { PhotoFrame.shows($0, image: image.size, box: box) } ?? false
         let keepsEnds = height >= usual || isWhole
-        MeasuredPhoto(image: image, ends: keepsEnds ? ends : nil, height: height, minimum: minimum, span: span, join: join)
+        MeasuredPhoto(image: image, ends: keepsEnds ? ends : nil, height: height, minimum: minimum, span: span)
     }
 }
 
@@ -260,21 +226,12 @@ struct EndMarks: View {
     let ends: FishEnds
     /// Lage des ganzen Bilds; `nil` = es füllt die Fläche genau.
     var rect: CGRect? = nil
-    var join: CGFloat? = nil
 
     var body: some View {
         Canvas { context, size in
             let frame = rect ?? CGRect(origin: .zero, size: size)
             let reach = PhotoFrame.reach(ends, in: frame)
-            let bracket = join.flatMap { PhotoFrame.bracket(ends, share: $0, in: frame, box: size) }
-            if let bracket {
-                var thin = Path()
-                thin.move(to: bracket.line.from)
-                thin.addLine(to: bracket.line.to)
-                context.stroke(thin, with: .color(.black.opacity(0.35)), lineWidth: 3)
-                context.stroke(thin, with: .color(.white), lineWidth: 1)
-            }
-            for mark in bracket?.marks ?? PhotoFrame.marks(ends, in: frame, reach: reach) {
+            for mark in PhotoFrame.marks(ends, in: frame, reach: reach) {
                 var line = Path()
                 line.move(to: mark.from)
                 line.addLine(to: mark.to)
@@ -385,25 +342,18 @@ struct MeasuredHero<Head: View>: View {
     /// Die Zahl führt zum Nachmessen; sonst steht unter der Art ein Knopf.
     var tapsNumber = false
     var noteTint: Color = FangStyle.sub
-    /// Neue Gestaltung: nur die Striche an Maul und Schwanzende, das Schonmaß steht in der Antwort.
-    var isPlain = false
-    var join: CGFloat? = nil
-    /// „Nachmessen“ immer als Wort unter der Länge (neue Gestaltung).
-    var saysMeasure = false
-    var urgesMeasure = false
     @ViewBuilder let head: Head
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Das Foto selbst ist stumm, darum trägt die Hülle die Ansage.
             ZStack {
-                MeasuredPhoto(image: image, ends: ends, height: height, minimum: isPlain ? nil : PhotoMinimum(info: info, minSize: minSize),
-                              span: isPlain ? nil : PhotoFrame.spanShares(info), join: join)
+                MeasuredPhoto(image: image, ends: ends, height: height, minimum: PhotoMinimum(info: info, minSize: minSize),
+                              span: PhotoFrame.spanShares(info))
             }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(HangingFish.spoken(info, minSize: minSize))
-            HeroWords(info: info, note: note, action: action, tapsNumber: tapsNumber, saysMeasure: saysMeasure,
-                      urgesMeasure: urgesMeasure, noteTint: noteTint) { head }
+            HeroWords(info: info, note: note, action: action, tapsNumber: tapsNumber, noteTint: noteTint) { head }
         }
     }
 }
@@ -414,11 +364,6 @@ struct HeroWords<Head: View>: View {
     let note: String
     var action: (() -> Void)? = nil
     var tapsNumber = false
-    /// „Nachmessen“ steht rechts unter der Länge: bei einer Schätzung als Knopf, nach eigener Messung nur als Wort.
-    var saysMeasure = false
-    /// Nachmessen ist der nächste Schritt: derselbe Knopf an derselben Stelle auf voller Fläche.
-    var urgesMeasure = false
-    private var isButton: Bool { urgesMeasure || info.span != nil }
     var noteTint: Color = FangStyle.sub
     @ViewBuilder let head: Head
 
@@ -426,21 +371,20 @@ struct HeroWords<Head: View>: View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 head
-                if let action, !tapsNumber, !saysMeasure { MeasureAgainButton(action: action) }
+                if let action, !tapsNumber { MeasureAgainButton(action: action) }
             }
             .padding(.top, 8)
             // Ein langer Name wird kleiner, die Länge behält ihren Platz.
             .frame(minWidth: 140, maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 0) {
                 LengthNumber(info: info, size: info.span == nil ? CardLayout.measured : CardLayout.guessed, note: note,
-                             action: tapsNumber && !saysMeasure ? action : nil)
+                             action: tapsNumber ? action : nil)
                 if !note.isEmpty {
                     Text(note)
                         .font(FangStyle.font(15))
                         .foregroundStyle(noteTint)
                         .multilineTextAlignment(.trailing)
                 }
-                if let action, saysMeasure { measureWord(action) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)
@@ -449,24 +393,5 @@ struct HeroWords<Head: View>: View {
         .padding(.top, 8)
         // Art und Länge teilen sich die Breite. Ab den Bedienungshilfen-Größen stehen sie untereinander (`largeTop`).
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-    }
-
-    /// 44 Punkte Tippfläche, dicht unter der Herkunft der Länge.
-    private func measureWord(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(T("result.measure.action"))
-                .font(FangStyle.font(15, .semibold))
-                .foregroundStyle(urgesMeasure ? FangStyle.onChartreuse : FangStyle.chartreuse)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, isButton ? 16 : 0)
-                .frame(minHeight: isButton ? 36 : 20)
-                .background { if isButton { Capsule().fill(urgesMeasure ? FangStyle.chartreuse : FangStyle.petrolSoft) } }
-                .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // Der leere Teil der Tippfläche zählt nicht als Abstand zu den Worten darüber und darunter.
-        .padding(.vertical, isButton ? -4 : -12)
     }
 }

@@ -272,8 +272,6 @@ struct VerdictBlock: View {
     var part = Part.all
     /// So viel lassen beide Zeilen der Antwort rechts frei, dort liegt auf der Fangkarte das Kreuz.
     var inset: CGFloat = 0
-    /// Neue Gestaltung: eine Urteilszeile für alle Zustände, darunter Warnungen, Schonzeit und die Quelle in drei klaren Rängen.
-    var lead: CatchAnswer? = nil
     /// Im eigenen Fang: Spricht nichts dagegen, ist die Antwort kleiner als der Fang, aber weiter grün. Warnungen und Verbote bleiben, wie sie sind.
     var isQuiet = false
     let onOpen: () -> Void
@@ -284,7 +282,6 @@ struct VerdictBlock: View {
 
     private var factsSpacing: CGFloat {
         guard part == .facts, !large else { return 2 }
-        if lead != nil { return FangScreen.bounds.height >= 700 ? 8 : 5 }
         return FangScreen.bounds.height >= 700 ? 8 : 2
     }
 
@@ -301,9 +298,7 @@ struct VerdictBlock: View {
                     case .answer:
                         signal
                     case .facts:
-                        if let lead {
-                            rankedFacts(lead)
-                        } else if text.folds, !large {
+                        if text.folds, !large {
                             if namesSize { line(text.detail, 15) }
                             paragraph
                         } else if text.folds {
@@ -335,8 +330,6 @@ struct VerdictBlock: View {
     @ViewBuilder private var signal: some View {
         if large {
             largeSignal
-        } else if lead != nil {
-            leadSignal
         } else {
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: text.mark.rawValue)
@@ -364,37 +357,11 @@ struct VerdictBlock: View {
         }
     }
 
-    /// Neue Gestaltung: das Urteil groß und in jedem Zustand gleich groß gedacht; passt es nicht in eine Zeile, bricht es um, statt klein zu werden.
-    private var leadSignal: some View {
-        let isSmall: Bool = FangScreen.bounds.height < 700
-        let largest: CGFloat = isSmall ? 24 : 28
-        let least: CGFloat = isSmall ? 21 : 24
-        return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: text.mark.rawValue)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(text.color)
-                .frame(width: isSmall ? 24 : 27, height: isSmall ? 24 : 27)
-                .padding(.top, 3)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                ViewThatFits(in: .horizontal) {
-                    headline(largest).lineLimit(1)
-                    headline(least).lineLimit(1)
-                    headline(least).fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.trailing, inset)
-                signalLine
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
     /// Bei großer Schrift steht das Zeichen im Text vor der Antwort, sonst nähme es jeder Zeile Platz weg. Passt beides in eine
     /// Zeile, wird die Antwort dafür etwas kleiner, sonst bricht sie um. Die Quelle steht hier gleich dabei, das Foto folgt weiter unten.
     @ViewBuilder private var largeSignal: some View {
         let symbol = Text(Image(systemName: text.mark.rawValue))
-        let answer: Text = symbol + Text(verbatim: " " + shownHeadline)
+        let answer: Text = symbol + Text(verbatim: " " + text.headline)
         ViewThatFits(in: .horizontal) {
             answer.font(FangStyle.font(24, .semibold)).lineLimit(1)
             answer.font(.system(size: 40, weight: .semibold)).lineLimit(1)
@@ -404,51 +371,27 @@ struct VerdictBlock: View {
         }
         .foregroundStyle(text.color)
         .wholeLines(24)
-        .accessibilityLabel(shownHeadline)
+        .accessibilityLabel(text.headline)
         signalLine
-        words(shownSource, 13, FangStyle.sub, .regular).wholeLines(13)
+        words(text.source, 13, FangStyle.sub, .regular).wholeLines(13)
     }
-
-    private var shownSource: String { lead == nil ? text.source : text.sourceShort }
-
-    private var shownHeadline: String { lead?.title ?? text.headline }
 
     private func headline(_ size: CGFloat) -> some View {
-        Text(shownHeadline).font(FangStyle.font(size, .semibold)).foregroundStyle(text.color)
+        Text(text.headline).font(FangStyle.font(size, .semibold)).foregroundStyle(text.color)
     }
 
-    /// Genau eine Angabe unter der Antwort, in der neuen Gestaltung dazu immer das Schonmaß. Der Vorbehalt einer Schätzung ist halbfett.
+    /// Genau eine Angabe unter der Antwort. Der Vorbehalt einer Schätzung ist halbfett.
     @ViewBuilder private var signalLine: some View {
-        if let lead {
-            ForEach(lead.lines, id: \.self) { words in
-                // Das Kreuz endet neben der ersten Zeile, ab der zweiten ist die ganze Breite frei.
-                leadLine(words, weight: words == lead.strong ? .semibold : .regular)
-                    .padding(.trailing, words == lead.lines.first ? inset : 0)
-            }
-        } else if let under = text.under {
+        if let under = text.under {
             line(under, 15, weight: text.caveat == nil ? .regular : .semibold).padding(.trailing, inset)
         } else if text.explains, !text.detail.isEmpty {
             line(text.detail, 15).padding(.trailing, inset)
         }
     }
 
-    /// Fehlt auf dem kleinsten iPhone nur wenig, wird die Zeile einen Punkt kleiner, statt für ein Wort umzubrechen.
-    @ViewBuilder private func leadLine(_ words: String, weight: Font.Weight) -> some View {
-        if !large, FangScreen.bounds.height < 700 {
-            ViewThatFits(in: .horizontal) {
-                line(words, 15, weight: weight).lineLimit(1)
-                line(words, 14, weight: weight).lineLimit(1)
-                line(words, 15, weight: weight)
-            }
-        } else {
-            line(words, 15, weight: weight)
-        }
-    }
-
     /// Das Schonmaß in Worten, wenn es weder am Lineal noch in der Antwort steht. Ein Entnahmefenster steht damit immer da.
     private var namesSize: Bool {
         guard !text.explains, !text.detail.isEmpty, !hidesSize else { return false }
-        if let lead { return !lead.lines.contains(text.detail) }
         return part == .all || text.under != text.detail
     }
 
@@ -520,63 +463,6 @@ struct VerdictBlock: View {
         ForEach(text.notes.filter { part == .all || $0 != text.under }, id: \.self) { note in line(note, 15) }
     }
 
-    /// Neue Gestaltung, drei Ränge: zuerst jede Warnung mit Zeichen, dann die Schonzeit halbfett, zuletzt klein und grau die Quelle in
-    /// einer Zeile. Woher die Auskunft kommt und „ohne Gewähr“ stehen immer offen da, der volle Satz auf dem Blatt zur Regel.
-    @ViewBuilder private func rankedFacts(_ lead: CatchAnswer) -> some View {
-        ForEach(text.notes.filter { !lead.lines.contains($0) }, id: \.self) { warning($0) }
-        if namesSize { line(text.detail, 15) }
-        if large {
-            if let season = lead.season { line(season, 15, weight: .semibold) }
-            sourceAndLink
-        } else if let season = lead.season {
-            seasonAndSource(season)
-        } else {
-            shortSourceLine
-        }
-    }
-
-    /// Schonzeit, Quelle und Weg zum Amt als ein Absatz: die Schonzeit fett, der Rest klein. Nichts davon fällt weg.
-    private func seasonAndSource(_ season: String) -> some View {
-        let end: String = season.hasSuffix(".") ? " " : ". "
-        let first: Text = Text(verbatim: season + end).font(FangStyle.font(15, .semibold)).foregroundColor(FangStyle.ink)
-        let whole: Text = first + sourceText(13)
-        return whole
-            .lineSpacing(2)
-            .fixedSize(horizontal: false, vertical: true)
-            .wholeLines(15, always: true)
-    }
-
-    /// Quelle und Weg zum Amt in einer Zeile; reicht die Breite nicht, einen Punkt kleiner, sonst bricht sie um.
-    private var shortSourceLine: some View {
-        ViewThatFits(in: .horizontal) {
-            sourceText(13).lineLimit(1)
-            sourceText(12).lineLimit(1)
-            sourceText(13).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
-        }
-        .wholeText(13, always: true)
-    }
-
-    private func sourceText(_ size: CGFloat) -> Text {
-        let end: String = text.sourceShort.hasSuffix(".") ? " " : ". "
-        let origin: Text = Text(verbatim: text.sourceShort + end).foregroundColor(FangStyle.sub)
-        let link: Text = Text(verbatim: T("verdict.rule").replacingOccurrences(of: " ", with: "\u{00A0}"))
-            .foregroundColor(FangStyle.chartreuse)
-        let whole: Text = origin + link
-        return whole.font(FangStyle.font(size))
-    }
-
-    private func warning(_ words: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            if !large {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 15))
-                    .foregroundStyle(FangStyle.warn)
-                    .accessibilityHidden(true)
-            }
-            line(words, FangScreen.bounds.height < 700 && !large ? 14 : 15)
-        }
-    }
-
     /// Spricht nichts dagegen, sind Schonzeit, Quelle und der Weg zum Amt ein einziger Absatz in einer Größe statt drei Ebenen.
     private var paragraph: some View { flowing(text.today, 15) }
 
@@ -616,8 +502,7 @@ struct VerdictBlock: View {
     }
 
     private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink, weight: Font.Weight = .regular) -> some View {
-        // Unter dem Foto der neuen Gestaltung steht über der festen Leiste nie eine halbe Zeile.
-        self.words(words, size, color, weight).wholeLines(size, always: lead != nil && part == .facts)
+        self.words(words, size, color, weight).wholeLines(size)
     }
 
     private func words(_ words: String, _ size: CGFloat, _ color: Color, _ weight: Font.Weight) -> some View {

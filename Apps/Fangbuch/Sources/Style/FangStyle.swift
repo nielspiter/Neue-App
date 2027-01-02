@@ -37,6 +37,8 @@ enum FangStyle {
     static let tick = dynamic(light: 0x9AA3AD, dark: 0x6D7580)
     /// Knapp, prüfen.
     static let warn = dynamic(light: 0x8A5A00, dark: 0xE0A93B)
+    /// Fläche hinter einer Warnung auf der Fangkarte.
+    static let warnSoft = dynamic(light: 0xFFF4DC, dark: 0x352A12)
     /// Grün der Ampel: nur auf einem am amtlichen Text belegten Eintrag, immer mit Zeichen und Wort.
     static let good = dynamic(light: 0x1B7A3A, dark: 0x5FD08A)
     /// Unter dem Schonmaß, Schonzeit, Löschen.
