@@ -558,6 +558,15 @@
 "neighbour.recent" = "Dein letztes Selfie zeigt eher: %@";
 "majority.title" = "Deine Selfies zeigen öfter einen anderen Typ";
 "majority.text" = "%1$@ zeigte sich an %2$d von %3$d Tagen.";
+"tdiff.lighter" = "heller";
+"tdiff.darker" = "dunkler";
+"tdiff.stronger" = "kräftiger";
+"tdiff.softer" = "gedeckter";
+"tdiff.warmer" = "wärmer";
+"tdiff.cooler" = "kühler";
+"tdiff.and" = "%1$@ und %2$@";
+"majority.diff" = "%1$@ ist %2$@ als %3$@.";
+"majority.advice" = "Unser Rat: erst der Tücher-Test.";
 "status.mixed" = "An %1$d von %2$d Tagen erkannt · Sicherheit %3$@";
 "line.mixed" = "An %1$d von %2$d Tagen erkannt";
 "next.settle" = "Deine Selfies sind sich nicht einig";

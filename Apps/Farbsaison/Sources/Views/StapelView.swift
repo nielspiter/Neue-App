@@ -43,12 +43,14 @@ struct StapelView: View {
         let full: CGFloat = height + StapelLayout.overlap
         let teeth: Int = max(2, Int((width / 8).rounded()))
         let shape = SwatchShape(cut: .bottom, teeth: teeth)
-        let image: UIImage? = pin?.item.thumbnail.flatMap { UIImage(data: $0) }
-        let photo: CGFloat = pin == nil ? 0 : StapelLayout.photoWidth(row: width, height: full, image: image?.size ?? .zero)
+        let picture: PieceCut.Picture? = pin.flatMap { pin in pin.item.thumbnail.flatMap { PieceCut.picture($0, item: pin.item.color) } }
+        let piece: PieceFrame? = picture.map { PieceFrame($0, row: width, height: height) }
+        let free: CGFloat = piece?.x ?? width
         return ZStack(alignment: .topLeading) {
-            if let pin { piece(pin, image: image, width: photo, height: full).offset(x: width - photo) }
-            cloth(color, width: photo > 0 ? width - photo + 8 : width, height: full, isCut: photo > 0)
-            name(color, isOpen: pin != nil, width: width - photo, height: height)
+            Color(hex: color.hex).overlay { Weave() }.frame(width: width, height: full)
+            name(color, isOpen: pin != nil, width: free, height: height)
+            sign(color).frame(width: 12, height: height + StapelLayout.overlap).offset(x: max(0, free - (piece == nil ? 26 : 22)))
+            if let piece { PieceImage(frame: piece) }
         }
         .frame(width: width, height: full, alignment: .topLeading)
         .clipShape(shape)
@@ -66,34 +68,28 @@ struct StapelView: View {
         return parts.joined(separator: ", ")
     }
 
-    @ViewBuilder
-    private func cloth(_ color: NamedColor, width: CGFloat, height: CGFloat, isCut: Bool) -> some View {
-        if isCut {
-            SwatchFace(color: color.hex, cut: .trailing).frame(width: width, height: height)
-        } else {
-            Color(hex: color.hex).overlay { Weave() }.frame(width: width, height: height)
-        }
-    }
-
-    private func piece(_ pin: PinnedItem, image: UIImage?, width: CGFloat, height: CGFloat) -> some View {
-        Color(hex: pin.item.color)
-            .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
-            .frame(width: width, height: height)
-            .clipped()
+    /// Zeigt, dass sich die Lage antippen lässt.
+    private func sign(_ color: NamedColor) -> some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(ColorMath.prefersWhite(color.hex) ? Color.white : Color.black)
     }
 
     private func name(_ color: NamedColor, isOpen: Bool, width: CGFloat, height: CGFloat) -> some View {
         let grown: CGFloat = min(max(growth, 1), 1.35)
-        let plain: CGFloat = min((height < 26 ? 15 : 17) * grown, height * 0.72)
+        // Um den Namen bleibt Luft bis zu den Zacken darüber und darunter.
+        let base: CGFloat = height < 33 ? 16 : height < 42 ? 17 : 19
+        let most: CGFloat = (height - StapelLayout.overlap) * 0.68
+        let plain: CGFloat = min(base * grown, most)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(color.name).font(Face.fixed(isOpen ? 24 : plain, .semibold))
-            if isOpen { Text(T("type.piece.fits")).font(Face.fixed(17 * grown, .medium)) }
+            Text(color.name).font(Face.fixed(isOpen ? 22 : plain, .semibold))
+            if isOpen { Text(T("type.piece.fits")).font(Face.fixed(16 * grown, .medium)) }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.55)
         .foregroundStyle(ColorMath.prefersWhite(color.hex) ? Color.white : Color.black)
         .padding(.leading, inset)
-        .padding(.trailing, 12)
+        .padding(.trailing, 28)
         .frame(height: height)
         // Die Zacken der Lage darüber ragen in diese hinein.
         .padding(.top, 2)
@@ -101,6 +97,68 @@ struct StapelView: View {
         .background { NameGround(color: color.hex).padding(.trailing, -NameGround.fade) }
         .frame(width: max(0, width), height: height + StapelLayout.overlap, alignment: .leading)
         .clipped()
+    }
+}
+
+/// Lage des Kleidungsfotos in seiner Zeile.
+struct PieceFrame {
+    let picture: PieceCut.Picture
+    let x: CGFloat
+    let y: CGFloat
+    let width: CGFloat
+    let height: CGFloat
+
+    /// Freigestellt reicht das Teil bis an die Kante, an der es im Foto weiterging. Als ganzes Foto steht es mit Luft ringsum auf dem Stoff.
+    init(_ picture: PieceCut.Picture, row: CGFloat, height rowHeight: CGFloat) {
+        self.picture = picture
+        let overlap: CGFloat = StapelLayout.overlap
+        let most: CGFloat = picture.isCut ? rowHeight - 4 : rowHeight - overlap - 10
+        let size: CGSize = picture.image.size
+        let wide: CGFloat = StapelLayout.photoWidth(row: row, height: most, image: size)
+        let tall: CGFloat = size.width > 0 ? min(most, wide * size.height / size.width) : most
+        let toEdge: CGFloat = picture.isCut && picture.touchesRight ? 0 : 16
+        width = wide
+        height = tall
+        x = max(0, row - wide - toEdge)
+        if picture.isCut && picture.touchesBottom {
+            y = rowHeight + overlap - tall
+        } else {
+            y = overlap + (rowHeight - overlap - tall) / 2
+        }
+    }
+}
+
+private struct PieceImage: View {
+    let frame: PieceFrame
+
+    var body: some View {
+        let isCut: Bool = frame.picture.isCut
+        Image(uiImage: frame.picture.image)
+            .resizable()
+            .frame(width: frame.width, height: frame.height)
+            .clipShape(RoundedRectangle(cornerRadius: isCut ? 0 : 10, style: .continuous))
+            .shadow(color: .black.opacity(isCut ? 0.38 : 0.18), radius: isCut ? 5 : 3, y: 1)
+            .offset(x: frame.x, y: frame.y)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Zweiter Weg mit klarer Kontur: sieht nie aus wie abgeschaltet.
+struct OutlineButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Face.font(17, .semibold))
+            .foregroundStyle(Ink.text)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Ink.ground, in: Capsule())
+            .overlay { Capsule().strokeBorder(Ink.text, lineWidth: 1.5) }
+            .contentShape(Capsule())
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

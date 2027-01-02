@@ -56,8 +56,12 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 
 ## Neue Gestaltung zum Testen
 Die Seite „Typ“ gibt es zusätzlich als Stofflagen (`Sources/Views/StapelView.swift`, Höhen und Trefferflächen `Sources/StapelLayout.swift`): alle zwölf Farben waagerecht mit Namen,
-gemerkte Teile liegen ganz sichtbar in ihrer Farbe. Ohne Teile sind die Lagen höher. Antippen öffnet die nächstliegende Farbe, für VoiceOver ist jede Farbe ein eigener Knopf. Die Schrift ist je Lage Weiß oder Schwarz,
-je nachdem, was mehr Kontrast hat; unter dem Namen liegt der Stoff glatt und auf mittleren Tönen einen Hauch dunkler oder heller (`ColorMath.nameGround`, mindestens 5,5), rechts davon bleibt die echte Farbe. Zeigen die Selfies öfter einen anderen Typ, stehen beide Paletten nebeneinander; fest unten eine Haupt- und eine Nebenaktion (Tücher-Test, wechseln), alles Weitere als Zeilen darüber. Gewechselt wird nur mit dem Knopf.
+jede mindestens 29 Punkte hoch und mit kleinem Pfeil, weil man sie antippen kann. Passt das auf kleinen iPhones nicht mit allem Text in den ersten Blick, endet er genau an einer Lage, der Hinweis
+„Stil-Methode, keine Messung“ steht dann über den Lagen und der Satz zu den Teilen folgt beim Rollen. Die Schrift ist je Lage Weiß oder Schwarz,
+je nachdem, was mehr Kontrast hat; unter dem Namen liegt der Stoff glatt und auf mittleren Tönen einen Hauch dunkler oder heller (`ColorMath.nameGround`, mindestens 5,5), rechts davon bleibt die echte Farbe.
+Gemerkte Teile liegen in ihrer Farbe: vor glattem, hellem Grund freigestellt (`Sources/PieceCut.swift`, nur in der Anzeige, das gemerkte Foto bleibt unverändert), sonst als ganzes Foto mit runden Ecken.
+Zeigen die Selfies öfter einen anderen Typ, nennt ein Satz den Unterschied, aus den beiden Paletten gerechnet (`Sources/TypeContrast.swift`), je Typ stehen nur die vier Farben groß da, die der andere am wenigsten hat;
+dazu der Rat zum Tücher-Test und unten fest eine Haupt- und eine Nebenaktion mit Kontur. Alles Weitere folgt beim Rollen. Gewechselt wird nur mit dem Knopf.
 Gemerkte Teile speichert die neue Gestaltung mit größerem Ausschnitt (`ImageTools.wideShare`), damit man sie in der Lage erkennt.
 Kein Farbtyp und Bedienungshilfen-Schriftgrößen: bisheriger Aufbau. Umschalten: Ich, unter „Sprache“, nur in Testversionen (`LookVariant.swift`, voreingestellt „Bisher“, `-lookVariant bold`).
 Vor dem Einreichen `LookVariant.inThisBuild` auf `false`.

@@ -558,6 +558,15 @@
 "neighbour.recent" = "Je laatste selfie wijst eerder op: %@";
 "majority.title" = "Je selfies tonen vaker een ander type";
 "majority.text" = "%1$@ kwam op %2$d van de %3$d dagen naar voren.";
+"tdiff.lighter" = "lichter";
+"tdiff.darker" = "donkerder";
+"tdiff.stronger" = "feller";
+"tdiff.softer" = "zachter";
+"tdiff.warmer" = "warmer";
+"tdiff.cooler" = "koeler";
+"tdiff.and" = "%1$@ en %2$@";
+"majority.diff" = "%1$@ is %2$@ dan %3$@.";
+"majority.advice" = "Ons advies: eerst de doekentest.";
 "status.mixed" = "Op %1$d van de %2$d dagen herkend · zekerheid %3$@";
 "line.mixed" = "Op %1$d van de %2$d dagen herkend";
 "next.settle" = "Je selfies zijn het niet eens";

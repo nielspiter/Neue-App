@@ -558,6 +558,15 @@
 "neighbour.recent" = "Your latest selfie leans towards: %@";
 "majority.title" = "Your selfies show another type more often";
 "majority.text" = "%1$@ showed on %2$d of %3$d days.";
+"tdiff.lighter" = "lighter";
+"tdiff.darker" = "darker";
+"tdiff.stronger" = "stronger";
+"tdiff.softer" = "more muted";
+"tdiff.warmer" = "warmer";
+"tdiff.cooler" = "cooler";
+"tdiff.and" = "%1$@ and %2$@";
+"majority.diff" = "%1$@ is %2$@ than %3$@.";
+"majority.advice" = "Our advice: do the drape test first.";
 "status.mixed" = "Seen on %1$d of %2$d days · %3$@ certainty";
 "line.mixed" = "Seen on %1$d of %2$d days";
 "next.settle" = "Your selfies do not agree";

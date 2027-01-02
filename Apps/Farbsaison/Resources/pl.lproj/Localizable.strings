@@ -558,6 +558,15 @@
 "neighbour.recent" = "Ostatnie selfie wskazuje raczej na: %@";
 "majority.title" = "Twoje selfie częściej pokazują inny typ";
 "majority.text" = "%1$@: dni %2$d z %3$d.";
+"tdiff.lighter" = "jaśniejsze";
+"tdiff.darker" = "ciemniejsze";
+"tdiff.stronger" = "mocniejsze";
+"tdiff.softer" = "bardziej stonowane";
+"tdiff.warmer" = "cieplejsze";
+"tdiff.cooler" = "chłodniejsze";
+"tdiff.and" = "%1$@ i %2$@";
+"majority.diff" = "%1$@: kolory %2$@ niż %3$@.";
+"majority.advice" = "Nasza rada: najpierw test chust.";
 "status.mixed" = "Rozpoznany w dniach: %1$d z %2$d · pewność %3$@";
 "line.mixed" = "Rozpoznany w dniach: %1$d z %2$d";
 "next.settle" = "Twoje selfie nie są zgodne";

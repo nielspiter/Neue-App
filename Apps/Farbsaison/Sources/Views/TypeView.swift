@@ -18,6 +18,10 @@ struct TypeView: View {
     /// Dasselbe auf dem Blatt „Typ von Hand wählen“.
     @State private var manualFailed = false
     @State private var shown: NamedColor?
+    /// Gemessene Texte der neuen Gestaltung: Die Stofflagen nehmen, was dazwischen frei ist. 0 = noch nicht gemessen.
+    @State private var headHeight: CGFloat = 0
+    @State private var footHeight: CGFloat = 0
+    @State private var noteHeight: CGFloat = 0
 
     let onScan: () -> Void
     let onCheck: () -> Void
@@ -183,28 +187,30 @@ struct TypeView: View {
 
     private func layerPage(_ reading: TypeReading, size: CGSize) -> some View {
         let majority: ColorInsights.Majority? = ColorInsights.majority(readings)
+        let isTight: Bool = majority == nil && stackPlan(reading.type, size: size).isTight
         return ScrollView {
             VStack(alignment: .leading, spacing: Ink.gap) {
                 if let majority {
                     twoStacks(reading, majority, size: size)
                 } else {
-                    oneStack(reading.type, size: size).frame(minHeight: size.height - 76, alignment: .top)
+                    oneStack(reading.type, size: size)
                 }
                 Text(reading.type.short).bodyText()
                 if majority == nil { nextStep(reading.type) }
                 if let other = ColorInsights.companion(readings) { neighbour(other) }
-                Text(T("honest.note")).quietText(13)
+                Text(T("honest.note")).bodyText()
             }
             .padding(.horizontal, Ink.margin)
-            .padding(.top, 3)
+            .padding(.top, Self.topGap)
             .padding(.bottom, Ink.gap)
         }
         .clockGuard()
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            BottomBar(showsLine: false) {
+            // Endet der erste Blick genau mit einer Lage, trennt eine feine Linie statt eines Verlaufs über dem letzten Namen.
+            BottomBar(showsLine: isTight) {
                 if let majority {
                     Button(T("test.entry"), action: onTest).buttonStyle(InkButtonStyle())
-                    Button(T("reading.take.new", majority.type.title)) { take(majority, for: reading) }.buttonStyle(QuietButtonStyle())
+                    Button(T("reading.take.new", majority.type.title)) { take(majority, for: reading) }.buttonStyle(OutlineButtonStyle())
                 } else {
                     Button(T("check.title"), action: onCheck).buttonStyle(InkButtonStyle())
                 }
@@ -212,39 +218,108 @@ struct TypeView: View {
         }
     }
 
+    private static let topGap: CGFloat = 3
+    /// Höhe des festen Bereichs unten mit einem und mit zwei Knöpfen.
+    private static let oneButton: CGFloat = 76
+    private static let twoButtons: CGFloat = 134
+
+    private func isSmall(_ size: CGSize) -> Bool { size.height < 640 }
+
+    /// Höhen der Lagen. `isTight`: Auf kleinen iPhones füllen die Lagen den ersten Blick, der Satz zu den Teilen folgt beim Rollen.
+    private func stackPlan(_ type: SeasonType, size: CGSize) -> (layout: StapelLayout, isTight: Bool) {
+        let open: Set<Int> = Set(PinnedItems.pair(items, type: type).map(\.strip))
+        let count: Int = type.railOrder.count
+        let head: CGFloat = headHeight > 0 ? headHeight : (isSmall(size) ? 60 : 70)
+        let note: CGFloat = noteHeight > 0 ? noteHeight : 19
+        let foot: CGFloat = footHeight > 0 ? footHeight : 21
+        let visible: CGFloat = size.height - Self.oneButton - Self.topGap - head
+        // Mit Satz und Hinweis unter den Lagen; 24 Punkte bleiben frei, dort läuft der Inhalt weich aus.
+        let roomy: CGFloat = visible - 14 - 12 - foot - 4 - note - 24
+        let wide = StapelLayout(count: count, open: open, available: roomy)
+        if wide.total <= roomy + 1 { return (layout: wide, isTight: false) }
+        let narrow: CGFloat = max(0, visible - 3 - note - 7 - 5)
+        return (layout: StapelLayout(count: count, open: open, available: narrow).aligned(to: narrow), isTight: true)
+    }
+
     private func oneStack(_ type: SeasonType, size: CGSize) -> some View {
+        let plan = stackPlan(type, size: size)
         let pins: [PinnedItem] = PinnedItems.pair(items, type: type)
-        let isSmall: Bool = size.height < 640
-        // Titel, Stand, Satz, Hinweis und der feste Knopf brauchen den Rest der Höhe.
-        let room: CGFloat = size.height - 76 - (isSmall ? 160 : 180)
-        let layout = StapelLayout(count: type.railOrder.count, open: Set(pins.map(\.strip)), available: room)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(type.title).heroText(isSmall ? 32 : 40).lineLimit(1)
-            Text(ColorInsights.shortStatus(readings)).bodyText(Ink.quiet)
-            StapelView(colors: type.railOrder, favorites: favorites, layout: layout, pins: pins) { shown = $0 }
-                .edgeToEdge()
-                .padding(.top, isSmall ? 8 : 14)
-            Text(fitText(type)).bodyText().fixedSize(horizontal: false, vertical: true).padding(.top, isSmall ? 8 : 12)
-            Text(ColorInsights.firstSentence(T("honest.note"))).quietText(13).padding(.top, 3)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(type.title).heroText(isSmall(size) ? 32 : 40).lineLimit(1)
+                    Text(ColorInsights.shortStatus(readings)).bodyText(Ink.quiet)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
+                // Der Hinweis steht immer im ersten Blick.
+                if plan.isTight { honestLine(size).padding(.top, 3) }
+                StapelView(colors: type.railOrder, favorites: favorites, layout: plan.layout, pins: pins) { shown = $0 }
+                    .edgeToEdge()
+                    .padding(.top, plan.isTight ? 7 : 14)
+                if !plan.isTight {
+                    pieceLine(type).padding(.top, 12)
+                    honestLine(size).padding(.top, 4)
+                }
+            }
+            .frame(minHeight: max(0, size.height - Self.oneButton - Self.topGap), alignment: .top)
+            if plan.isTight { pieceLine(type).padding(.top, 16) }
         }
     }
 
-    /// Ein anderer Typ zeigte sich öfter: beide Paletten nebeneinander, links die gültige.
+    private func pieceLine(_ type: SeasonType) -> some View {
+        Text(fitText(type))
+            .bodyText()
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footHeight = $0 }
+    }
+
+    private func honestLine(_ size: CGSize) -> some View {
+        Text(ColorInsights.firstSentence(T("honest.note")))
+            .font(Face.font(isSmall(size) ? 14 : 15, relativeTo: .subheadline))
+            .foregroundStyle(Ink.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { noteHeight = $0 }
+    }
+
+    /// Ein anderer Typ zeigte sich öfter: der Unterschied in einem Satz, je Typ die vier Farben, die nur er so hat, und ein klarer Rat.
+    /// Links steht der gültige Typ.
     private func twoStacks(_ reading: TypeReading, _ majority: ColorInsights.Majority, size: CGSize) -> some View {
-        let isSmall: Bool = size.height < 640
-        let room: CGFloat = size.height - 134 - (isSmall ? 207 : 244)
-        let layout = StapelLayout(count: reading.type.railOrder.count, open: [], available: room)
+        let small: Bool = isSmall(size)
+        let head: CGFloat = headHeight > 0 ? headHeight : (small ? 110 : 130)
+        let foot: CGFloat = footHeight > 0 ? footHeight : 64
+        let note: CGFloat = noteHeight > 0 ? noteHeight : 19
+        let visible: CGFloat = size.height - Self.twoButtons - Self.topGap
+        let gap: CGFloat = small ? 8 : 16
+        // 50 = Name und Tage über jedem Stapel.
+        let free: CGFloat = visible - head - gap - 50 - gap - foot - 4 - note - 20
+        let rows: CGFloat = CGFloat(TypeContrast.shownColors)
+        let height: CGFloat = min(max((free - StapelLayout.overlap) / rows, 42), 68)
+        let layout = StapelLayout.even(count: TypeContrast.shownColors, height: height)
         let width: CGFloat = (size.width - 2) / 2
         return VStack(alignment: .leading, spacing: 0) {
-            Text(T("majority.title")).heroText(isSmall ? 25 : 32).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .top, spacing: 2) {
-                stack(reading.type, layout: layout, inset: Ink.margin).frame(width: width)
-                stack(majority.type, layout: layout, inset: 14).frame(width: width)
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: small ? 4 : 8) {
+                    Text(T("majority.title")).heroText(small ? 25 : 32).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Text(TypeContrast.sentence(majority.type, than: reading.type)).bodyText().fixedSize(horizontal: false, vertical: true)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headHeight = $0 }
+                HStack(alignment: .top, spacing: 2) {
+                    stack(reading.type, against: majority.type, layout: layout, inset: Ink.margin).frame(width: width)
+                    stack(majority.type, against: reading.type, layout: layout, inset: 14).frame(width: width)
+                }
+                .edgeToEdge()
+                .padding(.top, gap)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("majority.advice")).bodyText(weight: .semibold)
+                    Text(T("reading.stays", reading.type.title)).font(Face.font(15, relativeTo: .subheadline)).foregroundStyle(Ink.text)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { footHeight = $0 }
+                .padding(.top, gap)
+                honestLine(size).padding(.top, 4)
             }
-            .edgeToEdge()
-            .padding(.top, isSmall ? 6 : 14)
-            Text(T("reading.stays", reading.type.title)).quietText().fixedSize(horizontal: false, vertical: true).padding(.top, isSmall ? 6 : 12)
-            // Unten stehen die Haupt- und die Nebenaktion; was sonst noch geht, sind ruhige Zeilen.
+            .frame(minHeight: max(0, visible), alignment: .top)
+            // Was sonst noch geht, sind ruhige Zeilen beim Weiterrollen.
             VStack(spacing: 0) {
                 layerRow(T("next.confirm.go"), action: onScan)
                 Rectangle().fill(Ink.line).frame(height: 1)
@@ -266,18 +341,18 @@ struct TypeView: View {
         .buttonStyle(.plain)
     }
 
-    private func stack(_ type: SeasonType, layout: StapelLayout, inset: CGFloat) -> some View {
+    private func stack(_ type: SeasonType, against other: SeasonType, layout: StapelLayout, inset: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(type.title).font(Face.font(19, .semibold)).foregroundStyle(Ink.text)
-                Text(ColorInsights.dayCount(readings, of: type)).quietText()
+                Text(ColorInsights.dayCount(readings, of: type)).font(Face.font(15, relativeTo: .subheadline)).foregroundStyle(Ink.text)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.65)
             .padding(.leading, inset)
             .padding(.trailing, 6)
             .accessibilityElement(children: .combine)
-            StapelView(colors: type.railOrder, favorites: favorites, layout: layout, inset: inset, spokenPrefix: type.title) { shown = $0 }
+            StapelView(colors: TypeContrast.ownColors(type, notIn: other), favorites: favorites, layout: layout, inset: inset, spokenPrefix: type.title) { shown = $0 }
                 .padding(.top, 8)
         }
     }
