@@ -34,27 +34,41 @@ final class BoldStartTests: XCTestCase {
 
     // MARK: Start nach der Durchsicht
 
-    /// Zwei Töne: der gewählte Bereich und der Rest. Beide heben sich in Hell und Dunkel vom Grund ab und deutlich voneinander.
-    func testTwoClearTones() {
+    /// Je Bereich eine eigene Farbe: gut zu sehen in Hell und Dunkel, und keine zwei gleichen sich.
+    func testEveryAreaHasItsOwnTone() {
+        let areas: [AreaKind] = [.series, .duplicates, .oldScreenshots, .expired]
         for style in [UIUserInterfaceStyle.light, .dark] {
             let traits = UITraitCollection(userInterfaceStyle: style)
             let ground: Double = luminance(UIColor(LStyle.bg).resolvedColor(with: traits))
-            let picked: Double = luminance(UIColor(LStyle.clearTone(isPicked: true)).resolvedColor(with: traits))
-            let rest: Double = luminance(UIColor(LStyle.clearTone(isPicked: false)).resolvedColor(with: traits))
-            XCTAssertGreaterThanOrEqual(contrast(picked, ground), 3)
-            XCTAssertGreaterThanOrEqual(contrast(rest, ground), 3)
-            XCTAssertGreaterThanOrEqual(contrast(picked, rest), 1.5)
+            let colors: [UIColor] = areas.map { UIColor(LStyle.clearTone($0)).resolvedColor(with: traits) }
+            for color in colors { XCTAssertGreaterThanOrEqual(contrast(luminance(color), ground), 3) }
+            for first in colors.indices {
+                for second in colors.indices where second > first {
+                    XCTAssertGreaterThan(distance(colors[first], colors[second]), 0.25, "\(areas[first]) \(areas[second])")
+                }
+            }
         }
     }
 
-    /// Rot ist nur der gewählte Bereich. Ohne Auswahl sind alle gezählten rot; was nicht gezählt wird, bleibt grau.
-    func testTonesFollowTheChoice() {
-        let areas: [AreaKind?] = [.oldScreenshots, nil, .expired]
-        let red: Color = LStyle.clearTone(isPicked: true), grey: Color = LStyle.clearTone(isPicked: false)
-        let traits = UITraitCollection(userInterfaceStyle: .light)
-        func values(_ colors: [Color]) -> [Double] { colors.map { luminance(UIColor($0).resolvedColor(with: traits)) } }
-        XCTAssertEqual(values(LStyle.clearTones(areas, selected: 2)), values([grey, grey, red]))
-        XCTAssertEqual(values(LStyle.clearTones(areas, selected: nil)), values([red, grey, red]))
+    /// Niedrige Fotos tragen das kleine Zeichen, hohe das Wort. Das Zeichen lässt den größten Teil des Fotos frei.
+    func testLowPhotosCarryASmallSign() {
+        func part(_ id: String, _ sign: Sign.Kind) -> NextPicture.Part {
+            let item = LibItem(id: id, bytes: 1, date: nil, isVideo: false, duration: 0, pixelWidth: 10, pixelHeight: 10)
+            return NextPicture.Part(item: item, sign: sign)
+        }
+        let three: [NextPicture.Part] = [part("a", .stays), part("b", .goes), part("c", .goes)]
+        XCTAssertTrue(NextPicture.hasDots(three, height: 64), "kleines iPhone")
+        XCTAssertFalse(NextPicture.hasDots(three, height: 132))
+        XCTAssertFalse(NextPicture.hasDots(Array(three.prefix(2)), height: 64), "das zweite Foto ist so hoch wie das erste")
+        XCTAssertLessThan(GoesDot.side, NextPicture.smallHeight(64) * 0.67)
+    }
+
+    private func distance(_ a: UIColor, _ b: UIColor) -> Double {
+        var p: [CGFloat] = [0, 0, 0], q: [CGFloat] = [0, 0, 0]
+        a.getRed(&p[0], green: &p[1], blue: &p[2], alpha: nil)
+        b.getRed(&q[0], green: &q[1], blue: &q[2], alpha: nil)
+        let squares: [Double] = zip(p, q).map { Double(($0 - $1) * ($0 - $1)) }
+        return squares.reduce(0, +).squareRoot()
     }
 
     private func contrast(_ a: Double, _ b: Double) -> Double { (max(a, b) + 0.05) / (min(a, b) + 0.05) }

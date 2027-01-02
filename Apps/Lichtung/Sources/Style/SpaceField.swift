@@ -152,6 +152,15 @@ struct NextPicture: View {
         }
     }
 
+    /// Höhe der beiden kleinen Fotos neben dem großen.
+    static func smallHeight(_ height: CGFloat) -> CGFloat { (height - SpaceLayout.gap) / 2 }
+
+    /// Tragen die kleinen Fotos nur das Zeichen statt „kann weg“? Dann erklärt es die Zeile unter der großen Zahl.
+    static func hasDots(_ parts: [Part], height: CGFloat) -> Bool {
+        let isStacked: Bool = parts.count > 2 && !parts.allSatisfy { $0.item.isScreenshot }
+        return isStacked && smallHeight(height) < 44 && parts.dropFirst().contains { $0.sign == .goes }
+    }
+
     private var isScreenshots: Bool { !parts.isEmpty && parts.allSatisfy { $0.item.isScreenshot } }
 
     var body: some View {
@@ -186,7 +195,7 @@ struct NextPicture: View {
     private func tile(_ part: Part, radius: CGFloat, sign: CGFloat, whole: Bool = false) -> some View {
         let picture = Tile(item: part.item, radius: radius, whole: whole)
             .overlay { if part.item.isVideo { PlayMark(size: 22) } }
-        if hasWords { picture.proposal(part.sign) } else { picture.verdict(part.sign, size: sign) }
+        if hasWords { picture.proposal(part.sign, isSmall: Self.hasDots(parts, height: height)) } else { picture.verdict(part.sign, size: sign) }
     }
 }
 

@@ -199,7 +199,10 @@ struct StartView: View {
             .padding(.top, isTight ? -10 : (LStyle.isShortScreen ? 0 : 6))
             .padding(.bottom, isTight ? -10 : (LStyle.isShortScreen ? -8 : 0))
             .accessibilityLabel(T("start.saldo.a11y", Fmt.size(main)))
-        infoButton(onlyVideos ? T("start.onlyVideos") : canGo)
+        let pictures: [NextPicture.Part] = shown.map { NextPicture.parts($0, report) } ?? []
+        let tall: CGFloat = pictureHeight(report, onlyVideos: onlyVideos)
+        let hasDots: Bool = isBold && !onlyVideos && NextPicture.hasDots(pictures, height: tall)
+        infoButton(onlyVideos ? T("start.onlyVideos") : canGo, hasDot: hasDots)
         if !parts.isEmpty {
             GroupBand(parts: parts, selected: selected, height: typeSize.isAccessibilitySize ? 34 : 26) { picked = $0 }
                 .padding(.top, typeSize.isAccessibilitySize ? 12 : 0)
@@ -210,7 +213,7 @@ struct StartView: View {
                 VStack(spacing: 0) {
                     // Neue Gestaltung: Name und Betrag über dem Bild, damit klar ist, zu welchem Bereich es gehört.
                     if isBold { row(shown, report, isNext: true, hasNote: !onlyVideos) }
-                    NextPicture(parts: NextPicture.parts(shown, report), height: pictureHeight(report, onlyVideos: onlyVideos), fillsFrame: isBold && shown == .oldScreenshots,
+                    NextPicture(parts: pictures, height: tall, fillsFrame: isBold && shown == .oldScreenshots,
                                 hasWords: isBold)
                         // Neuer Bereich, neue Bilder: nie kurz das alte Bild unter dem neuen Namen.
                         .id(shown)
@@ -302,7 +305,7 @@ struct StartView: View {
         let showsNote: Bool = isOwnChoice && hasNote
         return HStack(spacing: 10) {
             Group {
-                if !isOwnChoice { SpaceKey(area: area, isPicked: isNext) } else {
+                if !isOwnChoice { SpaceKey(area: area) } else {
                     Image(systemName: area == .videos ? "play.fill" : "eye").font(.system(size: 11)).foregroundStyle(LStyle.ring).accessibilityHidden(true)
                 }
             }
@@ -350,9 +353,11 @@ struct StartView: View {
         }
     }
 
-    private func infoButton(_ title: String) -> some View {
+    /// `hasDot`: vor „können weg“ steht das Zeichen, das die kleinen Fotos tragen, und ist damit erklärt.
+    private func infoButton(_ title: String, hasDot: Bool = false) -> some View {
         Button { showsInfo = true } label: {
             HStack(spacing: 6) {
+                if hasDot { GoesDot() }
                 Text(title).lFont(.body).multilineTextAlignment(.leading)
                 Image(systemName: "info.circle").lFont(.body)
             }
