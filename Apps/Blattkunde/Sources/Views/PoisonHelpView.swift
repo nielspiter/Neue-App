@@ -3,15 +3,13 @@ import PhotoCore
 
 /// Zeile mit Hörer: öffnet die Nummern für das eigene Land.
 struct PoisonHelpRow: View {
-    /// Im Warnfeld der unsicheren Bestimmung ein weißer Knopf, sonst eine Zeile in Warnschrift.
-    var filled = false
-    /// Neue Gestaltung unter dem Giftfeld: ein umrandeter Knopf über die ganze Breite. Gefüllt bleibt allein der Hauptknopf unten.
+    /// Neue Gestaltung unter dem Giftfeld, sicher wie unsicher bestimmt: ein umrandeter Knopf über die ganze Breite. Gefüllt bleibt allein der Hauptknopf unten.
     var outlined = false
     @State private var showsHelp = false
 
     var body: some View {
         Button { showsHelp = true } label: {
-            if filled || outlined { pill } else { line }
+            if outlined { pill } else { line }
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("poison.open")
@@ -28,7 +26,7 @@ struct PoisonHelpRow: View {
             .contentShape(Rectangle())
     }
 
-    /// Weiß auf dem orangeroten Warnfeld, hell wie dunkel gleich; auf der Seite mit Rand in Warnfarbe.
+    /// Rand und Schrift in Warnfarbe.
     private var pill: some View {
         let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
         return ViewThatFits(in: .horizontal) {
@@ -37,12 +35,11 @@ struct PoisonHelpRow: View {
             call(17).fixedSize(horizontal: false, vertical: true)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .foregroundStyle(outlined ? Herb.warn : Herb.toxic)
+        .foregroundStyle(Herb.warn)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 48)
-        .background(outlined ? Color.clear : Color.white, in: shape)
-        .overlay { if outlined { shape.strokeBorder(Herb.warn, lineWidth: 1.5) } }
+        .overlay { shape.strokeBorder(Herb.warn, lineWidth: 1.5) }
         .contentShape(shape)
     }
 

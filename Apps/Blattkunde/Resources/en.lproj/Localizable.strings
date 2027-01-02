@@ -313,6 +313,7 @@
 "result.lookalike" = "Don't confuse with";
 "result.more" = "See care and look-alikes";
 "result.more.care" = "See care";
+"result.only" = "Just save it";
 "result.water" = "Water every %d days";
 "result.water.one" = "Water every day";
 "save.difference" = "Garden: with a watering plan. Herbarium: find only.";
@@ -370,6 +371,7 @@
 "tox.household.unknown" = "Unknown for %@ in your household. Please be careful.";
 "tox.humans" = "children";
 "tox.kids" = "Children";
+"tox.level.maybe" = "possibly toxic";
 "tox.level.mild" = "mildly toxic";
 "tox.level.mild.partly" = "mildly toxic, partly unknown";
 "tox.level.safe" = "non-toxic";
@@ -392,7 +394,6 @@
 "unsure.photo.leaf_underside" = "Photograph a leaf underside";
 "unsure.photo.whole_plant" = "Photograph the whole plant";
 "unsure.save" = "Save as a guess";
-"unsure.who" = "Could be toxic for: %@";
 "water.a11y" = "%@, watering: %@";
 "water.check" = "Only a rough guide: put a finger in the soil first. If it's still moist, wait.";
 "water.check.winter" = "In winter the app assumes longer gaps. Only a rough guide: put a finger in the soil first, sooner if heating dries the air. If it's still moist, wait.";

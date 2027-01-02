@@ -313,6 +313,7 @@
 "result.lookalike" = "Nie mylić z";
 "result.more" = "Zobacz pielęgnację i sobowtóry";
 "result.more.care" = "Zobacz pielęgnację";
+"result.only" = "Tylko zapisz";
 "result.water" = "Podlewać co %d dni";
 "result.water.one" = "Podlewać codziennie";
 "save.difference" = "Ogród: z planem podlewania. Zielnik: bez planu.";
@@ -370,6 +371,7 @@
 "tox.household.unknown" = "Nieznane dla: %@ w Twoim domu. Zachowaj ostrożność.";
 "tox.humans" = "dzieci";
 "tox.kids" = "Dzieci";
+"tox.level.maybe" = "być może trująca";
 "tox.level.mild" = "lekko trująca";
 "tox.level.mild.partly" = "lekko trująca, częściowo nieznana";
 "tox.level.safe" = "nietrująca";
@@ -391,8 +393,7 @@
 "unsure.photo.fruit" = "Sfotografuj owoc";
 "unsure.photo.leaf_underside" = "Sfotografuj spód liścia";
 "unsure.photo.whole_plant" = "Sfotografuj całą roślinę";
-"unsure.save" = "Zapisz jako niepewną";
-"unsure.who" = "Może być trująca, dotyczy: %@";
+"unsure.save" = "Zapisz domysł";
 "water.a11y" = "%@, podlewanie: %@";
 "water.check" = "To tylko wskazówka: najpierw włożyć palec w ziemię. Jeśli jest jeszcze wilgotna, poczekać.";
 "water.check.winter" = "Zimą aplikacja przyjmuje dłuższe odstępy. To tylko wskazówka: najpierw włożyć palec w ziemię, wcześniej przy suchym powietrzu z ogrzewania. Jeśli jest jeszcze wilgotna, poczekać.";

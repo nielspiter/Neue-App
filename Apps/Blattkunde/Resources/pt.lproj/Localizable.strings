@@ -313,6 +313,7 @@
 "result.lookalike" = "Não confundir com";
 "result.more" = "Ver cuidados e plantas parecidas";
 "result.more.care" = "Ver cuidados";
+"result.only" = "Só guardar";
 "result.water" = "Regar a cada %d dias";
 "result.water.one" = "Regar todos os dias";
 "save.difference" = "Jardim: com plano de rega. Herbário: sem plano.";
@@ -370,6 +371,7 @@
 "tox.household.unknown" = "Desconhecido para %@ da sua casa. Tenha cuidado.";
 "tox.humans" = "crianças";
 "tox.kids" = "Crianças";
+"tox.level.maybe" = "talvez tóxica";
 "tox.level.mild" = "ligeiramente tóxica";
 "tox.level.mild.partly" = "ligeiramente tóxica, em parte desconhecida";
 "tox.level.safe" = "não tóxica";
@@ -392,7 +394,6 @@
 "unsure.photo.leaf_underside" = "Fotografar o verso de uma folha";
 "unsure.photo.whole_plant" = "Fotografar a planta inteira";
 "unsure.save" = "Guardar como incerta";
-"unsure.who" = "Pode ser tóxica para: %@";
 "water.a11y" = "%@, rega: %@";
 "water.check" = "É só uma orientação: primeiro meta um dedo na terra. Se ainda estiver húmida, espere.";
 "water.check.winter" = "No inverno, a app conta com intervalos maiores. É só uma orientação: primeiro meta um dedo na terra, mais cedo se o aquecimento secar o ar. Se ainda estiver húmida, espere.";

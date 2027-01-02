@@ -48,7 +48,6 @@ final class LookVariantTests: XCTestCase {
                             lookalikes: [Lookalike(commonName: "Baumfreund", botanicalName: "Philodendron", difference: ""),
                                          Lookalike(commonName: "Fensterblatt", botanicalName: "Monstera", difference: "")], toxicity: .unknown)
         XCTAssertEqual(UnsurePlant.others(named), T("result.candidates", "Baumfreund"), "nur der andere, nicht die Vermutung selbst")
-        XCTAssertTrue(T("unsure.who", UnsurePlant.everyone(members: [])).contains(UnsurePlant.everyone(members: [])))
     }
 
     /// Sobald eine Stufe warnt oder die Bestimmung sicher ist, bleibt das ganze Giftfeld stehen; ein zurückgehaltenes „ungiftig“
@@ -64,20 +63,19 @@ final class LookVariantTests: XCTestCase {
         }
     }
 
-    /// Das Warnfeld nennt immer alle drei, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
+    /// Der Balken hat immer drei Felder, wer im Haushalt lebt zuerst; mit und ohne Haustiere.
     func testTheWarningNamesEveryone() {
-        let names: [String] = [T("tox.cat.short"), T("tox.dog.short"), T("tox.kids")]
         for members in [[], ["none"], ["cat"], ["dog", "kids"], ["cat", "dog", "kids"]] {
-            let line = UnsurePlant.everyone(members: members).lowercased()
-            XCTAssertTrue(names.allSatisfy { line.contains($0.lowercased()) }, line)
+            let ids: [String] = UnsurePlant.everyone(members: members).map { $0.id }
+            XCTAssertEqual(Set(ids), ["cat", "dog", "kids"])
+            XCTAssertEqual(ids.count, 3)
         }
-        XCTAssertTrue(UnsurePlant.everyone(members: []).hasPrefix(names[0]))
-        XCTAssertTrue(UnsurePlant.everyone(members: ["dog"]).hasPrefix(names[1]))
-        XCTAssertTrue(UnsurePlant.everyone(members: [], language: "de").contains(names[1]))
-        XCTAssertTrue(UnsurePlant.everyone(members: [], language: "en").contains(names[1].lowercased()))
+        XCTAssertEqual(UnsurePlant.everyone(members: []).map { $0.id }, ["cat", "dog", "kids"])
+        XCTAssertEqual(UnsurePlant.everyone(members: ["dog"]).map { $0.id }, ["dog", "cat", "kids"])
+        XCTAssertEqual(UnsurePlant.everyone(members: []).map { $0.name }, [T("tox.cat.short"), T("tox.dog.short"), T("tox.kids")])
         // Fernhalten, der Grund dafür, Hilfe holen und ob das Foto zählt: in jeder Sprache da.
         for key in ["unsure.away", "tox.unsure", "tox.band.help", "poison.open", "unsure.free", "unsure.counts", "save.difference",
-                    "save.garden.what", "save.herbar.what", "unsure.who", "unsure.save", "a11y.open", "a11y.closed"] {
+                    "save.garden.what", "save.herbar.what", "tox.level.maybe", "result.only", "unsure.save", "a11y.open", "a11y.closed"] {
             XCTAssertNotEqual(T(key), key)
             XCTAssertFalse(T(key).isEmpty)
         }
@@ -86,11 +84,19 @@ final class LookVariantTests: XCTestCase {
     /// „Sofort Hilfe holen“ steht immer da, direkt über dem Anruf, und nur einmal. Nichts ist zugeklappt.
     @MainActor
     func testGettingHelpIsNeverFoldedAway() {
-        XCTAssertEqual(UnsureWarning.alwaysShown.last, T("tox.band.help"))
-        XCTAssertEqual(UnsureWarning.alwaysShown.first, T("unsure.who", UnsurePlant.everyone()))
-        XCTAssertEqual(UnsureWarning.alwaysShown.filter { $0 == T("tox.band.help") }.count, 1)
+        XCTAssertEqual(UnsureWarning.alwaysShown, [T("unsure.away"), T("tox.band.help")])
         XCTAssertEqual(UnsureWarning.below, T("tox.unsure"), "der strenge Satz folgt offen darunter")
         XCTAssertFalse(UnsureWarning.below.contains(T("tox.band.help")))
+    }
+
+    /// „vielleicht giftig“: in einer Zeile oder ein Wort je Zeile, nie leer und nie mehr als zwei Zeilen; das Urteil sagt mehr als „unbekannt“.
+    @MainActor
+    func testTheUnsureFieldsSayMaybeToxic() {
+        let split: [String] = UnsureWarning.lines(splitsWords: true)
+        XCTAssertEqual(UnsureWarning.lines(splitsWords: false), [T("tox.level.maybe")])
+        XCTAssertEqual(split.joined(separator: " "), T("tox.level.maybe"))
+        XCTAssertLessThanOrEqual(split.count, 2)
+        XCTAssertNotEqual(T("tox.level.maybe"), ToxicLevel.unknown.label)
     }
 
     /// Kein Wort bricht: Ein langes Wort macht den ganzen Namen kleiner, ein kurzes behält die volle Größe.

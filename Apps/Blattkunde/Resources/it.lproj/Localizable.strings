@@ -313,6 +313,7 @@
 "result.lookalike" = "Da non confondere con";
 "result.more" = "Vedi cure e piante simili";
 "result.more.care" = "Vedi le cure";
+"result.only" = "Salva soltanto";
 "result.water" = "Annaffiare ogni %d giorni";
 "result.water.one" = "Annaffiare ogni giorno";
 "save.difference" = "Giardino: con piano di annaffiatura. Erbario: senza.";
@@ -370,6 +371,7 @@
 "tox.household.unknown" = "Sconosciuto per %@ della Sua casa. Meglio essere prudenti.";
 "tox.humans" = "bambini";
 "tox.kids" = "Bambini";
+"tox.level.maybe" = "forse tossica";
 "tox.level.mild" = "lievemente tossica";
 "tox.level.mild.partly" = "lievemente tossica, in parte sconosciuta";
 "tox.level.safe" = "non tossica";
@@ -392,7 +394,6 @@
 "unsure.photo.leaf_underside" = "Fotografare il retro di una foglia";
 "unsure.photo.whole_plant" = "Fotografare la pianta intera";
 "unsure.save" = "Salvare come incerta";
-"unsure.who" = "Può essere tossica per: %@";
 "water.a11y" = "%@, annaffiatura: %@";
 "water.check" = "È solo indicativo: prima infili un dito nel terreno. Se è ancora umido, aspetti.";
 "water.check.winter" = "In inverno l'app calcola intervalli più lunghi. È solo indicativo: prima infili un dito nel terreno, anche prima se il riscaldamento secca l'aria. Se è ancora umido, aspetti.";

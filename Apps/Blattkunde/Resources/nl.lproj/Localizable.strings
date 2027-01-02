@@ -313,6 +313,7 @@
 "result.lookalike" = "Niet verwarren met";
 "result.more" = "Verzorging en dubbelgangers bekijken";
 "result.more.care" = "Verzorging bekijken";
+"result.only" = "Alleen bewaren";
 "result.water" = "Om de %d dagen water geven";
 "result.water.one" = "Elke dag water geven";
 "save.difference" = "Tuin: met gietschema. Herbarium: zonder.";
@@ -370,6 +371,7 @@
 "tox.household.unknown" = "Onbekend voor %@ in uw huishouden. Wees voorzichtig.";
 "tox.humans" = "kinderen";
 "tox.kids" = "Kinderen";
+"tox.level.maybe" = "mogelijk giftig";
 "tox.level.mild" = "licht giftig";
 "tox.level.mild.partly" = "licht giftig, deels onbekend";
 "tox.level.safe" = "niet giftig";
@@ -391,8 +393,7 @@
 "unsure.photo.fruit" = "Vrucht fotograferen";
 "unsure.photo.leaf_underside" = "Onderkant van een blad fotograferen";
 "unsure.photo.whole_plant" = "Hele plant fotograferen";
-"unsure.save" = "Als onzeker bewaren";
-"unsure.who" = "Kan giftig zijn voor: %@";
+"unsure.save" = "Als vermoeden bewaren";
 "water.a11y" = "%@, water geven: %@";
 "water.check" = "Slechts een richtlijn: steek eerst een vinger in de aarde. Is die nog vochtig, wacht dan.";
 "water.check.winter" = "In de winter rekent de app met langere tussenpozen. Slechts een richtlijn: steek eerst een vinger in de aarde, eerder bij droge verwarmingslucht. Is die nog vochtig, wacht dan.";

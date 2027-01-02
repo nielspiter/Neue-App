@@ -313,6 +313,7 @@
 "result.lookalike" = "Nicht verwechseln mit";
 "result.more" = "Pflege und Doppelgänger ansehen";
 "result.more.care" = "Pflege ansehen";
+"result.only" = "Nur merken";
 "result.water" = "Alle %d Tage gießen";
 "result.water.one" = "Jeden Tag gießen";
 "save.difference" = "Garten: mit Gießplan. Herbar: nur als Fund.";
@@ -370,6 +371,7 @@
 "tox.household.unknown" = "Unbekannt für %@ in Ihrem Haushalt. Bitte vorsichtig sein.";
 "tox.humans" = "Kinder";
 "tox.kids" = "Kinder";
+"tox.level.maybe" = "vielleicht giftig";
 "tox.level.mild" = "leicht giftig";
 "tox.level.mild.partly" = "leicht giftig, teils unbekannt";
 "tox.level.safe" = "ungiftig";
@@ -391,8 +393,7 @@
 "unsure.photo.fruit" = "Frucht fotografieren";
 "unsure.photo.leaf_underside" = "Blattunterseite fotografieren";
 "unsure.photo.whole_plant" = "Ganze Pflanze fotografieren";
-"unsure.save" = "Als Vermutung sichern";
-"unsure.who" = "Könnte giftig sein für: %@";
+"unsure.save" = "Vermutung sichern";
 "water.a11y" = "%@, Gießen: %@";
 "water.check" = "Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken. Ist sie noch feucht, warten Sie.";
 "water.check.winter" = "Im Winter rechnet die App mit größeren Abständen. Nur ein Anhaltspunkt: Erst den Finger in die Erde stecken, bei trockener Heizungsluft früher. Ist sie noch feucht, warten Sie.";
