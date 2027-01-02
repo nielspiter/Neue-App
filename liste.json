@@ -1,30 +1,9 @@
 [
  {
-  "app": "MedizinWissen",
-  "zweig": "claude/pruef2-medizinwissen",
+  "app": "Restitu",
+  "zweig": "claude/pruef2-restitu",
   "fotos": true,
   "tests": "ja",
-  "namen": "start-frage-neu,start-halb-neu,start-nichts-faellig-neu"
- },
- {
-  "app": "Zyklus",
-  "zweig": "claude/pruef2-zyklus",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "31-fruchtbar-breit,03-heute"
- },
- {
-  "app": "Schaltpult",
-  "zweig": "claude/pruef2-schaltpult",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "20-pult-ruhe,21-pult-stumm,01-pult-ard"
- },
- {
-  "app": "Preiswacht",
-  "zweig": "claude/pruef2-preiswacht",
-  "fotos": true,
-  "tests": "ja",
-  "namen": "03-wache-neu,03-wache-neu-viele-preise,04-wache-treffer-neu"
+  "namen": "02-fristen,02b-fristen-frueh,02d-fristen-eben-gesendet,04-ergebnis,12-akte"
  }
 ]
